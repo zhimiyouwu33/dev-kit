@@ -14,7 +14,7 @@
 
 ## 环境要求
 
-- Python 3.11 或更高（脚本用了 `tomllib`）
+- Python 3.12 或更高（用户 2026-11-24 确认；脚本用了 `tomllib`）
 - git
 - 可选：`mmdc`（Mermaid 命令行），用于校验图的语法，`bash scripts/check.sh --mermaid`
 - Windows：种子里的 hook 命令和提交前钩子假定类 Unix 环境，Windows 支持在路线图里

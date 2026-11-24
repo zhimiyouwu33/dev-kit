@@ -1,35 +1,53 @@
 # 进度
 
 - 状态：有效
-- 更新：2026-11-25
+- 更新：2026-11-24
 - 维护：接手 Agent 每次会话结束前覆盖更新，保持在 60 行以内；历史细节写进 git 提交信息
 
 ## 当前阶段
 
-Phase 0 接手与验证：未开始
+Phase 0 接手与验证：进行中。待确认问题已答复，仓库布局已整理；Phase 0 任务清单等用户确认后开工。
 
 ## 阶段状态
 
 | 阶段 | 状态 |
 |---|---|
-| Phase 0 接手与验证 | 未开始 |
-| Phase 1 可安装的命令行骨架 | 未开始 |
-| Phase 2 清单与升级 | 未开始 |
-| Phase 3 补全流程 | 未开始 |
-| Phase 4 语言模板 | 未开始 |
-| Phase 5 发布 | 未开始 |
-| Phase 6 自举与文档 | 未开始 |
+| Phase 0 接手与验证 | 进行中 |
+| Phase 1 至 Phase 6 | 未开始 |
 
-## 下一步
+## 下一步（Phase 0 任务清单，待用户确认）
 
-1. 读 `docs/INDEX.md`，按顺序读需求、方案、路线图
-2. 向用户确认 `docs/requirements/open-questions.md` 里的问题
-3. 在本机运行种子的检查，并开始 Phase 0
+1. 测试框架选型（标准库 `unittest` 或 `pytest`），用户确认后引入
+2. 把 `seed-status.md` 里的 6 组沙箱步骤写成自动化测试，在 Python 3.12 与 3.14 上跑通
+3. 测试摘要脚本与 Claude 端 `tester` 子 Agent（T1），本项目跑测试改由它负责
+4. 在 Claude Code 2.1.331 与 codex-cli 0.171.0 里实测未验证清单 8 项，加上 Codex 子 Agent 与重名，结果写入 `compatibility.md`
+5. 修已知小问题：B2 现状标注、`githooks/pre-commit` 里的 `|| true`、文档日期
+6. 核心流程试点（R2），含 tester 的 token 对比；出回退语义 ADR 草案（R4）
+7. 升级引擎选型（R3），结果交用户确认
 
-## 已确认的决定
+## 已确认的决定（2026-11-24 用户答复）
 
-暂无。用户对待确认问题的回答记录在这里。
+| 编号 | 决定 |
+|---|---|
+| Q1 | 工作名 `devkit`；包名集中一处定义，Phase 5 前核实重名后再定正式名 |
+| Q2 | 可部署制品只指 devkit 自身（轮子、源码包、`devkit.pyz`）；目标项目由 devkit 管到 `release.lock`、tag、变更记录与人工确认，构建部署交给语言模板的 CI |
+| Q3、Q4 | 支持 Linux 与 macOS，Windows 以后做；最低 Python 3.12 |
+| Q5、Q6、Q7 | 本地构建安装或 GitHub 私有仓库发布，不上 PyPI；许可证公开前再定 |
+| Q8、Q9、Q10 | 语言模板 Python 与 Node；本项目先单节点；Codex 用 CLI |
+| Q11 | 不做其他工具的具体适配，适配生成器预留扩展点（E6） |
+| Q12 | 目标项目在验收后、发布前各设一个人工确认点 |
+| R1 | 接手包上移到仓库根；原包 zip 不入库，sha256 `49eed510854b23ab65ec3f2cd253caffa3344a166a0a01a4e991e2e146fc24b4` |
+| R2 | Phase 0 增加核心流程的手动试点 |
+| R3 | ADR 0005 收窄：目标项目内的脚本与 hook 零依赖；`devkit` 命令可以有依赖；Phase 1 前对升级引擎选型 |
+| R4 | 回退语义在试点后出 ADR 草案；定案前不做 `release`、`rollback` 命令 |
+| T1 | 独立测试 Agent `tester`（F5）：摘要脚本、轻量档子 Agent、规则三层；只读只报告；Phase 0 先做 Claude 端 |
+| T2 | 子 Agent 两家都生成（F6），Codex 端在 Phase 1 实测后做 |
+| T3 | 交回模型的输出默认不超过 40 行，超出写文件（非功能需求） |
+| T4 | `doctor` 报告与用户全局配置的重名（K4）；是否加前缀见 Q14 |
+| T5 | 节点施工 Agent 默认 standard 档，总包 deep（F7） |
+| T6 | `accept` 在派发前生成验收测试草案，Phase 3 做（F4） |
 
 ## 阻塞与待裁决
 
-暂无
+- Phase 0 任务清单待用户确认
+- Q13（`adopt` 与已有入口文件冲突）Phase 2 前答复；Q14（子 Agent 与技能是否加前缀）Phase 1 前答复

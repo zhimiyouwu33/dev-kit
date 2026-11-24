@@ -1,12 +1,12 @@
 # Claude Code 与 Codex 兼容性矩阵
 
-- 状态：草稿（事实来自 2026-11-25 的网络检索，尚未实测）
-- 更新：2026-11-25
+- 状态：草稿（事实来自网络检索，子 Agent 一行于 2026-11-24 复核；多数尚未实测）
+- 更新：2026-11-24
 - 用法：两家工具变化很快。每次动适配层前，先核对这张表，实测后把「实测」列改为日期和结果
 
 ## 结论
 
-规则文件、技能、hooks 两家都有对应机制，但文件位置、字段和强制程度不同。适配层必须薄，规则只维护一份。技能里的模型和思考深度只有 Claude Code 能指定。
+规则文件、技能、子 Agent、hooks 两家都有对应机制，但文件位置、字段和强制程度不同。适配层必须薄，规则只维护一份。技能里的模型和思考深度只有 Claude Code 能指定；子 Agent 两家都能指定（Codex 一侧未实测）。
 
 ## 矩阵
 
@@ -19,7 +19,9 @@
 | 技能加载 | 启动时只加载名称和描述，触发后才读正文 | 同样的渐进披露；初始列表最多占上下文的 2% 或 8000 字符，描述会被缩短 | 未实测 |
 | 技能指定模型与思考深度 | frontmatter 有 `model`、`effort`；据资料 `effort` 只在斜杠命令手动触发时生效 | 不支持，技能格式只有 `name` 和 `description` 是通用字段 | 未实测 |
 | 技能只允许手动 | `disable-model-invocation: true` | 无强制手段，只能在描述里约束 | 未实测 |
-| 子 Agent | `.claude/agents/*.md`，可指定 `model`、`tools`，也有 `effort` 字段 | 本工具包未生成；Codex 另有 `[agents]` 配置，未研究 | 未实测 |
+| 子 Agent | `.claude/agents/*.md`，可指定 `model`、`tools`，也有 `effort` 字段；`tools` 白名单能强制只读 | 项目内 `.codex/agents/*.toml`，必填 `name`、`description`、`developer_instructions`，可设 `model`、`model_reasoning_effort`，未设时继承父会话；沙箱与审批继承父会话，只读只能靠提示词。有用户报告自定义子 Agent 不可选、子 Agent 悄悄沿用父会话模型（issue 26363、14039） | 未实测 |
+| 会话中新增技能与子 Agent | 2.1.331：文件移入项目根后，会话不重启即识别 `.claude/skills` 与 `.claude/agents`；`disable-model-invocation` 的 `split`、`spawn` 不出现在模型可见的列表里 | 未查 | 2026-11-24 本会话观察（仅 Claude Code） |
+| 与用户全局配置重名 | 项目与用户级子 Agent 重名时哪个生效，文档未查到；本机用户级已有 `reviewer`、`test-runner` | 未查 | 未实测 |
 | hooks 位置 | `.claude/settings.json` | `<仓库>/.codex/hooks.json` 或 `config.toml` 内联 | 未实测 |
 | hooks 信任 | 无此要求 | 项目内 hooks 只在项目 `.codex/` 层被信任时加载，用 `/hooks` 审查 | 未实测 |
 | PostToolUse 退出码 2 | 把标准错误回传给模型（工具已执行完） | 未确认同样语义 | 未实测 |
@@ -31,7 +33,8 @@
 ## 来源
 
 - Claude Code 文档：`code.claude.com/docs/en/` 下的 worktrees、skills、sub-agents、hooks、hooks-guide
-- Codex 文档：`developers.openai.com/codex/` 下的 skills、hooks、config-basic、config-advanced
+- Codex 文档：`developers.openai.com/codex/` 下的 skills、hooks、config-basic、config-advanced、subagents（subagents 于 2026-11-24 检索）
+- Codex 子 Agent 问题报告：github.com/openai/codex 的 issue 26363、14039（用户报告，非官方）
 - AGENTS.md 与 CLAUDE.md 的回退行为：devops.com 与 neuraltrust.ai 的相关文章（均为二手来源，需以官方文档为准）
 - 具体链接见 `docs/research/industry-landscape.md`
 

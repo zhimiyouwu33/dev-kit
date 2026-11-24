@@ -1,7 +1,7 @@
 # 种子现状：已验证、未验证与已知问题
 
 - 状态：有效
-- 更新：2026-11-25
+- 更新：2026-11-24
 - 种子位置：`seed/toolkit-template/`，是一个完整的目标项目模板，不是安装工具
 
 ## 结论
@@ -22,7 +22,7 @@
 | 技能与子 Agent | `toolkit/skills/*`、`toolkit/agents/*` | 生成器校验通过。**真实触发和效果未验证** |
 | 模板与规范文档 | `docs/`、`modules/_node-template/` | 经 `docs_lint` 检查 |
 
-沙箱环境：Python 3.13、git 2.43、已安装 `mmdc`。没有测试过 Python 3.11 和 3.12、Windows、macOS。
+沙箱环境：Python 3.13、git 2.43、已安装 `mmdc`。自动化测试另在 Python 3.12.13 与 3.14.4、git 2.53 上通过（2026-11-24，Linux）；没有测试过 Windows、macOS。
 
 ## 未验证清单（接手后第一批要核实）
 
@@ -45,7 +45,7 @@
 | P4 | hook 命令用 `python3` 和 `$(git rev-parse …)`，Windows 不可用 | 改为调用 `devkit` 命令 |
 | P5 | `githooks/pre-commit` 是 sh 脚本 | 同上 |
 | P6 | Codex PostToolUse 不设 matcher，每次工具调用都跑一遍检查 | 实测后收窄 |
-| P7 | 没有自动化测试，沙箱测试步骤只存在于对话里 | 按 `product-architecture.md` 的测试策略补齐 |
+| P7 | 已解决（2026-11-24）：6 组沙箱步骤已写成 `tests/` 下的自动化测试，在 Python 3.12 与 3.14 上通过 | 其余层按 `product-architecture.md` 的测试策略在 Phase 1 起补齐 |
 | P8 | 风格检查只覆盖能自动判断的部分（长度、emoji、对话腔、命名、头部字段） | 可逐步加规则，但不要误报 |
 | P9 | 模板里有 21 处 `{{…}}` 占位符，`--placeholders` 会报警 | 实例化流程要替换，`init` 应处理项目名等 |
 | P10 | `split` 技能写得很长（约 125 行），没有真实运行过 | 在示例项目上试跑并精简 |

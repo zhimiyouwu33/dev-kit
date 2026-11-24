@@ -20,7 +20,7 @@
 | 技能指定模型与思考深度 | frontmatter 有 `model`、`effort`；据资料 `effort` 只在斜杠命令手动触发时生效 | 不支持，技能格式只有 `name` 和 `description` 是通用字段 | 未实测 |
 | 技能只允许手动 | `disable-model-invocation: true` | 无强制手段，只能在描述里约束 | 未实测 |
 | 子 Agent | `.claude/agents/*.md`，可指定 `model`、`tools`，也有 `effort` 字段；`tools` 白名单能强制只读 | 项目内 `.codex/agents/*.toml`，必填 `name`、`description`、`developer_instructions`，可设 `model`、`model_reasoning_effort`，未设时继承父会话；沙箱与审批继承父会话，只读只能靠提示词。有用户报告自定义子 Agent 不可选、子 Agent 悄悄沿用父会话模型（issue 26363、14039） | 未实测 |
-| 会话中新增技能与子 Agent | 2.1.331：文件移入项目根后，会话不重启即识别 `.claude/skills` 与 `.claude/agents`；`disable-model-invocation` 的 `split`、`spawn` 不出现在模型可见的列表里 | 未查 | 2026-11-24 本会话观察（仅 Claude Code） |
+| 会话中新增技能与子 Agent | 2.1.331：文件移入项目根后，会话不重启即识别 `.claude/skills` 与 `.claude/agents`；`disable-model-invocation` 的 `split`、`spawn` 不出现在模型可见的列表里；但在已有的 `.claude/agents/` 里新增 `tester.md` 后，同一会话调用报「找不到该类型」，需重开会话 | 未查 | 2026-11-24 本会话观察（仅 Claude Code） |
 | 与用户全局配置重名 | 项目与用户级子 Agent 重名时哪个生效，文档未查到；本机用户级已有 `reviewer`、`test-runner` | 未查 | 未实测 |
 | hooks 位置 | `.claude/settings.json` | `<仓库>/.codex/hooks.json` 或 `config.toml` 内联 | 未实测 |
 | hooks 信任 | 无此要求 | 项目内 hooks 只在项目 `.codex/` 层被信任时加载，用 `/hooks` 审查 | 未实测 |

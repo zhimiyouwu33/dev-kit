@@ -15,13 +15,13 @@ Phase 0 接手与验证：进行中。待确认问题已答复，仓库布局已
 | Phase 0 接手与验证 | 进行中 |
 | Phase 1 至 Phase 6 | 未开始 |
 
-## 下一步（Phase 0 任务清单，待用户确认）
+## 下一步（Phase 0 任务清单，用户 2026-11-24 确认）
 
-1. 测试框架选型（标准库 `unittest` 或 `pytest`），用户确认后引入
-2. 把 `seed-status.md` 里的 6 组沙箱步骤写成自动化测试，在 Python 3.12 与 3.14 上跑通
-3. 测试摘要脚本与 Claude 端 `tester` 子 Agent（T1），本项目跑测试改由它负责
+1. 已完成：测试框架选型，采纳 `pytest`（ADR 0008）
+2. 已完成：6 组沙箱步骤写成 `tests/`，Python 3.12 与 3.14 上通过
+3. 部分完成：`toolkit/scripts/run_tests.py` 与 `tester` 子 Agent 已写好；本会话未识别新增的子 Agent，需重开会话后实测
 4. 在 Claude Code 2.1.331 与 codex-cli 0.171.0 里实测未验证清单 8 项，加上 Codex 子 Agent 与重名，结果写入 `compatibility.md`
-5. 修已知小问题：B2 现状标注、`githooks/pre-commit` 里的 `|| true`、文档日期
+5. 已完成：B2 现状标注、`githooks/pre-commit` 去掉 `|| true`、文档日期
 6. 核心流程试点（R2），含 tester 的 token 对比；出回退语义 ADR 草案（R4）
 7. 升级引擎选型（R3），结果交用户确认
 

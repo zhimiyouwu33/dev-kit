@@ -14,3 +14,6 @@ __pycache__/
 
 # worktree 若建在仓库内部时忽略
 .worktrees/
+
+# 本项目开发环境
+.venv/

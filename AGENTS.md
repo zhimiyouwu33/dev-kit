@@ -15,12 +15,14 @@
 - 检查接手包与种子：`bash scripts/check.sh`
 - 文档检查：`python3 toolkit/scripts/docs_lint.py`
 - 重新生成适配文件：`python3 toolkit/scripts/gen_adapters.py`
-- 安装、测试、构建：待 Phase 1 补充
+- 开发环境：`python3.12 -m venv .venv && .venv/bin/python -m pip install --group dev`
+- 测试：交给 `tester` 子 Agent，或运行 `python3 toolkit/scripts/run_tests.py`（只输出摘要）。不要直接运行 `pytest` 把原始输出读进主会话
+- 安装、构建：待 Phase 1 补充
 
 ## 目录说明
 - `seed/toolkit-template/`：种子，一个完整的目标项目模板。**只读参照，不要在里面开发**
 - `toolkit/`、`.claude/`、`.agents/`、`.codex/`、`githooks/`：从种子安装的副本，让本项目现在就能使用技能、hook 和检查。技能源文件在 `toolkit/skills/`，改完运行生成器。Phase 1 起由 `devkit` 自己接管
-- 新代码放 `src/`、`tests/`（Phase 1 建立）
+- 新代码放 `src/`（Phase 1 建立），测试放 `tests/`。`tests/` 测试的是种子副本与 `toolkit/scripts/`
 
 ## 规则
 - 开工前先把 `docs/requirements/open-questions.md` 里的问题用选择题问用户；没回答的按默认值推进并记录

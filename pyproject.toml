@@ -1,0 +1,13 @@
+# Phase 0 最小配置：只声明开发依赖与测试设置。构建后端和打包在 Phase 1 选型后补全。
+[project]
+name = "devkit"
+version = "0.0.0"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=9.2,<10"]  # ADR 0008
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"

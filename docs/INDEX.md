@@ -8,18 +8,18 @@
 | docs/requirements/requirements.md | 合并后的需求规格，分组编号，含现状与验收 | 开工前必读；判断某事是否在范围内 | 草稿 | 2026-11-24 |
 | docs/requirements/conversation-digest.md | 需求从哪来、已做决定、讨论过但没采纳的方案 | 想知道某条需求的原因或来源时 | 有效 | 2026-11-24 |
 | docs/requirements/open-questions.md | 待用户确认的问题及默认值 | 开工前，向用户提问时 | 有效 | 2026-11-24 |
-| docs/design/solution-overview.md | 方案总览：思路、结构、强制程度、技能清单 | 开工前必读 | 有效 | 2026-11-25 |
-| docs/design/workflow-lifecycle.md | 从需求到回退的 14 个阶段及缺口 | 设计或实现流程命令和技能时 | 有效 | 2026-11-25 |
-| docs/design/flow-lifecycle.mmd | 全流程图，虚线是缺口 | 需要看全流程时 | 有效 | 2026-11-25 |
-| docs/design/product-architecture.md | 目标产品：命令行包、清单、升级、发布 | Phase 1 起必读 | 草稿 | 2026-11-25 |
-| docs/design/component-devkit.mmd | 命令行包的组件图 | 需要看包的内部结构时 | 草稿 | 2026-11-25 |
-| docs/design/seed-status.md | 种子已验证、未验证和已知问题，沙箱测试怎么复现 | Phase 0 必读；重构种子脚本前 | 有效 | 2026-11-25 |
+| docs/design/solution-overview.md | 方案总览：思路、结构、强制程度、技能清单 | 开工前必读 | 有效 | 2026-11-24 |
+| docs/design/workflow-lifecycle.md | 从需求到回退的 14 个阶段及缺口 | 设计或实现流程命令和技能时 | 有效 | 2026-11-24 |
+| docs/design/flow-lifecycle.mmd | 全流程图，虚线是缺口 | 需要看全流程时 | 有效 | 2026-11-24 |
+| docs/design/product-architecture.md | 目标产品：命令行包、清单、升级、发布 | Phase 1 起必读 | 草稿 | 2026-11-24 |
+| docs/design/component-devkit.mmd | 命令行包的组件图 | 需要看包的内部结构时 | 草稿 | 2026-11-24 |
+| docs/design/seed-status.md | 种子已验证、未验证和已知问题，沙箱测试怎么复现 | Phase 0 必读；重构种子脚本前 | 有效 | 2026-11-24 |
 | docs/design/compatibility.md | Claude Code 与 Codex 的能力对照和实测记录 | 改适配层、hook、技能之前 | 草稿 | 2026-11-24 |
-| docs/research/industry-landscape.md | 业界现成项目与方法，附链接 | 做选型或借鉴现成方案时 | 有效 | 2026-11-25 |
+| docs/research/industry-landscape.md | 业界现成项目与方法，附链接 | 做选型或借鉴现成方案时 | 有效 | 2026-11-24 |
 | docs/roadmap.md | 七个阶段及退出标准 | 开工前必读；每个阶段结束时 | 草稿 | 2026-11-24 |
 | docs/progress.md | 当前阶段、下一步、已确认的决定 | 每次会话开始和结束时 | 有效 | 2026-11-24 |
-| docs/handoff/kickoff-prompt.md | 给接手 Agent 的第一条消息 | 用户启动会话时 | 有效 | 2026-11-25 |
+| docs/handoff/kickoff-prompt.md | 给接手 Agent 的第一条消息 | 用户启动会话时 | 有效 | 2026-11-24 |
 | docs/decisions/ | 已做决定的 ADR 与模板 | 想知道某个选择的原因时；做新决定前 | 有效 | 2026-11-24 |
-| docs/tech-stack.md | 技术选型台账，目前为空 | 引入库或框架前 | 草稿 | 2026-11-25 |
-| docs/STYLE.md | 文档与汇报的写法规范 | 写任何文档或汇报前 | 有效 | 2026-11-25 |
-| docs/NAMING.md | 目录、文件、分支、tag、提交的命名规范 | 新建任何目录或文件前 | 有效 | 2026-11-25 |
+| docs/tech-stack.md | 技术选型台账 | 引入库或框架前 | 有效 | 2026-11-24 |
+| docs/STYLE.md | 文档与汇报的写法规范 | 写任何文档或汇报前 | 有效 | 2026-11-24 |
+| docs/NAMING.md | 目录、文件、分支、tag、提交的命名规范 | 新建任何目录或文件前 | 有效 | 2026-11-24 |

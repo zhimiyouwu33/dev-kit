@@ -17,6 +17,7 @@
 - 重新生成适配文件：`python3 toolkit/scripts/gen_adapters.py`
 - 开发环境：`python3.12 -m venv .venv && .venv/bin/python -m pip install --group dev`
 - 测试：交给 `tester` 子 Agent，或运行 `python3 toolkit/scripts/run_tests.py`（只输出摘要）。不要直接运行 `pytest` 把原始输出读进主会话
+- 依赖检查：`python3 toolkit/scripts/deps_check.py`（提交前自动运行）
 - 安装、构建：待 Phase 1 补充
 
 ## 目录说明
@@ -29,6 +30,7 @@
 - 每个阶段达到 `docs/roadmap.md` 的退出标准后，向用户汇报并等确认，再进入下一阶段
 - 需求有变化：先改 `docs/requirements/requirements.md` 并告知用户，再改代码
 - 新建任何目录或文件前查 `docs/NAMING.md`；写文档和汇报前看 `docs/STYLE.md`。汇报只写：结果、位置、需要用户决定的事，不超过 10 行
+- 改依赖的顺序：`select-tech` 调研、用户确认、登记 `docs/tech-stack.md`，最后才改清单；未登记的依赖会被提交前检查拦截
 - 引入任何库、框架或工具前，先用 `select-tech` 技能调研，经用户确认后写 ADR 并登记 `docs/tech-stack.md`。`product-architecture.md` 里的技术倾向没有调研过，不能直接照用
 - Claude Code 与 Codex 的行为不要凭记忆写进文档。先实测，结果记入 `docs/design/compatibility.md`
 - 新增、移动、删除文档，同步更新所在目录的 `INDEX.md`

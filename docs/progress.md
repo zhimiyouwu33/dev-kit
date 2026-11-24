@@ -19,11 +19,12 @@ Phase 0 接手与验证：进行中。待确认问题已答复，仓库布局已
 
 1. 已完成：测试框架选型，采纳 `pytest`（ADR 0008）
 2. 已完成：6 组沙箱步骤写成 `tests/`，Python 3.12 与 3.14 上通过
-3. 部分完成：`toolkit/scripts/run_tests.py` 与 `tester` 子 Agent 已写好；本会话未识别新增的子 Agent，需重开会话后实测
-4. 在 Claude Code 2.1.331 与 codex-cli 0.171.0 里实测未验证清单 8 项，加上 Codex 子 Agent 与重名，结果写入 `compatibility.md`
+3. 已完成：`run_tests.py` 与 `tester` 子 Agent。实测：全部通过时 tester 回传 5 行，自身耗 9.8k token（低档），直接跑脚本更省；排查失败时才值得派 tester
+4. 在 Claude Code 2.1.331 与 codex-cli 0.171.0 里实测未验证清单 8 项，加上 Codex 子 Agent、重名、用户级 hooks（E7），结果写入 `compatibility.md`。Claude 的 PostToolUse 已实测通过
 5. 已完成：B2 现状标注、`githooks/pre-commit` 去掉 `|| true`、文档日期
 6. 核心流程试点（R2），含 tester 的 token 对比；出回退语义 ADR 草案（R4）
 7. 升级引擎选型（R3），结果交用户确认
+8. 已完成：依赖台账检查 `deps_check.py`（K10），已接入提交前检查与 `scripts/check.sh`
 
 ## 已确认的决定（2026-11-24 用户答复）
 
@@ -46,8 +47,10 @@ Phase 0 接手与验证：进行中。待确认问题已答复，仓库布局已
 | T4 | `doctor` 报告与用户全局配置的重名（K4）；是否加前缀见 Q14 |
 | T5 | 节点施工 Agent 默认 standard 档，总包 deep（F7） |
 | T6 | `accept` 在派发前生成验收测试草案，Phase 3 做（F4） |
+| D1 | 依赖维护靠检查不靠记忆：台账登记（K10，Phase 0）、锁文件一致（K11）与环境漂移（K12）放 Phase 1；复检到期与安全扫描暂不做 |
+| H1 | Codex hooks 装在用户级，信任一次（E7），实测后定 |
 
 ## 阻塞与待裁决
 
-- Phase 0 任务清单待用户确认
+- 任务 4 中 Codex 的实测需要用户在终端操作（信任项目或 hooks）
 - Q13（`adopt` 与已有入口文件冲突）Phase 2 前答复；Q14（子 Agent 与技能是否加前缀）Phase 1 前答复

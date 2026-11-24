@@ -11,6 +11,9 @@ python3 toolkit/scripts/docs_lint.py --strict $EXTRA
 echo "== 2. 本项目适配文件是否最新"
 python3 toolkit/scripts/gen_adapters.py --check
 
+echo "== 2b. 本项目依赖是否都已登记台账"
+python3 toolkit/scripts/deps_check.py
+
 echo "== 3. 种子文档检查"
 python3 seed/toolkit-template/toolkit/scripts/docs_lint.py --root seed/toolkit-template --strict $EXTRA
 

@@ -11,8 +11,8 @@
 
 | 阶段 | 目标 | 退出标准 |
 |---|---|---|
-| Phase 0 接手与验证 | 读懂需求，确认待确认问题，把种子跑起来并实测；在临时示例项目上手动试走核心流程（拆分、派发两个节点、交接、评审、合并、回退）；做测试摘要脚本与 Claude 端 `tester` 子 Agent | 待确认问题有答案或已按默认值记录；`compatibility.md` 的实测列有结果；沙箱测试步骤变成自动化测试并通过；试点卡点已记录；试点中有「直接跑测试」与「交给 tester」的主会话 token 对比数据；回退语义 ADR 草案与升级引擎选型 ADR 已交用户审核 |
-| Phase 1 可安装的命令行骨架 | 把脚本重构成 Python 包，提供 `devkit` 命令；能从本地构建并安装；有开发环境脚本和 CI；子 Agent 两家都生成（含 Codex 端 `tester`） | 干净环境里装好后 `devkit init` 的结果通过 `lint` 与 `gen --check`；`scripts/dev-setup.sh` 走通；CI 在 Linux 与 macOS 通过 |
+| Phase 0 接手与验证 | 读懂需求，确认待确认问题，把种子跑起来并实测；在临时示例项目上手动试走核心流程（拆分、派发两个节点、交接、评审、合并、回退）；做测试摘要脚本与 Claude 端 `tester` 子 Agent；依赖台账检查（K10） | 待确认问题有答案或已按默认值记录；`compatibility.md` 的实测列有结果；沙箱测试步骤变成自动化测试并通过；试点卡点已记录；试点中有「直接跑测试」与「交给 tester」的主会话 token 对比数据；回退语义 ADR 草案与升级引擎选型 ADR 已交用户审核 |
+| Phase 1 可安装的命令行骨架 | 把脚本重构成 Python 包，提供 `devkit` 命令；能从本地构建并安装；有开发环境脚本和 CI；子 Agent 两家都生成（含 Codex 端 `tester`）；锁文件与环境漂移检查（K11、K12，先选锁文件工具） | 干净环境里装好后 `devkit init` 的结果通过 `lint` 与 `gen --check`；`scripts/dev-setup.sh` 走通；CI 在 Linux 与 macOS 通过 |
 | Phase 2 清单与升级 | `.devkit/manifest.json`，文件分类，`upgrade`、`doctor`、`adopt` | 四类升级场景的测试通过；`adopt` 不修改已有文件；`doctor` 给出可操作的建议 |
 | Phase 3 补全流程 | 骨架、新增节点、集成、验收、发布、回退、交接的命令和技能；`release`、`rollback` 以回退语义 ADR 定案为前提 | 在示例项目上走完全流程：init → 选型 → 拆分 → 骨架 → 派发 → 施工 → 交接 → 评审 → 集成 → 验收 → 发布 → 回退 |
 | Phase 4 语言模板 | 至少 Python 与 Node 的节点内部模板，含依赖管理、测试、格式化、CI 最小配置 | 用 `devkit init --lang` 生成的项目能直接跑通测试 |

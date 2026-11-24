@@ -5,6 +5,7 @@ set -e
 cd "$(git rev-parse --show-toplevel)"
 python3 toolkit/scripts/docs_lint.py
 python3 toolkit/scripts/gen_adapters.py --check
+python3 toolkit/scripts/deps_check.py
 if [ -f docs/architecture/tree.md ]; then
   python3 toolkit/scripts/tree_to_mermaid.py --check
 fi

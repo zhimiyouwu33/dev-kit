@@ -1,0 +1,9 @@
+release: 0.1.0
+date: {{日期}}
+contracts:
+  kernel: 0.1.0
+modules:
+  kernel: 0.1.0
+  domains/{{名称}}: 0.1.0
+  shells/cli: 0.1.0
+verified_by: integration/e2e @ {{commit}}

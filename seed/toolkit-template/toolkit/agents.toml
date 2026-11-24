@@ -1,0 +1,63 @@
+# 助手配置：唯一的事实来源。
+# 档位只表达「该花多大力气」；具体模型在 [tiers] 里一处映射，模型升级只改这里。
+# 修改后运行：python3 toolkit/scripts/gen_adapters.py
+#
+# invoke：
+#   auto   模型可按 description 自动触发，用户也可手动调用
+#   manual 只由用户手动调用（Claude 端强制；Codex 端只能靠 description 约束）
+# fork：Claude 端在隔离的子上下文里运行，适合要读大量资料的助手，不污染主对话
+
+[tiers.light]
+claude = { model = "haiku",  effort = "low" }
+codex  = { model = "",       effort = "low" }       # model 留空表示不指定，沿用 Codex 默认
+
+[tiers.standard]
+claude = { model = "sonnet", effort = "medium" }
+codex  = { model = "",       effort = "medium" }
+
+[tiers.deep]
+claude = { model = "opus",   effort = "high" }
+codex  = { model = "",       effort = "high" }
+
+# ---------- 技能（源文件在 toolkit/skills/<名字>/SKILL.md）----------
+
+[skills.split]
+tier = "deep"
+invoke = "manual"
+
+[skills.spawn]
+tier = "light"
+invoke = "manual"
+
+[skills.select-tech]
+tier = "standard"
+invoke = "auto"
+
+[skills.change-intake]
+tier = "standard"
+invoke = "auto"
+
+[skills.index-keeper]
+tier = "light"
+invoke = "auto"
+
+[skills.diagram]
+tier = "light"
+invoke = "auto"
+
+[skills.research-digest]
+tier = "light"
+invoke = "auto"
+fork = true
+
+# ---------- 子 Agent（仅 Claude Code；提示词在 toolkit/agents/<名字>.md）----------
+
+[subagents.reviewer]
+tier = "deep"
+tools = ["Read", "Grep", "Glob", "Bash"]
+description = "评审节点交付物：对照 SPEC 的验收标准、契约和命名风格规范检查。节点写完 HANDOFF.md 后，或用户要求评审时使用。只读，不修改文件。"
+
+[subagents.doc-keeper]
+tier = "light"
+tools = ["Read", "Grep", "Glob", "Edit", "Write", "Bash"]
+description = "文档维护员：更新 INDEX.md、memory/STATE.md、memory/journal，运行文档检查并修复命名和索引问题。一轮工作结束前，或批量新增文档后使用。"

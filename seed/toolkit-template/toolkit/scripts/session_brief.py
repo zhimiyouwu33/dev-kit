@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""会话开始时注入一份简短简报（SessionStart hook）。
+
+作用：不依赖 Agent 自觉去读文档，由 hook 把最关键的几条规则和当前节点的进度直接放进上下文。
+输出 JSON：{"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "..."}}
+找不到项目标记时什么都不输出。
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+
+MAX_CHARS = 3000
+STATE_LINES = 30
+
+
+def find_root(start: Path) -> Path | None:
+    for d in [start, *start.parents]:
+        if (d / "docs" / "INDEX.md").exists():
+            return d
+    return None
+
+
+def find_node(start: Path, root: Path) -> Path | None:
+    for d in [start, *start.parents]:
+        if d == root.parent:
+            break
+        if (d / "spec" / "SPEC.md").exists() and (d / "memory").is_dir() and d != root:
+            return d
+    return None
+
+
+def main() -> int:
+    cwd = os.getcwd()
+    try:
+        if not sys.stdin.isatty():
+            raw = sys.stdin.read()
+            if raw.strip():
+                cwd = json.loads(raw).get("cwd") or cwd
+    except (json.JSONDecodeError, OSError):
+        pass
+    start = Path(cwd).resolve()
+    root = find_root(start)
+    if not root:
+        return 0
+
+    parts = [
+        "【项目简报，由 hook 自动注入】",
+        "- 先读 docs/INDEX.md，按「何时读」按需打开文档，不要通读",
+        "- 新建目录或文件前查 docs/NAMING.md；写文档和汇报前看 docs/STYLE.md（汇报只写：结果、位置、需要用户决定的事，不超过 10 行）",
+        "- 引入新库或框架前查 docs/tech-stack.md，没有就用 select-tech 技能，复用优先",
+        "- 新需求先用 change-intake 建 changes/<动词-对象>/，不要直接改代码",
+        "- 结束前更新 memory/STATE.md；提交前运行 python3 toolkit/scripts/docs_lint.py",
+    ]
+    node = find_node(start, root)
+    if node:
+        rel = node.relative_to(root).as_posix()
+        parts.append(f"\n当前节点：{rel}。以 {rel}/AGENTS.md 为准，只改本节点目录。")
+        state = node / "memory" / "STATE.md"
+        if state.exists():
+            lines = state.read_text(encoding="utf-8").splitlines()[:STATE_LINES]
+            parts.append(f"\n{rel}/memory/STATE.md（前 {STATE_LINES} 行）：\n" + "\n".join(lines))
+    else:
+        parts.append("\n当前不在某个节点目录内。要施工某个节点，请进入对应的 worktree 或 modules/<节点>/。")
+
+    text = "\n".join(parts)
+    if len(text) > MAX_CHARS:
+        text = text[:MAX_CHARS] + "\n……（已截断）"
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}},
+                     ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,19 @@
+%% 全流程：从讨论到回退。实线是已有支持，虚线是缺口
+flowchart TD
+  discuss[讨论全局设计] --> tech[选型 select-tech]
+  tech --> design[设计落档并确认]
+  design --> init[Agent 初始化 init]
+  init --> split[拆分 split]
+  split --> skeleton[骨架跑通]
+  skeleton -.缺口.-> spawn[派发 spawn]
+  split --> spawn
+  spawn --> build[节点施工]
+  build --> handoff[交接 HANDOFF]
+  handoff --> review[评审 reviewer]
+  review -.缺口.-> integrate[集成合并]
+  integrate -.缺口.-> accept[验收]
+  accept -.缺口.-> release[发布 release.lock 与 tag]
+  release -.缺口.-> rollback[回退]
+  rollback -.缺口.-> accept
+  build --> change[需求变更 change-intake]
+  change --> build

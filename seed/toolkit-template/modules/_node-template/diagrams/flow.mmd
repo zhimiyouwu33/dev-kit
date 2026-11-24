@@ -1,0 +1,9 @@
+%% 关键流程时序图。修改核心流程前先更新这张图
+sequenceDiagram
+  participant 调用方
+  participant 本节点
+  participant kernel
+  调用方->>本节点: 请求
+  本节点->>kernel: 查询或注册
+  kernel-->>本节点: 结果
+  本节点-->>调用方: 响应

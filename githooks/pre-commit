@@ -1,0 +1,10 @@
+#!/bin/sh
+# 与具体 Agent 无关的最后一道关口：不管是谁提交，文档检查不过就不能提交。
+# 启用：git config core.hooksPath githooks
+set -e
+cd "$(git rev-parse --show-toplevel)"
+python3 toolkit/scripts/docs_lint.py
+python3 toolkit/scripts/gen_adapters.py --check
+if [ -f docs/architecture/tree.md ]; then
+  python3 toolkit/scripts/tree_to_mermaid.py --check || true
+fi

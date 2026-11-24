@@ -1,0 +1,2 @@
+# 由 toolkit/scripts/gen_adapters.py 生成。复制到 ~/.codex/ 后，用 codex --profile toolkit-deep 选用
+model_reasoning_effort = "high"

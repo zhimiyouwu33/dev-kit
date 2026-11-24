@@ -1,0 +1,12 @@
+%% C4 第 3 层：devkit 命令行包的内部组件。箭头指向被依赖者
+flowchart LR
+  subgraph devkit
+    cli[cli 入口] --> cmds[commands]
+    cmds --> core[core 库]
+    core --> tpl[templates 包数据]
+  end
+  cmds --> git[(git)]
+  cmds --> fs[(项目文件)]
+  core --> manifest[manifest 清单]
+  core --> merge[三方合并]
+  core --> rules[lint 规则]

@@ -1,0 +1,8 @@
+%% C4 第 3 层：节点内部组件图。只画本节点内部的主要组件和它们对外部契约的依赖
+flowchart LR
+  subgraph {{节点名}}
+    api[对外入口] --> logic[核心逻辑]
+    logic --> store[存储访问]
+  end
+  api -. 实现 .-> contract[/契约名/]
+  logic -. 调用 .-> kernel[kernel 契约]

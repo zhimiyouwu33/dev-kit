@@ -1,0 +1,38 @@
+# devkit（工作名）
+
+一个面向不同软件项目、可独立安装、可版本化升级的开发工具包：统一底座、总包与领域协作、可复用 Agent 技能、从需求到回退的完整工作流，Claude Code 与 Codex 通用。
+
+你是接手开发的 Agent。当前阶段见 `docs/progress.md`。
+
+## 先读什么（按顺序，之后按需）
+1. `docs/INDEX.md`：文档地图，按「何时读」按需打开
+2. `docs/requirements/requirements.md`：要做什么，每条需求有编号和验收
+3. `docs/design/solution-overview.md`、`docs/design/product-architecture.md`：方案与目标产品
+4. `docs/roadmap.md`、`docs/progress.md`：阶段与进度
+5. `docs/design/seed-status.md`：种子已经有什么、哪些没验证
+
+## 命令
+- 检查接手包与种子：`bash scripts/check.sh`
+- 文档检查：`python3 toolkit/scripts/docs_lint.py`
+- 重新生成适配文件：`python3 toolkit/scripts/gen_adapters.py`
+- 安装、测试、构建：待 Phase 1 补充
+
+## 目录说明
+- `seed/toolkit-template/`：种子，一个完整的目标项目模板。**只读参照，不要在里面开发**
+- `toolkit/`、`.claude/`、`.agents/`、`.codex/`、`githooks/`：从种子安装的副本，让本项目现在就能使用技能、hook 和检查。技能源文件在 `toolkit/skills/`，改完运行生成器。Phase 1 起由 `devkit` 自己接管
+- 新代码放 `src/`、`tests/`（Phase 1 建立）
+
+## 规则
+- 开工前先把 `docs/requirements/open-questions.md` 里的问题用选择题问用户；没回答的按默认值推进并记录
+- 每个阶段达到 `docs/roadmap.md` 的退出标准后，向用户汇报并等确认，再进入下一阶段
+- 需求有变化：先改 `docs/requirements/requirements.md` 并告知用户，再改代码
+- 新建任何目录或文件前查 `docs/NAMING.md`；写文档和汇报前看 `docs/STYLE.md`。汇报只写：结果、位置、需要用户决定的事，不超过 10 行
+- 引入任何库、框架或工具前，先用 `select-tech` 技能调研，经用户确认后写 ADR 并登记 `docs/tech-stack.md`。`product-architecture.md` 里的技术倾向没有调研过，不能直接照用
+- Claude Code 与 Codex 的行为不要凭记忆写进文档。先实测，结果记入 `docs/design/compatibility.md`
+- 新增、移动、删除文档，同步更新所在目录的 `INDEX.md`
+- 每次结束前更新 `docs/progress.md`，提交前运行 `bash scripts/check.sh`
+
+## 禁止
+- 在 `seed/` 里修改
+- 静默覆盖用户文件（升级机制的红线）
+- 把大段资料或日志贴进文档

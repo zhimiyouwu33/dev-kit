@@ -12,6 +12,8 @@ workflow-kit/
 ├── README.md
 ├── pyproject.toml
 ├── docs/
+│   ├── PROJECT-HANDOFF.md           # 首次接手入口；完整目标与需求级进度
+│   ├── requirements/user-requests.md # 用户原话U01—U06转录及来源限制
 │   ├── architecture.md
 │   ├── directory.md
 │   ├── agents.md

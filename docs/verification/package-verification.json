@@ -1,0 +1,8 @@
+{
+  "wheel": "agent_workflow_kit-0.1.0-py3-none-any.whl",
+  "wheel_sha256": "d23038c91ec487006fbaf74de84d460a9a6b59cdfe46825c9d494074f4a8dc79",
+  "kit_sha256": "3a5622a85ccaff054e7cac34d81efa45a36441a142574aabdc11bbf60078c256",
+  "installed_contents_match_source": true,
+  "installed_demo_exit_code": 0,
+  "source_tree_used_for_execution": false
+}

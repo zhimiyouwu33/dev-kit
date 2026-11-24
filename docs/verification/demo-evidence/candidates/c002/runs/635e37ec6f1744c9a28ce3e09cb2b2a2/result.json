@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "checks.py",
+    "journey"
+  ],
+  "binding_sha256": "14c9fd3f4aae0891379626745629f71d0989c052dab2f2323092e5f994a22818",
+  "candidate_sha256": "310a564f816eafcb0dbd22bdb48b37736f2ffa4c6ba80984da70035f5e5762d9",
+  "check": "journey",
+  "errors": [
+    "检查退出码: 1"
+  ],
+  "exit_code": 1,
+  "finished_at": "2026-11-24T10:19:49.526866Z",
+  "log": "output.log",
+  "log_sha256": "17d13c96b8b5733fe463d24aacf74983b6eabbba54c5ed0d3ba147f9d9f515d2",
+  "record_sha256": "a5c12289437c6d8aa7bfbff56d339cf0b7b6569fec829ffb4b879d461355c610",
+  "run_id": "635e37ec6f1744c9a28ce3e09cb2b2a2",
+  "schema_version": 1,
+  "sequence": 2,
+  "source_sha": "4a07455f7fba34329ebf94e05f2514a22125b67d",
+  "started_at": "2026-11-24T10:19:49.389986Z",
+  "started_sha256": "6cffc0d5a40053aaa95ce54e8b27f91a70a1be3cad770d0ee92ff07f59a746f4",
+  "status": "FAIL"
+}

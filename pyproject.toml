@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-workflow-kit"
+version = "0.1.0"
+description = "A small versioned project and area workflow kit with focused agent context and candidate evidence."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+workflow-kit = "workflowkit.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["workflowkit*"]
+
+[tool.setuptools.package-data]
+workflowkit = ["resources/**/*.md", "resources/**/*.json"]
+

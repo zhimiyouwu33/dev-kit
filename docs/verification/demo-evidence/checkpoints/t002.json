@@ -1,0 +1,12 @@
+{
+  "created_at": "2026-11-24T10:19:47.128851Z",
+  "dirty_paths": [
+    "portal/README.md"
+  ],
+  "done": "页面与链接约定已整理，尚未提交",
+  "head_sha": "0a919a8c3e9b60a694a719a0abce08ec14c9fdd6",
+  "next_step": "提交后接回并运行真实HTTP旅程",
+  "risks": "不要以局部unit通过代替journey",
+  "schema_version": 1,
+  "task_id": "t002"
+}

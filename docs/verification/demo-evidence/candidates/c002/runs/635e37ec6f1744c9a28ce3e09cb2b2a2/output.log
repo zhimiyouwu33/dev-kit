@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/a3ceb71b8bf5/workflow-verification-v0.1/demo/web-project/checks.py", line 35, in <module>
+    assert raw["version"] == "v1", ("固定版本丢失", link, raw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('固定版本丢失', '/raw/latest', {'audit': 'pending', 'batch': 'batch-2', 'value': '999.00', 'version': 'v2'})

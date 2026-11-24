@@ -1,0 +1,10 @@
+{
+  "accepted_at": "2026-11-24T10:19:48.587156Z",
+  "candidate_id": "c001",
+  "candidate_sha256": "7aa38671af7bcc28aa14aa77916c521683bb5ff61778736eb83573492c3fff17",
+  "note": "仅演示本地回执登记，不代表真人或独立模型签收。",
+  "reviewer": "demo-simulated-reviewer",
+  "schema_version": 1,
+  "trust": "local-self-attestation",
+  "verification_sha256": "8f08a37d54b1f3f420f72d45eec04436a984e68b674a98fcd75fe181f0132a8b"
+}

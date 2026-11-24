@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "checks.py",
+    "unit"
+  ],
+  "binding_sha256": "4d61e0e4624544b876a76b0cd535c23f7eae3833a354d025bd350ec2b78bcfe2",
+  "candidate_sha256": "7aa38671af7bcc28aa14aa77916c521683bb5ff61778736eb83573492c3fff17",
+  "check": "unit",
+  "errors": [],
+  "exit_code": 0,
+  "finished_at": "2026-11-24T10:19:48.321366Z",
+  "log": "output.log",
+  "log_sha256": "62b3061b4f0df43116d4fca81fa75ca9a2f34a8dbea52732bd6759d77355d0a0",
+  "record_sha256": "ed83361d071b902d28594d6bf81ee4c7ce9927fdeae1eaad47d45242912fee47",
+  "run_id": "7438b5331fc14433ae8a59dda040c751",
+  "schema_version": 1,
+  "sequence": 1,
+  "source_sha": "7be5129885ac11071112143273418603d299f057",
+  "started_at": "2026-11-24T10:19:48.185506Z",
+  "started_sha256": "43029793a64e388723607e9507d401c3c7685e197427e262eee1712e6800397b",
+  "status": "PASS"
+}

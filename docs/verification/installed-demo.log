@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "report": "/workspace/scratch/a3ceb71b8bf5/workflow-installed-demo/report.md",
+  "machine_report": "/workspace/scratch/a3ceb71b8bf5/workflow-installed-demo/report.json",
+  "good_candidate": "PASS",
+  "bad_journey": "FAIL (expected)",
+  "bad_release_blocked": true,
+  "old_artifact_reused": true,
+  "legacy_original_preserved": true,
+  "agent_calls": "NOT_RUN"
+}

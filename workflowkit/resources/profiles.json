@@ -1,0 +1,11 @@
+{
+  "root": {
+    "skills": ["workflow-project-intake", "workflow-design-review", "workflow-release-review"]
+  },
+  "area": {
+    "skills": ["workflow-area-work", "workflow-design-review", "workflow-docs-memory"]
+  },
+  "task": {
+    "skills": ["workflow-area-work", "workflow-docs-memory"]
+  }
+}

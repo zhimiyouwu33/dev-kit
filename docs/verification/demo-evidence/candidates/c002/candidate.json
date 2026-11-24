@@ -1,0 +1,77 @@
+{
+  "identity": {
+    "artifact": {
+      "path": "/workspace/scratch/a3ceb71b8bf5/workflow-verification-v0.1/demo/bad-build.pyz",
+      "sha256": "476ade96f17d67fc5d299540417db305719bfed8cc4975a9a9481d971409c91e"
+    },
+    "checks": {
+      "journey": {
+        "argv": [
+          "{python}",
+          "checks.py",
+          "journey"
+        ],
+        "timeout_seconds": 120
+      },
+      "unit": {
+        "argv": [
+          "{python}",
+          "checks.py",
+          "unit"
+        ],
+        "timeout_seconds": 120
+      }
+    },
+    "config": {
+      "path": "/workspace/scratch/a3ceb71b8bf5/workflow-verification-v0.1/demo/runtime-config.json",
+      "sha256": "4f52f2c12102a1a7ee628a1c571d542080f9042ad41fe10a15073b4c67c9f6af"
+    },
+    "data": {
+      "path": "/workspace/scratch/a3ceb71b8bf5/workflow-verification-v0.1/demo/data-snapshot.json",
+      "sha256": "67b61c4ed9f0a1371c0ece9eaa16453ed1d2f6a8ee88e0b85ca179c5d9ba60f6"
+    },
+    "entry": "http://127.0.0.1:44611",
+    "frozen_at": "2026-11-24T10:19:49.173001Z",
+    "id": "c002",
+    "kit": {
+      "files": {
+        "__init__.py": "01c4b2c94740bfbd84906e1bd8a518e006074bda8ccfc3cfd7555b00a975bc55",
+        "__main__.py": "76fa916e93e0ae1a6c1bb51dcc0bcf289c014e9f760a47165f8a84401ccf41d7",
+        "cli.py": "24d8e3a602dcc39df1584bdca5f9b7e26b38fc0269d9be8626ef47a4cb77eaae",
+        "common.py": "e87adef4c41433dcf5e991327a1c63bcaa173f9288d7c603bc1bddb0b59afc6a",
+        "demo.py": "704a1cb762cbaf44714b9d382bbb75a099c53ee562a18a3f8fc3a312bf0e465a",
+        "evidence.py": "39a6af111df36cc2f1a472f92268fec0ec64b427d0b540f0ae487614ca004e54",
+        "project.py": "c49149c3b101cd30ed82a346894dbdd0721ba7b63265669fe57457226eafd3cc",
+        "resources/profiles.json": "adb4dcaf4e1856aaf0761ff21bbbf57cfedb61416ebfc5c3e9fa30f019d614db",
+        "resources/skills/workflow-area-work/SKILL.md": "b401babe2fb47b8bf622b7f46075c679ad96c884c121a3fbc51f53948eceb641",
+        "resources/skills/workflow-area-work/references/resume.md": "2b3023b89f4d5249485ab7bb81f38e24fb03c9eef5de84e5896df0e16f14af8d",
+        "resources/skills/workflow-design-review/SKILL.md": "2d1407c54b19db5f4e3a642fad48d6db5e745c99e3507ef6607dda1209a422b2",
+        "resources/skills/workflow-design-review/references/evaluation.md": "1dad4a2cea8611799a405ce696501f91b080498ae8d3c139cd3e518d553a15a9",
+        "resources/skills/workflow-docs-memory/SKILL.md": "feb89fc20260a29e41089aad0743f072df3b553a91dc331fd2cd582af6b40259",
+        "resources/skills/workflow-docs-memory/references/sources.md": "67f48c423652af957d0b1688b1338d8e99b80892677339ab37b218bdec861e00",
+        "resources/skills/workflow-project-intake/SKILL.md": "581484081e9c449cdee54ac48a8832df97cdab5c067316712805eb73f447627a",
+        "resources/skills/workflow-project-intake/references/binding.md": "3c9e35449bfe328b6d8fb11b21a1f0c624a33929731894c70a8238bb5e97c1e1",
+        "resources/skills/workflow-release-review/SKILL.md": "3174550156792f4e2200c8e59985a3dc8665c29332ff08188c5ea7da0c43ed89",
+        "resources/skills/workflow-release-review/references/evidence.md": "97a1233ab01621a802113ee9acdea547e42598e3aa09523eafc1cabaea34ee97",
+        "resources/templates/handoff.md": "3597db9ca94ab02f6eb68632697d43a4ab3995e5c160264f5457159f2b9b3d64",
+        "resources/templates/release.md": "190ddd63e77ef483c2c0f1277f6ad7976c4bcc28ddc1a98bcbd64d6d5a43b195",
+        "resources/templates/review.md": "fb6c6dafa82f53e5ca7f107c88bf92aa5267ab9c4a1fc95dceea9d2d6f663b98",
+        "resources/templates/rollback.md": "63761fff35f6582956aed7da71d4deb67c808d9a88238e7cdcf3e92277491dcc",
+        "resources/templates/task.md": "c022cc5124b574a011a33419a4eaa64b43ac05231b90aa06a9c38b67130a38c4",
+        "tasks.py": "d0c4f4cdeaaa2b3d6111c91ce8028e6bc6be7fc845cb9daa64f815d4d513df43"
+      },
+      "sha256": "3a5622a85ccaff054e7cac34d81efa45a36441a142574aabdc11bbf60078c256",
+      "version": "0.1.0"
+    },
+    "kit_lock_sha256": "0cd2aa5fd607f54c2ebc57c311b7cbf65970ee817d7376f2cf993684c74a3ea5",
+    "project_binding_sha256": "13a64ee0f8e9f120675bf8cec3414dc4ad7e6604222c69cee071491423b323e2",
+    "project_id": "demo",
+    "required_checks": [
+      "unit",
+      "journey"
+    ],
+    "schema_version": 1,
+    "source_sha": "4a07455f7fba34329ebf94e05f2514a22125b67d"
+  },
+  "identity_sha256": "310a564f816eafcb0dbd22bdb48b37736f2ffa4c6ba80984da70035f5e5762d9"
+}

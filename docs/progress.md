@@ -23,7 +23,7 @@ Phase 0 接手与验证：进行中。待确认问题已答复，仓库布局已
 4. 在 Claude Code 2.1.331 与 codex-cli 0.171.0 里实测未验证清单 8 项，加上 Codex 子 Agent、重名、用户级 hooks（E7），结果写入 `compatibility.md`。Claude 的 PostToolUse 已实测通过
 5. 已完成：B2 现状标注、`githooks/pre-commit` 去掉 `|| true`、文档日期
 6. 核心流程试点（R2），含 tester 的 token 对比；出回退语义 ADR 草案（R4）
-7. 升级引擎选型（R3），结果交用户确认
+7. 已完成：升级引擎选型，采纳自研编排加 `git merge-file`（ADR 0009）；Phase 2 需加「禁止提交冲突标记」检查
 8. 已完成：依赖台账检查 `deps_check.py`（K10），已接入提交前检查与 `scripts/check.sh`
 
 ## 已确认的决定（2026-11-24 用户答复）

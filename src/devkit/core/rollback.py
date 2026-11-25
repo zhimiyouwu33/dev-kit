@@ -41,7 +41,7 @@ def print_plan(plan: Plan, branch: str, new_ver: str, shared: list[str]) -> None
     for path in shared:
         print(f"  git restore --source={plan.release_tag} --staged --worktree {path}")
     print(
-        f"新版本：{new_ver}（release.lock 写 rollback_of: 当前发布，"
+        f"新版本：{new_ver}（两次提交：先恢复并验收，再写 release.lock，写 rollback_of: 当前发布，"
         f"restored_from: {plan.release_tag.removeprefix('release/v')}）；"
         f"验收通过后 --no-ff 合并到 main 并打 release/v{new_ver}"
     )
@@ -59,25 +59,28 @@ def execute(root: Path, plan: Plan, branch: str, new_ver: str, shared: list[str]
         err = restore(root, plan.release_tag, path)
         if err:
             return lib.fail(err, f"已停在 {branch}，未合并")
+    paths = [*(f"modules/{n}" for n in plan.closure), *shared]
+    err = rel.commit_lock(root, f"chore(rollback): restore {plan.node} to {plan.target}", paths)
+    if err:
+        return lib.fail(err, f"已停在 {branch}，未合并")
+    restored = lib.head(root)[:7]
+    problems = rel.gate(root)
+    if problems:
+        return rel.refuse(f"回退后验收未通过，已停在 {branch}，未写 release.lock、未合并 main：", problems)
     current = lockfile.read(root / lockfile.LOCK_NAME)
-    modules = {**current.modules, **plan.closure}
     lock = lockfile.Lock(
         release=new_ver,
         date=datetime.date.today().isoformat(),
         contracts=rel.contract_versions(root),
-        modules=modules,
-        verified_by=f"integration/e2e @ {lib.head(root)[:7]}",
+        modules={**current.modules, **plan.closure},
+        verified_by=f"integration/e2e @ {restored}",
         rollback_of=current.release,
         restored_from=plan.release_tag.removeprefix("release/v"),
     )
     lockfile.write(root / lockfile.LOCK_NAME, lock)
-    paths = [lockfile.LOCK_NAME, *(f"modules/{n}" for n in plan.closure), *shared]
-    err = rel.commit_lock(root, f"chore(rollback): {plan.node} to {plan.target}", paths)
+    err = rel.commit_lock(root, f"chore(rollback): release {new_ver} after {plan.node} rollback", [lockfile.LOCK_NAME])
     if err:
         return lib.fail(err, f"已停在 {branch}，未合并")
-    problems = rel.gate(root)
-    if problems:
-        return rel.refuse(f"回退后验收未通过，已停在 {branch}，未合并 main：", problems)
     return merge_and_tag(root, branch, new_ver)
 
 

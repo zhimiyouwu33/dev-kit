@@ -206,7 +206,28 @@ def test_rollback_with_closure_restores_release(project: Path, capsys):
     assert "release/v0.2.1" in tags(project)
     parents = git(project, "log", "-1", "--format=%P", "main").stdout.split()
     assert len(parents) == 2
+    first, second = (git(project, "rev-parse", "--short", p).stdout.strip() for p in (parents[1] + "~1", parents[1]))
+    assert lock.verified_by == f"integration/e2e @ {first}"
+    assert git(project, "show", "--name-only", "--format=", first).stdout.split().count("release.lock") == 0
+    assert git(project, "show", "--name-only", "--format=", second).stdout.split() == ["release.lock"]
     assert git(project, "branch", "--show-current").stdout.strip() == "main"
+
+
+def test_rollback_gate_failure_writes_no_lock(project: Path, capsys):
+    release_020(project)
+    lock_before = (project / "release.lock").read_text(encoding="utf-8")
+    # 在目标发布的节点 tag 上埋一个失败测试，恢复后关卡必然不通过
+    git(project, "tag", "-d", "domains/todo/v0.1.0")
+    git(project, "switch", "-q", "--detach", "release/v0.1.0")
+    write(project, "modules/domains/todo/tests/checktodo.py", "def test_todo():\n    assert False\n")
+    commit(project, "test: poison")
+    git(project, "tag", "domains/todo/v0.1.0")
+    git(project, "switch", "-q", "main")
+    assert run(project, "rollback", "domains/todo", "--to", "0.1.0", "--with", "shells/cli", "--yes") == 1
+    assert "未写 release.lock" in capsys.readouterr().err
+    assert git(project, "branch", "--show-current").stdout.strip() == "rollback/domains-todo-0.1.0"
+    assert (project / "release.lock").read_text(encoding="utf-8") == lock_before
+    assert git(project, "log", "-1", "--format=%s").stdout.strip().startswith("chore(rollback): restore")
 
 
 def test_rollback_unknown_version_refused(project: Path, capsys):

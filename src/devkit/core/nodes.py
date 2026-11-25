@@ -74,8 +74,33 @@ def render(text: str, path: str, desc: str, now: datetime) -> str:
     return text
 
 
-def spec_text(text: str, desc: str, uses: list[tuple[str, str]]) -> str:
-    """把职责与依赖行写进 SPEC.md。"""
+def provided_contracts(root: Path, path: str) -> list[str]:
+    """按契约文件名前缀「<节点路径最后一段>-」推断该节点提供的契约（规则同 spawn）。"""
+    d = root / "contracts"
+    prefix = path.split("/")[-1] + "-"
+    if not d.is_dir():
+        return []
+    return sorted(p.name for p in d.glob("*.md") if not p.name.startswith("_") and p.name.startswith(prefix))
+
+
+def agents_text(text: str, path: str) -> str:
+    """把 AGENTS.md「命令」一节的占位符换成可用命令。"""
+    for label, cmd in (
+        ("测试", f"python3 toolkit/scripts/run_tests.py -- modules/{path}"),
+        ("契约测试", f"python3 toolkit/scripts/run_tests.py -- modules/{path}/tests"),
+        ("构建", "无（由语言模板决定）"),
+    ):
+        text = text.replace(
+            f"- {label}：`{{{{填写}}}}`", f"- {label}：`{cmd}`" if label != "构建" else f"- {label}：{cmd}"
+        )
+    return text
+
+
+def spec_text(text: str, desc: str, uses: list[tuple[str, str]], provided: list[str]) -> str:
+    """把职责、状态、对外接口与依赖行写进 SPEC.md。"""
+    text = text.replace("- 状态：草稿 / 已确认", "- 状态：草稿", 1)
+    iface = "\n".join(f"- contracts/{n}" for n in provided) or "无"
+    text = text.replace("（引用 contracts/ 中的条目，不在此重复定义）", iface, 1)
     if desc:
         text = text.replace(SPEC_PLACEHOLDER, desc, 1)
     if uses:
@@ -86,7 +111,9 @@ def spec_text(text: str, desc: str, uses: list[tuple[str, str]]) -> str:
     return text
 
 
-def build_files(src: Path, path: str, desc: str, uses: list[tuple[str, str]], now: datetime) -> dict[str, bytes]:
+def build_files(
+    src: Path, path: str, desc: str, uses: list[tuple[str, str]], now: datetime, provided: list[str]
+) -> dict[str, bytes]:
     """读模板，返回 {相对路径: 内容}。下划线开头的路径本身是模板，原样保留。"""
     out: dict[str, bytes] = {}
 
@@ -103,7 +130,11 @@ def build_files(src: Path, path: str, desc: str, uses: list[tuple[str, str]], no
             if not keep:
                 try:
                     text = render(data.decode("utf-8"), path, desc or "（待补充）", now)
-                    data = (spec_text(text, desc, uses) if r == "spec/SPEC.md" else text).encode("utf-8")
+                    if r == "spec/SPEC.md":
+                        text = spec_text(text, desc, uses, provided)
+                    elif r == "AGENTS.md":
+                        text = agents_text(text, path)
+                    data = text.encode("utf-8")
                 except UnicodeDecodeError:
                     pass
             out[r] = data
@@ -158,7 +189,7 @@ def add_node(root: Path, path: str, node_type: str, deps: list[str], desc: str, 
     """新增节点。写文件前先完成全部校验与内容生成；返回检查未通过的项目名。"""
     now = now or datetime.now()
     pairs = validate(root, path, node_type, desc, uses)
-    files = build_files(root / "modules/_node-template", path, desc, pairs, now)
+    files = build_files(root / "modules/_node-template", path, desc, pairs, now, provided_contracts(root, path))
     region = path.split("/")[0]
     branch = "main" if node_type == "集成" else f"integ/{region}"
     tree_p, index_p = root / TREE, root / INDEX

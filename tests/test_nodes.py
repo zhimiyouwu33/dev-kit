@@ -209,3 +209,23 @@ def test_uses_can_be_repeated(tmp_path):
     assert r.returncode == 0, r.stdout + r.stderr
     spec = (root / "modules/shells/cli/spec/SPEC.md").read_text(encoding="utf-8")
     assert "- 契约 a-x ^0.1" in spec and "- 契约 b-y ^0.2" in spec
+
+
+def test_agents_and_spec_filled(proj: Path):
+    (proj / "contracts/billing-api.md").write_text("# 契约：billing-api\n", encoding="utf-8")
+    assert add(proj, "domains/billing", "--type", "领域") == 0
+    node = proj / "modules/domains/billing"
+    agents = (node / "AGENTS.md").read_text(encoding="utf-8")
+    assert "{{填写}}" not in agents
+    assert "`python3 toolkit/scripts/run_tests.py -- modules/domains/billing`" in agents
+    assert "`python3 toolkit/scripts/run_tests.py -- modules/domains/billing/tests`" in agents
+    assert "构建：无（由语言模板决定）" in agents
+    spec = (node / "spec/SPEC.md").read_text(encoding="utf-8")
+    assert "- 状态：草稿\n" in spec
+    assert "## 对外接口\n- contracts/billing-api.md\n" in spec
+
+
+def test_spec_interface_none_without_contracts(proj: Path):
+    assert add(proj, "domains/zzz", "--type", "领域") == 0
+    spec = (proj / "modules/domains/zzz/spec/SPEC.md").read_text(encoding="utf-8")
+    assert "## 对外接口\n无\n" in spec

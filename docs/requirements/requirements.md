@@ -96,10 +96,10 @@
 |---|---|---|---|---|
 | F1 | 助手可被动触发，也可手动命令触发，可指定模型档位和思考深度 | 必须 | 部分（档位映射有；Codex 技能不支持指定） | `agents.toml` 单点配置，生成物正确 |
 | F2 | 低配置模型能完成的事不占用高级模型：画图、维护索引、整理资料用轻量档 | 必须 | 部分（斜杠命令调用时档位生效；自动触发技能不可靠，杂活改由 hook 脚本、斜杠命令或写死模型的子 Agent 承担） | 档位在生成物里生效 |
-| F3 | 技能清单：`split`、`spawn`、`select-tech`、`change-intake`、`index-keeper`、`diagram`、`research-digest`，子 Agent：`reviewer`、`doc-keeper` | 必须 | 已有（未加前缀） | 全部存在且通过生成器校验；生成的技能与子 Agent 名统一加 `devkit-` 前缀（Q14） |
+| F3 | 技能清单：`split`、`spawn`、`select-tech`、`change-intake`、`index-keeper`、`diagram`、`research-digest`，子 Agent：`reviewer`、`doc-keeper` | 必须 | 已有（已加 `devkit-` 前缀） | 全部存在且通过生成器校验；生成的技能与子 Agent 名统一加 `devkit-` 前缀（Q14） |
 | F4 | 补全流程技能：`add-node`、`integrate`、`accept`、`release`、`rollback`、`handoff` | 必须 | 未做 | 每个有技能文本和对应命令；验收后、发布前各有一个人工确认点；`accept` 在派发前按 SPEC 验收标准生成验收测试草案，节点以它为完成标准 |
-| F5 | 独立测试 Agent `tester`：调用测试摘要命令（完整日志写文件，只输出计数与失败位置），失败时只读失败处并分类（代码、测试、环境、偶发），回报不超过 15 行；只读不改代码；轻量档；主会话与节点 Agent 不直接跑全量测试 | 必须 | 未做 | 两家都生成；试点中有「直接跑测试」与「交给 tester」的主会话 token 对比，节省目标按基线确定 |
-| F6 | 子 Agent 两家都生成：Claude 在项目 `.claude/agents/*.md`，Codex 在用户级 `~/.codex/agents/devkit-*.toml`（E7），档位都来自 `agents.toml` | 必须 | 部分（`devkit-tester` 已手工安装并实测） | 生成物在两家工具里能被调用，且档位生效 |
+| F5 | 独立测试 Agent `tester`：调用测试摘要命令（完整日志写文件，只输出计数与失败位置），失败时只读失败处并分类（代码、测试、环境、偶发），回报不超过 15 行；只读不改代码；轻量档；主会话与节点 Agent 不直接跑全量测试 | 必须 | 已有（`run_tests.py`、`devkit-tester` 两家均生成；token 对比见试点记录） | 两家都生成；试点中有「直接跑测试」与「交给 tester」的主会话 token 对比，节省目标按基线确定 |
+| F6 | 子 Agent 两家都生成：Claude 在项目 `.claude/agents/*.md`，Codex 在用户级 `~/.codex/agents/devkit-*.toml`（E7），档位都来自 `agents.toml` | 必须 | 已有（`devkit gen` 生成，`devkit gen --install-user` 安装到用户级） | 生成物在两家工具里能被调用，且档位生效 |
 | F7 | 节点 Agent 默认档位：`spawn` 生成的启动提示写明模型档位，总包用 deep，节点施工默认 standard，在 `agents.toml` 一处配置 | 应该 | 未做 | 启动提示含档位，改 `agents.toml` 后生成物随之变化 |
 
 ### G. 技术选型
@@ -139,18 +139,18 @@
 
 | 编号 | 需求 | 优先级 | 现状 | 验收 |
 |---|---|---|---|---|
-| K1 | 可独立安装：`pipx` 或 `uv tool install` 能从本地构建的发布包、GitHub 私有发布页或 git 地址安装，装完有 `devkit` 命令；不发布到 PyPI | 必须 | 未做 | 在干净环境里一条命令装好并运行 `devkit --version` |
-| K2 | `devkit init`：生成项目骨架，写 `.devkit/manifest.json`（工具版本、选项、受管文件的哈希） | 必须 | 未做 | 生成结果通过 `docs_lint` 与 `gen_adapters --check` |
+| K1 | 可独立安装：`pipx` 或 `uv tool install` 能从本地构建的发布包、GitHub 私有发布页或 git 地址安装，装完有 `devkit` 命令；不发布到 PyPI | 必须 | 部分（从轮子装进干净环境已验证；从 git 地址与发布页安装在 Phase 5） | 在干净环境里一条命令装好并运行 `devkit --version` |
+| K2 | `devkit init`：生成项目骨架，写 `.devkit/manifest.json`（工具版本、选项、受管文件的哈希） | 必须 | 已有（`devkit init` 与暂定分类的 `.devkit/manifest.json`；分类在 Phase 2 定案） | 生成结果通过 `docs_lint` 与 `gen_adapters --check` |
 | K3 | `devkit upgrade`：只更新受管文件；用户改过的文件做三方合并或提示冲突，绝不静默覆盖；支持 `--dry-run` | 必须 | 未做 | 覆盖「用户未改」「用户已改」「双方都改」三类的测试 |
 | K4 | `devkit doctor`：检查 Python、git、可选工具、hooks 是否启用与被信任、适配文件是否最新，以及 devkit 提供的子 Agent、技能与用户全局配置是否重名 | 应该 | 未做 | 输出可操作的修复建议 |
-| K5 | 命令集：`init`、`adopt`、`upgrade`、`doctor`、`node add`、`change new`、`lint`、`gen`、`tree`、`spawn`、`release`、`rollback` | 必须 | 部分（脚本是零散的） | 脚本重构为包内模块，由统一入口调用 |
+| K5 | 命令集：`init`、`adopt`、`upgrade`、`doctor`、`node add`、`change new`、`lint`、`gen`、`tree`、`spawn`、`release`、`rollback` | 必须 | 部分（已有 `init`、`lint`、`gen`、`tree`、`spawn`、`brief`、`test`、`deps`、`vendor`；缺 `adopt`、`upgrade`、`doctor`、`node add`、`change new`、`release`、`rollback`） | 脚本重构为包内模块，由统一入口调用 |
 | K6 | 为目标项目提供开发环境：`init` 可选语言模板，生成依赖管理、测试、格式化、CI 的最小配置 | 应该 | 未做 | 至少两种语言（建议 Python 与 Node）的模板可跑通测试 |
 | K7 | 本项目构建可发布制品：轮子、源码包、单文件可执行包（zipapp）、SHA256 校验和 | 必须 | 未做 | CI 在打 tag 时产出制品并上传到 GitHub 私有发布页；本地一条命令也能构建 |
-| K8 | 本项目的开发环境一键建立：克隆后运行一个脚本即可开发、测试 | 必须 | 未做 | 干净机器上按 README 走通 |
+| K8 | 本项目的开发环境一键建立：克隆后运行一个脚本即可开发、测试 | 必须 | 已有（`scripts/dev-setup.sh`，全新克隆两次运行已验证） | 干净机器上按 README 走通 |
 | K9 | 本项目自举：自己的文档和流程使用本工具包 | 应该 | 部分（接手包已按规范写） | `docs_lint` 在本项目根目录通过 |
 | K10 | 依赖必须先登记台账：清单（`pyproject.toml`、`package.json`）里的直接依赖都要在 `docs/tech-stack.md` 是「已采纳」，否则提交前检查与 CI 拦截，不依赖 Agent 记得 | 必须 | 已有（`deps_check.py`，本项目） | D001 未登记、D002 未采纳各有测试；提交前检查调用 |
-| K11 | 清单与锁文件一致：改了依赖没更新锁文件，提交前检查与 CI 拦截；锁文件工具经选型确定 | 必须 | 未做 | 「改清单不改锁」被拦截的测试 |
-| K12 | 环境漂移提示：会话简报、`run_tests.py`、`doctor` 发现本地环境与锁文件或最低 Python 版本不一致时给出修复命令；`tester` 把这类失败归为「环境」 | 应该 | 未做 | 环境缺包、版本不符两种情况的测试 |
+| K11 | 清单与锁文件一致：改了依赖没更新锁文件，提交前检查与 CI 拦截；锁文件工具经选型确定 | 必须 | 已有（D003，`uv lock --check --offline`） | 「改清单不改锁」被拦截的测试 |
+| K12 | 环境漂移提示：会话简报、`run_tests.py`、`doctor` 发现本地环境与锁文件或最低 Python 版本不一致时给出修复命令；`tester` 把这类失败归为「环境」 | 应该 | 部分（`run_tests.py` 与会话简报已提示；`doctor` 在 Phase 2） | 环境缺包、版本不符两种情况的测试 |
 
 ## 非功能需求
 

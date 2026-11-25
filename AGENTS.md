@@ -22,7 +22,8 @@
 
 ## 目录说明
 - `seed/toolkit-template/`：种子，一个完整的目标项目模板。**只读参照，不要在里面开发**
-- `toolkit/`、`.claude/`、`.agents/`、`.codex/`、`githooks/`：从种子安装的副本，让本项目现在就能使用技能、hook 和检查。技能源文件在 `toolkit/skills/`，改完运行生成器。Phase 1 起由 `devkit` 自己接管
+- `toolkit/scripts/` 是 `src/devkit/runtime/` 的副本（ADR 0016），不要直接改：改 runtime 后运行 `uv run devkit vendor`
+- `.claude/`、`.agents/`、`toolkit/generated/` 由 `uv run devkit gen` 从 `toolkit/skills/`、`toolkit/agents/`、`toolkit/agents.toml` 生成，不要直接改
 - 新代码放 `src/`（Phase 1 建立），测试放 `tests/`。`tests/` 测试的是种子副本与 `toolkit/scripts/`
 
 ## 规则

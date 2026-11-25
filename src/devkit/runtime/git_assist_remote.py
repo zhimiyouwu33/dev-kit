@@ -29,7 +29,8 @@ def plan(top: Path, remote: str) -> tuple[list[tuple[str, int, bool]], list[str]
         if n or not known:
             branches.append((b, n, not known))
     tags = lib.git("tag", "--list", cwd=top).stdout.split()
-    tags = [t for t in tags if not lib.ref_exists(f"{MARK}/{remote}/{t}", top)]
+    # skeleton/* 只是本地的骨架门禁记录（NAMING.md），不推到远程
+    tags = [t for t in tags if not t.startswith("skeleton/") and not lib.ref_exists(f"{MARK}/{remote}/{t}", top)]
     return branches, tags
 
 

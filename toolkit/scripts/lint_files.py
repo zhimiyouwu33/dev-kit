@@ -65,6 +65,8 @@ class FileChecks:
                 if any(CHAT_VOICE_RE.match(ln.strip()) for ln in head) or re.search(r"^(我将|我已经)", text, re.M):
                     self.add("W", "S004", p, "出现对话腔，文档只写事实和决定（STYLE.md）")
                 exempt_len = name in {"INDEX.md", "CHANGELOG.md"} or "journal" in p.parts or "archive" in p.parts
+                # 自动生成的参考（命令参考、技能目录）随命令增多而变长，不受篇幅上限约束（STYLE.md）
+                exempt_len = exempt_len or any(m in text[:400] for m in ("由 devkit docs 生成", "由 devkit gen 生成"))
                 if not exempt_len and len(lines) > DOC_MAX_LINES:
                     self.add("W", "S002", p, f"文档 {len(lines)} 行，超过 {DOC_MAX_LINES}，建议拆分并更新索引")
                 if self.check_placeholders and "{{" in text:

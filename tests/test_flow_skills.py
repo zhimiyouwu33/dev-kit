@@ -12,15 +12,13 @@ from conftest import REPO
 TEMPLATE = REPO / "src" / "devkit" / "templates" / "project"
 FLOW = ["kickoff", "add-node", "handoff", "accept", "integrate", "release", "rollback"]
 MANUAL = ["accept", "integrate", "release", "rollback"]
-# P4 的命令可能尚未合入，先按约定签名列为预期子命令。
-EXPECTED_EXTRA = {"release", "rollback"}
 
 
 def listed_subcommands() -> set[str]:
     out = subprocess.run(
         [sys.executable, "-m", "devkit", "--help"], capture_output=True, text=True, cwd=REPO, check=True
     ).stdout
-    return set(re.findall(r"^    ([a-z][a-z-]*)\s", out, flags=re.M)) | EXPECTED_EXTRA
+    return set(re.findall(r"^    ([a-z][a-z-]*)\s", out, flags=re.M))
 
 
 @pytest.mark.parametrize("root", [REPO, TEMPLATE], ids=["repo", "template"])

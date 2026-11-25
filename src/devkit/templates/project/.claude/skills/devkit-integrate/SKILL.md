@@ -19,9 +19,10 @@ disable-model-invocation: true
 ## 步骤
 
 1. 用 `devkit-git` 的 checkpoint 提交：`devkit git checkpoint <节点路径> -m "<信息>"`
-2. 运行 `devkit git integrate <节点路径>` 并入区域集成分支；区域验证通过后再加 `--to-main` 并入 main
-3. 运行 `python3 toolkit/scripts/run_tests.py` 看区域集成测试摘要
-4. 区域内节点都集成完后，交给 `devkit-accept` 做集成后验收
+2. 节点依赖的契约提供方刚集成过时，先 `devkit git sync <节点路径>` 再集成（门禁报「假实现缺少新方法」这类错误就是这个原因）
+3. 运行 `devkit git integrate <节点路径>` 并入区域集成分支；区域验证通过后再加 `--to-main` 并入 main
+4. 运行 `python3 toolkit/scripts/run_tests.py` 看区域集成测试摘要
+5. 区域内节点都集成完后，交给 `devkit-accept` 做集成后验收
 
 ## 冲突
 

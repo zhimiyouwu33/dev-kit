@@ -14,3 +14,6 @@ __pycache__/
 
 # worktree 若建在仓库内部时忽略
 .worktrees/
+
+# devkit 升级备份，不入库
+.devkit/backup/

@@ -1,8 +1,8 @@
-"""项目清单 .devkit/manifest.json 与文件三分类（ADR 0009）。
+"""项目清单 .devkit/manifest.json 与文件三分类（ADR 0009、ADR 0017）。
 
-分类规则暂定，Phase 2 再用 ADR 定案：
-- managed：升级时可直接覆盖
-- merge：升级时三方合并
+分类规则见 ADR 0017，先匹配 managed，再匹配 merge，其余为 scaffold：
+- managed：devkit 拥有，升级时可直接覆盖
+- merge：用户可能扩展，升级时三方合并（基线在 .devkit/base/）
 - scaffold：生成后归用户，升级不碰
 """
 
@@ -22,6 +22,7 @@ MANAGED = (
     ".agents/skills/devkit-*",
     "githooks/*",
     ".claude/settings.json",
+    "docs/agents/skills.md",
 )
 MERGE = (
     "docs/NAMING.md",
@@ -33,6 +34,7 @@ MERGE = (
 )
 SKIP_DIRS = (".git",)
 MANIFEST = ".devkit/manifest.json"
+BASE_DIR = ".devkit/base"
 
 
 def _match(rel: str, patterns: tuple[str, ...]) -> bool:
@@ -50,25 +52,25 @@ def classify(rel_path: str) -> str:
     return "scaffold"
 
 
-def _files(root: Path) -> list[str]:
+def list_files(root: Path) -> list[str]:
     out = []
     for f in root.rglob("*"):
         rel = f.relative_to(root)
-        if rel.parts[0] in SKIP_DIRS or not f.is_file():
+        if rel.parts[0] in SKIP_DIRS or rel.parts[0] == ".devkit" or not f.is_file():
             continue
-        if rel.as_posix() != MANIFEST:
-            out.append(rel.as_posix())
+        out.append(rel.as_posix())
     return sorted(out)
 
 
 def write_manifest(root: Path, version: str, options: dict) -> Path:
-    """扫描 root 下全部文件（不含 .git 与清单自身），写 .devkit/manifest.json。"""
+    """扫描 root 下全部文件（不含 .git 与 .devkit/），写 .devkit/manifest.json。"""
     files = {
         rel: {"class": classify(rel), "sha256": hashlib.sha256((root / rel).read_bytes()).hexdigest()}
-        for rel in _files(root)
+        for rel in list_files(root)
     }
     data = {
         "devkit_version": version,
+        "template_version": version,
         "created": date.today().isoformat(),
         "options": options,
         "files": files,
@@ -77,3 +79,17 @@ def write_manifest(root: Path, version: str, options: dict) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return path
+
+
+def save_base(root: Path, rel: str) -> Path:
+    """把 root 下 rel 文件当前内容存为三方合并基线 .devkit/base/<rel>。"""
+    dest = root / BASE_DIR / rel
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes((root / rel).read_bytes())
+    return dest
+
+
+def read_base(root: Path, rel: str) -> bytes | None:
+    """读取基线内容，不存在返回 None。"""
+    path = root / BASE_DIR / rel
+    return path.read_bytes() if path.is_file() else None

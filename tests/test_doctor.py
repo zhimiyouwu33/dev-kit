@@ -30,6 +30,8 @@ def proj(tmp_path: Path) -> Path:
     shutil.copy2(REPO / "toolkit/agents.toml", root / "toolkit/agents.toml")
     shutil.copytree(REPO / "toolkit/skills", root / "toolkit/skills")
     shutil.copytree(REPO / "toolkit/agents", root / "toolkit/agents")
+    (root / "docs/agents").mkdir(parents=True)
+    shutil.copy2(REPO / "docs/agents/skills.md", root / "docs/agents/skills.md")  # P5 起也是生成物
     subprocess.run(["git", "init", "-q"], cwd=root, check=True)
     subprocess.run(["git", "config", "core.hooksPath", "githooks"], cwd=root, check=True)
     return root

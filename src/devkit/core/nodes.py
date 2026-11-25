@@ -138,7 +138,9 @@ def add_row(text: str, header_key: str, row: dict[str, str], replace_type: str =
     for i in range(first, end):
         cells = _cells(lines[i])
         if cells[0] == key:
-            filled = [c for c, name in zip(cells, cols, strict=False) if name.startswith("职责") and c]  # 行可能比表头短
+            filled = [
+                c for c, name in zip(cells, cols, strict=False) if name.startswith("职责") and c
+            ]  # 行可能比表头短
             if filled:
                 raise NodeError(f"{header_key}表里已有 {key}，不能重复添加")
             lines[i] = new

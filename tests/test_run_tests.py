@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from conftest import REPO
 
-SCRIPT = REPO / "toolkit" / "scripts" / "run_tests.py"
+SCRIPT = REPO / "src" / "devkit" / "runtime" / "run_tests.py"
 
 FAILING = """
 def test_ok():

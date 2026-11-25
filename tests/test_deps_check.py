@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from conftest import REPO
 
-SCRIPT = REPO / "toolkit" / "scripts" / "deps_check.py"
+SCRIPT = REPO / "src" / "devkit" / "runtime" / "deps_check.py"
 
 LEDGER = """# 技术选型台账
 

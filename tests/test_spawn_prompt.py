@@ -1,0 +1,56 @@
+"""派发提示补齐试点卡点 X5/X6/X7：提交规则、启动目录、全路径、契约清单、测试命令、项目规则优先。"""
+
+from __future__ import annotations
+
+import shutil
+from pathlib import Path
+
+from conftest import git, run_script
+
+TREE = """# 拆分树
+
+- 版本：v0.1
+- 状态：已确认
+
+## 节点
+| 节点 | 类型 | 职责（一句话） | 依赖契约 | 分支 | 负责 Agent |
+|---|---|---|---|---|---|
+| kernel | 内核 | 职责 | | integ/kernel | |
+| domains/todo | 领域 | 职责 | kernel ^0.1 | integ/domains | |
+"""
+
+
+def prepare(repo: Path) -> None:
+    (repo / "docs/architecture/tree.md").write_text(TREE, encoding="utf-8")
+    for node in ["kernel", "domains/todo"]:
+        shutil.copytree(repo / "modules/_node-template", repo / "modules" / node, dirs_exist_ok=True)
+    for name in ["kernel-task-store.md", "todo-service.md", "other-thing.md"]:
+        (repo / "contracts" / name).write_text("# 契约\n", encoding="utf-8")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "docs: add tree and contracts")
+
+
+def test_prompt_has_all_items(repo: Path):
+    prepare(repo)
+    r = run_script(repo, "spawn.py", "domains/todo")
+    assert r.returncode == 0, r.stderr
+    out = r.stdout
+    wt = repo.parent / "proj-wt" / "domains-todo"
+    assert "不要 git commit" in out and "总包评审后提交" in out
+    assert f"{wt}/modules/domains/todo" in out and f"仓库根（worktree）是 {wt}" in out
+    assert "相对路径都相对仓库根" in out
+    for doc in ("AGENTS.md", "memory/STATE.md", "spec/SPEC.md", "INDEX.md"):
+        assert f"modules/domains/todo/{doc}" in out
+    assert "本节点提供：contracts/todo-service.md；" in out
+    assert "本节点消费：contracts/kernel-task-store.md" in out
+    assert "other-thing" not in out
+    assert "python3 toolkit/scripts/run_tests.py -- modules/domains/todo" in out
+    assert "以本项目规则为准" in out
+
+
+def test_no_contracts_says_none(repo: Path):
+    prepare(repo)
+    r = run_script(repo, "spawn.py", "kernel")
+    assert r.returncode == 0, r.stderr
+    assert "本节点消费：无" in r.stdout
+    assert "本节点提供：contracts/kernel-task-store.md" in r.stdout

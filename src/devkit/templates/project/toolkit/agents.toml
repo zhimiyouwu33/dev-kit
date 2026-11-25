@@ -34,6 +34,11 @@ source = "devkit"
 tier = "light"
 invoke = "manual"
 
+[skills.git]
+source = "devkit"
+tier = "light"
+invoke = "manual"
+
 [skills.select-tech]
 source = "devkit"
 tier = "standard"

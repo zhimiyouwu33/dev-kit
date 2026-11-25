@@ -1,0 +1,4 @@
+#!/bin/sh
+# 校验提交信息首行格式（docs/NAMING.md 的 Git 一节）。
+# 启用：git config core.hooksPath githooks
+exec python3 "$(git rev-parse --show-toplevel)/toolkit/scripts/commitmsg_check.py" "$1"

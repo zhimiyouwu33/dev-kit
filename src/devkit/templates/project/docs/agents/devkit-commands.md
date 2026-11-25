@@ -74,6 +74,17 @@
 | `--home` | 用户主目录（默认 ~） | 无 |
 | `--yes` | 确认写入；没有它 --install-user 只打印计划 | 关 |
 
+## devkit git
+
+用途：git 助手：checkpoint、integrate、sync、tag、push-plan、push、tidy。
+
+用法：`devkit git [-h] [--root ROOT] ...`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` | 项目根目录，默认自动查找 | 无 |
+| `action_args` | 动作与参数，见 devkit git -h 之后的说明 | 无 |
+
 ## devkit init
 
 用途：创建新项目。

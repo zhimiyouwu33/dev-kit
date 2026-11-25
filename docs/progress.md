@@ -16,11 +16,11 @@ Phase 1 可安装的命令行骨架：进行中（P1）。Phase 0 已完成（�
 | Phase 1 可安装的命令行骨架 | 进行中 |
 | Phase 2 至 Phase 6 | 未开始 |
 
-## 下一步（Phase 1，计划见 `docs/design/phase1-plan.md`，用户 2026-11-24 确认）
+## 下一步（Phase 1，计划见 `docs/design/phase1-plan.md`）
 
-1. 已确认：Phase 1 计划与 ADR 0016
-2. 进行中：P1 包骨架交 `coder` 施工，总包审查提交
-3. P2 到 P4 并行，再 P5 到 P7；阶段结束汇报，经确认后推送并验证 CI
+1. 已完成：P1 包骨架；P2 文档检查迁移；P3 其余运行时脚本迁移与派发提示补齐；P4 适配生成器迁移、`devkit-` 前缀与 Codex 用户级安装。施工 Sonnet，审查提交 Opus；审查修正 4 处（其中 Codex `hooks.json` 嵌套层级为严重缺陷）
+2. 进行中：P5 `vendor` 与最小 `init`、P6 开发环境脚本与 CI、P7 锁文件与环境漂移检查，三包并行
+3. 阶段结束汇报，经确认后推送并验证 CI
 
 Phase 0 的 8 项任务已全部完成，细节见 git 历史与 `docs/design/pilot-findings.md`。
 

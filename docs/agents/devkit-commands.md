@@ -1,0 +1,228 @@
+# devkit 命令参考
+
+<!-- 由 devkit docs 生成，不要手改；请修改 src/devkit/commands/ 里的命令定义后运行 devkit docs -->
+
+本文件列出 devkit 的全部子命令、用法与参数，顺序固定。叙述性说明见 `docs/manual/`。
+
+## devkit adopt
+
+用途：接入已有项目（不修改任何已有文件）。
+
+用法：`devkit adopt [-h] [--name NAME] [--done 路径] [--root ROOT] [directory]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `directory` | 已有项目目录 | 无 |
+| `--name` | 项目名 | 无 |
+| `--done` | 确认某个待合并文件已合并（相对项目根） | 无 |
+| `--root` | --done 使用的项目根（默认当前目录） | `.` |
+
+## devkit brief
+
+用途：输出会话开始简报（SessionStart hook）。
+
+用法：`devkit brief [-h] [--root ROOT]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` | 从这个目录向上查找项目根；不给时按 hook 传入的 cwd | 无 |
+
+## devkit deps
+
+用途：检查依赖是否已登记到技术台账。
+
+用法：`devkit deps [-h] [--root ROOT]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` | 项目根目录，默认自动查找 | 无 |
+
+## devkit docs
+
+用途：生成命令参考 docs/agents/devkit-commands.md。
+
+用法：`devkit docs [-h] [--root ROOT] [--check] [--out OUT]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` | 项目根目录（默认自动查找） | 无 |
+| `--check` | 只检查命令参考是否是最新的，过期返回 1 | 关 |
+| `--out` | 输出路径（默认 docs/agents/devkit-commands.md） | 无 |
+
+## devkit doctor
+
+用途：检查环境、hooks、适配文件与重名，并给出修复命令。
+
+用法：`devkit doctor [-h] [--root ROOT] [--home HOME]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` | 项目根目录（默认自动查找） | 无 |
+| `--home` | 用户主目录（默认 ~） | 无 |
+
+## devkit gen
+
+用途：生成 Claude Code 与 Codex 的适配文件。
+
+用法：`devkit gen [-h] [--root ROOT] [--check] [--install-user] [--home HOME] [--yes]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` | 项目根目录（默认自动查找） | 无 |
+| `--check` | 只检查生成物是否是最新的 | 关 |
+| `--install-user` | 把 Codex 用户级 hooks 与子 Agent 装到 <home>/.codex/ | 关 |
+| `--home` | 用户主目录（默认 ~） | 无 |
+| `--yes` | 确认写入；没有它 --install-user 只打印计划 | 关 |
+
+## devkit init
+
+用途：创建新项目。
+
+用法：`devkit init [-h] --name NAME directory`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `directory` | 新项目目录（不存在或为空） | 必填 |
+| `--name` | 项目名 | 必填 |
+
+## devkit lint
+
+用途：文档与命名检查。
+
+用法：`devkit lint [-h] [--root ROOT] [--hook] [--strict] [--placeholders] [--mermaid]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` | 项目根目录（默认自动查找） | 无 |
+| `--hook` | hook 模式：只在有错误时输出到 stderr 并退出 2 | 关 |
+| `--strict` | 警告也算失败 | 关 |
+| `--placeholders` | 报告未替换的 {{...}} 占位符 | 关 |
+| `--mermaid` | 用 mmdc 校验 .mmd | 关 |
+
+## devkit skill
+
+用途：管理技能：list / new / enable / disable / remove。
+
+用法：`devkit skill [-h] [--root ROOT] <动作> ...`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` | 项目根目录（默认自动查找） | 无 |
+
+### devkit skill list
+
+用途：列出技能与子 Agent。
+
+用法：`devkit skill list [-h] [--root ROOT]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` | 项目根目录（默认自动查找） | 无 |
+
+### devkit skill new
+
+用途：新增项目技能。
+
+用法：`devkit skill new [-h] [--manual] [--tier {light,standard,deep}] [--description DESCRIPTION] [--root ROOT] name`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `name` | 小写字母、数字、短横线 | 必填 |
+| `--manual` | 只许手动调用 | 关 |
+| `--tier` | 档位，默认 standard（可选：light, standard, deep） | `standard` |
+| `--description` | 技能说明 | 无 |
+| `--root` | 项目根目录（默认自动查找） | 无 |
+
+### devkit skill enable
+
+用途：启用技能。
+
+用法：`devkit skill enable [-h] [--root ROOT] name`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `name` |  | 必填 |
+| `--root` | 项目根目录（默认自动查找） | 无 |
+
+### devkit skill disable
+
+用途：停用技能。
+
+用法：`devkit skill disable [-h] [--root ROOT] name`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `name` |  | 必填 |
+| `--root` | 项目根目录（默认自动查找） | 无 |
+
+### devkit skill remove
+
+用途：删除项目技能。
+
+用法：`devkit skill remove [-h] [--root ROOT] name`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `name` |  | 必填 |
+| `--root` | 项目根目录（默认自动查找） | 无 |
+
+## devkit spawn
+
+用途：派发节点：建分支和 worktree，打印启动提示。
+
+用法：`devkit spawn [-h] [--root ROOT] [--list] [--base BASE] [--dry-run] [--force] [node]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `node` | 节点路径，如 domains/billing | 无 |
+| `--root` | 项目根目录，默认自动查找 | 无 |
+| `--list` | 列出节点 | 关 |
+| `--base` | 基准分支 | `main` |
+| `--dry-run` | 只打印计划 | 关 |
+| `--force` | 跳过「拆分树已确认」检查 | 关 |
+
+## devkit test
+
+用途：运行测试，只输出摘要。
+
+用法：`devkit test [-h] [--root ROOT] [--cmd CMD] [--junit JUNIT] ...`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` | 项目根目录，默认自动查找 | 无 |
+| `--cmd` | 测试命令；不给则用 pytest | 无 |
+| `--junit` | 测试命令自己写出的 JUnit XML 路径（配合 --cmd） | 无 |
+| `rest` | `--` 之后的参数原样传给测试命令 | 无 |
+
+## devkit tree
+
+用途：由 docs/architecture/tree.md 生成依赖图并检查拆分规则。
+
+用法：`devkit tree [-h] [--root ROOT] [--check]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` | 项目根目录，默认自动查找 | 无 |
+| `--check` | 只检查，不写文件 | 关 |
+
+## devkit upgrade
+
+用途：升级项目的模板文件（不覆盖你改过的内容）。
+
+用法：`devkit upgrade [-h] [--root ROOT] [--dry-run]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` | 项目根目录（默认自动查找） | 无 |
+| `--dry-run` | 只打印计划，不写任何文件 | 关 |
+
+## devkit vendor
+
+用途：把运行时脚本复制到项目 toolkit/scripts/。
+
+用法：`devkit vendor [-h] [--root ROOT] [--check]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` | 项目根目录（默认自动查找） | 无 |
+| `--check` | 只检查副本是否与包内一致 | 关 |

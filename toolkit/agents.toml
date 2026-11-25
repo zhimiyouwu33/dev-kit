@@ -44,6 +44,11 @@ source = "devkit"
 tier = "standard"
 invoke = "auto"
 
+[skills.manual]
+source = "devkit"
+tier = "standard"
+invoke = "auto"
+
 [skills.index-keeper]
 source = "devkit"
 tier = "light"

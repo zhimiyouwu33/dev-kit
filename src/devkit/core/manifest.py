@@ -23,6 +23,7 @@ MANAGED = (
     "githooks/*",
     ".claude/settings.json",
     "docs/agents/skills.md",
+    "docs/agents/devkit-commands.md",
 )
 MERGE = (
     "docs/NAMING.md",

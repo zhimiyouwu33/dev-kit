@@ -23,7 +23,13 @@
 | docs/progress.md | 当前阶段、下一步、已确认的决定 | 每次会话开始和结束时 | 有效 | 2026-11-24 |
 | docs/handoff/kickoff-prompt.md | 给接手 Agent 的第一条消息 | 用户启动会话时 | 有效 | 2026-11-24 |
 | docs/decisions/ | 已做决定的 ADR 与模板 | 想知道某个选择的原因时；做新决定前 | 有效 | 2026-11-24 |
-| docs/agents/ | Agent 说明书：技能与子 Agent 清单（由 devkit gen 生成） | 想知道有哪些技能、怎么手动调用时 | 有效 | 2026-11-24 |
+| docs/manual/quickstart.md | 用户手册·教程：安装、init、adopt、doctor | 第一次使用 devkit 时 | 有效 | 2026-11-24 |
+| docs/manual/how-to.md | 用户手册·操作指南：升级、技能管理、Codex 配置、测试 | 要完成某个具体任务时 | 有效 | 2026-11-24 |
+| docs/manual/reference.md | 用户手册·参考：命令与技能清单入口、agents.toml 字段 | 查字段或命令时 | 有效 | 2026-11-24 |
+| docs/manual/explanation.md | 用户手册·原理说明：工作流与设计原因，链接到方案与 ADR | 想知道为什么这样设计时 | 有效 | 2026-11-24 |
+| docs/agents/guide.md | Agent 说明书：该用的命令、不能手改的文件、提交规矩、技能启动 | Agent 开工前 | 有效 | 2026-11-24 |
+| docs/agents/devkit-commands.md | 全部子命令的用法与参数（由 devkit docs 生成） | 查命令参数时 | 有效 | 2026-11-24 |
+| docs/agents/skills.md | 技能与子 Agent 清单（由 devkit gen 生成） | 想知道有哪些技能、怎么手动调用时 | 有效 | 2026-11-24 |
 | docs/tech-stack.md | 技术选型台账 | 引入库或框架前 | 有效 | 2026-11-24 |
 | docs/STYLE.md | 文档与汇报的写法规范 | 写任何文档或汇报前 | 有效 | 2026-11-24 |
 | docs/NAMING.md | 目录、文件、分支、tag、提交的命名规范 | 新建任何目录或文件前 | 有效 | 2026-11-24 |

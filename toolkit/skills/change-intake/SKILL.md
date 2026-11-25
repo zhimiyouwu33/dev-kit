@@ -20,7 +20,7 @@ description: 把新需求落成文档。当对话中出现会改变行为的新�
 2. **查重**：读该节点 `spec/SPEC.md` 和 `changes/` 目录，确认不是已有需求或已完成的需求
 3. **命名**：`<动词>-<对象>`，动词取 `add`、`change`、`remove`、`fix`、`refactor`、`migrate`，对象用英文短横线，如 `add-export-csv`
 4. **建目录**：复制 `changes/_template/` 为 `changes/<需求名>/`
-5. **填 proposal.md**：为什么、范围（包含与不包含）、影响、验收。验收必须是可测试的描述
+5. **填 proposal.md**：为什么、范围（包含与不包含）、影响、手册影响、验收。验收必须是可测试的描述；手册影响填「无」「用户手册」或「Agent 说明书」
 6. **填 delta.md**：只写相对 SPEC 的新增、修改、删除
 7. **填 tasks.md**：任务按顺序，每项能在一次会话内做完，并写明完成标准和相关测试
 8. **涉及契约**：在节点的 `PROPOSAL.md` 写契约变更提案，交总包裁决，不要自己改 `contracts/`
@@ -37,4 +37,4 @@ description: 把新需求落成文档。当对话中出现会改变行为的新�
 
 ## 完成时
 
-全部任务完成并验收后：把 delta 合并进 `spec/SPEC.md`，整个需求目录移到 `changes/archive/`，更新 `CHANGELOG.md` 和 `INDEX.md`。
+全部任务完成并验收后：把 delta 合并进 `spec/SPEC.md`，整个需求目录移到 `changes/archive/`，更新 `CHANGELOG.md` 和 `INDEX.md`。proposal 的手册影响不为「无」时，完成后用 `devkit-manual` 更新说明书。

@@ -19,6 +19,7 @@
 - 测试：交给 `devkit-tester` 子 Agent，或运行 `python3 toolkit/scripts/run_tests.py`（只输出摘要）。不要直接运行 `pytest` 把原始输出读进主会话
 - 依赖检查：`python3 toolkit/scripts/deps_check.py`（提交前自动运行）
 - 构建：`uv build`（轮子与源码包）
+- 说明书：用户手册 `docs/manual/`，Agent 说明书 `docs/agents/guide.md`；命令参考用 `uv run devkit docs` 生成，叙述由 `devkit-manual` 技能维护
 
 ## 目录说明
 - `seed/toolkit-template/`：种子，一个完整的目标项目模板。**只读参照，不要在里面开发**

@@ -55,6 +55,29 @@ uv run ruff format --check src tests
 
 `devkit test` 只输出摘要；失败详情只读失败位置，不要把完整日志读进对话。
 
+## 拆分到发布的流程
+
+全流程分 14 个阶段，门禁见 [workflow-lifecycle.md](../design/workflow-lifecycle.md)。技能正文在 `toolkit/skills/`，这里只列各阶段用什么。Claude Code 里用 `/devkit-<名字>`，Codex 里用 `$devkit-<名字>`。
+
+| 序号 | 阶段 | 技能或命令 |
+|---|---|---|
+| 1 | 讨论 | `devkit-kickoff` 第 1 步 |
+| 2 | 选型 | `devkit-select-tech` |
+| 3 | 设计落档 | `devkit-kickoff` 第 2 步 |
+| 4 | 初始化 | `devkit-kickoff` 第 3 步，`devkit init`、`devkit adopt` |
+| 5 | 拆分 | `devkit-split`，新增节点用 `devkit-add-node`（`devkit node add`） |
+| 6 | 骨架 | `devkit skeleton check` |
+| 7 | 派发 | `devkit-accept`（先起草验收测试），再 `devkit-spawn`（`devkit spawn`） |
+| 8 | 施工 | 节点 Agent；需求变更用 `devkit-change-intake` |
+| 9 | 交接 | `devkit-handoff`（`devkit handoff`） |
+| 10 | 评审 | `devkit-reviewer` 子 Agent |
+| 11 | 集成 | `devkit-integrate`（`devkit git checkpoint`、`devkit git integrate`） |
+| 12 | 验收 | `devkit-accept`（集成后），用户确认 |
+| 13 | 发布 | `devkit-release`（`devkit release`），用户确认后推送 |
+| 14 | 回退 | `devkit-rollback`（`devkit rollback`） |
+
+流程里有两个人工确认点：验收通过后由用户确认，发布前由用户明确同意。`devkit-accept`、`devkit-integrate`、`devkit-release`、`devkit-rollback` 只许手动启动。
+
 ## 更新说明书
 
 行为或命令变化后，重新生成参考并检查：

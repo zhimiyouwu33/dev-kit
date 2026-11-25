@@ -1,7 +1,7 @@
 # Agent 使用指南
 
 - 状态：有效
-- 更新：2026-11-24
+- 更新：2026-11-25
 - 负责：devkit
 
 给在本仓库工作的 Agent：用哪些命令、哪些文件不能手改、怎么提交、怎么启动技能。给人读的手册见 [docs/manual/](../manual/quickstart.md)。
@@ -40,5 +40,19 @@
 ## 技能
 
 清单见 [skills.md](skills.md)。Claude Code 里用 `/名字` 启动，Codex 里用 `$名字` 启动，例如 `/devkit-split` 与 `$devkit-split`。
+
+### 流程技能
+
+| 技能 | 用途 | 启动方式 |
+|---|---|---|
+| `devkit-kickoff` | 新项目启动四步 | 自动或手动 |
+| `devkit-add-node` | 新增节点，拆分树改回待确认 | 自动或手动 |
+| `devkit-handoff` | 节点补齐交接文档，检查到「可评审」 | 自动或手动 |
+| `devkit-accept` | 派发前起草验收测试；集成后验收 | 只许手动 |
+| `devkit-integrate` | 评审通过后提交并合并 | 只许手动 |
+| `devkit-release` | 发布与推送计划 | 只许手动 |
+| `devkit-rollback` | 回退节点及其闭包 | 只许手动 |
+
+流程有两个人工确认点：集成后验收通过时由用户确认；发布前由用户明确同意后才加 `--yes`。推送另需用户批准。
 
 改了命令、技能或用户可感知的行为后，用 `devkit-manual` 更新说明书。

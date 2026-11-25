@@ -128,11 +128,21 @@ def _cells(line: str) -> list[str]:
 
 
 def add_row(text: str, header_key: str, row: dict[str, str], replace_type: str = "") -> str:
-    """在表格末尾追加一行；表里有模板占位行（含 {{）时，用新行替换第一个同类占位行。"""
+    """在表格末尾追加一行。以下两种行被新行原位替换：首列同名、其余描述列为空的模板预置行（如模板拆分树里的
+    kernel、shells/cli）；含 {{ 的同类占位行。首列同名且已有内容的行视为重复，抛 NodeError。"""
     lines = text.split("\n")
     head, first, end = _table_span(lines, header_key)
     cols = _cells(lines[head])
     new = re.sub(r" {2,}\|", " |", "| " + " | ".join(row.get(c, "") for c in cols) + " |")
+    key = row.get(cols[0], "")
+    for i in range(first, end):
+        cells = _cells(lines[i])
+        if cells[0] == key:
+            filled = [c for c, name in zip(cells, cols, strict=False) if name.startswith("职责") and c]  # 行可能比表头短
+            if filled:
+                raise NodeError(f"{header_key}表里已有 {key}，不能重复添加")
+            lines[i] = new
+            return "\n".join(lines)
     for i in range(first, end):
         cells = _cells(lines[i])
         if "{{" in cells[0] and (not replace_type or replace_type in cells):

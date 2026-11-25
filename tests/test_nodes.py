@@ -116,3 +116,58 @@ def test_check_failure_reported_without_rollback(proj: Path, capsys):
     assert add(proj, "domains/billing", "--type", "领域", "--deps", "domains/ghost") == 1
     assert "tree 检查" in capsys.readouterr().err
     assert (proj / "modules/domains/billing/spec/SPEC.md").is_file()
+
+
+def test_seed_row_in_template_tree_is_replaced_not_duplicated(tmp_path):
+    # 全流程验收发现：模板拆分树预置了空的 kernel 行，node add kernel 曾经重复追加一行
+    import subprocess
+    import sys
+
+    root = tmp_path / "p"
+    assert (
+        subprocess.run(
+            [sys.executable, "-m", "devkit", "init", str(root), "--name", "x"], capture_output=True
+        ).returncode
+        == 0
+    )
+    r = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "devkit",
+            "node",
+            "add",
+            "kernel",
+            "--type",
+            "内核",
+            "--desc",
+            "内核职责",
+            "--root",
+            str(root),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert r.returncode == 0, r.stdout + r.stderr
+    tree = (root / "docs/architecture/tree.md").read_text(encoding="utf-8")
+    assert sum(1 for ln in tree.splitlines() if ln.startswith("| kernel |")) == 1
+    assert "| kernel | 内核 | 内核职责 |" in tree
+    again = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "devkit",
+            "node",
+            "add",
+            "kernel",
+            "--type",
+            "内核",
+            "--desc",
+            "再来",
+            "--root",
+            str(root),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert again.returncode != 0

@@ -6,20 +6,20 @@
 
 ## 当前阶段
 
-Phase 1 可安装的命令行骨架：规划中。Phase 0 已完成（用户 2026-11-24 确认）；Phase 1 计划与协作方式待用户确认。
+Phase 1 可安装的命令行骨架：进行中（P1）。Phase 0 已完成（用户 2026-11-24 确认）。
 
 ## 阶段状态
 
 | 阶段 | 状态 |
 |---|---|
 | Phase 0 接手与验证 | 已完成 |
-| Phase 1 可安装的命令行骨架 | 规划中 |
+| Phase 1 可安装的命令行骨架 | 进行中 |
 | Phase 2 至 Phase 6 | 未开始 |
 
-## 下一步（Phase 1，计划见 `docs/design/phase1-plan.md`，待用户确认）
+## 下一步（Phase 1，计划见 `docs/design/phase1-plan.md`，用户 2026-11-24 确认）
 
-1. 用户确认 Phase 1 计划与 ADR 0016（检查脚本单一源码、复制进目标项目运行）
-2. P1 包骨架交 `coder` 施工，总包审查提交
+1. 已确认：Phase 1 计划与 ADR 0016
+2. 进行中：P1 包骨架交 `coder` 施工，总包审查提交
 3. P2 到 P4 并行，再 P5 到 P7；阶段结束汇报，经确认后推送并验证 CI
 
 Phase 0 的 8 项任务已全部完成，细节见 git 历史与 `docs/design/pilot-findings.md`。
@@ -53,5 +53,4 @@ Phase 0 的 8 项任务已全部完成，细节见 git 历史与 `docs/design/pi
 
 ## 阻塞与待裁决
 
-- Phase 1 计划与协作方式（Opus 设计审核、Sonnet 施工）待用户确认
 - Q13（`adopt` 与已有入口文件冲突）Phase 2 前答复

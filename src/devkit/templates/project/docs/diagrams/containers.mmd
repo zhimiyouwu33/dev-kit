@@ -1,0 +1,9 @@
+%% C4 第 2 层：节点依赖图。箭头指向被依赖者。可由 tree.md 用脚本生成，不要手改
+flowchart TD
+  cli[shells/cli] --> kernel[kernel]
+  console[shells/console] --> kernel
+  domA[domains/A] --> kernel
+  domB[domains/B] --> kernel
+  kernel --> platform[platform]
+  integ[integration] -.验收.-> cli
+  integ -.验收.-> domA

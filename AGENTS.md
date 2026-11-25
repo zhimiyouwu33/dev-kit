@@ -15,10 +15,10 @@
 - 检查接手包与种子：`bash scripts/check.sh`
 - 文档检查：`python3 toolkit/scripts/docs_lint.py`
 - 重新生成适配文件：`python3 toolkit/scripts/gen_adapters.py`
-- 开发环境：`python3.12 -m venv .venv && .venv/bin/python -m pip install --group dev`
+- 开发环境：`uv sync`
 - 测试：交给 `tester` 子 Agent，或运行 `python3 toolkit/scripts/run_tests.py`（只输出摘要）。不要直接运行 `pytest` 把原始输出读进主会话
 - 依赖检查：`python3 toolkit/scripts/deps_check.py`（提交前自动运行）
-- 安装、构建：待 Phase 1 补充
+- 构建：`uv build`（轮子与源码包）
 
 ## 目录说明
 - `seed/toolkit-template/`：种子，一个完整的目标项目模板。**只读参照，不要在里面开发**

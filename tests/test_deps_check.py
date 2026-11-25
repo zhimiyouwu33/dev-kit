@@ -1,4 +1,5 @@
 """依赖台账检查 deps_check.py（K10）。"""
+
 from __future__ import annotations
 
 import json
@@ -7,7 +8,6 @@ import sys
 from pathlib import Path
 
 import pytest
-
 from conftest import REPO
 
 SCRIPT = REPO / "toolkit" / "scripts" / "deps_check.py"
@@ -46,16 +46,21 @@ def run(root: Path):
 
 
 def test_registered_dependencies_pass(tmp_path: Path):
-    r = run(project(tmp_path, '[dependency-groups]\ndev = ["PyTest>=9.2,<10"]\n', {"devDependencies": {"vitest": "^3"}}))
+    r = run(
+        project(tmp_path, '[dependency-groups]\ndev = ["PyTest>=9.2,<10"]\n', {"devDependencies": {"vitest": "^3"}})
+    )
     assert r.returncode == 0, r.stderr
 
 
-@pytest.mark.parametrize("pyproject,code,name", [
-    ('[project]\nname="x"\ndependencies = ["requests>=2"]\n', "D001", "requests"),
-    ('[dependency-groups]\ndev = ["nose2"]\n', "D001", "nose2"),
-    ('[build-system]\nrequires = ["hatchling"]\n', "D002", "hatchling"),
-    ('[project]\nname="x"\n[project.optional-dependencies]\ncli = ["rich[jupyter]>=13"]\n', "D001", "rich"),
-])
+@pytest.mark.parametrize(
+    "pyproject,code,name",
+    [
+        ('[project]\nname="x"\ndependencies = ["requests>=2"]\n', "D001", "requests"),
+        ('[dependency-groups]\ndev = ["nose2"]\n', "D001", "nose2"),
+        ('[build-system]\nrequires = ["hatchling"]\n', "D002", "hatchling"),
+        ('[project]\nname="x"\n[project.optional-dependencies]\ncli = ["rich[jupyter]>=13"]\n', "D001", "rich"),
+    ],
+)
 def test_python_violations(tmp_path: Path, pyproject: str, code: str, name: str):
     r = run(project(tmp_path, pyproject))
     assert r.returncode == 1
@@ -72,7 +77,9 @@ def test_manifests_under_modules_are_checked_and_templates_skipped(tmp_path: Pat
     root = project(tmp_path)
     for node in ["domains/billing", "_node-template"]:
         (root / "modules" / node).mkdir(parents=True)
-        (root / "modules" / node / "pyproject.toml").write_text('[project]\nname="n"\ndependencies=["flask"]\n', encoding="utf-8")
+        (root / "modules" / node / "pyproject.toml").write_text(
+            '[project]\nname="n"\ndependencies=["flask"]\n', encoding="utf-8"
+        )
     r = run(root)
     assert "modules/domains/billing/pyproject.toml" in r.stderr
     assert "_node-template" not in r.stderr

@@ -1,0 +1,19 @@
+name: docs-lint
+
+on:
+  pull_request:
+  push:
+    branches: [main, "integ/**"]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 文档与命名检查
+        run: python3 toolkit/scripts/docs_lint.py
+      - name: 适配文件是否最新
+        run: python3 toolkit/scripts/gen_adapters.py --check

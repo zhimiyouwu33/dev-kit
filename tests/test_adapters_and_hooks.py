@@ -1,4 +1,5 @@
 """沙箱步骤 5、6：适配生成器能发现过期；提交前检查拦截违规提交。"""
+
 from __future__ import annotations
 
 from pathlib import Path

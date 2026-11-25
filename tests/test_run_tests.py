@@ -1,4 +1,5 @@
 """测试摘要脚本 run_tests.py（F5）：输出有上限、能定位失败、退出码透传。"""
+
 from __future__ import annotations
 
 import subprocess
@@ -6,12 +7,11 @@ import sys
 from pathlib import Path
 
 import pytest
-
 from conftest import REPO
 
 SCRIPT = REPO / "toolkit" / "scripts" / "run_tests.py"
 
-FAILING = '''
+FAILING = """
 def test_ok():
     assert 1 == 1
 
@@ -21,7 +21,7 @@ def test_bad():
 @pytest.mark.parametrize("n", range(8))
 def test_many(n):
     assert n < 0
-'''
+"""
 
 
 def make_suite(tmp_path: Path, body: str) -> Path:
@@ -33,8 +33,11 @@ def make_suite(tmp_path: Path, body: str) -> Path:
 
 def digest(root: Path, *args: str) -> subprocess.CompletedProcess:
     cmd = f"{sys.executable} -m pytest -p no:cacheprovider --junitxml=junit.xml"
-    return subprocess.run([sys.executable, str(SCRIPT), "--root", str(root), "--cmd", cmd,
-                           "--junit", "junit.xml", *args], text=True, capture_output=True)
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), "--root", str(root), "--cmd", cmd, "--junit", "junit.xml", *args],
+        text=True,
+        capture_output=True,
+    )
 
 
 def test_failures_are_summarised_within_limit(tmp_path: Path):
@@ -67,7 +70,10 @@ def test_args_after_double_dash_reach_the_runner(tmp_path: Path):
 @pytest.mark.parametrize("cmd", ["definitely-not-a-command-xyz", f"{sys.executable} -c 'import sys; sys.exit(3)'"])
 def test_unparsable_run_reports_tail_and_exit_code(tmp_path: Path, cmd: str):
     root = make_suite(tmp_path, "")
-    r = subprocess.run([sys.executable, str(SCRIPT), "--root", str(root), "--cmd", cmd, "--junit", "junit.xml"],
-                       text=True, capture_output=True)
+    r = subprocess.run(
+        [sys.executable, str(SCRIPT), "--root", str(root), "--cmd", cmd, "--junit", "junit.xml"],
+        text=True,
+        capture_output=True,
+    )
     assert r.returncode != 0
     assert r.stdout.startswith("测试：无法解析结果")

@@ -1,10 +1,10 @@
 """沙箱步骤 3：合法拆分树生成依赖图；领域互依、外壳被依赖、成环被拦截。"""
+
 from __future__ import annotations
 
 from pathlib import Path
 
 import pytest
-
 from conftest import run_script
 
 HEADER = """# 拆分树

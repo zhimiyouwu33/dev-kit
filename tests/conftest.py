@@ -2,6 +2,7 @@
 
 种子 `seed/toolkit-template/` 只读，测试一律在副本上进行。
 """
+
 from __future__ import annotations
 
 import shutil
@@ -19,7 +20,9 @@ def run_script(proj: Path, script: str, *args: str, cwd: Path | None = None) -> 
     """在项目副本里运行 toolkit/scripts/<script>，返回完成的进程。"""
     return subprocess.run(
         [sys.executable, str(proj / "toolkit" / "scripts" / script), *args],
-        cwd=cwd or proj, text=True, capture_output=True,
+        cwd=cwd or proj,
+        text=True,
+        capture_output=True,
     )
 
 

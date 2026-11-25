@@ -16,16 +16,13 @@ Phase 1 可安装的命令行骨架：规划中。Phase 0 已完成（用户 202
 | Phase 1 可安装的命令行骨架 | 规划中 |
 | Phase 2 至 Phase 6 | 未开始 |
 
-## 下一步（Phase 0 任务清单，用户 2026-11-24 确认）
+## 下一步（Phase 1，计划见 `docs/design/phase1-plan.md`，待用户确认）
 
-1. 已完成：测试框架选型，采纳 `pytest`（ADR 0008）
-2. 已完成：6 组沙箱步骤写成 `tests/`，Python 3.12 与 3.14 上通过
-3. 已完成：`run_tests.py` 与 `tester` 子 Agent。实测：全部通过时 tester 回传 5 行，自身耗 9.8k token（低档），直接跑脚本更省；排查失败时才值得派 tester
-4. 已完成：未验证清单 8 项与 Codex 子 Agent、重名、用户级 hooks 均已实测（见 `compatibility.md`）。已写入用户级 `~/.codex/hooks.json`（备份 `hooks.json.20261124-devkit-probe.bak`）与 `~/.codex/agents/devkit-tester.toml`。只差会话简报 hook 信任后复测
-5. 已完成：B2 现状标注、`githooks/pre-commit` 去掉 `|| true`、文档日期
-6. 已完成：核心流程试点走完全流程，16 个卡点与 token 对比见 `docs/design/pilot-findings.md`；回退语义 ADR 0010（提议）
-7. 已完成：升级引擎选型，采纳自研编排加 `git merge-file`（ADR 0009）；Phase 2 需加「禁止提交冲突标记」检查
-8. 已完成：依赖台账检查 `deps_check.py`（K10），已接入提交前检查与 `scripts/check.sh`
+1. 用户确认 Phase 1 计划与 ADR 0016（检查脚本单一源码、复制进目标项目运行）
+2. P1 包骨架交 `coder` 施工，总包审查提交
+3. P2 到 P4 并行，再 P5 到 P7；阶段结束汇报，经确认后推送并验证 CI
+
+Phase 0 的 8 项任务已全部完成，细节见 git 历史与 `docs/design/pilot-findings.md`。
 
 ## 已确认的决定（2026-11-24 用户答复）
 
@@ -51,7 +48,8 @@ Phase 1 可安装的命令行骨架：规划中。Phase 0 已完成（用户 202
 | D1 | 依赖维护靠检查不靠记忆：台账登记（K10，Phase 0）、锁文件一致（K11）与环境漂移（K12）放 Phase 1；复检到期与安全扫描暂不做 |
 | H1 | Codex hooks 与子 Agent 装在用户级，信任一次（E7，已实测） |
 | P0 | ADR 0010 采纳；子 Agent 与技能统一加 `devkit-` 前缀（Q14）；试点目录保留 |
-| C1 | 协作约定：Opus 设计审查并负责提交合并，Sonnet 按任务包施工，Phase 1 只用 Claude；远程是 GitHub 私有仓库 `zhimiyouwu33/workflow-kit`（已有 `archive/v1` 分支，推送方式待定） |
+| S1 | Phase 1 选型采纳：hatchling 与 zipapp、uv、ruff、argparse、GitHub Actions（ADR 0011 到 0015）；推送在阶段结束时批量进行，推前询问 |
+| C1 | 协作约定：Opus 设计审查并负责提交合并，Sonnet 按任务包施工，Phase 1 只用 Claude；远程是 GitHub 私有仓库 `zhimiyouwu33/workflow-kit`，本地历史推到新分支 `main`，`archive/v1` 不动 |
 
 ## 阻塞与待裁决
 

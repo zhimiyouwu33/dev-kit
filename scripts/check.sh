@@ -14,6 +14,9 @@ python3 toolkit/scripts/gen_adapters.py --check
 echo "== 2b. 本项目依赖是否都已登记台账"
 python3 toolkit/scripts/deps_check.py
 
+echo "== 2c. 本项目运行时副本是否最新"
+uv run --frozen devkit vendor --check
+
 echo "== 3. 种子文档检查"
 python3 seed/toolkit-template/toolkit/scripts/docs_lint.py --root seed/toolkit-template --strict $EXTRA
 

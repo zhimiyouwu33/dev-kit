@@ -14,6 +14,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 SEED = REPO / "seed" / "toolkit-template"
+RUNTIME = REPO / "src" / "devkit" / "runtime"
 
 
 def run_script(proj: Path, script: str, *args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
@@ -35,7 +36,15 @@ def proj(tmp_path: Path) -> Path:
     """种子模板的一份干净副本。"""
     dst = tmp_path / "proj"
     shutil.copytree(SEED, dst, ignore=shutil.ignore_patterns("__pycache__"))
+    overlay_runtime(dst)
     return dst
+
+
+def overlay_runtime(proj: Path) -> None:
+    """把 src/devkit/runtime/ 里已迁移的脚本覆盖到副本的 toolkit/scripts/，让已有测试检验新代码（ADR 0016）。"""
+    for f in RUNTIME.glob("*.py"):
+        if f.name != "__init__.py":
+            shutil.copy2(f, proj / "toolkit" / "scripts" / f.name)
 
 
 @pytest.fixture

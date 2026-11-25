@@ -5,8 +5,8 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from devkit.core.handoff import check_handoff, report
 from devkit.core.project import find_root
+from devkit.runtime import handoff_check
 
 
 def register(subparsers) -> None:
@@ -18,4 +18,5 @@ def register(subparsers) -> None:
 
 
 def run(args: argparse.Namespace) -> int:
-    return report(check_handoff(args.root or find_root(), args.node.strip("/"), args.base))
+    root = args.root or find_root()
+    return handoff_check.main([args.node, "--root", str(root), "--base", args.base])

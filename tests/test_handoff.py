@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-from conftest import git
+from conftest import RUNTIME, git
 
 TEMPLATE_HANDOFF = "# demo 交接\n\n## 已完成的验收项\n- [ ] \n\n## 回退方式\n指回：{{上一个 tag}}\n"
 DONE_HANDOFF = (
@@ -16,9 +17,9 @@ DONE_HANDOFF = (
 )
 
 
-def devkit(root: Path, *args: str):
+def devkit(root: Path, *args: str, node: str = "demo"):
     return subprocess.run(
-        [sys.executable, "-m", "devkit", "handoff", "demo", "--root", str(root), *args],
+        [sys.executable, "-m", "devkit", "handoff", node, "--root", str(root), *args],
         text=True,
         capture_output=True,
     )
@@ -64,3 +65,21 @@ def test_failing_tests_block_handoff(repo: Path):
     r = devkit(repo)
     assert r.returncode == 1
     assert "测试没有通过" in r.stderr
+
+
+def test_modules_prefix_accepted(repo: Path):
+    make_node(repo)
+    finish(repo)
+    for node in ("modules/demo", "modules/demo/"):
+        r = devkit(repo, node=node)
+        assert r.returncode == 0, r.stderr
+
+
+def test_script_runs_standalone(repo: Path):
+    make_node(repo)
+    finish(repo)
+    script = repo / "toolkit" / "scripts" / "handoff_check.py"
+    shutil.copy2(RUNTIME / "handoff_check.py", script)
+    r = subprocess.run([sys.executable, str(script), "modules/demo"], cwd=repo, text=True, capture_output=True)
+    assert r.returncode == 0, r.stderr
+    assert "可评审" in r.stdout

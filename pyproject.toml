@@ -32,3 +32,7 @@ extend-exclude = ["seed", "toolkit", "src/devkit/templates"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# pytest 夹具以函数参数注入，pyflakes 会误报为重复定义
+"tests/*" = ["F811"]

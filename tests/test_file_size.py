@@ -9,5 +9,7 @@ LIMIT = 250
 
 def test_python_files_stay_within_limit():
     files = [p for d in ("src", "tests") for p in (REPO / d).rglob("*.py") if "templates" not in p.parts]
-    over = {str(p.relative_to(REPO)): n for p in files if (n := len(p.read_text(encoding="utf-8").splitlines())) > LIMIT}
+    over = {
+        str(p.relative_to(REPO)): n for p in files if (n := len(p.read_text(encoding="utf-8").splitlines())) > LIMIT
+    }
     assert not over, f"超过 {LIMIT} 行：{over}"

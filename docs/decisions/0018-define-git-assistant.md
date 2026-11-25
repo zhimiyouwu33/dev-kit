@@ -1,8 +1,8 @@
 # 0018. git 助手的分层、命令与安全规则
 
-- 状态：提议
+- 状态：已采纳
 - 日期：2026-11-24
-- 决策者：Claude（Opus 5.5）提议，待用户确认
+- 决策者：Claude（Opus 5.5）提议，用户 2026-11-25 确认
 - 依据：需求 F8 与用户 2026-11-24 确认的三层设计；业界调研（aider 自动提交、Claude Code commit-commands、release-please、commitlint、GitHub merge queue）；ADR 0010、0016
 
 ## 背景与问题

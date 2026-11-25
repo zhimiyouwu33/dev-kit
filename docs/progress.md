@@ -6,7 +6,7 @@
 
 ## 当前阶段
 
-Phase 3 git 助手与全流程命令：规划中，计划见 `docs/design/phase3-plan.md`，待用户确认。Phase 2 已完成。
+Phase 3 git 助手与全流程命令：进行中，计划见 `docs/design/phase3-plan.md`（用户 2026-11-25 确认）。
 
 ## 阶段状态
 
@@ -15,7 +15,7 @@ Phase 3 git 助手与全流程命令：规划中，计划见 `docs/design/phase3
 | Phase 0 接手与验证 | 已完成（试点见 `docs/design/pilot-findings.md`） |
 | Phase 1 可安装的命令行骨架 | 已完成（CI 运行 45562996340 通过） |
 | Phase 2 清单与升级 | 已完成（CI 运行在 `3dad864` 上通过） |
-| Phase 3 git 助手与全流程命令 | 规划中 |
+| Phase 3 git 助手与全流程命令 | 进行中 |
 | Phase 4 至 Phase 6 | 未开始 |
 
 ## 下一步
@@ -23,7 +23,7 @@ Phase 3 git 助手与全流程命令：规划中，计划见 `docs/design/phase3
 1. 已完成：P1 清单、P2 `upgrade`、P3 `adopt`、P4 `doctor`、P5 技能管理、P6 说明书框架；审查修正 9 处
 2. 已验证：升级真实场景、`adopt` 不改已有文件、两家手动调用技能、轮子安装后 `init` 加无变化升级；172 项测试
 3. 已完成：推送后 CI 通过（各组合 171 项）；已补装用户级 Codex 子 Agent，`doctor` 0 项失败
-4. 待用户确认：Phase 3 计划与 ADR 0018（git 助手）
+4. 进行中：Phase 3 的 P1 git 助手、P2 新增节点与骨架门禁、P3 契约与交接检查，三包并行
 
 ## 主要决定（详细记录见 git 历史与各 ADR）
 

@@ -1,7 +1,7 @@
 # Phase 3 计划：git 助手与全流程命令
 
-- 状态：草稿（待用户确认）
-- 更新：2026-11-24
+- 状态：有效（用户 2026-11-25 确认）
+- 更新：2026-11-25
 - 负责：总包；任务包按 `AGENTS.md` 协作约定交给 `coder` 施工
 
 ## 结论
@@ -23,7 +23,7 @@ ADR 0010 要求依赖随节点版本化。定为节点 `spec/SPEC.md` 的「依�
 | 包 | 内容 | 依赖 | 验收 |
 |---|---|---|---|
 | P1 | git 助手：`devkit git checkpoint/integrate/sync/tag/push-plan/push/tidy`（ADR 0018）；`githooks/commit-msg` 校验格式；`devkit-git` 技能（只许手动，light） | 无 | 每个动作有临时仓库测试：越界拒绝、提交核实、冲突中止且工作区复原、无强推、`tidy` 不删未合并分支 |
-| P2 | `devkit node add <路径> --type <类型> [--deps ...]`：复制节点模板、填占位符、登记拆分树与索引、契约草案（B4）；`devkit skeleton check`：在主线跑全部节点与集成测试并记录通过的提交，`spawn` 在骨架未通过时拒绝（B2、X4） | 无 | 新增领域不改其他节点；骨架未通过时 `spawn` 拒绝，`--force` 可越过并警告 |
+| P2 | `devkit node add <路径> --type <类型> [--deps ...]`：复制节点模板、填占位符、登记拆分树与索引、契约草案（B4）；`devkit skeleton check`：在主线跑全部节点与集成测试，通过时打 tag `skeleton/<短提交号>` 记录（不写文件，避免派发前工作区不干净），`spawn` 在骨架未通过时拒绝（B2、X4） | 无 | 新增领域不改其他节点；骨架未通过时 `spawn` 拒绝，`--force` 可越过并警告 |
 | P3 | 契约与依赖检查：解析契约版本与 SPEC 依赖行；`devkit contracts check` 报告不满足的依赖与缺少标记的破坏性变更（C5）；`devkit handoff <节点>` 检查交接文档、变更记录、检查与测试，给出可评审结论 | 无 | 版本不满足、破坏性变更未升大版本各有反例测试 |
 | P4 | `devkit release <版本> [--yes]` 与 `devkit rollback <节点> --to <版本> [--yes]`（ADR 0010）：发布写 `release.lock`（含契约版本）并打 tag，回退计算依赖闭包、按 tag 恢复、从目标发布恢复契约与集成测试、写新补丁版本；两者都要求验收已通过，并在执行前打印计划等人确认（Q12） | P1、P3 | 复现试点的回退场景：单独回退提供方被拒并给出闭包；连带回退后与目标发布逐字节一致 |
 | P5 | 流程技能：`devkit-kickoff`（A1 四步，standard）、`devkit-add-node`（standard）、`devkit-handoff`（light）、`devkit-accept`（派发前按 SPEC 验收标准生成验收测试草案，standard，T6）、`devkit-integrate`、`devkit-release`、`devkit-rollback`（只许手动，standard）；更新说明书与技能目录 | P1 到 P4 的命令接口 | 技能文本只调用已存在的命令；`devkit gen --check`、`devkit docs --check` 通过 |

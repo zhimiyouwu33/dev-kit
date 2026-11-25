@@ -27,6 +27,7 @@ def prepare(repo: Path, status: str = "已确认") -> Path:
         shutil.copytree(repo / "modules/_node-template", repo / "modules" / node, dirs_exist_ok=True)
     git(repo, "add", "-A")
     git(repo, "commit", "-q", "-m", "docs: add split tree")
+    git(repo, "tag", "-a", "skeleton/test", "-m", "skeleton")
     return repo
 
 

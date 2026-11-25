@@ -1,0 +1,212 @@
+"""devkit upgrade 的计划部分：按 ADR 0017 的处理表，逐个文件决定动作（只读，不写项目）。"""
+
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import io
+import json
+import re
+import tempfile
+from collections import Counter
+from dataclasses import dataclass, field
+from importlib import resources
+from pathlib import Path
+
+from devkit import __version__
+from devkit.core import manifest, vendor
+from devkit.core.init import _copy_tree
+from devkit.core.merge import merge3
+from devkit.migrations import MIGRATIONS, Migration
+from devkit.runtime import gen_adapters
+
+LEFTOVER = (".new", ".merge")
+LABELS = {
+    "create": "新建",
+    "overwrite": "覆盖",
+    "delete": "删除",
+    "merge": "合并",
+    "new": "写 .new（你改过，新版另存）",
+    "conflict": "冲突，写 .merge（原文件不变）",
+    "keep": "保留（新版已删除）",
+}
+MANUAL = ("new", "conflict")
+
+
+class UpgradeError(Exception):
+    """升级的前置条件不满足或生成失败。"""
+
+
+@dataclass
+class Action:
+    rel: str
+    kind: str  # create overwrite delete merge new conflict keep same gone
+    data: bytes | None = None  # 要写入的内容（new/conflict 写到旁边的文件）
+    record: str | None = None  # 要登记进清单的哈希；None 表示清单条目不变
+    base: bytes | None = None  # 要保存的三方合并基线
+    drop: bool = False  # 从清单移除
+
+
+@dataclass
+class Plan:
+    root: Path
+    template_dir: object
+    new_version: str
+    old_version: str
+    options: dict
+    created: str
+    files: dict
+    migrations: list[Migration] = field(default_factory=list)
+    actions: list[Action] = field(default_factory=list)
+
+    @property
+    def manual(self) -> bool:
+        return any(a.kind in MANUAL for a in self.actions)
+
+
+def sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def decide(rel: str, cls: str, new: bytes | None, cur: bytes | None, rec: str | None, base: bytes | None) -> Action:
+    """单个文件的动作：new 新版内容，cur 当前内容，rec 清单哈希，base 三方合并基线（仅 merge 类）。"""
+    is_merge = cls == "merge"
+    if new is None:
+        if cur is None:
+            return Action(rel, "gone", drop=True)
+        if cls == "scaffold":
+            return Action(rel, "same")
+        if cls == "managed" and sha(cur) == rec:
+            return Action(rel, "delete", drop=True)
+        return Action(rel, "keep")
+    if cur is None:
+        if rec is None or cls == "managed":
+            return Action(rel, "create", new, sha(new), new if is_merge else None)
+        return Action(rel, "same")  # 用户删掉了 scaffold/merge 文件，不再建回
+    if cls == "scaffold":
+        return Action(rel, "same")
+    if cur == new:
+        return Action(rel, "same", record=sha(new), base=new if is_merge else None)
+    if rec is not None and sha(cur) == rec:
+        return Action(rel, "overwrite", new, sha(new), new if is_merge else None)
+    if not is_merge:
+        return Action(rel, "same") if sha(new) == rec else Action(rel, "new", new)
+    if base is None:
+        return Action(rel, "new", new)
+    if new == base:
+        return Action(rel, "same")
+    merged, conflicts = merge3(cur, base, new)
+    if conflicts == 0:
+        return Action(rel, "merge", merged, sha(new), new)
+    return Action(rel, "conflict", merged)
+
+
+def _read(root: Path, rel: str) -> bytes | None:
+    p = root / rel
+    return p.read_bytes() if p.is_file() else None
+
+
+def _tree_bytes(tree: Path) -> dict[str, bytes]:
+    return {rel: (tree / rel).read_bytes() for rel in manifest.list_files(tree)}
+
+
+def _effective(a: Action, cur: bytes | None) -> bytes | None:
+    """动作执行后该文件在项目里的内容。"""
+    if a.kind in ("create", "overwrite", "merge"):
+        return a.data
+    return None if a.kind in ("delete", "gone") else cur
+
+
+def _generate(exp: Path) -> None:
+    vendor.vendor(exp)
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        rc = gen_adapters.main(["--root", str(exp)])
+    if rc != 0:
+        raise UpgradeError("按升级后的内容生成适配文件失败：" + err.getvalue().strip())
+
+
+def build_actions(plan: Plan) -> list[Action]:
+    root, files = plan.root, plan.files
+    name = plan.options.get("name", root.name)
+    with tempfile.TemporaryDirectory() as tmp:
+        exp = Path(tmp) / "exp"
+        _copy_tree(plan.template_dir, exp, name, plan.created)
+        tpl = _tree_bytes(exp)
+        paths = set(tpl) | set(files) | set(manifest.list_files(root))
+        merge_paths = sorted(r for r in paths if manifest.classify(r) == "merge" and not r.endswith(LEFTOVER))
+        actions = []
+        for rel in merge_paths:
+            cur = _read(root, rel)
+            rec = files.get(rel, {}).get("sha256")
+            a = decide(rel, "merge", tpl.get(rel), cur, rec, manifest.read_base(root, rel))
+            actions.append(a)
+            eff = _effective(a, cur)
+            if eff is None:
+                (exp / rel).unlink(missing_ok=True)
+            else:
+                (exp / rel).parent.mkdir(parents=True, exist_ok=True)
+                (exp / rel).write_bytes(eff)
+        _generate(exp)
+        expected = _tree_bytes(exp)
+        for rel in sorted(set(expected) | set(files)):
+            cls = manifest.classify(rel)
+            if cls == "merge":
+                continue
+            rec = files.get(rel, {}).get("sha256")
+            actions.append(decide(rel, cls, expected.get(rel), _read(root, rel), rec, None))
+    return sorted(actions, key=lambda a: a.rel)
+
+
+def _ver(v: str) -> tuple:
+    m = re.match(r"(\d+(?:\.\d+)*)(.*)", v)
+    if not m:
+        raise UpgradeError(f"无法识别的版本号：{v}")
+    rel = tuple(int(x) for x in m.group(1).split("."))
+    return (rel + (0,) * (4 - len(rel)), 0 if "dev" in m.group(2) else 1)
+
+
+def select_migrations(migrations: list[Migration], old: str, new: str) -> list[Migration]:
+    """目标版本落在 (old, new] 区间内的迁移，按目标版本排序。"""
+    picked = [m for m in migrations if _ver(old) < _ver(m[1]) <= _ver(new)]
+    return sorted(picked, key=lambda m: _ver(m[1]))
+
+
+def plan_upgrade(
+    root: Path,
+    template_dir: object = None,
+    new_version: str | None = None,
+    migrations: list[Migration] | None = None,
+) -> Plan:
+    """读清单、渲染新版模板、得到每个文件的动作；不写项目。"""
+    root = root.resolve()
+    mf = root / manifest.MANIFEST
+    if not mf.is_file():
+        raise UpgradeError(f"{root} 没有 .devkit/manifest.json；既有项目请用 devkit adopt")
+    data = json.loads(mf.read_text(encoding="utf-8"))
+    new_version = new_version or __version__
+    old = data.get("template_version", data.get("devkit_version", "0"))
+    plan = Plan(
+        root=root,
+        template_dir=template_dir or resources.files("devkit") / "templates" / "project",
+        new_version=new_version,
+        old_version=old,
+        options=data.get("options", {}),
+        created=data["created"],
+        files=data.get("files", {}),
+        migrations=select_migrations(MIGRATIONS if migrations is None else migrations, old, new_version),
+    )
+    plan.actions = build_actions(plan)
+    return plan
+
+
+def describe(plan: Plan) -> list[str]:
+    """打印用的计划：每行一个动作与路径，最后汇总。"""
+    lines = [f"迁移 {s} -> {t}" for s, t, _ in plan.migrations]
+    shown = [a for a in plan.actions if a.kind in LABELS]
+    lines += [f"{LABELS[a.kind]} {a.rel}" for a in shown]
+    count = Counter(a.kind for a in shown)
+    parts = "，".join(f"{LABELS[k].split('（')[0]} {n}" for k, n in count.items()) or "无变化"
+    ver = f"版本 {plan.old_version} -> {plan.new_version}"
+    lines.append(f"共 {len(shown)} 项动作（{parts}），迁移 {len(plan.migrations)} 个；{ver}")
+    return lines

@@ -88,18 +88,18 @@
 | E4 | 技能源文件只写一份，生成两家的适配版本 | 必须 | 已有（`gen_adapters.py`） | `--check` 在 CI 里通过 |
 | E5 | 会话开始由 hook 注入简报，不依赖 Agent 自觉读文档 | 应该 | 未验证 | 真实会话里简报出现在上下文 |
 | E6 | 适配层预留扩展点：新增其他 Agent 工具时只加一个适配插件，不改核心与技能源文件；当前只实现 Claude Code 与 Codex | 应该 | 未做 | 生成器按插件注册工具适配，有测试证明能新增一个最小适配 |
-| E7 | Codex 的 hooks 装在用户级 `~/.codex/hooks.json`，只需信任一次；脚本判断当前目录不是 devkit 项目时立即退出；写用户级配置前征得用户同意；hook 命令保持稳定，升级 devkit 不改 hook 定义 | 应该 | 未做（Phase 0 实测） | 在新项目和新 worktree 里无需再次信任即触发；非 devkit 项目里无输出 |
+| E7 | 安装时一次完成 Codex 的信任，之后新项目、新 worktree 不再逐一信任（用户 2026-11-24 要求）：hooks 装在 `~/.codex/hooks.json`，子 Agent 装在 `~/.codex/agents/devkit-*.toml`，不依赖项目级 `.codex/`；脚本判断不是 devkit 项目时立即退出；写用户级配置前征得用户同意；hook 命令保持稳定，升级不改定义 | 必须 | 部分（编辑后检查与 `devkit-tester` 已实测：信任一次后在不受信任目录与新 worktree 均生效；会话简报待信任后复测） | 新项目和新 worktree 里无需再次信任即触发；非 devkit 项目里无输出 |
 
 ### F. 助手：技能与子 Agent
 
 | 编号 | 需求 | 优先级 | 现状 | 验收 |
 |---|---|---|---|---|
 | F1 | 助手可被动触发，也可手动命令触发，可指定模型档位和思考深度 | 必须 | 部分（档位映射有；Codex 技能不支持指定） | `agents.toml` 单点配置，生成物正确 |
-| F2 | 低配置模型能完成的事不占用高级模型：画图、维护索引、整理资料用轻量档 | 必须 | 已有（配置） | 档位在生成物里生效 |
+| F2 | 低配置模型能完成的事不占用高级模型：画图、维护索引、整理资料用轻量档 | 必须 | 部分（斜杠命令调用时档位生效；自动触发技能不可靠，杂活改由 hook 脚本、斜杠命令或写死模型的子 Agent 承担） | 档位在生成物里生效 |
 | F3 | 技能清单：`split`、`spawn`、`select-tech`、`change-intake`、`index-keeper`、`diagram`、`research-digest`，子 Agent：`reviewer`、`doc-keeper` | 必须 | 已有 | 全部存在且通过生成器校验 |
 | F4 | 补全流程技能：`add-node`、`integrate`、`accept`、`release`、`rollback`、`handoff` | 必须 | 未做 | 每个有技能文本和对应命令；验收后、发布前各有一个人工确认点；`accept` 在派发前按 SPEC 验收标准生成验收测试草案，节点以它为完成标准 |
 | F5 | 独立测试 Agent `tester`：调用测试摘要命令（完整日志写文件，只输出计数与失败位置），失败时只读失败处并分类（代码、测试、环境、偶发），回报不超过 15 行；只读不改代码；轻量档；主会话与节点 Agent 不直接跑全量测试 | 必须 | 未做 | 两家都生成；试点中有「直接跑测试」与「交给 tester」的主会话 token 对比，节省目标按基线确定 |
-| F6 | 子 Agent 两家都生成：Claude `.claude/agents/*.md`，Codex `.codex/agents/*.toml`，档位都来自 `agents.toml` | 必须 | 未做（Codex 支持项目内子 Agent，据官方文档，未实测） | 生成物在两家工具里能被调用，且档位生效 |
+| F6 | 子 Agent 两家都生成：Claude 在项目 `.claude/agents/*.md`，Codex 在用户级 `~/.codex/agents/devkit-*.toml`（E7），档位都来自 `agents.toml` | 必须 | 部分（`devkit-tester` 已手工安装并实测） | 生成物在两家工具里能被调用，且档位生效 |
 | F7 | 节点 Agent 默认档位：`spawn` 生成的启动提示写明模型档位，总包用 deep，节点施工默认 standard，在 `agents.toml` 一处配置 | 应该 | 未做 | 启动提示含档位，改 `agents.toml` 后生成物随之变化 |
 
 ### G. 技术选型

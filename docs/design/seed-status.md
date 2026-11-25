@@ -26,14 +26,14 @@
 
 ## 未验证清单（接手后第一批要核实）
 
-1. Claude Code 的 PostToolUse 和 SessionStart hook 是否按预期触发，退出码 2 时错误是否回传给模型
-2. Codex 的 hooks 是否需要在 `/hooks` 里信任，信任后是否触发；`matcher` 留空是否对每次工具调用都运行
-3. SessionStart 的 `additionalContext` JSON 在两家工具里是否被采纳
-4. 生成的技能 frontmatter 里 `model`、`effort`、`disable-model-invocation`、`context: fork` 的实际效果。据查到的资料，`effort` 只在斜杠命令手动触发时生效
-5. Codex 对 `.agents/skills` 的发现，以及技能描述被截断时的表现
-6. 嵌套的 AGENTS.md 在 Codex 与 Claude Code 里是否只加载本节点那份
-7. `select-tech` 技能依赖联网搜索，Codex 里是否可用
-8. 最低 Python 版本：脚本用了 `tomllib`，需要 3.11
+1. Claude Code 的 PostToolUse 和 SessionStart hook 是否按预期触发，退出码 2 时错误是否回传给模型（2026-11-24 已实测：触发且回传）
+2. Codex 的 hooks 是否需要在 `/hooks` 里信任，信任后是否触发；`matcher` 留空是否对每次工具调用都运行（2026-11-24 已实测：逐条信任，见 compatibility.md）
+3. SessionStart 的 `additionalContext` JSON 在两家工具里是否被采纳（2026-11-24 两家已实测：被采纳）
+4. 生成的技能 frontmatter 里 `model`、`effort`、`disable-model-invocation`、`context: fork` 的实际效果。据查到的资料，`effort` 只在斜杠命令手动触发时生效（2026-11-24 部分实测：斜杠调用时 `model` 生效）
+5. Codex 对 `.agents/skills` 的发现，以及技能描述被截断时的表现（2026-11-24 已实测：能发现；描述截断未测）
+6. 嵌套的 AGENTS.md 在 Codex 与 Claude Code 里是否只加载本节点那份（2026-11-24 已实测：两家加载方式不同）
+7. `select-tech` 技能依赖联网搜索，Codex 里是否可用（2026-11-24 已实测：Codex 有 `web__run`）
+8. 最低 Python 版本：脚本用了 `tomllib`，需要 3.11（已定为 3.12，测试通过）
 
 ## 已知问题与薄弱点
 

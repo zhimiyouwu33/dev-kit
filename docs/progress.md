@@ -15,7 +15,7 @@ Phase 3 git 助手与全流程命令：6 个任务包已完成，全流程验收
 | Phase 0 接手与验证 | 已完成（试点见 `docs/design/pilot-findings.md`） |
 | Phase 1 可安装的命令行骨架 | 已完成（CI 运行 45562996340 通过） |
 | Phase 2 清单与升级 | 已完成（CI 运行在 `3dad864` 上通过） |
-| Phase 3 git 助手与全流程命令 | 已完成（待推送验证 CI 与用户确认） |
+| Phase 3 git 助手与全流程命令 | 已完成（CI 在 `b95bac6` 上通过，各组合 292 项）；收尾包进行中 |
 | Phase 4 至 Phase 6 | 未开始 |
 
 ## 下一步

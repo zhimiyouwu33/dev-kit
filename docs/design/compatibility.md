@@ -18,7 +18,7 @@
 | 技能位置 | `.claude/skills/<名>/SKILL.md` | 仓库内 `.agents/skills`，从当前目录向上扫描到仓库根 | Codex 0.171.0：2026-11-24 实测，不受信任的仓库里也能发现 `.agents/skills` |
 | 技能加载 | 启动时只加载名称和描述，触发后才读正文 | 同样的渐进披露；初始列表最多占上下文的 2% 或 8000 字符，描述会被缩短 | 未实测 |
 | 技能指定模型与思考深度 | frontmatter 有 `model`、`effort`。斜杠命令调用时生效：主会话中档、技能标 `haiku`，整次只用了 haiku；用自然语言提同样的事，一次试验里技能没被触发，主模型自己做完，花费约 26 倍 | 不支持，技能格式只有 `name` 和 `description` 是通用字段 | Claude 2.1.331：2026-11-24 实测（自动触发只试 1 次） |
-| 技能只允许手动 | `disable-model-invocation: true` | 无强制手段，只能在描述里约束 | Codex 0.171.0：2026-11-24 实测，`split` 对模型可见 |
+| 技能只允许手动 | `disable-model-invocation: true`；仍可用 `/名字` 手动调用：2026-11-24 实测 `/devkit-spawn`，整次只用技能指定的 haiku，并按技能正文执行前置检查 | 技能目录下 `agents/openai.yaml` 写 `policy.allow_implicit_invocation: false`（官方文档，2026-11-24 核实格式）；`$名字` 手动调用仍可用：2026-11-24 实测 `codex exec '$devkit-spawn …'`，会话记录可见整段技能被注入（文档未说明 exec 是否支持，实测支持） | 两家均实测手动调用；「不会被自动触发」只有文档依据 |
 | 子 Agent | `.claude/agents/*.md`，可指定 `model`、`tools`，也有 `effort` 字段；`tools` 白名单能强制只读 | 项目内 `.codex/agents/*.toml`，必填 `name`、`description`、`developer_instructions`，可设 `model`、`model_reasoning_effort`，未设时继承父会话；沙箱与审批继承父会话，只读只能靠提示词。有用户报告自定义子 Agent 不可选、子 Agent 悄悄沿用父会话模型（issue 26363、14039） | Codex 0.171.0：2026-11-24 实测，用户级 `~/.codex/agents/devkit-tester.toml` 在不受信任的仓库里可调用，子线程收到其 `developer_instructions`；`exec` 的 JSON 事件只显示等待子线程，不显示派发 |
 | 会话中新增技能与子 Agent | 2.1.331：文件移入项目根后，会话不重启即识别 `.claude/skills`、`.claude/agents` 与 `.claude/settings.json` 的 hooks；`disable-model-invocation` 的 `split`、`spawn` 不出现在模型可见的列表里；在已有的 `.claude/agents/` 里新增 `tester.md`，同一轮调用报「找不到该类型」，下一轮用户消息后可用 | 未查 | 2026-11-24 本会话观察（仅 Claude Code） |
 | 与用户全局配置重名 | 项目级子 Agent 覆盖同名的用户级子 Agent，且无提示；本机用户级 `reviewer` 在本项目里被遮蔽 | 未查 | Claude 2.1.331：2026-11-24 无头运行实测，只列出一个 `reviewer`，描述是项目版本 |

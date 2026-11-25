@@ -56,6 +56,8 @@
 | 节点施工分支 | `feat/<节点路径，斜杠改为短横线>` | `feat/domains-billing`、子节点 `feat/domains-billing-invoices` |
 | 需求分支 | `change/<节点路径，斜杠改为短横线>/<需求名>` | `change/domains-billing/add-export-csv` |
 | 节点版本 tag | `<节点路径>/vX.Y.Z` | `domains/billing/v1.2.0` |
+| 发布 tag | `release/vX.Y.Z`，对应一次 `release.lock`（ADR 0010） | `release/v0.2.1` |
+| 回退分支 | `rollback/<节点路径，斜杠改为短横线>-<目标版本>` | `rollback/domains-billing-1.2.0` |
 | 提交信息 | `type(scope): subject`，scope 是节点路径，type 取 `feat`、`fix`、`docs`、`refactor`、`test`、`chore` | `feat(domains/billing): add csv export` |
 
 ## Agent 自建内容的规则

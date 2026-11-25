@@ -6,14 +6,15 @@
 
 ## 当前阶段
 
-Phase 0 接手与验证：任务全部完成，退出标准已达到，等用户审核回退语义 ADR 0010 并确认进入 Phase 1。
+Phase 1 可安装的命令行骨架：规划中。Phase 0 已完成（用户 2026-11-24 确认）；Phase 1 计划与协作方式待用户确认。
 
 ## 阶段状态
 
 | 阶段 | 状态 |
 |---|---|
-| Phase 0 接手与验证 | 进行中 |
-| Phase 1 至 Phase 6 | 未开始 |
+| Phase 0 接手与验证 | 已完成 |
+| Phase 1 可安装的命令行骨架 | 规划中 |
+| Phase 2 至 Phase 6 | 未开始 |
 
 ## 下一步（Phase 0 任务清单，用户 2026-11-24 确认）
 
@@ -48,11 +49,10 @@ Phase 0 接手与验证：任务全部完成，退出标准已达到，等用户
 | T5 | 节点施工 Agent 默认 standard 档，总包 deep（F7） |
 | T6 | `accept` 在派发前生成验收测试草案，Phase 3 做（F4） |
 | D1 | 依赖维护靠检查不靠记忆：台账登记（K10，Phase 0）、锁文件一致（K11）与环境漂移（K12）放 Phase 1；复检到期与安全扫描暂不做 |
-| H1 | Codex hooks 装在用户级，信任一次（E7），实测后定 |
+| H1 | Codex hooks 与子 Agent 装在用户级，信任一次（E7，已实测） |
+| P0 | ADR 0010 采纳；子 Agent 与技能统一加 `devkit-` 前缀（Q14）；试点目录保留 |
 
 ## 阻塞与待裁决
 
-- 用户在 Codex 的 `/hooks` 里信任「devkit 会话简报」，并重新信任「devkit 文档检查」（matcher 已改为 `apply_patch|Bash`）
-- 用户审核 ADR 0010；确认进入 Phase 1
-- 试点目录 `~/devkit-pilot/`、`~/devkit-pilot-wt/` 保留与否由用户决定
-- Q13（`adopt` 与已有入口文件冲突）Phase 2 前答复；Q14（子 Agent 与技能是否加前缀）Phase 1 前答复
+- Phase 1 计划与协作方式（Opus 设计审核、Sonnet 施工）待用户确认
+- Q13（`adopt` 与已有入口文件冲突）Phase 2 前答复

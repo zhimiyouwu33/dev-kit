@@ -14,6 +14,7 @@
 | docs/design/product-architecture.md | 目标产品：命令行包、清单、升级、发布 | Phase 1 起必读 | 草稿 | 2026-11-24 |
 | docs/design/component-devkit.mmd | 命令行包的组件图 | 需要看包的内部结构时 | 草稿 | 2026-11-24 |
 | docs/design/seed-status.md | 种子已验证、未验证和已知问题，沙箱测试怎么复现 | Phase 0 必读；重构种子脚本前 | 有效 | 2026-11-24 |
+| docs/design/phase3-plan.md | Phase 3 的依赖声明格式与 6 个任务包 | Phase 3 期间每个任务包开工前 | 草稿 | 2026-11-24 |
 | docs/design/phase2-plan.md | Phase 2 的 6 个任务包 | Phase 2 期间每个任务包开工前 | 有效 | 2026-11-24 |
 | docs/design/phase1-plan.md | Phase 1 的包结构与 7 个任务包 | Phase 1 期间每个任务包开工前 | 有效 | 2026-11-24 |
 | docs/design/pilot-findings.md | 核心流程试点的卡点、数据与结论 | 设计 Phase 1 到 3 的命令和技能前 | 有效 | 2026-11-24 |

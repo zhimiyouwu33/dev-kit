@@ -28,6 +28,7 @@ def prepare(repo: Path) -> None:
         (repo / "contracts" / name).write_text("# 契约\n", encoding="utf-8")
     git(repo, "add", "-A")
     git(repo, "commit", "-q", "-m", "docs: add tree and contracts")
+    git(repo, "tag", "-a", "skeleton/test", "-m", "skeleton")
 
 
 def test_prompt_has_all_items(repo: Path):

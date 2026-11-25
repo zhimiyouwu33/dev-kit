@@ -5,7 +5,7 @@
   python3 toolkit/scripts/spawn.py --list                 列出节点
   python3 toolkit/scripts/spawn.py domains/billing        派发一个节点
   python3 toolkit/scripts/spawn.py domains/billing --dry-run
-  选项：--root 项目根  --base main  --force（跳过「拆分树已确认」检查，不建议）
+  选项：--root 项目根  --base main  --force（跳过「拆分树已确认」与骨架检查，不建议）
 """
 
 from __future__ import annotations
@@ -29,6 +29,11 @@ def git(*args: str, cwd: Path, check: bool = True) -> subprocess.CompletedProces
 
 def ref_exists(ref: str, cwd: Path) -> bool:
     return git("rev-parse", "--verify", "--quiet", ref, cwd=cwd, check=False).returncode == 0
+
+
+def has_skeleton_tag(base: str, cwd: Path) -> bool:
+    """是否有某个 skeleton/* tag 指向 base 的祖先提交（含 base 本身）。"""
+    return bool(git("tag", "--list", "skeleton/*", "--merged", base, cwd=cwd, check=False).stdout.strip())
 
 
 def contract_names(top: Path) -> list[str]:
@@ -112,6 +117,18 @@ def main(argv: list[str] | None = None) -> int:
     if not ref_exists(a.base, top):
         print(f"错误：基准分支 {a.base} 不存在。", file=sys.stderr)
         return 1
+
+    if not has_skeleton_tag(a.base, top):
+        if a.force:
+            print("警告：骨架未通过检查（--force 已越过门禁），请尽快运行 devkit skeleton check", file=sys.stderr)
+        elif a.dry_run:
+            print(f"提示：{a.base} 上还没有 skeleton/* tag；正式派发会被拒绝，请先运行 devkit skeleton check")
+        else:
+            print(
+                f"错误：{a.base} 上还没有骨架通过记录。请先运行 devkit skeleton check，或用 --force 越过。",
+                file=sys.stderr,
+            )
+            return 1
 
     region = node.split("/")[0]
     integ = f"integ/{region}"

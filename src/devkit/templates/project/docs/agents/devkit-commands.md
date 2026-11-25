@@ -138,6 +138,43 @@
 | `--placeholders` | 报告未替换的 {{...}} 占位符 | 关 |
 | `--mermaid` | 用 mmdc 校验 .mmd | 关 |
 
+## devkit node
+
+用途：管理节点：add 新增节点。
+
+用法：`devkit node [-h] <动作> ...`
+
+### devkit node add
+
+用途：由 modules/_node-template 新增节点并登记。
+
+用法：`devkit node add [-h] --type {内核,领域,外壳,横切,集成} [--deps DEPS] [--desc DESC] [--uses [契约名^X.Y ...]] [--root ROOT] path`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `path` | 节点路径，如 domains/billing | 必填 |
+| `--type` | 节点类型（可选：内核, 领域, 外壳, 横切, 集成） | 必填 |
+| `--deps` | 依赖的节点，逗号分隔，写入拆分树 | `` |
+| `--desc` | 职责，一句话 | `` |
+| `--uses` | 依赖的契约及最低版本，写入 SPEC | `[]` |
+| `--root` | 项目根目录（默认自动查找） | 无 |
+
+## devkit skeleton
+
+用途：骨架门禁：check 在当前提交跑全部检查，通过则打 skeleton/<短提交号> tag。
+
+用法：`devkit skeleton [-h] <动作> ...`
+
+### devkit skeleton check
+
+用途：工作区干净时运行测试、文档检查、tree 检查，全部通过则打 tag。
+
+用法：`devkit skeleton check [-h] [--root ROOT]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` | 项目根目录（默认自动查找） | 无 |
+
 ## devkit skill
 
 用途：管理技能：list / new / enable / disable / remove。

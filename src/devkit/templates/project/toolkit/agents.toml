@@ -70,6 +70,41 @@ tier = "light"
 invoke = "auto"
 fork = true
 
+[skills.kickoff]
+source = "devkit"
+tier = "standard"
+invoke = "auto"
+
+[skills.add-node]
+source = "devkit"
+tier = "standard"
+invoke = "auto"
+
+[skills.handoff]
+source = "devkit"
+tier = "light"
+invoke = "auto"
+
+[skills.accept]
+source = "devkit"
+tier = "standard"
+invoke = "manual"
+
+[skills.integrate]
+source = "devkit"
+tier = "standard"
+invoke = "manual"
+
+[skills.release]
+source = "devkit"
+tier = "standard"
+invoke = "manual"
+
+[skills.rollback]
+source = "devkit"
+tier = "standard"
+invoke = "manual"
+
 # ---------- 子 Agent（仅 Claude Code；提示词在 toolkit/agents/<名字>.md）----------
 
 [subagents.reviewer]

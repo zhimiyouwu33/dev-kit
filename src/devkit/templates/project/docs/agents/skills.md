@@ -17,6 +17,13 @@
 | devkit-index-keeper | devkit | 自动 | light | /devkit-index-keeper | $devkit-index-keeper | 维护文档索引。 |
 | devkit-diagram | devkit | 自动 | light | /devkit-diagram | $devkit-diagram | 生成或更新架构图和流程图（Mermaid 文本）。 |
 | devkit-research-digest | devkit | 自动 | light | /devkit-research-digest | $devkit-research-digest | 整理外部调研资料。 |
+| devkit-kickoff | devkit | 自动 | standard | /devkit-kickoff | $devkit-kickoff | 启动一个新项目：先与用户讨论全局设计，写成 docs/architecture/00-overview.md，再把 Agent 入口规则写进 AGENTS.md，最后交给 devkit-split 拆分。 |
+| devkit-add-node | devkit | 自动 | standard | /devkit-add-node | $devkit-add-node | 项目已有拆分树后新增一个节点（领域、外壳、横切等）：运行 devkit node add，补 SPEC 与契约草案，把拆分树状态改回待确认并请用户确认。 |
+| devkit-handoff | devkit | 自动 | light | /devkit-handoff | $devkit-handoff | 节点施工结束时补齐 HANDOFF.md 与 CHANGELOG.md，并运行 devkit handoff 检查到「可评审」为止。 |
+| devkit-accept | devkit | 只许手动 | standard | /devkit-accept | $devkit-accept | 验收。 |
+| devkit-integrate | devkit | 只许手动 | standard | /devkit-integrate | $devkit-integrate | 节点评审通过后，提交并自下而上合并到区域集成分支，必要时再并入 main。 |
+| devkit-release | devkit | 只许手动 | standard | /devkit-release | $devkit-release | 发布：确认验收已通过，运行 devkit release 看计划，得到用户明确同意后才正式发布，并准备推送。 |
+| devkit-rollback | devkit | 只许手动 | standard | /devkit-rollback | $devkit-rollback | 把某个节点回退到之前发布的版本。 |
 
 ## 子 Agent（仅 Claude Code 与 Codex 用户级配置）
 

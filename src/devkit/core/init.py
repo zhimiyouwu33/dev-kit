@@ -80,6 +80,9 @@ def init_project(target: Path, name: str) -> list[str]:
         _git(root, "init", "-b", "main")
         _git(root, "config", "core.hooksPath", "githooks")
         lines.append("已初始化 git 仓库（分支 main，core.hooksPath=githooks，未提交）")
+    for rel in manifest.list_files(root):
+        if manifest.classify(rel) == "merge":
+            manifest.save_base(root, rel)
     manifest.write_manifest(root, __version__, {"name": name})
     total = sum(1 for f in root.rglob("*") if f.is_file() and ".git" not in f.relative_to(root).parts)
     lines.append(f"共 {total} 个文件，清单：.devkit/manifest.json")

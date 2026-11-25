@@ -73,3 +73,17 @@ def test_non_empty_dir_rejected(tmp_path, capsys):
     (tmp_path / "x.txt").write_text("hi")
     assert main(["init", str(tmp_path), "--name", "p"]) == 1
     assert "adopt" in capsys.readouterr().err
+
+
+def test_merge_files_have_base(proj):
+    files = json.loads((proj / ".devkit" / "manifest.json").read_text(encoding="utf-8"))["files"]
+    merge = [r for r, i in files.items() if i["class"] == "merge"]
+    assert merge
+    for rel in merge:
+        assert (proj / ".devkit/base" / rel).read_bytes() == (proj / rel).read_bytes(), rel
+    others = [r for r, i in files.items() if i["class"] != "merge"]
+    assert not any((proj / ".devkit/base" / r).exists() for r in others)
+
+
+def test_gitignore_has_backup(proj):
+    assert ".devkit/backup/" in (proj / ".gitignore").read_text(encoding="utf-8")

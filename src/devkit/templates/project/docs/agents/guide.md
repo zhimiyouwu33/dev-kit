@@ -1,0 +1,40 @@
+# Agent 使用指南
+
+- 状态：有效
+- 更新：{{日期}}
+- 负责：{{项目名}}
+
+给在本项目工作的 Agent：怎么用 devkit 的检查、生成与技能。给人读的手册见 `docs/manual/`。
+
+## 常用命令
+
+| 目的 | 命令 |
+|---|---|
+| 文档检查（提交前必须通过） | `python3 toolkit/scripts/docs_lint.py --strict` |
+| 测试（只输出摘要） | `devkit test`，或交给 `devkit-tester` 子 Agent |
+| 重新生成适配文件 | `devkit gen` |
+| 环境自检 | `devkit doctor` |
+| 升级 devkit 管理的文件 | `devkit upgrade --dry-run`，确认后 `devkit upgrade` |
+
+不要直接运行测试框架把原始输出读进主会话。
+
+## 不能手改的文件
+
+| 文件 | 如何更新 |
+|---|---|
+| `.claude/`、`.agents/`、`toolkit/generated/` | 改 `toolkit/skills/`、`toolkit/agents/`、`toolkit/agents.toml` 后运行 `devkit gen` |
+| `docs/agents/skills.md` | `devkit gen` |
+| `docs/agents/devkit-commands.md` | `devkit docs`（devkit 自己的命令参考） |
+| `toolkit/scripts/` | 随 devkit 升级更新，不要手改 |
+
+## 提交与推送
+
+- 提交前文档检查必须通过；hook 会再检查一次
+- 不擅自执行 `git push`、部署或发布
+- 不自行合并到上级分支，交给总包
+
+## 技能
+
+清单见 `docs/agents/skills.md`。Claude Code 里用 `/名字` 启动，Codex 里用 `$名字` 启动，例如 `/devkit-split` 与 `$devkit-split`。
+
+改了命令、技能或用户可感知的行为后，用 `devkit-manual` 更新说明书。

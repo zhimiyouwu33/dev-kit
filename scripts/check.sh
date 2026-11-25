@@ -17,6 +17,10 @@ python3 toolkit/scripts/deps_check.py
 echo "== 2c. 本项目运行时副本是否最新"
 uv run --frozen devkit vendor --check
 
+echo "== 2d. 命令参考是否最新"
+uv run --frozen devkit docs --check
+uv run --frozen devkit docs --root src/devkit/templates/project --check  # 模板里的命令参考也不能过期
+
 echo "== 3. 种子文档检查"
 python3 seed/toolkit-template/toolkit/scripts/docs_lint.py --root seed/toolkit-template --strict $EXTRA
 

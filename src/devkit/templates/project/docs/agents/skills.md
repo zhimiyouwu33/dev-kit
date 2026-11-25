@@ -12,6 +12,7 @@
 | devkit-spawn | devkit | 只许手动 | light | /devkit-spawn | $devkit-spawn | 按拆分树为节点创建独立分支和 worktree，并生成该节点 Agent 的启动提示。 |
 | devkit-select-tech | devkit | 自动 | standard | /devkit-select-tech | $devkit-select-tech | 技术选型调研，复用优先。 |
 | devkit-change-intake | devkit | 自动 | standard | /devkit-change-intake | $devkit-change-intake | 把新需求落成文档。 |
+| devkit-manual | devkit | 自动 | standard | /devkit-manual | $devkit-manual | 维护说明书。 |
 | devkit-index-keeper | devkit | 自动 | light | /devkit-index-keeper | $devkit-index-keeper | 维护文档索引。 |
 | devkit-diagram | devkit | 自动 | light | /devkit-diagram | $devkit-diagram | 生成或更新架构图和流程图（Mermaid 文本）。 |
 | devkit-research-digest | devkit | 自动 | light | /devkit-research-digest | $devkit-research-digest | 整理外部调研资料。 |

@@ -7,7 +7,13 @@
 |---|---|---|---|---|
 | docs/STYLE.md | 文档与汇报的写法规范 | 写任何文档或向用户汇报前 | 有效 | {{日期}} |
 | docs/NAMING.md | 目录、文件、分支、tag、提交的命名规范 | 新建任何目录或文件前 | 有效 | {{日期}} |
-| docs/agents/ | Agent 说明书：技能与子 Agent 清单（由 devkit gen 生成） | 想知道有哪些技能、怎么手动调用时 | 有效 | {{日期}} |
+| docs/manual/quickstart.md | 用户手册·教程：从零上手本产品 | 第一次使用本产品时 | 草稿 | {{日期}} |
+| docs/manual/how-to.md | 用户手册·操作指南：按任务写步骤 | 要完成某个具体任务时 | 草稿 | {{日期}} |
+| docs/manual/reference.md | 用户手册·参考：命令、配置、接口查表 | 查字段或命令时 | 草稿 | {{日期}} |
+| docs/manual/explanation.md | 用户手册·原理说明：设计原因与概念 | 想知道为什么这样设计时 | 草稿 | {{日期}} |
+| docs/agents/guide.md | Agent 说明书：本项目里怎么用 devkit 的检查、生成与技能 | Agent 开工前 | 有效 | {{日期}} |
+| docs/agents/devkit-commands.md | devkit 全部子命令的用法与参数（由 devkit docs 生成） | 查 devkit 命令参数时 | 有效 | {{日期}} |
+| docs/agents/skills.md | 技能与子 Agent 清单（由 devkit gen 生成） | 想知道有哪些技能、怎么手动调用时 | 有效 | {{日期}} |
 | docs/tech-stack.md | 全项目技术选型台账、自研清单、否决候选 | 引入库或框架前；想知道某能力用了什么时 | 草稿 | {{日期}} |
 | docs/architecture/00-overview.md | 全局目标、非目标、使用方式、约束 | 开始任何新任务前；判断需求是否在范围内 | 草稿 | {{日期}} |
 | docs/architecture/tree.md | 拆分树、节点职责与依赖 | 确认自己负责哪个节点；要跨节点协作时 | 草稿 | {{日期}} |

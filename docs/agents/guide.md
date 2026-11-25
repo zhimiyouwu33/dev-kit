@@ -1,0 +1,44 @@
+# Agent 使用指南
+
+- 状态：有效
+- 更新：2026-11-24
+- 负责：devkit
+
+给在本仓库工作的 Agent：用哪些命令、哪些文件不能手改、怎么提交、怎么启动技能。给人读的手册见 [docs/manual/](../manual/quickstart.md)。
+
+## 常用命令
+
+| 目的 | 命令 |
+|---|---|
+| 跑测试（只输出摘要） | `python3 toolkit/scripts/run_tests.py`，或交给 `devkit-tester` 子 Agent |
+| 提交前总检查 | `bash scripts/check.sh` |
+| 文档检查 | `python3 toolkit/scripts/docs_lint.py --strict` |
+| 代码风格 | `uv run ruff check src tests`、`uv run ruff format --check src tests` |
+| 重新生成适配文件 | `uv run devkit gen` |
+| 重新生成命令参考 | `uv run devkit docs` |
+| 同步运行时副本 | `uv run devkit vendor` |
+
+不要直接运行 `pytest` 把原始输出读进主会话。全部子命令见 [devkit-commands.md](devkit-commands.md)。
+
+## 不能手改的文件
+
+| 文件 | 如何更新 |
+|---|---|
+| `.claude/`、`.agents/`、`toolkit/generated/` | 改 `toolkit/skills/`、`toolkit/agents/`、`toolkit/agents.toml` 后运行 `devkit gen` |
+| `docs/agents/skills.md` | `devkit gen` |
+| `docs/agents/devkit-commands.md` | `devkit docs` |
+| `toolkit/scripts/` | 改 `src/devkit/runtime/` 后运行 `devkit vendor` |
+| `seed/` | 只读参照，不要修改 |
+
+## 提交与推送
+
+- 施工 Agent 只改文件，提交与合并由总包负责
+- 提交前运行 `bash scripts/check.sh`，通过后才提交
+- 不擅自执行 `git push`、部署或发布
+- 提交信息格式见 `docs/NAMING.md`
+
+## 技能
+
+清单见 [skills.md](skills.md)。Claude Code 里用 `/名字` 启动，Codex 里用 `$名字` 启动，例如 `/devkit-split` 与 `$devkit-split`。
+
+改了命令、技能或用户可感知的行为后，用 `devkit-manual` 更新说明书。

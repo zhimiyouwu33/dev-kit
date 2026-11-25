@@ -148,7 +148,7 @@
 
 用途：由 modules/_node-template 新增节点并登记。
 
-用法：`devkit node add [-h] --type {内核,领域,外壳,横切,集成} [--deps DEPS] [--desc DESC] [--uses [契约名^X.Y ...]] [--root ROOT] path`
+用法：`devkit node add [-h] --type {内核,领域,外壳,横切,集成} [--deps DEPS] [--desc DESC] [--uses 契约名^X.Y [契约名^X.Y ...]] [--root ROOT] path`
 
 | 参数 | 说明 | 默认值 |
 |---|---|---|
@@ -156,7 +156,7 @@
 | `--type` | 节点类型（可选：内核, 领域, 外壳, 横切, 集成） | 必填 |
 | `--deps` | 依赖的节点，逗号分隔，写入拆分树 | `` |
 | `--desc` | 职责，一句话 | `` |
-| `--uses` | 依赖的契约及最低版本，写入 SPEC | `[]` |
+| `--uses` | 依赖的契约及最低版本，写入 SPEC；可写多个，也可重复给出 | `[]` |
 | `--root` | 项目根目录（默认自动查找） | 无 |
 
 ## devkit release

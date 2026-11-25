@@ -87,3 +87,12 @@ def test_merge_files_have_base(proj):
 
 def test_gitignore_has_backup(proj):
     assert ".devkit/backup/" in (proj / ".gitignore").read_text(encoding="utf-8")
+
+
+def test_all_git_hooks_are_executable(proj):
+    # 全流程验收发现：commit-msg 曾因没有可执行权限被 git 跳过
+    import os
+
+    hooks = [p for p in (proj / "githooks").iterdir() if p.is_file()]
+    assert {p.name for p in hooks} >= {"pre-commit", "commit-msg"}
+    assert all(os.access(p, os.X_OK) for p in hooks)

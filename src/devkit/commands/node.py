@@ -18,7 +18,14 @@ def register(subparsers) -> None:
     a.add_argument("--type", required=True, choices=nodes.TYPES, dest="node_type", help="节点类型")
     a.add_argument("--deps", default="", help="依赖的节点，逗号分隔，写入拆分树")
     a.add_argument("--desc", default="", help="职责，一句话")
-    a.add_argument("--uses", nargs="*", default=[], metavar="契约名^X.Y", help="依赖的契约及最低版本，写入 SPEC")
+    a.add_argument(
+        "--uses",
+        nargs="+",
+        action="extend",
+        default=[],
+        metavar="契约名^X.Y",
+        help="依赖的契约及最低版本，写入 SPEC；可写多个，也可重复给出",
+    )
     a.add_argument("--root", type=Path, default=None, help="项目根目录（默认自动查找）")
     p.set_defaults(func=run)
 

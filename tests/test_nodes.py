@@ -171,3 +171,41 @@ def test_seed_row_in_template_tree_is_replaced_not_duplicated(tmp_path):
         text=True,
     )
     assert again.returncode != 0
+
+
+def test_uses_can_be_repeated(tmp_path):
+    import subprocess
+    import sys
+
+    root = tmp_path / "p"
+    assert (
+        subprocess.run(
+            [sys.executable, "-m", "devkit", "init", str(root), "--name", "x"], capture_output=True
+        ).returncode
+        == 0
+    )
+    r = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "devkit",
+            "node",
+            "add",
+            "shells/cli",
+            "--type",
+            "外壳",
+            "--desc",
+            "命令行",
+            "--uses",
+            "a-x^0.1",
+            "--uses",
+            "b-y^0.2",
+            "--root",
+            str(root),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert r.returncode == 0, r.stdout + r.stderr
+    spec = (root / "modules/shells/cli/spec/SPEC.md").read_text(encoding="utf-8")
+    assert "- 契约 a-x ^0.1" in spec and "- 契约 b-y ^0.2" in spec

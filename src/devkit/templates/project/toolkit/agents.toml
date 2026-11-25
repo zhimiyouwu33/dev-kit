@@ -61,3 +61,8 @@ description = "评审节点交付物：对照 SPEC 的验收标准、契约和�
 tier = "light"
 tools = ["Read", "Grep", "Glob", "Edit", "Write", "Bash"]
 description = "文档维护员：更新 INDEX.md、memory/STATE.md、memory/journal，运行文档检查并修复命名和索引问题。一轮工作结束前，或批量新增文档后使用。"
+
+[subagents.tester]
+tier = "light"
+tools = ["Read", "Grep", "Glob", "Bash"]
+description = "测试员：运行测试并只回报摘要（不超过 15 行），失败时只读失败位置并分类为代码、测试、环境或偶发。需要跑测试时使用，主会话不要直接运行测试。只读，不修改文件，不修复。"

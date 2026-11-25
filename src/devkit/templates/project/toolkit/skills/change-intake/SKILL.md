@@ -24,7 +24,7 @@ description: 把新需求落成文档。当对话中出现会改变行为的新�
 6. **填 delta.md**：只写相对 SPEC 的新增、修改、删除
 7. **填 tasks.md**：任务按顺序，每项能在一次会话内做完，并写明完成标准和相关测试
 8. **涉及契约**：在节点的 `PROPOSAL.md` 写契约变更提案，交总包裁决，不要自己改 `contracts/`
-9. **选型**：需要引入新库或框架时，先用 `select-tech`，不要直接写进 tasks
+9. **选型**：需要引入新库或框架时，先用 `devkit-select-tech`，不要直接写进 tasks
 10. **登记**：更新节点 `INDEX.md`，运行 `python3 toolkit/scripts/docs_lint.py`
 
 ## 汇报

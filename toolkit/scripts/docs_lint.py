@@ -100,6 +100,8 @@ class Linter:
             name = e.name
             if name in PRUNE_DIRS:
                 continue
+            if name.startswith(".") and e.is_dir():
+                continue  # 点开头的目录是工具缓存（如 .code-review-graph/），不是文档
             is_tpl = in_template or name.startswith("_")
             if e.is_dir():
                 yield e, True, is_tpl

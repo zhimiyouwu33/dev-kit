@@ -26,7 +26,7 @@
 | 联网搜索 | 有 WebSearch | 有 `web__run` | Codex 0.171.0：2026-11-24 实测可用，`select-tech` 能在 Codex 里调研 |
 | hooks 位置 | `.claude/settings.json` | `<仓库>/.codex/hooks.json` 或 `config.toml` 内联 | 未实测 |
 | hooks 信任 | 无此要求 | 每条 hook 单独信任：`~/.codex/config.toml` 的 `[hooks.state."<文件>:<事件>:<组序号>:<序号>"]` 记 `trusted_hash`，命令或位置一变即需重新信任；未信任的用户级 hook 不运行；项目信任不继承上级目录（本仓库在 `/home/apollo` 已信任的情况下仍被判为不受信任）；官方提供 `codex exec --trust` 信任项目、`/hooks` 信任 hook、`--dangerously-bypass-hook-trust` 单次跳过 | 2026-11-24 Codex 0.171.0 实测 |
-| PostToolUse 退出码 2 | 把标准错误回传给模型（工具已执行完） | 未确认同样语义 | Claude 2.1.331：2026-11-24 实测，`Write` 一个命名违规的文档后 hook 触发，I002、N001 两条错误回传给模型；Codex 0.171.0：2026-11-24 实测（单次跳过信任），错误回传给模型；改文件的工具名是 `apply_patch`，命令是 `Bash` |
+| PostToolUse 退出码 2 | 把标准错误回传给模型（工具已执行完） | 未确认同样语义 | Claude 2.1.331：2026-11-24 实测，`Write` 一个命名违规的文档后 hook 触发，I002、N001 两条错误回传给模型；Codex 0.171.0：2026-11-24 实测（单次跳过信任），错误回传给模型；改文件的工具名是 `apply_patch`，命令是 `Bash`；试点中 Codex 几乎都用 shell 写文件，所以 matcher 要含 `Bash` |
 | SessionStart 注入上下文 | 通过 `additionalContext`；matcher 取 `startup`、`resume`、`clear`、`compact`、`fork`，`--continue`、`--resume` 会以 `resume` 再次触发 | 用户级 hook 输出同样的 `hookSpecificOutput.additionalContext` JSON 被采纳 | 2026-11-24 两家均实测：模型能原文引用简报首行 |
 | 全局切换思考深度 | 会话内切换 | `model_reasoning_effort`，取值 minimal、low、medium、high、xhigh | 未实测 |
 | profile | 无 | `~/.codex/<名>.config.toml` 加 `--profile`；实验功能，IDE 扩展不支持；较新版本不再读取 `config.toml` 里的 `[profiles.x]` | 未实测 |

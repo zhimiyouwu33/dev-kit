@@ -14,6 +14,7 @@
 | docs/design/product-architecture.md | 目标产品：命令行包、清单、升级、发布 | Phase 1 起必读 | 草稿 | 2026-11-24 |
 | docs/design/component-devkit.mmd | 命令行包的组件图 | 需要看包的内部结构时 | 草稿 | 2026-11-24 |
 | docs/design/seed-status.md | 种子已验证、未验证和已知问题，沙箱测试怎么复现 | Phase 0 必读；重构种子脚本前 | 有效 | 2026-11-24 |
+| docs/design/pilot-findings.md | 核心流程试点的卡点、数据与结论 | 设计 Phase 1 到 3 的命令和技能前 | 有效 | 2026-11-24 |
 | docs/design/compatibility.md | Claude Code 与 Codex 的能力对照和实测记录 | 改适配层、hook、技能之前 | 草稿 | 2026-11-24 |
 | docs/research/industry-landscape.md | 业界现成项目与方法，附链接 | 做选型或借鉴现成方案时 | 有效 | 2026-11-24 |
 | docs/roadmap.md | 七个阶段及退出标准 | 开工前必读；每个阶段结束时 | 草稿 | 2026-11-24 |

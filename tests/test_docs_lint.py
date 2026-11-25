@@ -83,6 +83,19 @@ def test_violation_is_reported(proj: Path, code: str, mutate):
     assert f" {code} " in r.stdout, r.stdout
 
 
+def test_hidden_tool_cache_dirs_are_ignored(tmp_path: Path, proj: Path):
+    # 用本项目修过的检查器跑种子副本：点开头的目录不当作文档（试点卡点，2026-11-24）
+    from conftest import REPO
+    import subprocess, sys
+    shutil.copytree(proj / "modules/_node-template", proj / "modules/kernel")
+    cache = proj / "modules/kernel/.code-review-graph"
+    cache.mkdir()
+    (cache / "graph.db").write_bytes(b"x")
+    r = subprocess.run([sys.executable, str(REPO / "toolkit/scripts/docs_lint.py"), "--root", str(proj)],
+                       text=True, capture_output=True)
+    assert ".code-review-graph" not in r.stdout, r.stdout
+
+
 def test_hook_mode_exits_2_with_errors_on_stderr(proj: Path):
     _claude_md_rewritten(proj)
     r = lint(proj, "--hook")

@@ -50,8 +50,9 @@ Phase 0 的 8 项任务已全部完成，细节见 git 历史与 `docs/design/pi
 | H1 | Codex hooks 与子 Agent 装在用户级，信任一次（E7，已实测） |
 | P0 | ADR 0010 采纳；子 Agent 与技能统一加 `devkit-` 前缀（Q14）；试点目录保留 |
 | S1 | Phase 1 选型采纳：hatchling 与 zipapp、uv、ruff、argparse、GitHub Actions（ADR 0011 到 0015）；推送在阶段结束时批量进行，推前询问 |
+| Q13 | `adopt` 不修改已有的 `CLAUDE.md`、`AGENTS.md`：建议版本写到 `.devkit/` 下并报告，用户合并前检查对这两个文件只给警告 |
 | C1 | 协作约定：Opus 设计审查并负责提交合并，Sonnet 按任务包施工，Phase 1 只用 Claude；远程是 GitHub 私有仓库 `zhimiyouwu33/workflow-kit`，本地历史推到新分支 `main`，`archive/v1` 不动 |
 
 ## 阻塞与待裁决
 
-- Q13（`adopt` 与已有入口文件冲突）Phase 2 前答复
+- 新需求 F8 到 F10 的设计与所在阶段待用户确认

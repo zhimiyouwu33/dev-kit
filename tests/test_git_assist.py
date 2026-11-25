@@ -1,61 +1,28 @@
-"""git 助手：全部在 tmp_path 的临时仓库里，用 spawn 风格的 feat/integ 分支与 worktree。"""
+"""git 助手：checkpoint、tag、push-plan、push、tidy。"""
 
 from __future__ import annotations
 
 import re
-import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
-from conftest import git, run_script
-from test_spawn import prepare
-
-from devkit.runtime import git_assist
-
-NODE = "domains/billing"
-FEAT, INTEG = "feat/domains-billing", "integ/domains"
-
-
-@pytest.fixture
-def ctx(repo: Path):
-    """已派发 domains/billing 的仓库；返回 (主仓库, 节点 worktree)。"""
-    prepare(repo)
-    shutil.rmtree(repo / "modules/domains/billing/invoices")  # 子节点会让文档检查要求登记索引，这里用不到
-    tree = repo / "docs/architecture/tree.md"
-    tree.write_text("".join(x for x in tree.read_text(encoding="utf-8").splitlines(True) if "invoices" not in x))
-    (repo / "tests").mkdir()
-    (repo / "tests" / "test_ok.py").write_text("def test_ok():\n    assert True\n", encoding="utf-8")
-    git(repo, "add", "-A")
-    git(repo, "commit", "-q", "-m", "test: add smoke test")
-    assert run_script(repo, "spawn.py", NODE).returncode == 0
-    return repo, repo.parent / "proj-wt" / "domains-billing"
-
-
-def ga(repo: Path, *args: str, capsys=None):
-    rc = git_assist.main(["--root", str(repo), *args])
-    out = capsys.readouterr() if capsys else None
-    return rc, out
-
-
-def write(wt: Path, rel: str, text: str) -> None:
-    p = wt / rel
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(text, encoding="utf-8")
-
-
-def commit_all(wt: Path, msg: str) -> None:
-    git(wt, "add", "-A")
-    git(wt, "commit", "-q", "-m", msg)
-
-
-def rev(repo: Path, ref: str) -> str:
-    return git(repo, "rev-parse", ref).stdout.strip()
-
-
-def lines(cap) -> int:
-    return len((cap.out + cap.err).strip().splitlines())
-
+from git_fixtures import (  # noqa: F401  含 pytest 夹具，需导入到本模块
+    FEAT,
+    INTEG,
+    NODE,
+    Path,
+    commit_all,
+    ctx,
+    ga,
+    git,
+    git_assist,
+    lines,
+    pytest,
+    rev,
+    run_script,
+    write,
+)
 
 # ---------- checkpoint ----------
 
@@ -93,91 +60,6 @@ def test_checkpoint_needs_checked_out_branch(ctx, capsys):
     repo, _ = ctx
     rc, cap = ga(repo, "checkpoint", "kernel", "-m", "feat: x", capsys=capsys)
     assert rc == 1 and "feat/kernel" in cap.err
-
-
-# ---------- integrate ----------
-
-
-def test_integrate_into_integ_and_main(ctx, capsys):
-    repo, wt = ctx
-    write(wt, f"modules/{NODE}/src/a.py", "x = 1\n")
-    commit_all(wt, "feat(domains/billing): add a")
-    rc, cap = ga(repo, "integrate", NODE, capsys=capsys)
-    assert rc == 0, cap.err
-    assert git(repo, "merge-base", "--is-ancestor", FEAT, INTEG, check=False).returncode == 0
-    assert git(repo, "merge-base", "--is-ancestor", INTEG, "main", check=False).returncode == 1
-    rc, cap = ga(repo, "integrate", NODE, "--to-main", capsys=capsys)
-    assert rc == 0, cap.err
-    assert git(repo, "merge-base", "--is-ancestor", INTEG, "main", check=False).returncode == 0
-    assert (repo / "modules" / NODE / "src" / "a.py").exists()
-    assert git(repo, "worktree", "list").stdout.count("\n") == 2, "临时 worktree 应已移除"
-
-
-def test_integrate_conflict_leaves_integ_unchanged(ctx, capsys):
-    repo, wt = ctx
-    other = repo.parent / "other-wt"
-    git(repo, "worktree", "add", "-q", str(other), INTEG)
-    write(other, f"modules/{NODE}/src/a.py", "x = 'integ'\n")
-    commit_all(other, "feat(domains/billing): integ side")
-    git(repo, "worktree", "remove", str(other))
-    write(wt, f"modules/{NODE}/src/a.py", "x = 'feat'\n")
-    commit_all(wt, "feat(domains/billing): feat side")
-    before = rev(repo, INTEG)
-    rc, cap = ga(repo, "integrate", NODE, capsys=capsys)
-    assert rc == 1 and "a.py" in cap.err
-    assert rev(repo, INTEG) == before
-    assert git(repo, "status", "--porcelain").stdout == ""
-
-
-def test_integrate_reverts_on_test_failure(ctx, capsys):
-    repo, wt = ctx
-    write(wt, f"modules/{NODE}/tests/test_bad.py", "def test_bad():\n    assert False\n")
-    commit_all(wt, "test(domains/billing): add failing test")
-    before = rev(repo, INTEG)
-    rc, cap = ga(repo, "integrate", NODE, capsys=capsys)
-    assert rc == 1 and "撤销" in cap.err
-    assert rev(repo, INTEG) == before
-    assert lines(cap) <= 5
-
-
-def test_pending_acceptance_tests_do_not_block_node_merge(ctx, capsys):
-    # 全流程验收发现：派发前写好的验收测试在所有节点合入前必然失败，不能挡住节点并入集成分支
-    repo, wt = ctx
-    write(wt, "modules/integration/tests/test_acceptance.py", "def test_later():\n    assert False\n")
-    write(wt, f"modules/{NODE}/src/b.py", "y = 2\n")
-    commit_all(wt, "feat(domains/billing): add b")
-    rc, cap = ga(repo, "integrate", NODE, capsys=capsys)
-    assert rc == 0, cap.err
-
-
-# ---------- sync ----------
-
-
-def advance_main(repo: Path, rel: str, text: str) -> None:
-    write(repo, rel, text)
-    git(repo, "add", "-A")
-    git(repo, "commit", "-q", "-m", "chore: update main")
-
-
-def test_sync_merges_main_into_feat(ctx, capsys):
-    repo, wt = ctx
-    advance_main(repo, "docs/extra.txt", "x\n")
-    rc, cap = ga(repo, "sync", NODE, capsys=capsys)
-    assert rc == 0, cap.err
-    assert (wt / "docs" / "extra.txt").exists()
-    rc, cap = ga(repo, "sync", capsys=capsys)  # 不给节点：处理所有 feat 分支
-    assert rc == 0 and "已包含" in cap.out
-
-
-def test_sync_conflict_aborts(ctx, capsys):
-    repo, wt = ctx
-    write(wt, "docs/extra.txt", "feat\n")
-    commit_all(wt, "docs: feat side")
-    advance_main(repo, "docs/extra.txt", "main\n")
-    before = rev(wt, "HEAD")
-    rc, cap = ga(repo, "sync", NODE, capsys=capsys)
-    assert rc == 1 and "extra.txt" in cap.err
-    assert rev(wt, "HEAD") == before and git(wt, "status", "--porcelain").stdout == ""
 
 
 # ---------- tag ----------

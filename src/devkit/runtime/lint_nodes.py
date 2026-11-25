@@ -20,6 +20,7 @@ class NodeChecks:
             self.check_changes(n)
             self.check_research(n)
             self.check_state(n)
+            self.check_structure(n)
 
     def check_changes(self, node: Path):
         ch = node / "changes"
@@ -59,3 +60,22 @@ class NodeChecks:
         st = node / "memory" / "STATE.md"
         if st.exists() and not re.search(r"^- 更新：", self.read(st), re.M):
             self.add("E", "S005", st, "STATE.md 必须有「- 更新：」字段")
+
+    def template_headings(self, rel: str) -> list[str]:
+        """节点模板里某个文件的全部二级标题；模板不存在返回空。"""
+        text = self.read(self.root / "modules" / "_node-template" / rel)
+        return [m.group(1).strip() for m in re.finditer(r"^## (.+)$", text, re.M)]
+
+    def check_structure(self, node: Path):
+        """T006：CHANGELOG 至少一个版本标题；HANDOFF 与 STATE 保留模板的全部二级标题。"""
+        log = node / "CHANGELOG.md"
+        if log.exists() and not re.search(r"^## \[\d+\.\d+\.\d+\]", self.read(log), re.M):
+            self.add("E", "T006", log, "CHANGELOG.md 缺少版本标题 ## [X.Y.Z]（devkit release 靠它读版本）")
+        for rel in ("HANDOFF.md", "memory/STATE.md"):
+            path = node / rel
+            if not path.exists():
+                continue
+            have = {m.group(1).strip() for m in re.finditer(r"^## (.+)$", self.read(path), re.M)}
+            for h in self.template_headings(rel):
+                if h not in have:
+                    self.add("E", "T006", path, f"{rel} 缺少模板标题 ## {h}")

@@ -47,6 +47,8 @@ def _merge_in(
     r = lib.git("merge", "--no-ff", "-m", f"merge: {source} into {target}", source, cwd=wt)
     if r.returncode != 0:
         files = lib.git("diff", "--name-only", "--diff-filter=U", cwd=wt).stdout.split()
+        if files and _all_generated(wt, files) and _regenerate(wt):
+            return _finish_regenerated(wt, target, source, before, checks, test_args)
         lib.git("merge", "--abort", cwd=wt)
         if files:
             return False, [f"冲突，已中止合并 {source} -> {target}，{target} 未变：", lib.clip(files)]
@@ -54,12 +56,51 @@ def _merge_in(
     after = lib.head(wt)
     if after == before:
         return True, [f"{target} 已包含 {source}，无需合并"]
+    return _verify(wt, target, source, before, checks, test_args, f"已合并 {source} -> {target} ({after[:7]})")
+
+
+def _verify(wt, target, source, before, checks, test_args, done) -> tuple[bool, list[str]]:
     if checks:
         problem = lib.check_all(wt, test_args)
         if problem:
             lib.git("reset", "--hard", before, cwd=wt)  # 合并前工作区是干净的，只撤销本次合并
             return False, [f"检查失败，已撤销 {source} -> {target} 的合并：", *problem]
-    return True, [f"已合并 {source} -> {target} ({after[:7]})"]
+    return True, [done]
+
+
+GEN_MARKERS = ("由 devkit gen 生成", "由 toolkit/scripts/gen_adapters.py 生成")
+
+
+def _all_generated(wt: Path, files: list[str]) -> bool:
+    """冲突文件是否全部是生成物：文件开头 400 字符内含生成标记（取我方版本判断，避免冲突标记干扰）。"""
+    for f in files:
+        ours = lib.git("show", f":2:{f}", cwd=wt).stdout[:400]
+        if not any(m in ours for m in GEN_MARKERS):
+            return False
+    return True
+
+
+def _regenerate(wt: Path) -> bool:
+    """接受我方版本后用工作区的 gen_adapters.py 重新生成；成功且无冲突标记返回 True。"""
+    gen = wt / "toolkit" / "scripts" / "gen_adapters.py"
+    files = lib.git("diff", "--name-only", "--diff-filter=U", cwd=wt).stdout.split()
+    if not gen.is_file() or lib.git("checkout", "--ours", "--", *files, cwd=wt).returncode != 0:
+        return False
+    if lib.run_script(wt, "gen_adapters.py").returncode != 0:
+        return False
+    for f in files:
+        text = (wt / f).read_text(encoding="utf-8", errors="replace") if (wt / f).is_file() else ""
+        if any(ln.startswith(("<<<<<<< ", ">>>>>>> ")) for ln in text.splitlines()):
+            return False
+    return lib.git("add", "-A", cwd=wt).returncode == 0
+
+
+def _finish_regenerated(wt, target, source, before, checks, test_args) -> tuple[bool, list[str]]:
+    if lib.git("commit", "--no-edit", cwd=wt).returncode != 0:
+        lib.git("merge", "--abort", cwd=wt)
+        return False, [f"生成物冲突重新生成后提交失败，已中止合并 {source} -> {target}"]
+    done = f"生成物冲突已重新生成；已合并 {source} -> {target} ({lib.head(wt)[:7]})"
+    return _verify(wt, target, source, before, checks, test_args, done)
 
 
 def integrate(top: Path, node: str, to_main: bool, base: str = "main") -> int:

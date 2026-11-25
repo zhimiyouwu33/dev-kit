@@ -11,20 +11,20 @@ import shutil
 import subprocess
 from pathlib import Path
 
-TIMEOUT = 60
+TIMEOUT = 60  # 默认秒数；session_brief 传更短的值
 FIX_LOCK = "uv lock"
 FIX_SYNC = "uv sync"
 
 
-def _uv(root: Path, *args: str) -> tuple[int, str] | str:
+def _uv(root: Path, *args: str, timeout: int = TIMEOUT) -> tuple[int, str] | str:
     """运行 uv；成功返回 (退出码, 输出)，无法运行返回说明文字。"""
     uv = shutil.which("uv")
     if not uv:
         return "uv 不可用"
     try:
-        p = subprocess.run([uv, *args], cwd=root, text=True, capture_output=True, timeout=TIMEOUT)
+        p = subprocess.run([uv, *args], cwd=root, text=True, capture_output=True, timeout=timeout)
     except subprocess.TimeoutExpired:
-        return f"uv 超时（{TIMEOUT}s）"
+        return f"uv 超时（{timeout}s）"
     except OSError as e:
         return f"uv 无法运行：{e}"
     return p.returncode, (p.stdout + p.stderr).strip()
@@ -35,14 +35,14 @@ def _last_line(text: str) -> str:
     return lines[-1].strip() if lines else "无输出"
 
 
-def lock_status(root: Path) -> tuple[str, str]:
+def lock_status(root: Path, timeout: int = TIMEOUT) -> tuple[str, str]:
     """锁文件是否与 pyproject.toml 一致：("ok"|"stale"|"skipped", 说明)。"""
     root = Path(root)
     if not (root / "pyproject.toml").is_file():
         return "skipped", "没有 pyproject.toml"
     if not (root / "uv.lock").is_file():
         return "skipped", "没有 uv.lock"
-    r = _uv(root, "lock", "--check", "--offline")
+    r = _uv(root, "lock", "--check", "--offline", timeout=timeout)
     if isinstance(r, str):
         return "skipped", r
     code, out = r
@@ -53,7 +53,7 @@ def lock_status(root: Path) -> tuple[str, str]:
     return "skipped", f"uv lock --check 退出码 {code}：{_last_line(out)}"
 
 
-def env_status(root: Path) -> tuple[str, str]:
+def env_status(root: Path, timeout: int = TIMEOUT) -> tuple[str, str]:
     """本地 .venv 是否与锁文件一致：("ok"|"drift"|"skipped", 说明)。
 
     用 `uv sync --check --offline --frozen`（uv 0.11.13 实测）：--check 只检查不改动，
@@ -65,7 +65,7 @@ def env_status(root: Path) -> tuple[str, str]:
         return "skipped", "没有 uv.lock"
     if not (root / ".venv").is_dir():
         return "skipped", "没有 .venv"
-    r = _uv(root, "sync", "--check", "--offline", "--frozen")
+    r = _uv(root, "sync", "--check", "--offline", "--frozen", timeout=timeout)
     if isinstance(r, str):
         return "skipped", r
     code, out = r

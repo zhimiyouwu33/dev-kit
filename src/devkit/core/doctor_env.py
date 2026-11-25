@@ -1,0 +1,97 @@
+"""doctor 的环境类检查：python3、git、uv、可选工具。"""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+from collections.abc import Callable
+from pathlib import Path
+
+from devkit.core.doctor_types import FAIL, OK, WARN, Check
+from devkit.runtime import envcheck
+
+MIN_PYTHON = (3, 12)
+PROBE = "import sys; print(*sys.version_info[:3])"
+
+
+def probe_python3() -> tuple[int, ...] | None:
+    """PATH 上 python3 的版本；找不到或无法运行返回 None。"""
+    exe = shutil.which("python3")
+    if not exe:
+        return None
+    try:
+        p = subprocess.run([exe, "-c", PROBE], text=True, capture_output=True, timeout=10)
+        return tuple(int(x) for x in p.stdout.split())
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None
+
+
+def check_python3(probe: Callable[[], tuple[int, ...] | None]) -> Check:
+    name = "系统 python3"
+    want = ".".join(map(str, MIN_PYTHON))
+    ver = probe()
+    if not ver:
+        return Check(
+            name, FAIL, "PATH 上没有可用的 python3（git 钩子与 hook 直接调用它）", f"安装 Python {want} 或更高版本"
+        )
+    text = ".".join(map(str, ver))
+    if tuple(ver[:2]) < MIN_PYTHON:
+        return Check(name, FAIL, f"版本 {text} 低于 {want}", f"把 PATH 上的 python3 升级到 {want} 或更高版本")
+    return Check(name, OK, f"版本 {text}")
+
+
+def _git(root: Path, *args: str) -> subprocess.CompletedProcess | None:
+    try:
+        return subprocess.run(["git", *args], cwd=root, text=True, capture_output=True, timeout=20)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def check_git(root: Path) -> list[Check]:
+    if not shutil.which("git"):
+        return [Check("git", FAIL, "找不到 git", "安装 git")]
+    out = [Check("git", OK, "git 可用")]
+    r = _git(root, "rev-parse", "--is-inside-work-tree")
+    if r is None or r.returncode != 0:
+        out.append(Check("git 仓库", FAIL, f"{root} 不在 git 仓库里", f"git init {root}"))
+        return out
+    out.append(Check("git 仓库", OK, "当前在 git 仓库里"))
+    h = _git(root, "config", "--get", "core.hooksPath")
+    value = h.stdout.strip() if h is not None and h.returncode == 0 else ""
+    if value == "githooks":
+        out.append(Check("git 钩子路径", OK, "core.hooksPath 为 githooks"))
+    else:
+        out.append(
+            Check(
+                "git 钩子路径",
+                FAIL,
+                f"core.hooksPath 是 {value or '未设置'}，应为 githooks",
+                "git config core.hooksPath githooks",
+            )
+        )
+    return out
+
+
+def check_uv(root: Path) -> list[Check]:
+    if not (root / "uv.lock").is_file():
+        return []
+    if not shutil.which("uv"):
+        return [Check("uv", FAIL, "项目有 uv.lock 但找不到 uv", "安装 uv：https://docs.astral.sh/uv/")]
+    out = [Check("uv", OK, "uv 可用")]
+    state, msg = envcheck.lock_status(root)
+    if state == "stale":
+        out.append(Check("锁文件", WARN, msg, envcheck.FIX_LOCK))
+    else:
+        out.append(Check("锁文件", OK, msg))
+    state, msg = envcheck.env_status(root)
+    if state == "drift":
+        out.append(Check("本地环境", WARN, msg, envcheck.FIX_SYNC))
+    else:
+        out.append(Check("本地环境", OK, msg))
+    return out
+
+
+def check_optional_tools() -> Check:
+    if shutil.which("mmdc"):
+        return Check("mmdc", OK, "mermaid-cli 可用，图的语法可校验")
+    return Check("mmdc", WARN, "没有 mmdc，图的语法无法校验", "npm install -g @mermaid-js/mermaid-cli")

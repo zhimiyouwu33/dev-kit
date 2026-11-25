@@ -27,6 +27,22 @@
 |---|---|---|
 | `--root` | 从这个目录向上查找项目根；不给时按 hook 传入的 cwd | 无 |
 
+## devkit contracts
+
+用途：契约版本与依赖检查。
+
+用法：`devkit contracts [-h] <动作> ...`
+
+### devkit contracts check
+
+用途：检查契约版本、变更记录与节点依赖。
+
+用法：`devkit contracts check [-h] [--root ROOT]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` | 项目根目录，默认自动查找 | 无 |
+
 ## devkit deps
 
 用途：检查依赖是否已登记到技术台账。
@@ -73,6 +89,18 @@
 | `--install-user` | 把 Codex 用户级 hooks 与子 Agent 装到 <home>/.codex/ | 关 |
 | `--home` | 用户主目录（默认 ~） | 无 |
 | `--yes` | 确认写入；没有它 --install-user 只打印计划 | 关 |
+
+## devkit handoff
+
+用途：节点交接检查，满足则输出「可评审」。
+
+用法：`devkit handoff [-h] [--root ROOT] [--base BASE] node`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `node` | modules/ 下的节点路径 | 必填 |
+| `--root` | 项目根目录，默认自动查找 | 无 |
+| `--base` | 对比 CHANGELOG 改动的基准分支，默认 main | `main` |
 
 ## devkit init
 

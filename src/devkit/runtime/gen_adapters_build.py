@@ -11,6 +11,10 @@ try:
     from . import gen_adapters_codex as cx
 except ImportError:
     import gen_adapters_codex as cx
+try:
+    from . import gen_adapters_doc as doc
+except ImportError:
+    import gen_adapters_doc as doc
 
 PREFIX = cx.PREFIX
 BANNER = "<!-- 由 toolkit/scripts/gen_adapters.py 生成，请修改 toolkit/ 下的源文件，不要直接改这里 -->"
@@ -60,7 +64,7 @@ def _skill(d: Path, sc: dict, tier: dict, out: dict[Path, bytes], errors: list[s
     if len(text.splitlines()) > MAX_SKILL_LINES:
         errors.append(f"{d.name}/SKILL.md：超过 {MAX_SKILL_LINES} 行，请把细节拆到 references/ 或 assets/")
     manual = sc.get("invoke", "auto") == "manual"
-    name = PREFIX + d.name
+    name = doc.out_name(d.name, sc)
 
     c = tier["claude"]
     cl = ["---", f"name: {name}", f"description: {q(desc)}"]
@@ -86,11 +90,15 @@ def _skill(d: Path, sc: dict, tier: dict, out: dict[Path, bytes], errors: list[s
             data = f.read_bytes()
             out[Path(".claude/skills") / name / rel] = data
             out[Path(".agents/skills") / name / rel] = data
+    if manual:
+        out[Path(".agents/skills") / name / cx.OPENAI_YAML_REL] = cx.OPENAI_YAML.encode()
 
 
 def _subagents(toolkit: Path, cfg: dict, out: dict[Path, bytes], errors: list[str]) -> None:
     tiers = cfg.get("tiers", {})
     for name, sa in cfg.get("subagents", {}).items():
+        if not doc.is_enabled(sa):
+            continue
         src = toolkit / "agents" / f"{name}.md"
         if not src.exists():
             errors.append(f"子 Agent {name} 缺少 toolkit/agents/{name}.md")
@@ -101,7 +109,8 @@ def _subagents(toolkit: Path, cfg: dict, out: dict[Path, bytes], errors: list[st
             continue
         c = tier["claude"]
         text = src.read_text(encoding="utf-8")
-        fm = ["---", f"name: {PREFIX}{name}", f"description: {q(sa['description'])}"]
+        full = doc.out_name(name, sa)
+        fm = ["---", f"name: {full}", f"description: {q(sa['description'])}"]
         if sa.get("tools"):
             fm.append("tools: " + ", ".join(sa["tools"]))
         if c.get("model"):
@@ -109,10 +118,10 @@ def _subagents(toolkit: Path, cfg: dict, out: dict[Path, bytes], errors: list[st
         if c.get("effort"):
             fm.append(f"effort: {c['effort']}")
         fm.append("---")
-        out[Path(".claude/agents") / f"{PREFIX}{name}.md"] = ("\n".join(fm) + "\n" + BANNER + "\n" + text).encode()
+        out[Path(".claude/agents") / f"{full}.md"] = ("\n".join(fm) + "\n" + BANNER + "\n" + text).encode()
         x = tier.get("codex", {})
-        out[Path("toolkit/generated/codex-agents") / f"{PREFIX}{name}.toml"] = cx.agent_toml(
-            name, sa["description"], x.get("effort", ""), x.get("model", ""), text
+        out[Path("toolkit/generated/codex-agents") / f"{full}.toml"] = cx.agent_toml(
+            full, sa["description"], x.get("effort", ""), x.get("model", ""), text
         )
 
 
@@ -136,7 +145,7 @@ def build(cfg: dict, toolkit: Path) -> tuple[dict[Path, bytes], list[str]]:
             errors.append(f"agents.toml 配置了技能 {name}，但 toolkit/skills/{name}/SKILL.md 不存在")
     for d in skill_dirs:
         sc = skills_cfg.get(d.name)
-        if sc is None or not (d / "SKILL.md").exists():
+        if sc is None or not (d / "SKILL.md").exists() or not doc.is_enabled(sc):
             continue
         tier = tiers.get(sc.get("tier", ""))
         if tier is None:
@@ -154,4 +163,5 @@ def build(cfg: dict, toolkit: Path) -> tuple[dict[Path, bytes], list[str]]:
             lines.append(f'model_reasoning_effort = "{x["effort"]}"')
         out[Path("toolkit/generated/codex-profiles") / f"toolkit-{t}.config.toml"] = ("\n".join(lines) + "\n").encode()
     out[cx.HOOKS_PATH] = cx.hooks_bytes()
+    out[doc.DOC_PATH] = doc.render_md(cfg, doc.skill_descriptions(cfg, toolkit))
     return out, errors

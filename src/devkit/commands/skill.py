@@ -1,0 +1,51 @@
+"""devkit skill：列出、新增、启停、删除项目技能，并重新生成适配文件。"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from devkit.core import skills
+from devkit.core.project import find_root
+
+
+def register(subparsers) -> None:
+    p = subparsers.add_parser("skill", help="管理技能：list / new / enable / disable / remove")
+    p.add_argument("--root", type=Path, default=None, help="项目根目录（默认自动查找）")
+    sub = p.add_subparsers(dest="action", metavar="<动作>", required=True)
+    actions = [sub.add_parser("list", help="列出技能与子 Agent")]
+    n = sub.add_parser("new", help="新增项目技能")
+    n.add_argument("name", help="小写字母、数字、短横线")
+    n.add_argument("--manual", action="store_true", help="只许手动调用")
+    n.add_argument("--tier", choices=skills.TIERS, default="standard", help="档位，默认 standard")
+    n.add_argument("--description", default=None, help="技能说明")
+    actions.append(n)
+    for action, text in (("enable", "启用技能"), ("disable", "停用技能"), ("remove", "删除项目技能")):
+        a = sub.add_parser(action, help=text)
+        a.add_argument("name")
+        actions.append(a)
+    # 与其他命令一致：--root 写在动作前后都可以；SUPPRESS 让动作层没写时不覆盖上一层的值
+    for a in actions:
+        a.add_argument("--root", type=Path, default=argparse.SUPPRESS, help="项目根目录（默认自动查找）")
+    p.set_defaults(func=run)
+
+
+def run(args: argparse.Namespace) -> int:
+    root = (args.root or find_root()).resolve()
+    try:
+        if args.action == "list":
+            print(skills.list_text(root))
+            return 0
+        if args.action == "new":
+            msgs = skills.new_skill(root, args.name, args.manual, args.tier, args.description)
+        elif args.action == "remove":
+            msgs = skills.remove_skill(root, skills.resolve(root, args.name))
+        else:
+            msgs = skills.set_enabled(root, skills.resolve(root, args.name), args.action == "enable")
+    except skills.SkillError as e:
+        print(f"E {e}", file=sys.stderr)
+        return 1
+    for m in msgs:
+        print(m)
+    return skills.regenerate(root)

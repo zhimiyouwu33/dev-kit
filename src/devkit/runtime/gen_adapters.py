@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """由 toolkit/agents.toml 和 toolkit/skills、toolkit/agents 生成 Claude Code 与 Codex 的适配文件。
 
-生成物（名字统一加 devkit- 前缀）：
+生成物（来源 source = "devkit" 的名字加 devkit- 前缀，project 来源（缺省）用原名；enabled = false 的不生成）：
   .claude/skills/devkit-<名字>/     Claude Code 技能，frontmatter 带 model、effort 等 Claude 扩展字段
   .claude/agents/devkit-<名字>.md   Claude Code 子 Agent
-  .agents/skills/devkit-<名字>/     Codex 技能，只保留跨工具通用的 name 与 description
+  .agents/skills/devkit-<名字>/     Codex 技能，只保留跨工具通用的 name 与 description；
+                                    只许手动的技能另带 agents/openai.yaml（关闭隐式调用）
+  docs/agents/skills.md             技能与子 Agent 清单（Agent 说明书）
   toolkit/generated/codex-profiles/ Codex 的 profile 文件
   toolkit/generated/codex-agents/   Codex 子 Agent（devkit gen --install-user 复制到 ~/.codex/agents/）
   toolkit/generated/codex-hooks.json Codex 用户级 hooks 定义
@@ -28,13 +30,23 @@ try:
     from . import gen_adapters_build as b
 except ImportError:
     import gen_adapters_build as b
+try:
+    from . import gen_adapters_codex as cx
+    from . import gen_adapters_doc as doc
+except ImportError:
+    import gen_adapters_codex as cx
+    import gen_adapters_doc as doc
 
 SCAN_DIRS = (".claude/skills", ".claude/agents", ".agents/skills", "toolkit/generated")
 MARKERS = (b.LEGACY_MARKER.encode(), b"devkit-agent-form=")
 
 
 def managed_dirs(cfg: dict) -> list[Path]:
-    names = [b.PREFIX + n for n in cfg.get("skills", {})]
+    names = [
+        doc.out_name(n, sc)
+        for n, sc in cfg.get("skills", {}).items()
+        if doc.is_enabled(sc) or sc.get("source", "project") == "devkit"
+    ]
     return [Path(base) / n for base in (".claude/skills", ".agents/skills") for n in names]
 
 
@@ -43,6 +55,9 @@ def is_generated(root: Path, rel: Path, data: bytes) -> bool:
     或是旧版生成器原样复制的技能资料（与 toolkit/skills/ 下的源文件逐字节相同）。"""
     if any(m in data for m in MARKERS):
         return True
+    if rel.parts[1:2] == ("skills",) and rel.parts[3:] == cx.OPENAI_YAML_REL.parts and data == cx.OPENAI_YAML.encode():
+        # openai.yaml 带不了标记：内容恰好是生成内容，且技能源文件还在（项目技能被停用）时才算生成物
+        return (root / "toolkit" / "skills" / rel.parts[2]).is_dir()
     parts = rel.parts
     if len(parts) >= 4 and parts[1] == "skills":
         if parts[2].startswith(b.PREFIX):
@@ -113,7 +128,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     for d in managed_dirs(cfg):
         shutil.rmtree(root / d, ignore_errors=True)
     for rel in legacy:
-        (root / rel).unlink()
+        (root / rel).unlink(missing_ok=True)
         prune_empty(root, rel)
     for rel, data in out.items():
         p = root / rel

@@ -46,10 +46,14 @@ def toml_multiline(text: str) -> str:
     return '"""\n' + body + '"""'
 
 
+OPENAI_YAML = "policy:\n  allow_implicit_invocation: false\n"  # 只许手动的技能：Codex 不做隐式调用
+OPENAI_YAML_REL = Path("agents/openai.yaml")
+
+
 def agent_toml(name: str, description: str, effort: str, model: str, instructions: str) -> bytes:
     lines = [
         AGENT_FIRST_LINE,
-        f"name = {json.dumps(PREFIX + name, ensure_ascii=False)}",
+        f"name = {json.dumps(name, ensure_ascii=False)}",
         f"description = {json.dumps(description, ensure_ascii=False)}",
     ]
     if effort:

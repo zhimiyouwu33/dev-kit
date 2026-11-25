@@ -10,6 +10,7 @@
 |---|---|---|---|---|---|---|
 | devkit-split | devkit | 只许手动 | deep | /devkit-split | $devkit-split | 根据已确认的项目全局设计，把项目拆成若干独立区域（节点），生成拆分树、节点间契约草案和各节点 SPEC，供每个节点由独立 Agent 在独立 worktree 中施工。 |
 | devkit-spawn | devkit | 只许手动 | light | /devkit-spawn | $devkit-spawn | 按拆分树为节点创建独立分支和 worktree，并生成该节点 Agent 的启动提示。 |
+| devkit-git | devkit | 只许手动 | light | /devkit-git | $devkit-git | 提交、合并、同步主线、打 tag、准备推送、清理已合并分支。 |
 | devkit-select-tech | devkit | 自动 | standard | /devkit-select-tech | $devkit-select-tech | 技术选型调研，复用优先。 |
 | devkit-change-intake | devkit | 自动 | standard | /devkit-change-intake | $devkit-change-intake | 把新需求落成文档。 |
 | devkit-manual | devkit | 自动 | standard | /devkit-manual | $devkit-manual | 维护说明书。 |

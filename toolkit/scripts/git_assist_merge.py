@@ -1,0 +1,102 @@
+"""git 助手的 integrate 与 sync 动作：在分支所在的干净 worktree 里合并（ADR 0018）。只用标准库。"""
+
+from __future__ import annotations
+
+import shutil
+import tempfile
+from pathlib import Path
+
+try:
+    from . import git_assist_lib as lib
+except ImportError:
+    import git_assist_lib as lib
+
+
+def merge_branch(top: Path, target: str, source: str, checks: bool) -> tuple[bool, list[str]]:
+    """把 source 以 --no-ff 并入 target；返回 (成功, 说明行)。
+
+    target 已在某个 worktree 检出就在那里合并（要求干净），否则用临时 worktree。
+    冲突：记下文件后 merge --abort。合并后检查失败：回到合并前的提交。
+    """
+    if not lib.ref_exists(f"refs/heads/{target}", top):
+        return False, [f"目标分支 {target} 不存在"]
+    if not lib.ref_exists(f"refs/heads/{source}", top):
+        return False, [f"来源分支 {source} 不存在"]
+    existing = lib.worktrees(top).get(target)
+    if existing is not None:
+        if not lib.is_clean(existing):
+            return False, [f"拒绝：{target} 所在工作区 {existing} 有未提交改动，先处理"]
+        return _merge_in(existing, target, source, checks)
+    tmp = Path(tempfile.mkdtemp(prefix="devkit-merge-"))
+    try:
+        added = lib.git("worktree", "add", str(tmp / "wt"), target, cwd=top)
+        if added.returncode != 0:
+            return False, ["建临时 worktree 失败：", *lib.tail(added)]
+        return _merge_in(tmp / "wt", target, source, checks)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+        lib.git("worktree", "prune", cwd=top)
+
+
+def _merge_in(wt: Path, target: str, source: str, checks: bool) -> tuple[bool, list[str]]:
+    before = lib.head(wt)
+    r = lib.git("merge", "--no-ff", "-m", f"merge: {source} into {target}", source, cwd=wt)
+    if r.returncode != 0:
+        files = lib.git("diff", "--name-only", "--diff-filter=U", cwd=wt).stdout.split()
+        lib.git("merge", "--abort", cwd=wt)
+        if files:
+            return False, [f"冲突，已中止合并 {source} -> {target}，{target} 未变：", lib.clip(files)]
+        return False, [f"合并 {source} -> {target} 失败，已中止：", *lib.tail(r, 1)]
+    after = lib.head(wt)
+    if after == before:
+        return True, [f"{target} 已包含 {source}，无需合并"]
+    if checks:
+        problem = lib.check_all(wt)
+        if problem:
+            lib.git("reset", "--hard", before, cwd=wt)  # 合并前工作区是干净的，只撤销本次合并
+            return False, [f"检查失败，已撤销 {source} -> {target} 的合并：", *problem]
+    return True, [f"已合并 {source} -> {target} ({after[:7]})"]
+
+
+def integrate(top: Path, node: str, to_main: bool, base: str = "main") -> int:
+    node = node.strip("/")
+    feat, integ = lib.feat_branch(node), lib.integ_branch(node)
+    ok, lines = merge_branch(top, integ, feat, checks=True)
+    if not ok or not to_main:
+        if not ok:
+            return lib.fail(*lines)
+        lib.emit(lines)
+        return 0
+    ok2, lines2 = merge_branch(top, base, integ, checks=True)
+    if not ok2:
+        return lib.fail(*lines, *lines2)
+    lib.emit([*lines, *lines2])
+    return 0
+
+
+def sync(top: Path, node: str | None, base: str = "main") -> int:
+    trees = lib.worktrees(top)
+    if node:
+        feats = [lib.feat_branch(node.strip("/"))]
+    else:
+        feats = sorted(b for b in trees if b.startswith("feat/"))
+    if not feats:
+        lib.emit(["没有已检出的 feat 分支"])
+        return 0
+    results, bad = [], False
+    for feat in feats:
+        wt = trees.get(feat)
+        if wt is None:
+            results.append(f"{feat}：未检出，跳过")
+            bad = True
+        elif not lib.is_clean(wt):
+            results.append(f"{feat}：工作区有未提交改动，跳过")
+            bad = True
+        else:
+            ok, lines = merge_branch(top, feat, base, checks=False)
+            results.append(f"{feat}：{lines[0]}" + ("" if ok else f" {' '.join(lines[1:])}"))
+            bad = bad or not ok
+    if bad:
+        return lib.fail(*results)
+    lib.emit(results)
+    return 0

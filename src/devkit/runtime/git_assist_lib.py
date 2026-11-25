@@ -108,9 +108,20 @@ def check_docs(wt: Path) -> list[str] | None:
     return None if r.returncode == 0 else ["文档检查未通过：", *tail(r)]
 
 
-def check_all(wt: Path) -> list[str] | None:
-    """合并后的检查：测试摘要与文档检查。"""
-    r = run_script(wt, "run_tests.py")
-    if r.returncode != 0:
+def check_all(wt: Path, test_args: list[str] | None = None) -> list[str] | None:
+    """合并后的检查：测试摘要（test_args 限定范围）、文档检查与契约检查。
+
+    范围按合并层级选：节点并入集成分支只跑本节点测试，集成分支并入 main 跑除验收测试外的全部测试。
+    派发前写好的验收测试（modules/integration）在所有节点合入前必然失败，由验收与发布两步把关。
+    """
+    r = run_script(wt, "run_tests.py", *(["--", *test_args] if test_args else []))
+    if r.returncode not in (0, 5):  # pytest 的 5 表示该范围没有测试，不阻塞合并
         return ["测试未通过：", *tail(r)]
-    return check_docs(wt)
+    problem = check_docs(wt)
+    if problem:
+        return problem
+    if (wt / "toolkit" / "scripts" / "contracts_check.py").is_file():
+        c = run_script(wt, "contracts_check.py")
+        if c.returncode != 0:
+            return ["契约检查未通过：", *tail(c)]
+    return None

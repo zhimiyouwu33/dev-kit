@@ -131,13 +131,23 @@ def test_integrate_conflict_leaves_integ_unchanged(ctx, capsys):
 
 def test_integrate_reverts_on_test_failure(ctx, capsys):
     repo, wt = ctx
-    write(wt, "tests/test_bad.py", "def test_bad():\n    assert False\n")
+    write(wt, f"modules/{NODE}/tests/test_bad.py", "def test_bad():\n    assert False\n")
     commit_all(wt, "test(domains/billing): add failing test")
     before = rev(repo, INTEG)
     rc, cap = ga(repo, "integrate", NODE, capsys=capsys)
     assert rc == 1 and "撤销" in cap.err
     assert rev(repo, INTEG) == before
     assert lines(cap) <= 5
+
+
+def test_pending_acceptance_tests_do_not_block_node_merge(ctx, capsys):
+    # 全流程验收发现：派发前写好的验收测试在所有节点合入前必然失败，不能挡住节点并入集成分支
+    repo, wt = ctx
+    write(wt, "modules/integration/tests/test_acceptance.py", "def test_later():\n    assert False\n")
+    write(wt, f"modules/{NODE}/src/b.py", "y = 2\n")
+    commit_all(wt, "feat(domains/billing): add b")
+    rc, cap = ga(repo, "integrate", NODE, capsys=capsys)
+    assert rc == 0, cap.err
 
 
 # ---------- sync ----------

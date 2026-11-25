@@ -12,7 +12,9 @@ except ImportError:
     import git_assist_lib as lib
 
 
-def merge_branch(top: Path, target: str, source: str, checks: bool) -> tuple[bool, list[str]]:
+def merge_branch(
+    top: Path, target: str, source: str, checks: bool, test_args: list[str] | None = None
+) -> tuple[bool, list[str]]:
     """把 source 以 --no-ff 并入 target；返回 (成功, 说明行)。
 
     target 已在某个 worktree 检出就在那里合并（要求干净），否则用临时 worktree。
@@ -26,19 +28,21 @@ def merge_branch(top: Path, target: str, source: str, checks: bool) -> tuple[boo
     if existing is not None:
         if not lib.is_clean(existing):
             return False, [f"拒绝：{target} 所在工作区 {existing} 有未提交改动，先处理"]
-        return _merge_in(existing, target, source, checks)
+        return _merge_in(existing, target, source, checks, test_args)
     tmp = Path(tempfile.mkdtemp(prefix="devkit-merge-"))
     try:
         added = lib.git("worktree", "add", str(tmp / "wt"), target, cwd=top)
         if added.returncode != 0:
             return False, ["建临时 worktree 失败：", *lib.tail(added)]
-        return _merge_in(tmp / "wt", target, source, checks)
+        return _merge_in(tmp / "wt", target, source, checks, test_args)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
         lib.git("worktree", "prune", cwd=top)
 
 
-def _merge_in(wt: Path, target: str, source: str, checks: bool) -> tuple[bool, list[str]]:
+def _merge_in(
+    wt: Path, target: str, source: str, checks: bool, test_args: list[str] | None = None
+) -> tuple[bool, list[str]]:
     before = lib.head(wt)
     r = lib.git("merge", "--no-ff", "-m", f"merge: {source} into {target}", source, cwd=wt)
     if r.returncode != 0:
@@ -51,7 +55,7 @@ def _merge_in(wt: Path, target: str, source: str, checks: bool) -> tuple[bool, l
     if after == before:
         return True, [f"{target} 已包含 {source}，无需合并"]
     if checks:
-        problem = lib.check_all(wt)
+        problem = lib.check_all(wt, test_args)
         if problem:
             lib.git("reset", "--hard", before, cwd=wt)  # 合并前工作区是干净的，只撤销本次合并
             return False, [f"检查失败，已撤销 {source} -> {target} 的合并：", *problem]
@@ -61,13 +65,13 @@ def _merge_in(wt: Path, target: str, source: str, checks: bool) -> tuple[bool, l
 def integrate(top: Path, node: str, to_main: bool, base: str = "main") -> int:
     node = node.strip("/")
     feat, integ = lib.feat_branch(node), lib.integ_branch(node)
-    ok, lines = merge_branch(top, integ, feat, checks=True)
+    ok, lines = merge_branch(top, integ, feat, checks=True, test_args=[f"modules/{node}"])
     if not ok or not to_main:
         if not ok:
             return lib.fail(*lines)
         lib.emit(lines)
         return 0
-    ok2, lines2 = merge_branch(top, base, integ, checks=True)
+    ok2, lines2 = merge_branch(top, base, integ, checks=True, test_args=["--ignore=modules/integration"])
     if not ok2:
         return lib.fail(*lines, *lines2)
     lib.emit([*lines, *lines2])

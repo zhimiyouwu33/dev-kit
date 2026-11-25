@@ -13,6 +13,11 @@ import os
 import sys
 from pathlib import Path
 
+try:
+    from . import envcheck
+except ImportError:
+    import envcheck  # type: ignore[no-redef]
+
 MAX_CHARS = 3000
 STATE_LINES = 30
 
@@ -70,6 +75,8 @@ def main(argv: list[str] | None = None) -> int:
     else:
         parts.append("\n当前不在某个节点目录内。要施工某个节点，请进入对应的 worktree 或 modules/<节点>/。")
 
+    if envcheck.env_status(root)[0] == "drift":
+        parts.append("\n环境：与锁文件不一致，先运行 uv sync")
     text = "\n".join(parts)
     if len(text) > MAX_CHARS:
         text = text[:MAX_CHARS] + "\n……（已截断）"

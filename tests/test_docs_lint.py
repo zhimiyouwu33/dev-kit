@@ -95,7 +95,7 @@ def test_hidden_tool_cache_dirs_are_ignored(tmp_path: Path, proj: Path):
     cache.mkdir()
     (cache / "graph.db").write_bytes(b"x")
     r = subprocess.run(
-        [sys.executable, str(REPO / "toolkit/scripts/docs_lint.py"), "--root", str(proj)],
+        [sys.executable, str(REPO / "src/devkit/runtime/docs_lint.py"), "--root", str(proj)],
         text=True,
         capture_output=True,
     )

@@ -6,25 +6,24 @@
 
 ## 当前阶段
 
-Phase 3 git 助手与全流程命令：已完成，含收尾包（验收发现的 13 处全部修复）；待用户确认进入 Phase 4。
+暂停于 Phase 3 与 Phase 4 之间（用户 2026-11-25 决定先停）。Phase 0 到 3 均已完成并经 CI 验证；下一步是 Phase 4 语言模板，开工前要用户确认。
 
 ## 阶段状态
 
 | 阶段 | 状态 |
 |---|---|
-| Phase 0 接手与验证 | 已完成（试点见 `docs/design/pilot-findings.md`） |
-| Phase 1 可安装的命令行骨架 | 已完成（CI 运行 45562996340 通过） |
-| Phase 2 清单与升级 | 已完成（CI 运行在 `3dad864` 上通过） |
-| Phase 3 git 助手与全流程命令 | 已完成（CI 在 `b95bac6` 上通过；收尾包在本地，309 项测试） |
+| Phase 0 接手与验证 | 已完成（`docs/design/pilot-findings.md`） |
+| Phase 1 可安装的命令行骨架 | 已完成 |
+| Phase 2 清单与升级 | 已完成 |
+| Phase 3 git 助手与全流程命令 | 已完成，含收尾包（`docs/design/flow-acceptance.md`） |
 | Phase 4 至 Phase 6 | 未开始 |
 
-## 下一步
+## 恢复工作时
 
-1. 已完成：P1 清单、P2 `upgrade`、P3 `adopt`、P4 `doctor`、P5 技能管理、P6 说明书框架；审查修正 9 处
-2. 已验证：升级真实场景、`adopt` 不改已有文件、两家手动调用技能、轮子安装后 `init` 加无变化升级；172 项测试
-3. 已完成：推送后 CI 通过（各组合 171 项）；已补装用户级 Codex 子 Agent，`doctor` 0 项失败
-4. Phase 3 已完成：P1 git 助手、P2 新增节点与骨架门禁、P3 契约与交接检查（247 项测试）；审查修正：生成的参考免于篇幅上限、骨架 tag 不推送、模板命名规范漂移与同步测试
-5. 已完成：P4 发布与回退、P5 流程技能、P6 全流程验收（示例项目 `~/devkit-pilot-p3/`）；验收发现 13 处，已全部修复（收尾包关闭 Y6 到 Y13，并加了单文件不超过 250 行的守卫测试）
+1. 读 `AGENTS.md`（含协作约定）与本文件；运行 `bash scripts/dev-setup.sh` 确认环境与 309 项测试
+2. 向用户确认进入 Phase 4：先由 `researcher` 调研 Python 多节点布局（uv workspace 或单项目）与 Node 工具链（包管理器、测试、格式化、JS 或 TS），出选型 ADR 与计划，确认后一次派 1 个 `coder`
+3. Phase 4 要顺带解决的遗留：节点间导入与测试同名冲突（X2、X3），根 `AGENTS.md` 的命令占位符（X1）
+4. 本机状态：用户级 `~/.codex/hooks.json` 有两条 devkit hook（已信任），`~/.codex/agents/` 有 3 个 devkit 子 Agent；试点目录 `~/devkit-pilot/`、`~/devkit-pilot-p3/` 保留作回归参照；没有遗留的 worktree
 
 ## 主要决定（详细记录见 git 历史与各 ADR）
 
@@ -45,4 +44,4 @@ Phase 3 git 助手与全流程命令：已完成，含收尾包（验收发现�
 
 ## 阻塞与待裁决
 
-无
+- 等用户确认进入 Phase 4

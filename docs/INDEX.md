@@ -17,6 +17,7 @@
 | docs/design/phase3-plan.md | Phase 3 的依赖声明格式与 6 个任务包 | Phase 3 期间每个任务包开工前 | 有效 | 2026-11-25 |
 | docs/design/phase2-plan.md | Phase 2 的 6 个任务包 | Phase 2 期间每个任务包开工前 | 有效 | 2026-11-24 |
 | docs/design/phase1-plan.md | Phase 1 的包结构与 7 个任务包 | Phase 1 期间每个任务包开工前 | 有效 | 2026-11-24 |
+| docs/design/flow-acceptance.md | Phase 3 全流程验收：数据、试点卡点处理情况、新发现 | 规划 Phase 3 收尾与 Phase 4 前 | 有效 | 2026-11-25 |
 | docs/design/pilot-findings.md | 核心流程试点的卡点、数据与结论 | 设计 Phase 1 到 3 的命令和技能前 | 有效 | 2026-11-24 |
 | docs/design/compatibility.md | Claude Code 与 Codex 的能力对照和实测记录 | 改适配层、hook、技能之前 | 草稿 | 2026-11-24 |
 | docs/research/industry-landscape.md | 业界现成项目与方法，附链接 | 做选型或借鉴现成方案时 | 有效 | 2026-11-24 |

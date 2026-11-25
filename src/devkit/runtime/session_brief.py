@@ -55,8 +55,8 @@ def main(argv: list[str] | None = None) -> int:
         "- 先读 docs/INDEX.md，按「何时读」按需打开文档，不要通读",
         "- 新建目录或文件前查 docs/NAMING.md；写文档和汇报前看 docs/STYLE.md（汇报只写：结果、位置、需要用户决定的事，"
         "不超过 10 行）",
-        "- 引入新库或框架前查 docs/tech-stack.md，没有就用 select-tech 技能，复用优先",
-        "- 新需求先用 change-intake 建 changes/<动词-对象>/，不要直接改代码",
+        "- 引入新库或框架前查 docs/tech-stack.md，没有就用 devkit-select-tech 技能，复用优先",
+        "- 新需求先用 devkit-change-intake 建 changes/<动词-对象>/，不要直接改代码",
         "- 结束前更新 memory/STATE.md；提交前运行 python3 toolkit/scripts/docs_lint.py",
     ]
     node = find_node(start, root)

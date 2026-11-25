@@ -40,6 +40,9 @@ def test_prompt_has_all_items(repo: Path):
     assert "不要 git commit" in out and "总包评审后提交" in out
     assert f"{wt}/modules/domains/todo" in out and f"仓库根（worktree）是 {wt}" in out
     assert "相对路径都相对仓库根" in out
+    # 全流程验收发现：Claude 从节点目录启动会被拒绝访问仓库根，启动目录按工具分开
+    assert f"Claude Code：在仓库根 {wt} 启动" in out
+    assert f"Codex：在 {wt}/modules/domains/todo 启动" in out
     for doc in ("AGENTS.md", "memory/STATE.md", "spec/SPEC.md", "INDEX.md"):
         assert f"modules/domains/todo/{doc}" in out
     assert "本节点提供：contracts/todo-service.md；" in out

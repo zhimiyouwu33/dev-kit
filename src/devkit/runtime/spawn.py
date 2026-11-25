@@ -63,8 +63,8 @@ def build_prompt(top: Path, wt: Path, node, feat: str, provided: list[str], cons
     nid = node.id
     fmt = lambda xs: "、".join(f"contracts/{x}" for x in xs) or "无"  # noqa: E731
     return f"""你是节点 {nid} 的施工 Agent，分支是 {feat}。
-1. 工作区：仓库根（worktree）是 {wt}，会话从 {wt}/modules/{nid} 启动。文档和命令里的相对路径都相对仓库根 {wt}，\
-不是启动目录
+1. 工作区：仓库根（worktree）是 {wt}，本节点目录是 {wt}/modules/{nid}。文档和命令里的相对路径都相对仓库根，\
+运行命令前先进入仓库根
 2. 先读 modules/{nid}/AGENTS.md、modules/{nid}/memory/STATE.md、modules/{nid}/spec/SPEC.md；\
 其余文档按 modules/{nid}/INDEX.md 的「何时读」按需打开，不要通读
 3. 相关契约（只读，不得修改）：本节点提供：{fmt(provided)}；本节点消费：{fmt(consumed)}
@@ -164,9 +164,10 @@ def main(argv: list[str] | None = None) -> int:
 节点 {node} 已准备好。
   分支：{feat}
   目录：{wt}
-  启动目录：{wt}/modules/{node}
 
-在启动目录里开一个独立会话（claude 或 codex），把下面这段作为第一条消息：
+按所用工具在对应目录开一个独立会话，把下面这段作为第一条消息（两家加载节点规则的方式不同，见 compatibility.md）：
+  Claude Code：在仓库根 {wt} 启动；读到节点文件时会加载节点规则，且能读写仓库根的契约与运行测试
+  Codex：在 {wt}/modules/{node} 启动；Codex 只按启动目录加载节点 AGENTS.md
 {bar}
 {prompt}
 {bar}""")

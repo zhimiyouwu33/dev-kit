@@ -6,7 +6,7 @@
 
 ## 当前阶段
 
-Phase 2 清单与升级：进行中。计划见 `docs/design/phase2-plan.md`，规则见 ADR 0017。
+Phase 2 清单与升级：6 个任务包已完成，退出标准在本机全部验证；CI 待用户批准推送后验证。
 
 ## 阶段状态
 
@@ -14,14 +14,14 @@ Phase 2 清单与升级：进行中。计划见 `docs/design/phase2-plan.md`，�
 |---|---|
 | Phase 0 接手与验证 | 已完成（试点见 `docs/design/pilot-findings.md`） |
 | Phase 1 可安装的命令行骨架 | 已完成（CI 运行 45562996340 通过） |
-| Phase 2 清单与升级 | 进行中 |
+| Phase 2 清单与升级 | 已完成（待推送验证 CI 与用户确认） |
 | Phase 3 至 Phase 6 | 未开始 |
 
 ## 下一步
 
-1. 进行中：P1 清单定案、P4 `doctor`、P5 技能管理，三包并行
-2. 之后：P2 `upgrade`、P3 `adopt`、P6 说明书框架
-3. 阶段结束汇报，经确认后推送并验证 CI
+1. 已完成：P1 清单、P2 `upgrade`、P3 `adopt`、P4 `doctor`、P5 技能管理、P6 说明书框架；审查修正 9 处
+2. 已验证：升级真实场景、`adopt` 不改已有文件、两家手动调用技能、轮子安装后 `init` 加无变化升级；172 项测试
+3. 待用户批准：推送并验证 CI；`devkit gen --install-user --yes` 补装用户级 Codex 子 Agent
 
 ## 主要决定（详细记录见 git 历史与各 ADR）
 

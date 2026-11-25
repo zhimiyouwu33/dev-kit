@@ -16,8 +16,24 @@
 
 - Python 3.12 或更高（用户 2026-11-24 确认；脚本用了 `tomllib`）
 - git
+- uv（依赖与虚拟环境管理，<https://docs.astral.sh/uv/>）
 - 可选：`mmdc`（Mermaid 命令行），用于校验图的语法，`bash scripts/check.sh --mermaid`
 - Windows：种子里的 hook 命令和提交前钩子假定类 Unix 环境，Windows 支持在路线图里
+
+## 开发
+
+克隆后运行一条命令建立开发环境（同步依赖、启用提交前钩子、跑自检与测试，可重复运行）：
+
+```bash
+bash scripts/dev-setup.sh
+```
+
+常用命令：
+
+- 测试（摘要输出）：`python3 toolkit/scripts/run_tests.py`；完整输出：`uv run pytest`
+- 检查：`bash scripts/check.sh`；代码风格：`uv run ruff check src tests` 与 `uv run ruff format --check src tests`
+- 构建：`uv build`
+- 命令行：`uv run devkit --help`
 
 ## 目录
 

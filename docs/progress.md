@@ -51,6 +51,7 @@ Phase 1 可安装的命令行骨架：规划中。Phase 0 已完成（用户 202
 | D1 | 依赖维护靠检查不靠记忆：台账登记（K10，Phase 0）、锁文件一致（K11）与环境漂移（K12）放 Phase 1；复检到期与安全扫描暂不做 |
 | H1 | Codex hooks 与子 Agent 装在用户级，信任一次（E7，已实测） |
 | P0 | ADR 0010 采纳；子 Agent 与技能统一加 `devkit-` 前缀（Q14）；试点目录保留 |
+| C1 | 协作约定：Opus 设计审查并负责提交合并，Sonnet 按任务包施工，Phase 1 只用 Claude；远程是 GitHub 私有仓库 `zhimiyouwu33/workflow-kit`（已有 `archive/v1` 分支，推送方式待定） |
 
 ## 阻塞与待裁决
 

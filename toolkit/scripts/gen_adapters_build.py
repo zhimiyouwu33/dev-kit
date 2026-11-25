@@ -1,0 +1,157 @@
+"""由 agents.toml 与 toolkit 源文件计算全部生成物（由 gen_adapters 调用）。"""
+
+from __future__ import annotations
+
+import json
+import re
+import tomllib
+from pathlib import Path
+
+try:
+    from . import gen_adapters_codex as cx
+except ImportError:
+    import gen_adapters_codex as cx
+
+PREFIX = cx.PREFIX
+BANNER = "<!-- 由 toolkit/scripts/gen_adapters.py 生成，请修改 toolkit/ 下的源文件，不要直接改这里 -->"
+LEGACY_MARKER = "由 toolkit/scripts/gen_adapters.py 生成"
+MANUAL_NOTE = "（仅在用户明确调用时使用，不要自动触发。）"
+MAX_SKILL_LINES = 500
+MAX_DESC = 1024
+CODEX_EFFORTS = {"minimal", "low", "medium", "high", "xhigh"}
+
+
+def q(s: str) -> str:
+    """YAML 双引号字符串（JSON 是 YAML 的子集）。"""
+    return json.dumps(s, ensure_ascii=False)
+
+
+def split_frontmatter(text: str) -> tuple[dict[str, str], str]:
+    m = re.match(r"^---\n(.*?)\n---\n?(.*)$", text, re.S)
+    if not m:
+        raise ValueError("缺少 frontmatter")
+    fm: dict[str, str] = {}
+    for ln in m.group(1).splitlines():
+        if ":" in ln:
+            k, v = ln.split(":", 1)
+            fm[k.strip()] = v.strip()
+    return fm, m.group(2)
+
+
+def load_config(toolkit: Path) -> dict:
+    with open(toolkit / "agents.toml", "rb") as f:
+        return tomllib.load(f)
+
+
+def _skill(d: Path, sc: dict, tier: dict, out: dict[Path, bytes], errors: list[str]) -> None:
+    text = (d / "SKILL.md").read_text(encoding="utf-8")
+    try:
+        fm, body = split_frontmatter(text)
+    except ValueError as e:
+        errors.append(f"{d.name}/SKILL.md：{e}")
+        return
+    if fm.get("name") != d.name:
+        errors.append(f"{d.name}/SKILL.md：name 必须等于目录名")
+    desc = fm.get("description", "")
+    if not desc:
+        errors.append(f"{d.name}/SKILL.md：缺少 description")
+    if len(desc) > MAX_DESC:
+        errors.append(f"{d.name}/SKILL.md：description 超过 {MAX_DESC} 字符")
+    if len(text.splitlines()) > MAX_SKILL_LINES:
+        errors.append(f"{d.name}/SKILL.md：超过 {MAX_SKILL_LINES} 行，请把细节拆到 references/ 或 assets/")
+    manual = sc.get("invoke", "auto") == "manual"
+    name = PREFIX + d.name
+
+    c = tier["claude"]
+    cl = ["---", f"name: {name}", f"description: {q(desc)}"]
+    if c.get("model"):
+        cl.append(f"model: {c['model']}")
+    if c.get("effort"):
+        cl.append(f"effort: {c['effort']}")
+    if manual:
+        cl.append("disable-model-invocation: true")
+    if sc.get("fork", False):
+        cl += ["context: fork", "agent: general-purpose"]
+    cl.append("---")
+    claude_md = "\n".join(cl) + "\n" + BANNER + "\n" + body.lstrip("\n")
+    cdesc = desc + (MANUAL_NOTE if manual else "")
+    codex_md = f"---\nname: {name}\ndescription: {q(cdesc)}\n---\n{BANNER}\n" + body.lstrip("\n")
+
+    for f in sorted(p for p in d.rglob("*") if p.is_file()):
+        rel = f.relative_to(d)
+        if rel.as_posix() == "SKILL.md":
+            out[Path(".claude/skills") / name / rel] = claude_md.encode()
+            out[Path(".agents/skills") / name / rel] = codex_md.encode()
+        else:
+            data = f.read_bytes()
+            out[Path(".claude/skills") / name / rel] = data
+            out[Path(".agents/skills") / name / rel] = data
+
+
+def _subagents(toolkit: Path, cfg: dict, out: dict[Path, bytes], errors: list[str]) -> None:
+    tiers = cfg.get("tiers", {})
+    for name, sa in cfg.get("subagents", {}).items():
+        src = toolkit / "agents" / f"{name}.md"
+        if not src.exists():
+            errors.append(f"子 Agent {name} 缺少 toolkit/agents/{name}.md")
+            continue
+        tier = tiers.get(sa.get("tier", ""))
+        if tier is None:
+            errors.append(f"子 Agent {name} 的档位未定义")
+            continue
+        c = tier["claude"]
+        text = src.read_text(encoding="utf-8")
+        fm = ["---", f"name: {PREFIX}{name}", f"description: {q(sa['description'])}"]
+        if sa.get("tools"):
+            fm.append("tools: " + ", ".join(sa["tools"]))
+        if c.get("model"):
+            fm.append(f"model: {c['model']}")
+        if c.get("effort"):
+            fm.append(f"effort: {c['effort']}")
+        fm.append("---")
+        out[Path(".claude/agents") / f"{PREFIX}{name}.md"] = ("\n".join(fm) + "\n" + BANNER + "\n" + text).encode()
+        x = tier.get("codex", {})
+        out[Path("toolkit/generated/codex-agents") / f"{PREFIX}{name}.toml"] = cx.agent_toml(
+            name, sa["description"], x.get("effort", ""), x.get("model", ""), text
+        )
+
+
+def build(cfg: dict, toolkit: Path) -> tuple[dict[Path, bytes], list[str]]:
+    """返回 (相对项目根的路径 -> 内容, 错误列表)。"""
+    out: dict[Path, bytes] = {}
+    errors: list[str] = []
+    tiers = cfg.get("tiers", {})
+    for t, v in tiers.items():
+        eff = v.get("codex", {}).get("effort", "")
+        if eff and eff not in CODEX_EFFORTS:
+            errors.append(f"档位 {t} 的 codex.effort={eff} 不在 {sorted(CODEX_EFFORTS)} 内")
+
+    skills_cfg = cfg.get("skills", {})
+    skill_dirs = sorted(p for p in (toolkit / "skills").iterdir() if p.is_dir())
+    for d in skill_dirs:
+        if d.name not in skills_cfg:
+            errors.append(f"技能 {d.name} 没有在 agents.toml 中配置")
+    for name in skills_cfg:
+        if not (toolkit / "skills" / name / "SKILL.md").exists():
+            errors.append(f"agents.toml 配置了技能 {name}，但 toolkit/skills/{name}/SKILL.md 不存在")
+    for d in skill_dirs:
+        sc = skills_cfg.get(d.name)
+        if sc is None or not (d / "SKILL.md").exists():
+            continue
+        tier = tiers.get(sc.get("tier", ""))
+        if tier is None:
+            errors.append(f"技能 {d.name} 的档位 {sc.get('tier')} 未定义")
+            continue
+        _skill(d, sc, tier, out, errors)
+
+    _subagents(toolkit, cfg, out, errors)
+    for t, v in tiers.items():
+        x = v.get("codex", {})
+        lines = [f"# {LEGACY_MARKER}。复制到 ~/.codex/ 后，用 codex --profile toolkit-{t} 选用"]
+        if x.get("model"):
+            lines.append(f'model = "{x["model"]}"')
+        if x.get("effort"):
+            lines.append(f'model_reasoning_effort = "{x["effort"]}"')
+        out[Path("toolkit/generated/codex-profiles") / f"toolkit-{t}.config.toml"] = ("\n".join(lines) + "\n").encode()
+    out[cx.HOOKS_PATH] = cx.hooks_bytes()
+    return out, errors

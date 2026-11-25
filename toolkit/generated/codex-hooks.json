@@ -1,0 +1,27 @@
+{
+  "SessionStart": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "timeout": 10,
+          "statusMessage": "devkit 会话简报",
+          "command": ": devkit-hook-form=1; top=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0; [ -f \"$top/toolkit/scripts/session_brief.py\" ] || exit 0; exec python3 \"$top/toolkit/scripts/session_brief.py\""
+        }
+      ]
+    }
+  ],
+  "PostToolUse": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "timeout": 30,
+          "statusMessage": "devkit 文档检查",
+          "command": ": devkit-hook-form=1; top=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0; [ -f \"$top/toolkit/scripts/docs_lint.py\" ] || exit 0; exec python3 \"$top/toolkit/scripts/docs_lint.py\" --hook"
+        }
+      ],
+      "matcher": "apply_patch|Bash"
+    }
+  ]
+}

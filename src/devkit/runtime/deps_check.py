@@ -6,6 +6,8 @@
 检查的清单：仓库根和 modules/ 下的 pyproject.toml、package.json。
   D001  依赖没有登记到台账
   D002  依赖已登记，但状态不是「已采纳」
+  D003  uv.lock 与 pyproject.toml 不一致（需求 K11）
+  D004  uv 不可用，跳过锁文件检查（警告，不算失败）
 用法：python3 toolkit/scripts/deps_check.py [--root 路径]
 """
 
@@ -17,6 +19,11 @@ import re
 import sys
 import tomllib
 from pathlib import Path
+
+try:
+    from . import envcheck
+except ImportError:
+    import envcheck  # type: ignore[no-redef]
 
 LEDGER = "docs/tech-stack.md"
 SKIP_DIRS = {".git", ".venv", "node_modules", "__pycache__"}
@@ -111,7 +118,13 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", default=str(Path(__file__).resolve().parents[2]))
     a = ap.parse_args(argv)
-    issues = check(Path(a.root))
+    root = Path(a.root)
+    issues = check(root)
+    state, msg = envcheck.lock_status(root)
+    if state == "stale":
+        issues.append("E D003 uv.lock: 锁文件与 pyproject.toml 不一致，运行 uv lock")
+    elif state == "skipped" and "uv 不可用" in msg:
+        print(f"W D004 uv.lock: {msg}，跳过锁文件检查", file=sys.stderr)
     for i in issues:
         print(i, file=sys.stderr)
     print(f"依赖检查：问题 {len(issues)}")

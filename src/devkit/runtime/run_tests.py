@@ -23,6 +23,11 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+try:
+    from . import envcheck
+except ImportError:
+    import envcheck  # type: ignore[no-redef]
+
 MAX_FAILURES = 5
 MSG_CHARS = 160
 TAIL_LINES = 10
@@ -105,6 +110,7 @@ def main(argv: list[str] | None = None) -> int:
         junit = run_dir / "junit.xml"
         cmd = default_cmd(root) + [f"--junitxml={junit}"] + extra
 
+    drift = envcheck.env_status(root)[0] == "drift"
     start = time.monotonic()
     try:
         p = subprocess.run(cmd, cwd=root, text=True, capture_output=True)
@@ -120,6 +126,8 @@ def main(argv: list[str] | None = None) -> int:
             res = parse_junit(junit)
         except ET.ParseError:
             res = None
+    if drift:
+        print("环境：与锁文件不一致，先运行 uv sync")
     print("\n".join(report(code, res, log, junit, elapsed, out)))
     return code
 

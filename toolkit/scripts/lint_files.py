@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import shutil
 import subprocess
@@ -15,8 +16,24 @@ except ImportError:
 
 
 class FileChecks:
+    def pending_paths(self) -> set[str]:
+        """读取 .devkit/manifest.json 的 pending（adopt 待合并路径）；缺失或无法解析当作空。"""
+        try:
+            data = json.loads((self.root / ".devkit" / "manifest.json").read_text(encoding="utf-8"))
+            return {x for x in data.get("pending", []) if isinstance(x, str)}
+        except (OSError, ValueError, AttributeError, TypeError):
+            return set()
+
+    def add_entry(self, code: str, p: Path, msg: str, pending: set[str], key: Path | None = None) -> None:
+        """入口文件规则：路径在 adopt 待合并清单里时降为警告。"""
+        if self.rel(key or p) in pending:
+            self.add("W", code, p, msg + "（adopt 待合并，见 .devkit/proposed/）")
+        else:
+            self.add("E", code, p, msg)
+
     def check_files(self):
         decision_dirs: dict[Path, dict[str, list[str]]] = {}
+        pending = self.pending_paths()
         files = [p for p, d, _ in self.iter_scope() if not d]
         for extra in ["AGENTS.md", "CLAUDE.md"]:
             if (self.root / extra).exists():
@@ -28,15 +45,14 @@ class FileChecks:
             if name == "AGENTS.md":
                 n = len(self.read(p).splitlines())
                 if n > AGENTS_MAX_LINES:
-                    self.add(
-                        "E", "S001", p, f"AGENTS.md 有 {n} 行，上限 {AGENTS_MAX_LINES}。细节放进文档，由 INDEX 指路"
-                    )
+                    msg = f"AGENTS.md 有 {n} 行，上限 {AGENTS_MAX_LINES}。细节放进文档，由 INDEX 指路"
+                    self.add_entry("S001", p, msg, pending)
                 claude = p.parent / "CLAUDE.md"
                 if not claude.exists():
-                    self.add("E", "C001", p.parent, "缺少 CLAUDE.md（内容应只有 @AGENTS.md）")
+                    self.add_entry("C001", p.parent, "缺少 CLAUDE.md（内容应只有 @AGENTS.md）", pending, key=claude)
             if name == "CLAUDE.md":
                 if self.read(p).strip() != "@AGENTS.md":
-                    self.add("E", "C001", p, "CLAUDE.md 内容必须只有一行 @AGENTS.md，规则只维护一份")
+                    self.add_entry("C001", p, "CLAUDE.md 内容必须只有一行 @AGENTS.md，规则只维护一份", pending)
                 continue
             if not name.endswith((".md", ".mmd")):
                 continue

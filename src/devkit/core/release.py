@@ -87,7 +87,13 @@ def parse_nodes_opt(text: str | None) -> dict[str, str]:
 
 def node_versions(root: Path, override: dict[str, str]) -> tuple[dict[str, str], list[str]]:
     found = discover_nodes(root)
-    errors = [f"--nodes 里的节点 {n} 不存在" for n in override if n not in found]
+    errors = [
+        f"--nodes 里的 {n} 是集成节点，不单独发布版本（ADR 0010），去掉即可"
+        if n.split("/")[0] in NOT_NODES
+        else f"--nodes 里的节点 {n} 不存在"
+        for n in override
+        if n not in found
+    ]
     errors += [f"--nodes 里 {n} 的版本 {v} 不是 X.Y.Z" for n, v in override.items() if not SEMVER.match(v)]
     versions: dict[str, str] = {}
     for node, changelog in found.items():

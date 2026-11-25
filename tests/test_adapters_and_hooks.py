@@ -5,7 +5,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
 from conftest import git, run_script
+from test_skills import adopt_source
 
 # 用户已信任的 hook 定义：键、值、顺序都不能变，否则要重新信任
 TRUSTED_HOOKS = (
@@ -18,6 +20,12 @@ TRUSTED_HOOKS = (
     '[ -f \\"$top/toolkit/scripts/docs_lint.py\\" ] || exit 0; '
     'exec python3 \\"$top/toolkit/scripts/docs_lint.py\\" --hook"}],"matcher":"apply_patch|Bash"}]}'
 )
+
+
+@pytest.fixture(autouse=True)
+def _seed_with_source(proj: Path) -> None:
+    """种子的 agents.toml 还没有 source 字段：本文件的断言按 devkit 来源（带前缀）检查。"""
+    adopt_source(proj)
 
 
 def test_generated_adapters_are_current(proj: Path):

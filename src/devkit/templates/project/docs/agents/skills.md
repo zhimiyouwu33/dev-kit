@@ -1,0 +1,25 @@
+# 技能与子 Agent 清单
+
+<!-- 由 devkit gen 生成，不要手改；请修改 toolkit/agents.toml 与 toolkit/ 下的源文件 -->
+
+本项目当前启用的技能与子 Agent；技能在 Claude Code 里用 `/名字` 启动，在 Codex 里用 `$名字` 启动。
+
+## 技能
+
+| 名字 | 来源 | 触发 | 档位 | Claude 用法 | Codex 用法 | 说明 |
+|---|---|---|---|---|---|---|
+| devkit-split | devkit | 只许手动 | deep | /devkit-split | $devkit-split | 根据已确认的项目全局设计，把项目拆成若干独立区域（节点），生成拆分树、节点间契约草案和各节点 SPEC，供每个节点由独立 Agent 在独立 worktree 中施工。 |
+| devkit-spawn | devkit | 只许手动 | light | /devkit-spawn | $devkit-spawn | 按拆分树为节点创建独立分支和 worktree，并生成该节点 Agent 的启动提示。 |
+| devkit-select-tech | devkit | 自动 | standard | /devkit-select-tech | $devkit-select-tech | 技术选型调研，复用优先。 |
+| devkit-change-intake | devkit | 自动 | standard | /devkit-change-intake | $devkit-change-intake | 把新需求落成文档。 |
+| devkit-index-keeper | devkit | 自动 | light | /devkit-index-keeper | $devkit-index-keeper | 维护文档索引。 |
+| devkit-diagram | devkit | 自动 | light | /devkit-diagram | $devkit-diagram | 生成或更新架构图和流程图（Mermaid 文本）。 |
+| devkit-research-digest | devkit | 自动 | light | /devkit-research-digest | $devkit-research-digest | 整理外部调研资料。 |
+
+## 子 Agent（仅 Claude Code 与 Codex 用户级配置）
+
+| 名字 | 来源 | 档位 | 说明 |
+|---|---|---|---|
+| devkit-reviewer | devkit | deep | 评审节点交付物：对照 SPEC 的验收标准、契约和命名风格规范检查。节点写完 HANDOFF.md 后，或用户要求评审时使用。只读，不修改文件。 |
+| devkit-doc-keeper | devkit | light | 文档维护员：更新 INDEX.md、memory/STATE.md、memory/journal，运行文档检查并修复命名和索引问题。一轮工作结束前，或批量新增文档后使用。 |
+| devkit-tester | devkit | light | 测试员：运行测试并只回报摘要（不超过 15 行），失败时只读失败位置并分类为代码、测试、环境或偶发。需要跑测试时使用，主会话不要直接运行测试。只读，不修改文件，不修复。 |

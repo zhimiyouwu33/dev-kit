@@ -4,7 +4,10 @@
 #
 # invoke：
 #   auto   模型可按 description 自动触发，用户也可手动调用
-#   manual 只由用户手动调用（Claude 端强制；Codex 端只能靠 description 约束）
+#   manual 只由用户手动调用（Claude 端 disable-model-invocation；Codex 端生成 agents/openai.yaml 关闭隐式调用）
+# source：来源。devkit = devkit 自带，生成名加 devkit- 前缀，只能停用不能删除；
+#   project = 项目自己加的（缺省），按原名生成，可以删除
+# enabled：缺省 true；写 false 则不生成适配文件（旧产物会被清理），源文件保留
 # fork：Claude 端在隔离的子上下文里运行，适合要读大量资料的助手，不污染主对话
 
 [tiers.light]
@@ -22,30 +25,37 @@ codex  = { model = "",       effort = "high" }
 # ---------- 技能（源文件在 toolkit/skills/<名字>/SKILL.md）----------
 
 [skills.split]
+source = "devkit"
 tier = "deep"
 invoke = "manual"
 
 [skills.spawn]
+source = "devkit"
 tier = "light"
 invoke = "manual"
 
 [skills.select-tech]
+source = "devkit"
 tier = "standard"
 invoke = "auto"
 
 [skills.change-intake]
+source = "devkit"
 tier = "standard"
 invoke = "auto"
 
 [skills.index-keeper]
+source = "devkit"
 tier = "light"
 invoke = "auto"
 
 [skills.diagram]
+source = "devkit"
 tier = "light"
 invoke = "auto"
 
 [skills.research-digest]
+source = "devkit"
 tier = "light"
 invoke = "auto"
 fork = true
@@ -53,16 +63,19 @@ fork = true
 # ---------- 子 Agent（仅 Claude Code；提示词在 toolkit/agents/<名字>.md）----------
 
 [subagents.reviewer]
+source = "devkit"
 tier = "deep"
 tools = ["Read", "Grep", "Glob", "Bash"]
 description = "评审节点交付物：对照 SPEC 的验收标准、契约和命名风格规范检查。节点写完 HANDOFF.md 后，或用户要求评审时使用。只读，不修改文件。"
 
 [subagents.doc-keeper]
+source = "devkit"
 tier = "light"
 tools = ["Read", "Grep", "Glob", "Edit", "Write", "Bash"]
 description = "文档维护员：更新 INDEX.md、memory/STATE.md、memory/journal，运行文档检查并修复命名和索引问题。一轮工作结束前，或批量新增文档后使用。"
 
 [subagents.tester]
+source = "devkit"
 tier = "light"
 tools = ["Read", "Grep", "Glob", "Bash"]
 description = "测试员：运行测试并只回报摘要（不超过 15 行），失败时只读失败位置并分类为代码、测试、环境或偶发。需要跑测试时使用，主会话不要直接运行测试。只读，不修改文件，不修复。"

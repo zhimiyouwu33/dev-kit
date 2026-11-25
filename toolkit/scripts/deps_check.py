@@ -8,6 +8,7 @@
   D002  依赖已登记，但状态不是「已采纳」
 用法：python3 toolkit/scripts/deps_check.py [--root 路径]
 """
+
 from __future__ import annotations
 
 import argparse
@@ -83,8 +84,11 @@ def manifests(root: Path):
     mods = root / "modules"
     if mods.is_dir():
         for p in sorted(mods.rglob("*")):
-            if p.name in ("pyproject.toml", "package.json") and not (SKIP_DIRS & set(p.parts)) \
-                    and not any(part.startswith("_") for part in p.relative_to(root).parts):
+            if (
+                p.name in ("pyproject.toml", "package.json")
+                and not (SKIP_DIRS & set(p.parts))
+                and not any(part.startswith("_") for part in p.relative_to(root).parts)
+            ):
                 yield p
 
 
@@ -103,10 +107,10 @@ def check(root: Path) -> list[str]:
     return issues
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", default=str(Path(__file__).resolve().parents[2]))
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
     issues = check(Path(a.root))
     for i in issues:
         print(i, file=sys.stderr)

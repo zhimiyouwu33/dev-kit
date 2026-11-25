@@ -11,6 +11,7 @@
   python3 toolkit/scripts/tree_to_mermaid.py            生成并写入 docs/diagrams/containers.mmd
   python3 toolkit/scripts/tree_to_mermaid.py --check    只检查，不写文件
 """
+
 from __future__ import annotations
 
 import argparse
@@ -18,7 +19,12 @@ import re
 import sys
 from pathlib import Path
 
-from treelib import parse_tree
+try:
+    from . import treelib
+except ImportError:
+    import treelib
+
+parse_tree = treelib.parse_tree
 
 
 def mid(node_id: str) -> str:
@@ -34,7 +40,7 @@ def find_cycle(graph: dict[str, list[str]]) -> list[str] | None:
         stack.append(u)
         for v in graph.get(u, []):
             if color.get(v, 0) == 1:
-                return stack[stack.index(v):] + [v]
+                return stack[stack.index(v) :] + [v]
             if color.get(v, 0) == 0:
                 r = dfs(v)
                 if r:
@@ -51,15 +57,18 @@ def find_cycle(graph: dict[str, list[str]]) -> list[str] | None:
     return None
 
 
-def main() -> int:
-    root = Path(__file__).resolve().parents[2]
+def main(argv: list[str] | None = None) -> int:
+    default_root = Path(__file__).resolve().parents[2]
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--tree", default=str(root / "docs/architecture/tree.md"))
-    ap.add_argument("--out", default=str(root / "docs/diagrams/containers.mmd"))
+    ap.add_argument("--root", default=str(default_root), help="项目根目录；脚本模式默认按脚本位置推断")
+    ap.add_argument("--tree", default=None, help="默认 <root>/docs/architecture/tree.md")
+    ap.add_argument("--out", default=None, help="默认 <root>/docs/diagrams/containers.mmd")
     ap.add_argument("--check", action="store_true")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
+    root = Path(a.root).resolve()
+    tree = Path(a.tree) if a.tree else root / "docs/architecture/tree.md"
 
-    nodes, _ = parse_tree(Path(a.tree))
+    nodes, _ = parse_tree(tree)
     if not nodes:
         print("tree.md 里没有可解析的节点（占位符行会被忽略）", file=sys.stderr)
         return 1
@@ -108,7 +117,7 @@ def main() -> int:
     if a.check:
         print(f"检查通过：{len(nodes)} 个节点，{sum(len(v) for v in graph.values())} 条依赖")
         return 0
-    out = Path(a.out)
+    out = Path(a.out) if a.out else root / "docs/diagrams/containers.mmd"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(content, encoding="utf-8")
     print(f"已写入 {out}（{len(nodes)} 个节点）")

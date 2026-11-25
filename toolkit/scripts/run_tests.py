@@ -10,6 +10,7 @@
   python3 toolkit/scripts/run_tests.py --cmd "npm test" --junit reports/junit.xml
 退出码与测试命令一致。只用标准库。
 """
+
 from __future__ import annotations
 
 import argparse
@@ -70,8 +71,10 @@ def report(code: int, res: dict | None, log: Path, junit: Path, elapsed: float, 
         lines += ["  " + ln for ln in out.strip().splitlines()[-TAIL_LINES:]]
         return lines + [f"完整日志：{log}"]
     verdict = "通过" if code == 0 and not res["failed"] else "失败"
-    lines = [f"测试：{verdict}（通过 {res['passed']}，失败 {res['failures']}，错误 {res['errors']}，"
-             f"跳过 {res['skipped']}，用时 {res['time']:.1f}s，退出码 {code}）"]
+    lines = [
+        f"测试：{verdict}（通过 {res['passed']}，失败 {res['failures']}，错误 {res['errors']}，"
+        f"跳过 {res['skipped']}，用时 {res['time']:.1f}s，退出码 {code}）"
+    ]
     for i, (name, kind, msg, loc) in enumerate(res["failed"][:MAX_FAILURES], 1):
         where = f"（{loc}）" if loc else ""
         lines.append(f"  {i}. [{kind}] {name}{where}：{msg}")
@@ -82,13 +85,13 @@ def report(code: int, res: dict | None, log: Path, junit: Path, elapsed: float, 
     return lines
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", default=str(Path(__file__).resolve().parents[2]))
     ap.add_argument("--cmd", help="测试命令；不给则用 pytest，并自动加 --junitxml")
     ap.add_argument("--junit", help="测试命令自己写出的 JUnit XML 路径（配合 --cmd）")
     ap.add_argument("rest", nargs=argparse.REMAINDER, help="`--` 之后的参数原样传给测试命令")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
 
     root = Path(a.root).resolve()
     run_dir = Path(tempfile.gettempdir()) / "devkit-tests" / root.name / time.strftime("%Y%m%d-%H%M%S")

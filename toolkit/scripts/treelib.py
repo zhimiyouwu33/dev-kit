@@ -1,4 +1,5 @@
 """解析 docs/architecture/tree.md 的节点表。供 tree_to_mermaid.py 和 spawn.py 共用。"""
+
 from __future__ import annotations
 
 import re
@@ -42,15 +43,22 @@ def parse_tree(path: Path) -> tuple[list[Node], str]:
                 header = cells
             continue
         col = {name: i for i, name in enumerate(header)}
-        def get(name: str) -> str:
+
+        def get(name: str, col=col, cells=cells) -> str:
             i = col.get(name)
             return cells[i].strip("`") if i is not None and i < len(cells) else ""
+
         nid = get("节点")
         if not nid or "{{" in nid:
             continue
         dep_cell = get("依赖契约")
-        n = Node(id=nid, type=get("类型"), desc=get("职责（一句话）") or get("职责"),
-                 branch=get("分支"), agent=get("负责 Agent"))
+        n = Node(
+            id=nid,
+            type=get("类型"),
+            desc=get("职责（一句话）") or get("职责"),
+            branch=get("分支"),
+            agent=get("负责 Agent"),
+        )
         if dep_cell.strip() in {"全部", "all"}:
             n.all_deps = True
         else:

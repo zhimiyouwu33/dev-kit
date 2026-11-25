@@ -5,6 +5,7 @@
 输出 JSON：{"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "..."}}
 找不到项目标记时什么都不输出。
 """
+
 from __future__ import annotations
 
 import json
@@ -32,15 +33,18 @@ def find_node(start: Path, root: Path) -> Path | None:
     return None
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
     cwd = os.getcwd()
-    try:
-        if not sys.stdin.isatty():
+    if argv[:1] == ["--root"] and len(argv) > 1:
+        cwd = argv[1]  # 显式指定时不读 stdin（devkit brief --root）
+    elif not sys.stdin.isatty():
+        try:
             raw = sys.stdin.read()
             if raw.strip():
                 cwd = json.loads(raw).get("cwd") or cwd
-    except (json.JSONDecodeError, OSError):
-        pass
+        except (json.JSONDecodeError, OSError):
+            pass
     start = Path(cwd).resolve()
     root = find_root(start)
     if not root:
@@ -49,7 +53,8 @@ def main() -> int:
     parts = [
         "【项目简报，由 hook 自动注入】",
         "- 先读 docs/INDEX.md，按「何时读」按需打开文档，不要通读",
-        "- 新建目录或文件前查 docs/NAMING.md；写文档和汇报前看 docs/STYLE.md（汇报只写：结果、位置、需要用户决定的事，不超过 10 行）",
+        "- 新建目录或文件前查 docs/NAMING.md；写文档和汇报前看 docs/STYLE.md（汇报只写：结果、位置、需要用户决定的事，"
+        "不超过 10 行）",
         "- 引入新库或框架前查 docs/tech-stack.md，没有就用 select-tech 技能，复用优先",
         "- 新需求先用 change-intake 建 changes/<动词-对象>/，不要直接改代码",
         "- 结束前更新 memory/STATE.md；提交前运行 python3 toolkit/scripts/docs_lint.py",
@@ -68,8 +73,11 @@ def main() -> int:
     text = "\n".join(parts)
     if len(text) > MAX_CHARS:
         text = text[:MAX_CHARS] + "\n……（已截断）"
-    print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}},
-                     ensure_ascii=False))
+    print(
+        json.dumps(
+            {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}}, ensure_ascii=False
+        )
+    )
     return 0
 
 

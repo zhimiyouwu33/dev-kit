@@ -159,6 +159,33 @@
 | `--uses` | 依赖的契约及最低版本，写入 SPEC | `[]` |
 | `--root` | 项目根目录（默认自动查找） | 无 |
 
+## devkit release
+
+用途：发布：验收、写 release.lock、提交并打 tag（需 --yes 确认）。
+
+用法：`devkit release [-h] [--nodes NODES] [--yes] [--root ROOT] version`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `version` | 发布版本 X.Y.Z | 必填 |
+| `--nodes` | 节点版本覆盖，如 domains/todo=0.2.0,shells/cli=0.2.0 | 无 |
+| `--yes` | 人工已确认计划，才真正执行 | 关 |
+| `--root` | 项目根目录，默认自动查找 | 无 |
+
+## devkit rollback
+
+用途：按节点回退：算依赖闭包、恢复、验收、合并并发新补丁版本（需 --yes）。
+
+用法：`devkit rollback [-h] --to TO [--with WITH_NODES] [--yes] [--root ROOT] node`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `node` | 要回退的节点路径，如 domains/todo | 必填 |
+| `--to` | 目标节点版本 X.Y.Z | 必填 |
+| `--with` | 一起回退的节点，逗号分隔 | 无 |
+| `--yes` | 人工已确认计划，才真正执行 | 关 |
+| `--root` | 项目根目录，默认自动查找 | 无 |
+
 ## devkit skeleton
 
 用途：骨架门禁：check 在当前提交跑全部检查，通过则打 skeleton/<短提交号> tag。

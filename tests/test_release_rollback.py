@@ -184,6 +184,15 @@ def test_release_requires_executed_integration_cases(project: Path, case: str, c
     assert not tags(project) and not (project / "release.lock").exists()
 
 
+def test_pytest_addopts_outside_shared_suite_cannot_satisfy_release(project: Path, capsys):
+    write(project, "pytest.ini", "[pytest]\npython_files = check*.py\naddopts = modules/domains/todo/tests\n")
+    write(project, "modules/integration/tests/checke2e.py", "# empty\n")
+    commit(project, "test: collect extra passing unit by default")
+    assert run(project, "release", "0.1.0", "--yes") == 1
+    assert "共同验收测试未通过" in capsys.readouterr().err
+    assert not (project / "release.lock").exists() and not tags(project)
+
+
 @pytest.mark.skipif(MAJOR is None or MAJOR < 24, reason="需要 Node 24 及以上")
 def test_shared_node_cases_drive_default_tests_and_release(project: Path, capsys):
     write(project, "package.json", '{"workspaces": ["modules/domains/todo"]}')

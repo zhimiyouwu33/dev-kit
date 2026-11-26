@@ -69,7 +69,7 @@ def gate(root: Path) -> tuple[list[str], str]:
     if not (root / scope).is_dir():
         problems.append(f"缺少共同验收目录 {scope}")
     else:
-        result = run_tests.run(root, [scope])
+        result = run_tests.run(root, [scope], case_scope=scope)
         counts = result.counts
         if result.code or not counts or counts["passed"] < 1 or counts["errors"] or counts["failures"]:
             problems += [f"共同验收测试未通过（{scope}，至少需要一个实际通过的用例）：", *result.lines]

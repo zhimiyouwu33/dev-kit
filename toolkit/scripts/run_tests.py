@@ -105,14 +105,20 @@ def _case_loc(case: ET.Element, body: str, root: Path | None) -> str:
     return f
 
 
-def parse_junit(path: Path, root: Path | None = None, *, node: bool = False) -> dict:
+def parse_junit(path: Path, root: Path | None = None, *, node: bool = False, case_scope: str | None = None) -> dict:
     parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=node))
     tree = ET.parse(path, parser).getroot()
     suites = [tree] if tree.tag == "testsuite" else list(tree.iter("testsuite"))
     cases = list(tree.iter("testcase"))
+    if case_scope and not node:
+        # pytest 的 addopts 可能额外收集区外测试。xunit1 提供当前用例的源文件。
+        if root is None:
+            raise ValueError("按目录统计用例时需要项目根目录")
+        boundary = (root / case_scope).resolve()
+        cases = [c for c in cases if c.get("file") and (root / c.get("file")).resolve().is_relative_to(boundary)]
     nested = any(s.find(".//testsuite") is not None for s in suites)
     total = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0, "time": 0.0}
-    from_cases = not suites or nested  # node:test：没有 testsuite 层，或 describe 嵌套
+    from_cases = bool(case_scope) or not suites or nested  # node:test：没有 testsuite 层，或 describe 嵌套
     failed = []
     for case in cases:
         kinds = {k: case.find(k) for k in ("failure", "error", "skipped")}
@@ -179,12 +185,19 @@ def report(code: int, res: dict | None, log: Path, junit: Path, elapsed: float, 
     return lines
 
 
-def run(root: Path, extra: list[str], *, command: str | None = None, junit_path: str | None = None) -> RunResult:
+def run(
+    root: Path,
+    extra: list[str],
+    *,
+    command: str | None = None,
+    junit_path: str | None = None,
+    case_scope: str | None = None,
+) -> RunResult:
     parent = Path(tempfile.gettempdir()) / "devkit-tests" / root.name
     parent.mkdir(parents=True, exist_ok=True)
     run_dir = Path(tempfile.mkdtemp(prefix=time.strftime("%Y%m%d-%H%M%S-"), dir=parent))
     log = run_dir / "output.log"
-    node = not command and langinfo.project_lang(root) == "node"
+    node = command is None and langinfo.project_lang(root) == "node"
     if command:
         cmd = shlex.split(command) + extra
         junit = (root / junit_path) if junit_path else run_dir / "junit.xml"
@@ -196,7 +209,8 @@ def run(root: Path, extra: list[str], *, command: str | None = None, junit_path:
             return RunResult(0, None, ["测试：通过（没有测试）", f"完整日志：{log}"])
     else:
         junit = run_dir / "junit.xml"
-        cmd = default_cmd(root) + [f"--junitxml={junit}"] + extra
+        reporting = ["-o", "junit_family=xunit1"] if case_scope else []
+        cmd = default_cmd(root) + [f"--junitxml={junit}", *reporting, *extra]
 
     drift = envcheck.env_status(root)[0] == "drift"
     start = time.monotonic()
@@ -213,7 +227,7 @@ def run(root: Path, extra: list[str], *, command: str | None = None, junit_path:
     res = None
     if junit.exists():
         try:
-            res = parse_junit(junit, root, node=node)
+            res = parse_junit(junit, root, node=node, case_scope=case_scope)
         except (ET.ParseError, KeyError, ValueError):
             res = None
     lines = report(code, res, log, junit, elapsed, out)

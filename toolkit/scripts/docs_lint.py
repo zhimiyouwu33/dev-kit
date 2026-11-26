@@ -3,7 +3,7 @@
 
 用法：
   python3 toolkit/scripts/docs_lint.py              检查整个仓库，有错误时退出码 1
-  python3 toolkit/scripts/docs_lint.py --hook       给 Claude Code / Codex 的 hook 用：有错误时写 stderr 并退出码 2
+  python3 toolkit/scripts/docs_lint.py --hook       Shell 附加诊断，直接编辑出错时退出 2
   python3 toolkit/scripts/docs_lint.py --strict     警告也算失败
   python3 toolkit/scripts/docs_lint.py --placeholders  同时报告未替换的 {{...}} 占位符
   python3 toolkit/scripts/docs_lint.py --mermaid    用 mmdc 校验 .mmd 语法（需要已安装 mmdc，较慢）
@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -55,7 +56,7 @@ class Linter(WalkMixin, NodeChecks, FileChecks, IndexChecks):
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", default=str(Path(__file__).resolve().parents[2]))
-    ap.add_argument("--hook", action="store_true", help="hook 模式：只在有错误时输出到 stderr 并退出 2")
+    ap.add_argument("--hook", action="store_true", help="hook 模式：Shell 回传诊断，直接编辑出错时退出 2")
     ap.add_argument("--strict", action="store_true", help="警告也算失败")
     ap.add_argument("--placeholders", action="store_true", help="报告未替换的 {{...}} 占位符")
     ap.add_argument("--mermaid", action="store_true", help="用 mmdc 校验 .mmd")
@@ -67,11 +68,19 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if a.hook:
         if errors:
-            print("文档检查未通过，请先修复再继续（规范见 docs/NAMING.md、docs/STYLE.md）：", file=sys.stderr)
-            for i in errors[:20]:
-                print(f"  {i}", file=sys.stderr)
+            lines = ["文档检查未通过（见 docs/NAMING.md、docs/STYLE.md）：", *(f"  {i}" for i in errors[:20])]
             if len(errors) > 20:
-                print(f"  ……还有 {len(errors) - 20} 条", file=sys.stderr)
+                lines.append(f"  ……还有 {len(errors) - 20} 条")
+            message = "\n".join(lines)
+            try:
+                event = json.load(sys.stdin) if not sys.stdin.isatty() else None
+            except (ValueError, OSError):
+                event = None
+            if isinstance(event, dict) and event.get("tool_name") in {"Bash", "exec_command", "functions.exec_command"}:
+                context = {"hookEventName": "PostToolUse", "additionalContext": message}
+                print(json.dumps({"hookSpecificOutput": context}, ensure_ascii=False))
+                return 0
+            print(message, file=sys.stderr)
             return 2
         return 0
 

@@ -53,3 +53,5 @@ Codex 实验线完成 P6。继续实验使用 `feat/codex-phase6`，正式发行
 - 架构规则例外与旧项目路径映射待出现真实样本再定。
 
 - Codex 文档维护员改用 Luna/high 处理文档比对。专职绘图角色已安装，Kit 自身试点 A01–A10 已通过。[可打开的派发图](design/dispatch-view/README.md) · [验收记录](requirements/changes/archive/add-diagrammer/tasks.md)。其他项目接入和正式发布待安排。
+
+文档收件修复待回归。其后先做[版本更新说明](requirements/changes/add-release-notes/proposal.md)，再用可重复夹具验证 [WK-BF-01](requirements/changes/add-brownfield/proposal.md)。NLY 仅作例子。

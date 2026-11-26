@@ -23,12 +23,16 @@
 | docs/design/dispatch-view/ | 派发视图试点设计图、源码图与回执入口 | 设计或复核派发视图、源码图或试点回执时 | 有效 | 2026-11-26 |
 | docs/design/pilot-findings.md | 核心流程试点的卡点、数据与结论 | 设计 Phase 1 到 3 的命令和技能前 | 有效 | 2026-11-24 |
 | docs/design/compatibility.md | Claude Code 与 Codex 的能力对照和实测记录 | 改适配层、hook、技能之前 | 草稿 | 2026-11-24 |
+| docs/requirements/changes/add-release-notes/ | 更新说明职责与发布验收提案 | 设计修复记录、版本说明和升级指引时 | 草稿 | 2026-11-26 |
+| docs/requirements/changes/add-brownfield/ | Kit 的存量项目接管工作包 | 设计旧项目入口、路径绑定与联合候选时 | 草稿 | 2026-11-26 |
+| docs/requirements/changes/fix-document-intake/ | 文档附件收件与 hook 恢复 | 验证已有违规时能读取和修复时 | 有效 | 2026-11-26 |
 | docs/requirements/changes/archive/add-diagrammer/ | 绘图角色、触发方式与已签收试点 | 实施或复核绘图角色范围、触发条件与试点验收时 | 有效 | 2026-11-26 |
 | docs/requirements/changes/archive/configure-codex-dispatch/ | Codex 角色档位与派发验收 | 配置施工与测试角色时 | 有效 | 2026-11-26 |
 | docs/requirements/changes/archive/add-change-command/ | K5 创建节点变更单的提案与验收 | 核对变更单命令的接口与验收时 | 有效 | 2026-11-26 |
 | docs/requirements/changes/archive/fix-workflow/proposal.md | Codex 实验线的共同验收与接回记录 | 实施或复查 P6 时 | 有效 | 2026-11-26 |
 | docs/requirements/changes/archive/fix-workflow/delta.md | 修复后的验收标准 | 评审三个回归场景时 | 有效 | 2026-11-26 |
 | docs/requirements/changes/archive/fix-workflow/tasks.md | 施工、独立验证与接回依据 | 接手续作或查验收结果时 | 有效 | 2026-11-26 |
+| docs/research/workflow-kit-brownfield-task.md | 用户提供的存量项目接管目标、边界和验收摘要 | 评估 Brownfield 接管提案、核对本机原件来源和验收要求时 | 有效 | 2026-11-26 |
 | docs/research/workflow-review.md | P6 前的工作流复核、三个可复现问题与候选需求差额 | 定 P6 范围、接收跨区任务或复核发布门禁时 | 有效 | 2026-11-26 |
 | docs/research/industry-landscape.md | 业界现成项目与方法，附链接 | 做选型或借鉴现成方案时 | 有效 | 2026-11-24 |
 | docs/roadmap.md | 七个阶段及退出标准 | 开工前必读；每个阶段结束时 | 草稿 | 2026-11-24 |

@@ -8,6 +8,8 @@
 
 Phase 0 到 5 已完成。`devkit v0.1.0` 已发布到 GitHub 私有仓库。轮子、远端 Git 提交和单文件程序均在干净环境完成版本、建项目和检查验收。见[发布验收](design/phase5-plan.md#私有发布验收)。
 
+Codex 实验线完成 P6。继续实验使用 `feat/codex-phase6`，正式发行版见上述 P5 记录。
+
 ## 阶段状态
 
 | 阶段 | 状态 |
@@ -18,12 +20,12 @@ Phase 0 到 5 已完成。`devkit v0.1.0` 已发布到 GitHub 私有仓库。轮
 | Phase 3 git 助手与全流程命令 | 已完成，含收尾包（`docs/design/flow-acceptance.md`） |
 | Phase 4 语言模板 | 两个试点验收通过，已推送，CI 通过 |
 | Phase 5 发布 | 已完成，`v0.1.0` 对应提交 `d5c1f53`，发布和下载验收均通过 |
-| Phase 6 自举与文档 | Codex 实验线施工中 |
+| Phase 6 自举与文档 | Codex 实验线已完成，自举、首次安装和三个回归验收见[接回记录](requirements/changes/archive/fix-workflow/tasks.md) |
 
 ## 恢复工作时
 
 1. 读 `AGENTS.md` 与本文件，核对当前分支、待推送提交和远端 `main`。新环境用 `bash scripts/dev-setup.sh` 建立并验证。
-2. Codex 实验线用 `feat/codex-phase6` 施工与远端同步。对照点为 `v0.1.0`，任务和接回记录见[实验线变更单](requirements/changes/fix-workflow/proposal.md)。
+2. Codex 实验线用 `feat/codex-phase6` 施工与远端同步。对照点为 `v0.1.0`，任务和接回记录见[实验线变更单](requirements/changes/archive/fix-workflow/proposal.md)。
 3. 试点保留在 `~/devkit-pilot/`、`~/devkit-pilot-p3/`、`~/devkit-pilot-p4-py/` 与 `~/devkit-pilot-p4-node/`。
 
 ## 主要决定（详细记录见 git 历史与各 ADR）

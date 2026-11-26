@@ -48,10 +48,11 @@ def create(root: Path, destination: Path, base: str, selections: list[str]):
     gate.save(path, {"revision": revision, "base": baseline, "selected": selected, "passed": False})
     if designed:
         design_gate.reconcile(destination, revision)
+        plan, _ = design_gate.require(destination, revision)
+        design_gate.run_scopes(destination, plan.get("candidate_tests", []))
     if mapped or not designed:
         verify(destination)
     else:
-        plan, _ = design_gate.require(destination, revision)
         design_gate.check_journeys(destination, plan)
     # 共同旅程和整个候选的测试各自有回执。避免把一个旅程的通过当作全量验收。
     full = run_tests.run(destination, [])

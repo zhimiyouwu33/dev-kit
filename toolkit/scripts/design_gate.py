@@ -64,6 +64,7 @@ def snapshot(root, revision):
             raise ValueError("多个施工区域须登记 boundary_tests，或在 boundary_exemption 说明未覆盖范围和原因")
         meaningful(reason, "boundary_exemption")
     paths.update(path_name(p) for p in check_files)
+    paths.update(path_name(p) for p in strings(plan.get("candidate_tests", []), "candidate_tests", empty=True))
     source = brownfield_gate.store(root) / "source.json"
     if source.exists():
         if plan["route"] != "existing":
@@ -185,15 +186,20 @@ def require_ready(root, revision):
     return plan
 
 
-def check_journeys(root, plan):
-    for scope in [*plan.get("boundary_tests", []), plan["scope"]]:
+def run_scopes(root, scopes):
+    for scope in scopes:
         result = run_tests.run(root, [scope], case_scope=scope)
         print("\n".join(result.lines))
         if result.code or not (result.counts or {}).get("passed"):
             raise ValueError(f"共同旅程或源码边界未通过：{scope}")
 
 
+def check_journeys(root, plan):
+    run_scopes(root, [*plan.get("boundary_tests", []), plan["scope"]])
+
+
 def check_delivery(root, revision):
     reconcile(root, revision)
     plan = tomllib.loads(content(root, revision, LAYOUT))
     check_journeys(root, plan)
+    run_scopes(root, plan.get("candidate_tests", []))

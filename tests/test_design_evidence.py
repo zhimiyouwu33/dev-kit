@@ -1,0 +1,54 @@
+"""Receipts bind actual review evidence and candidate-only behavior to Git objects."""
+
+import sys
+
+import pytest
+from brownfield_fixture import commit, git, put
+from design_pilot import OVERVIEW, REVIEW, Pilot
+
+from devkit.runtime import design_gate
+
+
+def test_design_evidence_and_deferred_scenarios(tmp_path):
+    pilot = Pilot(tmp_path / "pilot", "new", [sys.executable, "-B", "-m", "devkit"])
+    pilot.setup()
+    pilot.draft()
+    root = pilot.root
+    case = "modules/integration/tests/receipt_cases.py"
+    put(root, case, "def test_future_receipt():\n    assert False, 'feature is pending'\n")
+    layout = root / design_gate.LAYOUT
+    layout.write_text(layout.read_text() + f'candidate_tests=["{case}"]\n')
+    spec = root / OVERVIEW
+    original = spec.read_text()
+    spec.write_text(original + "\n[验收决策](missing.md)\n")
+    rev = commit(root, "docs: point to a missing design source")
+    with pytest.raises(ValueError, match="设计引用缺失"):
+        design_gate.snapshot(root, rev)
+    spec.write_text(original + "\n[决定](decision.md)\n")
+    put(root, "docs/architecture/decision.md", "# 验收决定\n批准延迟执行的公开行为测试。\n")
+    review_note = "docs/architecture/design-findings.md"
+    put(root, review_note, "# 独立审核\n复核拒绝后数据库写入与旧入口语义。\n")
+    with (root / "docs/INDEX.md").open("a") as stream:
+        for name in ("docs/architecture/decision.md", review_note):
+            stream.write(f"| {name} | 审核依据 | 设计时 | 有效 | 2026-11-26 |\n")
+    revision = commit(root, "docs: bind independent acceptance inputs")
+    _, frozen, before = design_gate.snapshot(root, revision)
+    assert case in frozen and "docs/architecture/decision.md" in frozen
+    pilot.synthetic_review()
+    review = root / REVIEW
+    review.write_text(review.read_text().replace(OVERVIEW, review_note))
+    revision = commit(root, "docs: bind the written review")
+    pilot.approve("isolated test owner")
+    design_gate.require_ready(root, revision)
+    with pytest.raises(ValueError, match="未通过"):
+        design_gate.run_scopes(root, [case])
+    put(root, review_note, "# 独立审核\n审查报告发生改变。\n")
+    drift = commit(root, "docs: revise review after approval")
+    with pytest.raises(ValueError, match="审核已变化"):
+        design_gate.require(root, drift)
+    git(root, "switch", "--detach", revision)
+    put(root, case, "def test_future_receipt():\n    assert True\n")
+    changed = commit(root, "test: change candidate behavior after approval")
+    assert design_gate.snapshot(root, changed)[2] != before
+    with pytest.raises(ValueError, match="过期"):
+        design_gate.require(root, changed)

@@ -20,6 +20,8 @@ from devkit.core.templates import materialize
 from devkit.migrations import MIGRATIONS, Migration, select_migrations
 from devkit.runtime import gen_adapters, upstream_skills
 
+# 文件身份来自 v0.2.0a3 模板的原始字节。
+A3_ENGINEERING = "414f31f5075b522b7c91fb56ad46338c0e462971060822ca47295b61877f97d3"
 LEFTOVER = (".new", ".merge")
 LABELS = {
     "create": "新建",
@@ -73,6 +75,11 @@ def decide(rel: str, cls: str, new: bytes | None, cur: bytes | None, rec: str | 
     """单个文件的动作：new 新版内容，cur 当前内容，rec 清单哈希，base 三方合并基线（仅 merge 类）。"""
     is_merge = cls == "merge"
     if new is None:
+        if rel == "toolkit/skills/engineering/SKILL.md" and rec == A3_ENGINEERING and cur is not None:
+            # a3 的调度入口已由七个独立技能取代；只删除有安装基线且内容未改的原件。
+            if base == cur and rec == sha(cur):
+                return Action(rel, "delete", drop=True)
+            raise UpgradeError(f"旧版技能 {rel} 有项目修改。请保存为已登记的项目技能，或备份并还原安装原件后重试")
         if cur is None:
             return Action(rel, "gone", drop=True)
         if cls == "scaffold":

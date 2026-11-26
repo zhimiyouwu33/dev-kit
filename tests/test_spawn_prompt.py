@@ -7,6 +7,7 @@ import shutil
 from pathlib import Path
 
 from conftest import git, run_script
+from dispatch_fixture import approve_dispatch
 
 TREE = """# 拆分树
 
@@ -25,7 +26,7 @@ def prepare(repo: Path) -> None:
     (repo / "docs/architecture/tree.md").write_text(TREE, encoding="utf-8")
     for node in ["kernel", "domains/todo"]:
         shutil.copytree(repo / "modules/_node-template", repo / "modules" / node, dirs_exist_ok=True)
-    for name in ["kernel-task-store.md", "todo-service.md", "other-thing.md"]:
+    for name in ["kernel-task-store.md", "todo-service.md", "inventory-query.md"]:
         (repo / "contracts" / name).write_text("# 契约\n", encoding="utf-8")
     git(repo, "add", "-A")
     git(repo, "commit", "-q", "-m", "docs: add tree and contracts")
@@ -34,6 +35,7 @@ def prepare(repo: Path) -> None:
 
 def test_prompt_has_all_items(repo: Path):
     prepare(repo)
+    base = approve_dispatch(repo)
     r = run_script(repo, "spawn.py", "domains/todo")
     assert r.returncode == 0, r.stderr
     out = r.stdout
@@ -50,14 +52,16 @@ def test_prompt_has_all_items(repo: Path):
         assert f"modules/domains/todo/{doc}" in out
     assert "本节点提供：contracts/todo-service.md；" in out
     assert "本节点消费：contracts/kernel-task-store.md" in out
-    assert "other-thing" not in out
+    assert "inventory-query" not in out
     assert "python3 toolkit/scripts/run_tests.py -- modules/domains/todo" in out
     assert "以本项目规则为准" in out
-    assert ":docs/engineering.md" not in out
+    assert f"git show {base}:docs/engineering.md" in out
 
 
 def test_engineering_reference_uses_actual_integration_revision(repo: Path):
     prepare(repo)
+    unpinned = run_script(repo, "spawn.py", "kernel", "--dry-run")
+    assert unpinned.returncode == 0 and ":docs/engineering.md" not in unpinned.stdout
     git(repo, "switch", "-qc", "integ/kernel")
     engineering = repo / "docs/engineering.md"
     engineering.write_text("# 基点工程规范\n", encoding="utf-8")
@@ -76,6 +80,7 @@ def test_engineering_reference_uses_actual_integration_revision(repo: Path):
 
 def test_no_contracts_says_none(repo: Path):
     prepare(repo)
+    approve_dispatch(repo)
     r = run_script(repo, "spawn.py", "kernel")
     assert r.returncode == 0, r.stderr
     assert "本节点消费：无" in r.stdout
@@ -84,12 +89,12 @@ def test_no_contracts_says_none(repo: Path):
 
 def test_explicit_dependency_and_provider_override_filename(repo: Path):
     prepare(repo)
-    (repo / "contracts/other-thing.md").write_text("# 契约\n- 提供方：kernel\n")
-    (repo / "modules/domains/todo/spec/SPEC.md").write_text("# SPEC\n## 依赖\n- 契约 other-thing ^1.0\n")
+    (repo / "contracts/inventory-query.md").write_text("# 契约\n- 提供方：kernel\n")
+    (repo / "modules/domains/todo/spec/SPEC.md").write_text("# SPEC\n## 依赖\n- 契约 inventory-query ^1.0\n")
     git(repo, "add", "-A")
     git(repo, "commit", "-qm", "docs: specify dependency")
     r = run_script(repo, "spawn.py", "domains/todo", "--dry-run")
-    assert r.returncode == 0 and "本节点消费：contracts/other-thing.md" in r.stdout
+    assert r.returncode == 0 and "本节点消费：contracts/inventory-query.md" in r.stdout
     assert "kernel-task-store" not in r.stdout
     assert "OMEGA" not in r.stdout and "rtk" not in r.stdout
 
@@ -127,6 +132,7 @@ def test_claude_only_legacy_tier_can_still_dispatch(repo: Path):
     (repo / "toolkit/agents.toml").write_text('[tiers.standard.claude]\nmodel = "sonnet"\n')
     git(repo, "add", ".")
     git(repo, "commit", "-qm", "test: legacy Claude tier")
+    approve_dispatch(repo)
     result = run_script(repo, "spawn.py", "kernel")
     assert result.returncode == 0, result.stderr
     command = next(line.partition("启动命令：")[2] for line in result.stdout.splitlines() if "启动命令：" in line)

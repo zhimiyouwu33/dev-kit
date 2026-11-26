@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 from conftest import git, run_script
+from dispatch_fixture import approve_dispatch
 from git_fixtures import FEAT, NODE, commit_all, ga, rev, write
 from test_release_rollback import project as project  # fixture
 from test_release_rollback import run, set_version
@@ -41,13 +42,7 @@ def test_overlaps_and_prefixes():
 
 
 def enroll(repo: Path, link_target: str = "rate"):
-    import shutil
-
     prepare(repo)
-    # 夹具在同一地域里建立叶节点，父子写域的冲突另测。
-    shutil.rmtree(repo / "modules/domains/billing/invoices")
-    tree = repo / "docs/architecture/tree.md"
-    tree.write_text("".join(x for x in tree.read_text().splitlines(True) if "invoices" not in x))
     config(repo, {NODE: ["legacy/mod", "tests/billing"], "kernel": ["legacy/mod2"]})
     write(repo, "legacy/mod/rate", "1\n")
     (repo / "legacy/mod/rate-link").symlink_to(link_target)
@@ -58,14 +53,7 @@ def enroll(repo: Path, link_target: str = "rate"):
         "from pathlib import Path\ndef test_rate(): assert Path('legacy/mod/rate').is_file()\n",
     )
     commit_all(repo, "chore: bind paths")
-    # 单独测派发接线，真实基线的执行在 brownfield 命令测试中覆盖。
-    sha = rev(repo, "HEAD")
-    approval = dict(revision=sha, blueprint="fixture", ownership="fixture", decision="BF-1", scope=NODE, journey="demo")
-    brownfield_gate.save(brownfield_gate.store(repo) / "approval.json", approval)
-    brownfield_gate.save(
-        brownfield_gate.receipt(repo, sha), {**approval, "approval_revision": sha, "passed": 1, "state": "passed"}
-    )
-    return sha
+    return approve_dispatch(repo, scope="tests/billing/test_rate.py")
 
 
 def test_spawn_needs_exact_baseline_even_with_force(repo):

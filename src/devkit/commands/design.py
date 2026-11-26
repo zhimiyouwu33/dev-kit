@@ -6,15 +6,17 @@ from pathlib import Path
 
 from devkit.core import brownfield, skeleton
 from devkit.core.project import find_root
-from devkit.runtime import brownfield_gate, contracts_check, design_gate, run_tests, tree_to_mermaid
+from devkit.runtime import brownfield_gate, contracts_check, design_gate, tree_to_mermaid
 
 
 def register(subparsers):
     parser = subparsers.add_parser("design", help="检查设计、登记批准、验证施工基线和对账")
     actions = parser.add_subparsers(dest="action", required=True)
-    for name in ("inspect", "approve", "verify", "reconcile"):
+    for name in ("inspect", "approve", "verify", "reconcile", "advance"):
         sub = actions.add_parser(name)
         sub.add_argument("--root", type=Path)
+        if name == "advance":
+            sub.add_argument("node")
         if name == "approve":
             sub.add_argument("--decision", required=True, help="负责人的明确批准依据")
     parser.set_defaults(func=run)
@@ -25,7 +27,11 @@ def run(args):
     try:
         revision = brownfield.pin(root, "HEAD")
         brownfield.require_clean(root, revision)
-        if args.action == "reconcile":
+        if args.action == "advance":
+            from devkit.core.brownfield_candidate import advance
+
+            advance(root, args.node)
+        elif args.action == "reconcile":
             design_gate.reconcile(root, revision)
         elif args.action == "verify":
             plan, approval = design_gate.require(root, revision)
@@ -34,11 +40,7 @@ def run(args):
             if approval["baseline"] is not None:
                 brownfield.verify(root)
             else:
-                for scope in [*plan.get("boundary_tests", []), plan["scope"]]:
-                    result = run_tests.run(root, [scope], case_scope=scope)
-                    print("\n".join(result.lines))
-                    if result.code or not (result.counts or {}).get("passed"):
-                        raise ValueError(f"未通过的运行基线：{scope}")
+                design_gate.check_journeys(root, plan)
             if plan["route"] == "new" and skeleton.check(root):
                 raise ValueError("新项目的 walking skeleton 尚未通过")
             brownfield.require_clean(root, revision)

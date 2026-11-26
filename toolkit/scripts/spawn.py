@@ -105,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
     if node not in byid:
         print(f"错误：节点 {node} 不在 {source}@{revision} 的拆分树中，请核对节点或同步集成分支。", file=sys.stderr)
         return 1
-    if status != "已确认" and not a.force:
+    if status != "已确认" and not (a.force and a.dry_run):
         print(f"错误：{source} 的拆分树状态是「{status or '未知'}」，必须是「已确认」才能派发。", file=sys.stderr)
         return 1
     prefix = f"modules/{node}/"
@@ -129,8 +129,6 @@ def main(argv: list[str] | None = None) -> int:
         tag_name = tag.stdout.strip()
         tag_sha = git("rev-parse", f"{tag_name}^{{commit}}", cwd=top).stdout.strip()
         print(f"骨架记录：{tag_name} @ {tag_sha}")
-    elif a.force:
-        print("警告：骨架未通过检查（--force 已越过门禁），请尽快运行 devkit skeleton check", file=sys.stderr)
     elif a.dry_run:
         print(f"提示：{source} 上还没有 skeleton/* tag；正式派发会被拒绝，请先运行 devkit skeleton check")
     else:

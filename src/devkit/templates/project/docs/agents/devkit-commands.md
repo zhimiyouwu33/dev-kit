@@ -162,7 +162,7 @@
 
 用途：检查设计、登记批准、验证施工基线和对账。
 
-用法：`devkit design [-h] {inspect,approve,verify,reconcile} ...`
+用法：`devkit design [-h] {inspect,approve,verify,reconcile,advance} ...`
 
 ### devkit design inspect
 
@@ -204,6 +204,17 @@
 | 参数 | 说明 | 默认值 |
 |---|---|---|
 | `--root` |  | 无 |
+
+### devkit design advance
+
+用途：无说明。
+
+用法：`devkit design advance [-h] [--root ROOT] node`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` |  | 无 |
+| `node` |  | 必填 |
 
 ## devkit docs
 

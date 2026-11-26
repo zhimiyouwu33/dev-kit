@@ -67,7 +67,11 @@ def test_integrate_reverts_on_test_failure(ctx, capsys):
 def test_pending_acceptance_tests_do_not_block_node_merge(ctx, capsys):
     # 全流程验收发现：派发前写好的验收测试在所有节点合入前必然失败，不能挡住节点并入集成分支
     repo, wt = ctx
-    write(wt, "modules/integration/tests/test_acceptance.py", "def test_later():\n    assert False\n")
+    integration = repo.parent / "integration-wt"
+    git(repo, "worktree", "add", "-q", str(integration), INTEG)
+    write(integration, "modules/integration/tests/test_acceptance.py", "def test_later():\n    assert False\n")
+    commit_all(integration, "test(integration): reserve failing acceptance")
+    git(repo, "worktree", "remove", str(integration))
     write(wt, f"modules/{NODE}/src/b.py", "y = 2\n")
     commit_all(wt, "feat(domains/billing): add b")
     rc, cap = ga(repo, "integrate", NODE, capsys=capsys)
@@ -110,37 +114,44 @@ GEN_FILE = ".claude/skills/spawn/SKILL.md"
 
 
 def diverge(repo: Path, wt: Path, extra: str | None = None) -> None:
-    """integ 与 feat 各改一次同一个生成物（可选再各改一个普通文件）。"""
-    other = repo.parent / "other-wt"
-    git(repo, "worktree", "add", "-q", str(other), INTEG)
-    assert run_script(other, "gen_adapters.py").returncode == 0  # 先把生成物与其索引行放进 integ
-    with (other / "docs/INDEX.md").open("a", encoding="utf-8") as f:
-        f.write("| docs/agents/skills.md | 技能目录 | 查技能时 | 有效 | 2026-01-01 |\n")
-    commit_all(other, "docs: generated outputs")
-    for tree, side in ((other, "integ"), (wt, "feat")):
+    """Legacy generated conflict during owner synchronization, with two real Git sides."""
+    generated = run_script(repo, "gen_adapters.py")
+    assert generated.returncode == 0, generated.stderr
+    commit_all(repo, "docs: generated outputs")
+    git(wt, "merge", "--ff-only", "main")
+    for tree, side in ((repo, "main"), (wt, "feat")):
         p = tree / GEN_FILE
         p.write_text(p.read_text(encoding="utf-8") + f"手改 {side}\n", encoding="utf-8")
         if extra:
             write(tree, extra, f"x = '{side}'\n")
         commit_all(tree, f"feat(domains/billing): {side} side")
-    git(repo, "worktree", "remove", str(other))
 
 
-def test_integrate_regenerates_generated_conflict(ctx, capsys):
+def test_sync_regenerates_generated_conflict(ctx, capsys):
     repo, wt = ctx
     diverge(repo, wt)
-    rc, cap = ga(repo, "integrate", NODE, capsys=capsys)
+    rc, cap = ga(repo, "sync", NODE, capsys=capsys)
     assert rc == 0, cap.err
     assert "生成物冲突已重新生成" in cap.out
-    assert git(repo, "merge-base", "--is-ancestor", FEAT, INTEG, check=False).returncode == 0
-    shown = git(repo, "show", f"{INTEG}:{GEN_FILE}").stdout
+    assert git(repo, "merge-base", "--is-ancestor", "main", FEAT, check=False).returncode == 0
+    shown = git(repo, "show", f"{FEAT}:{GEN_FILE}").stdout
     assert "<<<<<<<" not in shown and "手改" not in shown
 
 
-def test_integrate_mixed_conflict_still_aborts(ctx, capsys):
+def test_sync_mixed_conflict_still_aborts(ctx, capsys):
     repo, wt = ctx
     diverge(repo, wt, extra=f"modules/{NODE}/src/a.py")
+    before = rev(repo, FEAT)
+    rc, cap = ga(repo, "sync", NODE, capsys=capsys)
+    assert rc == 1 and "a.py" in cap.err
+    assert rev(repo, FEAT) == before and git(wt, "status", "--porcelain").stdout == ""
+
+
+def test_integrate_rejects_generated_file_written_by_node(ctx, capsys):
+    repo, wt = ctx
+    write(wt, GEN_FILE, "<!-- 由 toolkit/scripts/gen_adapters.py 生成 -->\n")
+    commit_all(wt, "chore(domains/billing): attempt to change the shared adapter")
     before = rev(repo, INTEG)
     rc, cap = ga(repo, "integrate", NODE, capsys=capsys)
-    assert rc == 1 and "a.py" in cap.err
+    assert rc == 1 and GEN_FILE in cap.err
     assert rev(repo, INTEG) == before

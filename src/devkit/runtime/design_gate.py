@@ -2,70 +2,23 @@
 
 import hashlib
 import json
-import os
-import re
-import subprocess
 import tomllib
-from pathlib import PurePosixPath
 
 try:
-    from . import brownfield_gate, ownership, treelib
+    from . import brownfield_gate, ownership, run_tests, treelib
+    from .design_inputs import content, git, inventory, linked_inputs, meaningful, path_name, strings
 except ImportError:
     import brownfield_gate
     import ownership
+    import run_tests
     import treelib
+    from design_inputs import content, git, inventory, linked_inputs, meaningful, path_name, strings
 
 LAYOUT = "docs/architecture/layout.toml"
 OVERVIEW = "docs/architecture/00-overview.md"
 TREE = "docs/architecture/tree.md"
 REVIEW = "docs/architecture/design-review.toml"
 REQUIRED = ("architecture", "flow", "policy", "scope")
-
-
-def git(root, *args):
-    r = subprocess.run(["git", "--literal-pathspecs", *args], cwd=root, capture_output=True)
-    if r.returncode:
-        raise ValueError(f"无法读取固定设计输入 {args[-1]}")
-    return r.stdout
-
-
-def path_name(value):
-    if not isinstance(value, str) or not value or value == ".":
-        raise ValueError("设计路径必须是仓库内的相对路径")
-    p = PurePosixPath(value)
-    if p.is_absolute() or value != str(p) or any(x in {".git", ".."} for x in p.parts) or "\\" in value:
-        raise ValueError(f"无效设计路径 {value}")
-    return value
-
-
-def content(root, revision, path):
-    return git(root, "show", f"{revision}:{path_name(path)}").decode()
-
-
-def inventory(root, revision):
-    rows = git(root, "ls-tree", "-rz", revision)
-    files = {}
-    for row in rows.split(b"\0"):
-        if row:
-            meta, name = row.split(b"\t", 1)
-            mode, _, oid = meta.decode().split()
-            files[os.fsdecode(name)] = (mode, oid)
-    return files
-
-
-def strings(value, field, *, empty=False):
-    if (
-        not isinstance(value, list)
-        or (not value and not empty)
-        or not all(isinstance(s, str) and s.strip() for s in value)
-    ):
-        raise ValueError(f"{field} 需要有效列表")
-    return value
-
-
-def meaningful(text, path):
-    if not text.strip() or re.search(r"\{\{[^}]+\}\}|^\s*(?:TODO|TBD|待填写)\s*$|草稿 / 已确认", text, re.M):
-        raise ValueError(f"设计文件为空或残留占位：{path}")
 
 
 def snapshot(root, revision):
@@ -105,9 +58,19 @@ def snapshot(root, revision):
         paths.add(ownership.CONFIG)
     roles = REQUIRED + (("migration", "as_is") if plan["route"] == "existing" else ())
     check_files = strings(plan.get("boundary_tests", []), "boundary_tests", empty=not plan.get("public_edges"))
+    if len(expected) > 1 and not check_files:
+        reason = plan.get("boundary_exemption")
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError("多个施工区域须登记 boundary_tests，或在 boundary_exemption 说明未覆盖范围和原因")
+        meaningful(reason, "boundary_exemption")
     paths.update(path_name(p) for p in check_files)
-    if (brownfield_gate.store(root) / "source.json").exists() and plan["route"] != "existing":
-        raise ValueError("接管副本需按 existing 路线登记现状与迁移")
+    source = brownfield_gate.store(root) / "source.json"
+    if source.exists():
+        if plan["route"] != "existing":
+            raise ValueError("接管副本需按 existing 路线登记现状与迁移")
+        origin = json.loads(source.read_text())["revision"]
+        git(root, "merge-base", "--is-ancestor", origin, revision)
+        plan["source_revision"] = origin
     paths.update(path_name(plan.get(k)) for k in roles)
     scope = plan["scope"]
     if scope not in files:
@@ -117,10 +80,23 @@ def snapshot(root, revision):
         paths.remove(scope)
         paths.update(children)
     paths.update(path_name(p) for p in strings(plan.get("inputs", []), "inputs", empty=True))
-    paths.update(f"modules/{node}/spec/SPEC.md" for node in mapping)
+    paths.update(f"modules/{n.id}/spec/SPEC.md" for n in nodes if not n.all_deps and n.type != "集成")
     for name in files:
-        if name.startswith(("contracts/", "toolkit/upstream/")) and not name.startswith("contracts/_"):
+        if name.startswith(("contracts/", "toolkit/upstream/", "docs/decisions/")) and not name.startswith(
+            ("contracts/_", "docs/decisions/_")
+        ):
             paths.add(name)
+    # 总蓝图或专项视图链接的本地文件也是审核依据，不能仅固定链接文本。
+    views = {OVERVIEW, TREE, *(plan[k] for k in roles if k != "scope")}
+    for view in views:
+        for linked in linked_inputs(root, revision, view):
+            if linked in files:
+                paths.add(linked)
+            else:
+                children = {p for p in files if p.startswith(linked + "/")}
+                if not children:
+                    raise ValueError(f"设计引用缺失：{view} → {linked}")
+                paths.update(children)
     fixed = {}
     for p in paths:
         if p == REVIEW or p not in files or files[p][0] not in ("100644", "100755"):
@@ -128,7 +104,7 @@ def snapshot(root, revision):
         fixed[p] = files[p][1]
         if p in (OVERVIEW, TREE) or p.startswith("modules/") or p in [plan[k] for k in roles]:
             meaningful(content(root, revision, p), p)
-    fingerprint = hashlib.sha256(json.dumps(fixed, sort_keys=True).encode()).hexdigest()
+    fingerprint = hashlib.sha256(json.dumps([fixed, plan.get("source_revision")], sort_keys=True).encode()).hexdigest()
     return plan, fixed, fingerprint
 
 
@@ -146,7 +122,14 @@ def review(root, revision, plan, fingerprint):
     if data.get("fingerprint") != fingerprint or any(data.get(k) != "pass" for k in ("specification", "engineering")):
         raise ValueError("设计审查过期或规格、工程尚未双通过")
     strings(data.get("evidence"), "独立审查 evidence")
-    return git(root, "rev-parse", f"{revision}:{REVIEW}").decode().strip()
+    objects = inventory(root, revision)
+    sources = [REVIEW, *(path_name(p) for p in strings(data.get("evidence_files"), "审核依据 evidence_files"))]
+    if REVIEW in sources[1:]:
+        raise ValueError("审核依据不可自我引用")
+    for path in sources:
+        if path not in objects or objects[path][0] not in ("100644", "100755"):
+            raise ValueError(f"缺少已提交的审核依据：{path}")
+    return hashlib.sha256(json.dumps([(p, objects[p][1]) for p in sources]).encode()).hexdigest()
 
 
 def require(root, revision):
@@ -169,12 +152,21 @@ def require(root, revision):
 def reconcile(root, revision):
     plan, receipt = require(root, revision)
     actual = inventory(root, revision)
-    for path in plan["targets"]:
+    for p in strings(plan.get("retire", []), "retire", empty=True):
+        if any(ownership.under(f, path_name(p)) for f in actual):
+            raise ValueError(f"候选仍含批准退役路径：{p}")
+    for path in [*plan["targets"], *(path_name(p) for p in strings(plan.get("retain", []), "retain", empty=True))]:
         if not any(ownership.under(f, path) for f in actual):
             raise ValueError(f"候选尚未实现目标路径：{path}")
     existing = inventory(root, receipt["revision"])
+    # 退役须在批准基点存在，避免拼错路径产生虚假回执。
+    for path in plan.get("retire", []):
+        if not any(ownership.under(f, path) for f in existing):
+            raise ValueError(f"退役路径不在批准基点：{path}")
+    mapping = ownership.load(root, revision) or {}
+    allowed = [*plan["targets"], *plan["shared"], *(f"modules/{node}" for node in mapping)]
     for path in actual.keys() - existing.keys():
-        if not any(ownership.under(path, scope) for scope in [*plan["targets"], *plan["shared"]]):
+        if not any(ownership.under(path, scope) for scope in allowed):
             raise ValueError(f"候选新增路径偏离已批准布局：{path}")
 
 
@@ -191,3 +183,17 @@ def require_ready(root, revision):
     if receipt != approval:
         raise ValueError("运行基线与当前设计批准不一致")
     return plan
+
+
+def check_journeys(root, plan):
+    for scope in [*plan.get("boundary_tests", []), plan["scope"]]:
+        result = run_tests.run(root, [scope], case_scope=scope)
+        print("\n".join(result.lines))
+        if result.code or not (result.counts or {}).get("passed"):
+            raise ValueError(f"共同旅程或源码边界未通过：{scope}")
+
+
+def check_delivery(root, revision):
+    reconcile(root, revision)
+    plan = tomllib.loads(content(root, revision, LAYOUT))
+    check_journeys(root, plan)

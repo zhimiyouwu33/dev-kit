@@ -7,9 +7,10 @@ import tempfile
 from pathlib import Path
 
 try:
+    from . import design_gate, ownership
     from . import git_assist_lib as lib
-    from . import ownership
 except ImportError:
+    import design_gate
     import git_assist_lib as lib
     import ownership
 
@@ -77,6 +78,15 @@ def _merge_in(
 def _verify(wt, target, source, before, checks, test_args, done) -> tuple[bool, list[str]]:
     if checks:
         problem = lib.check_all(wt, test_args)
+        if (
+            not problem
+            and target == "main"
+            and (design_gate.storage(wt).exists() or (wt / design_gate.LAYOUT).exists())
+        ):
+            try:
+                design_gate.check_delivery(wt, lib.head(wt))
+            except (ValueError, OSError, KeyError) as exc:
+                problem = [str(exc)]
         if problem:
             lib.git("reset", "--hard", before, cwd=wt)  # 合并前工作区是干净的，只撤销本次合并
             return False, [f"检查失败，已撤销 {source} -> {target} 的合并：", *problem]
@@ -129,6 +139,9 @@ def integrate(top: Path, node: str, to_main: bool, base: str = "main") -> int:
         dest, tip = ownership.commit(top, integ), ownership.commit(top, feat)
         fork = ownership.feature_base(top, dest, tip)
         policy = ownership.load(top, dest)
+        if policy is None and design_gate.storage(top).exists():
+            ownership.check_tree(top, fork, tip, [f"modules/{node}"])
+            pins = (dest, tip)
         if policy is not None or ownership.load(top, tip) is not None or ownership.load(top, fork) is not None:
             if to_main:
                 return lib.fail("存量项目请使用 brownfield candidate 创建联合验收候选")

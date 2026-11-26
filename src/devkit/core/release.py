@@ -15,6 +15,7 @@ from devkit.runtime import (
     brownfield_gate,
     commitmsg_check,
     contracts_check,
+    design_gate,
     docs_lint,
     ownership,
     run_tests,
@@ -69,6 +70,11 @@ def gate(root: Path, restored_ownership: str | None = None) -> tuple[list[str], 
         ("拆分树检查", tree_to_mermaid.main, [*r, "--check"]),
     ]
     problems: list[str] = []
+    if design_gate.storage(root).exists() or (root / design_gate.LAYOUT).is_file():
+        try:
+            design_gate.check_delivery(root, revision)
+        except (ValueError, KeyError, OSError) as exc:
+            problems.append(f"设计联合验收未通过：{exc}")
     for name, fn, argv in checks:
         code, out = _run_quiet(fn, argv)
         if code != 0:

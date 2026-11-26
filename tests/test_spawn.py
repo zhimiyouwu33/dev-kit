@@ -6,6 +6,7 @@ import shutil
 from pathlib import Path
 
 from conftest import git, run_script
+from dispatch_fixture import approve_dispatch
 
 TREE = """# 拆分树
 
@@ -21,13 +22,21 @@ TREE = """# 拆分树
 """
 
 
-def prepare(repo: Path, status: str = "已确认") -> Path:
-    (repo / "docs/architecture/tree.md").write_text(TREE.format(status=status), encoding="utf-8")
-    for node in ["kernel", "domains/billing", "domains/billing/invoices"]:
+def prepare(repo: Path, status: str = "已确认", *, nested: bool = False, tag: bool = True) -> Path:
+    tree = TREE if nested else "".join(row for row in TREE.splitlines(keepends=True) if "invoices" not in row)
+    (repo / "docs/architecture/tree.md").write_text(tree.format(status=status), encoding="utf-8")
+    nodes = ["kernel", "domains/billing"]
+    if nested:
+        nodes.append("domains/billing/invoices")
+    for node in nodes:
         shutil.copytree(repo / "modules/_node-template", repo / "modules" / node, dirs_exist_ok=True)
+    if nested:
+        with (repo / "modules/domains/billing/INDEX.md").open("a", encoding="utf-8") as stream:
+            stream.write("\n| invoices/INDEX.md | 子节点 | 拆分后 | 有效 | 2026-11-26 |\n")
     git(repo, "add", "-A")
     git(repo, "commit", "-q", "-m", "docs: add split tree")
-    git(repo, "tag", "-a", "skeleton/test", "-m", "skeleton")
+    if tag:
+        git(repo, "tag", "-a", "skeleton/test", "-m", "skeleton")
     return repo
 
 
@@ -37,6 +46,7 @@ def spawn(repo: Path, *args: str):
 
 def test_spawn_creates_branch_and_worktree(repo: Path):
     prepare(repo)
+    approve_dispatch(repo)
     r = spawn(repo, "domains/billing")
     assert r.returncode == 0, r.stderr
     branches = git(repo, "branch", "--list").stdout
@@ -47,6 +57,7 @@ def test_spawn_creates_branch_and_worktree(repo: Path):
 
 def test_repeat_spawn_is_rejected(repo: Path):
     prepare(repo)
+    approve_dispatch(repo)
     assert spawn(repo, "kernel").returncode == 0
     r = spawn(repo, "kernel")
     assert r.returncode == 1
@@ -62,23 +73,29 @@ def test_unknown_node_is_rejected(repo: Path):
 
 def test_unconfirmed_tree_is_rejected(repo: Path):
     prepare(repo, status="待确认")
-    r = spawn(repo, "kernel")
-    assert r.returncode == 1
-    assert "已确认" in r.stderr
+    for args in ((), ("--force",)):
+        r = spawn(repo, "kernel", *args)
+        assert r.returncode == 1 and "已确认" in r.stderr
+    assert not (repo.parent / "proj-wt").exists()
 
 
-def test_parent_and_child_branches_coexist(repo: Path):
-    prepare(repo)
-    assert spawn(repo, "domains/billing").returncode == 0
+def test_only_the_leaf_can_get_a_worktree(repo: Path):
+    prepare(repo, nested=True)
+    baseline = approve_dispatch(repo)
+    for args in ((), ("--force",)):
+        rejected = spawn(repo, "domains/billing", *args)
+        assert rejected.returncode == 1 and "叶节点" in rejected.stderr
+    assert not (repo.parent / "proj-wt").exists()
+    assert not git(repo, "branch", "--list", "feat/*", "integ/*").stdout
     r = spawn(repo, "domains/billing/invoices")
     assert r.returncode == 0, r.stderr
-    branches = git(repo, "branch", "--list").stdout
-    assert "feat/domains-billing-invoices" in branches
+    assert git(repo, "rev-parse", "feat/domains-billing-invoices").stdout.strip() == baseline
+    assert not git(repo, "branch", "--list", "feat/domains-billing").stdout
 
 
 def test_spawn_with_stale_integration_requires_intentional_base(repo: Path):
-    prepare(repo)
-    old = git(repo, "rev-parse", "HEAD").stdout.strip()
+    prepare(repo, nested=True)
+    old = approve_dispatch(repo)
     git(repo, "branch", "integ/domains", old)
     # main 的节点和集成分支上的节点不同。
     node = repo / "modules/domains/billing/invoices/spec/SPEC.md"

@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 
 import pytest
 from conftest import git, run_script
+from dispatch_fixture import approve_dispatch
 from test_spawn import prepare
 
 from devkit.runtime import git_assist
@@ -19,14 +19,9 @@ FEAT, INTEG = "feat/domains-billing", "integ/domains"
 def ctx(repo: Path):
     """已派发 domains/billing 的仓库；返回 (主仓库, 节点 worktree)。"""
     prepare(repo)
-    shutil.rmtree(repo / "modules/domains/billing/invoices")  # 子节点会让文档检查要求登记索引，这里用不到
-    tree = repo / "docs/architecture/tree.md"
-    tree.write_text("".join(x for x in tree.read_text(encoding="utf-8").splitlines(True) if "invoices" not in x))
-    (repo / "tests").mkdir()
-    (repo / "tests" / "test_ok.py").write_text("def test_ok():\n    assert True\n", encoding="utf-8")
-    git(repo, "add", "-A")
-    git(repo, "commit", "-q", "-m", "test: add smoke test")
-    assert run_script(repo, "spawn.py", NODE).returncode == 0
+    approve_dispatch(repo)
+    dispatched = run_script(repo, "spawn.py", NODE)
+    assert dispatched.returncode == 0, dispatched.stderr
     return repo, repo.parent / "proj-wt" / "domains-billing"
 
 

@@ -124,6 +124,15 @@ def verify(root):
     path = gate.receipt(root, revision)
     approval = json.loads((gate.store(root) / "approval.json").read_text())
     path.unlink(missing_ok=True)
+    from devkit.runtime import design_gate
+
+    if design_gate.storage(root).exists():
+        plan, _ = design_gate.require(root, revision)
+        for check in plan.get("boundary_tests", []):
+            result = run_tests.run(root, [check], case_scope=check)
+            print("\n".join(result.lines))
+            if result.code or not (result.counts or {}).get("passed"):
+                raise ValueError(f"项目源码边界检查未通过：{check}")
     passed, lines = run_approved_journey(root, revision, approval)
     print("\n".join(lines))
     gate.save(

@@ -158,6 +158,53 @@
 |---|---|---|
 | `--root` | 项目根目录，默认自动查找 | 无 |
 
+## devkit design
+
+用途：检查设计、登记批准、验证施工基线和对账。
+
+用法：`devkit design [-h] {inspect,approve,verify,reconcile} ...`
+
+### devkit design inspect
+
+用途：无说明。
+
+用法：`devkit design inspect [-h] [--root ROOT]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` |  | 无 |
+
+### devkit design approve
+
+用途：无说明。
+
+用法：`devkit design approve [-h] [--root ROOT] --decision DECISION`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` |  | 无 |
+| `--decision` | 负责人的明确批准依据 | 必填 |
+
+### devkit design verify
+
+用途：无说明。
+
+用法：`devkit design verify [-h] [--root ROOT]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` |  | 无 |
+
+### devkit design reconcile
+
+用途：无说明。
+
+用法：`devkit design reconcile [-h] [--root ROOT]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` |  | 无 |
+
 ## devkit docs
 
 用途：生成命令参考 docs/agents/devkit-commands.md。

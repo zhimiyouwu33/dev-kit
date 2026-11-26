@@ -89,3 +89,7 @@ devkit feedback export "$id"
 Codex 中可点名 `devkit-diagrammer`，或输入 `$devkit-diagram` 并说明输入版本、读者和交付格式。节点依赖图复用拆分树，交互图使用独立工具目录中的 Archify v3.3.2。图源、验证回执和离线 HTML 随项目图表放置，文档员接回索引。
 
 存量项目在授权副本运行 `devkit brownfield status` 并使用 `$devkit-brownfield` 恢复调查。验收后使用 `$devkit-release-notes` 整理用户影响。
+
+## 设计技能的本地依据
+
+点名专业技能时指定当前任务、项目内路径和固定提交，核对加载的 SKILL.md 位于项目技能目录。code-review 的规格参数传当前节点 spec/SPEC.md 或已批准的本地变更单。无 issue 编号时直接提供文件。domain-modeling 使用项目已有的权威术语表及 docs/decisions；建模前读蓝图指向的术语来源。已有术语表、ADR 路径不同则说明映射。grill-with-docs 读取相同依据，只有无法在项目内核实的实质取舍才提交负责人。上游默认的远端发单、并行数量、外部网络与报告落点仍受本任务授权和宿主预算约束。

@@ -15,3 +15,5 @@ description: "从指定存量项目恢复可信施工蓝图。保全 Git 与旧�
 6. 变更后用 refresh 逐项比较声明依据，需复核的条目手工更新。输入是 JSON 数组，每项含 id、完整 revision、inputs（仓库相对路径到该提交 blob ID）。用 git rev-parse 提取 blob。输入未变时复用已有依据。最后分别交付固定实现、实测范围、缺口和下一步。
 
 恢复入口为蓝图、节点 SPEC、项目既有 STATE.md 与 brownfield status。只在副本施工。工具的路径守卫约束接回，工作区的真实写权限取决于宿主。
+
+在隔离副本点名 improve-codebase-architecture，经过调查、报告、选择及深化候选。保留真实薄层和有效旧路径，把现状、差额、迁移及回退写入总体设计。补齐 layout.toml 的现状图和迁移引用。与新项目共用 Split、独立审核、design approve 和 design verify。

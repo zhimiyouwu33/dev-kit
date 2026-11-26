@@ -40,3 +40,5 @@ effort: medium
 ## 完成时
 
 跨区任务由接回人在同一基点验证共同用例，记下提交、命令、计数与原始证据位置。全部任务完成并验收后：把 delta 合并进 `spec/SPEC.md`，整个需求目录移到 `changes/archive/`，更新 `CHANGELOG.md` 和 `INDEX.md`。proposal 的手册影响不为「无」时，完成后用 `devkit-manual` 更新说明书。
+
+内部重构遵循固定 SPEC、写域和已验行为。公共接口、写者或验收变化时定向修订已批准设计并复核。

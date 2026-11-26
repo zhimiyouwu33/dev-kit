@@ -20,4 +20,3 @@
 | D16 | 全程接入且控制成本 | 复用 Kickoff/Brownfield/Split/Spawn/Change Intake/Handoff/Reviewer/Tester/Diagrammer/Integrate/Accept/Release/Feedback 等；短规则常驻、专业技能按需、无需新常驻平台 |
 | D17 | 真实施工与联合交付 | 至少新项目和存量项目实跑设计、审核、派发、独立施工、集成及真实用户行为；最终实际目录/架构与目标对账 |
 | D18 | 安装、冷接手与复核 | Kit 自身、目标项目模板与宿主适配一致；从固定制品安装后实证；现有新旧项目入口、升级、发布与回退回归；证据完整、范围明确 |
-|---|---|---|

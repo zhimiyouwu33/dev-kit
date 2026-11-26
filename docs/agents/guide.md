@@ -101,3 +101,7 @@ devkit feedback export "$id"
 不用助手时，以 `devkit feedback prepare "$id" --repo "$repo" --owner kit --title "标题" --body "可共享摘要"` 显式填写共享字段。`export` 输出可共享 Markdown。逐单发送必须核对预览并批准指纹。自动发送仅在 `devkit feedback policy allow --repo "$repo" --kind bug` 已启用且这条短摘要明确使用 `prepare ... --shareable` 时可用；用 `devkit feedback policy off` 关闭。发送结果可用 `show` 查看，已发送记录重复调用会返回原回执。`$devkit-report-feedback` 是技能入口；`devkit-feedback` 是用户级 Codex 角色。
 
 存量项目在已授权副本调用 `$devkit-brownfield`；固定蓝图与验收范围后才派发。验收后的用户变更交给文档员维护根 CHANGELOG.md，可手动用 `$devkit-release-notes`。
+
+## 设计技能的本地依据
+
+点名专业技能时指定当前任务、项目内路径和固定提交，核对加载的 SKILL.md 位于项目技能目录。code-review 的规格参数传当前节点 spec/SPEC.md 或已批准的本地变更单。无 issue 编号时直接提供文件。domain-modeling 使用项目已有的权威术语表及 docs/decisions；建模前读蓝图指向的术语来源。已有术语表、ADR 路径不同则说明映射。grill-with-docs 读取相同依据，只有无法在项目内核实的实质取舍才提交负责人。上游默认的远端发单、并行数量、外部网络与报告落点仍受本任务授权和宿主预算约束。

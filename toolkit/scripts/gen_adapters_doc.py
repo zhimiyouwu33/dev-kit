@@ -7,8 +7,10 @@ from pathlib import Path
 
 try:
     from . import gen_adapters_codex as cx
+    from . import upstream_skills
 except ImportError:
     import gen_adapters_codex as cx
+    import upstream_skills
 
 DOC_PATH = Path("docs/agents/skills.md")
 SKILL_HEAD = ("名字", "来源", "触发", "档位", "Claude 用法", "Codex 用法", "说明")
@@ -27,8 +29,8 @@ def out_name(name: str, entry: dict) -> str:
 def skill_descriptions(cfg: dict, toolkit: Path) -> dict[str, str]:
     """各技能源文件 frontmatter 里的 description（读不到给空串）。"""
     found = {}
-    for name in cfg.get("skills", {}):
-        f = toolkit / "skills" / name / "SKILL.md"
+    for name, entry in cfg.get("skills", {}).items():
+        f = upstream_skills.source_dir(toolkit, name, entry) / "SKILL.md"
         m = re.match(r"^---\n(.*?)\n---", f.read_text(encoding="utf-8"), re.S) if f.is_file() else None
         d = re.search(r"^description:\s*(.*)$", m.group(1), re.M) if m else None
         text = d.group(1).strip().strip('"') if d else ""

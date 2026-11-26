@@ -42,7 +42,7 @@ def run(args: argparse.Namespace) -> int:
         elif args.action == "remove":
             msgs = skills.remove_skill(root, skills.resolve(root, args.name))
         else:
-            msgs = skills.set_enabled(root, skills.resolve(root, args.name), args.action == "enable")
+            return skills.regenerate_toggle(root, skills.resolve(root, args.name), args.action == "enable")
     except skills.SkillError as e:
         print(f"E {e}", file=sys.stderr)
         return 1

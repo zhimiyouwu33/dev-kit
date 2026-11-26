@@ -17,6 +17,7 @@ from devkit.core.upgrade_plan import (
     build_actions,
     describe,
     plan_upgrade,
+    validate_writes,
 )
 
 __all__ = ["ApplyResult", "UpgradeError", "apply_upgrade", "describe", "plan_upgrade"]
@@ -99,6 +100,7 @@ def _check(root: Path, label: str, *args: str) -> tuple[bool, list[str]]:
 def apply_upgrade(plan: Plan) -> ApplyResult:
     """备份、迁移、执行动作、更新清单，最后运行 docs_lint 与 gen_adapters --check。"""
     root = plan.root
+    validate_writes(plan)
     res = ApplyResult()
     if plan.migrations:
         # 迁移可能改任何已登记文件，先整体备份；迁移后按新状态重新计算动作
@@ -107,6 +109,7 @@ def apply_upgrade(plan: Plan) -> ApplyResult:
             fn(root)
             res.lines.append(f"已执行迁移 {start} -> {target}")
         plan.actions = build_actions(plan)
+        validate_writes(plan)
     touched = [a.rel for a in plan.actions if a.kind in REWRITE]
     res.backup = _backup(root, touched) or res.backup
     for a in plan.actions:

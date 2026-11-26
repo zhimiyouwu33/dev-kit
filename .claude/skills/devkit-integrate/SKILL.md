@@ -37,3 +37,5 @@ disable-model-invocation: true
 ## 汇报
 
 按 `docs/STYLE.md` 三段：结果、位置、需要你决定的事。不超过 10 行。
+
+审批后的布局使用 devkit brownfield candidate 合并指定的固定区域提交，新旧路线共用已批准的运行旅程。候选结构及测试失败时保留失败回执。

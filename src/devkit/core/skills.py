@@ -7,7 +7,7 @@ import shutil
 import tomllib
 from pathlib import Path
 
-from devkit.runtime import gen_adapters, gen_adapters_build, gen_adapters_doc
+from devkit.runtime import gen_adapters, gen_adapters_build, gen_adapters_doc, upstream_skills
 
 NAME_RE = re.compile(r"[a-z0-9][a-z0-9-]*")
 TIERS = ("light", "standard", "deep")
@@ -124,9 +124,21 @@ def set_enabled(root: Path, name: str, enabled: bool) -> list[str]:
     return [f"已{'启用' if enabled else '停用'}技能 {name}"]
 
 
+def regenerate_toggle(root: Path, name: str, enabled: bool) -> int:
+    config = _toml_path(root)
+    baseline = config.read_bytes()
+    msgs = set_enabled(root, name, enabled)
+    rc = regenerate(root)
+    if rc:
+        config.write_bytes(baseline)
+    else:
+        print(*msgs, sep="\n")
+    return rc
+
+
 def remove_skill(root: Path, name: str) -> list[str]:
     entry = _entry(root, name)
-    if entry.get("source", "project") == "devkit":
+    if entry.get("source") == "devkit" or upstream_skills.is_upstream(entry):
         raise SkillError(f"{name} 是 devkit 自带的技能，不能删除；用 devkit skill disable {name} 停用")
     lines = _lines(root)
     b = _block(lines, name)

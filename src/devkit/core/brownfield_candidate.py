@@ -5,11 +5,18 @@ from pathlib import Path
 
 from devkit.core.brownfield import git, pin, require_clean, verify
 from devkit.runtime import brownfield_gate as gate
-from devkit.runtime import contracts_check, docs_lint, ownership, run_tests, tree_to_mermaid
+from devkit.runtime import contracts_check, design_gate, docs_lint, ownership, run_tests, tree_to_mermaid
 
 
 def create(root: Path, destination: Path, base: str, selections: list[str]):
     baseline = pin(root, base)
+    designed = (
+        design_gate.storage(root).exists()
+        or (root / design_gate.LAYOUT).exists()
+        or (root / ".devkit/manifest.json").exists()
+    )
+    if designed:
+        design_gate.require_ready(root, baseline)
     problem = gate.check_baseline(root, baseline)
     if problem:
         raise ValueError(problem)
@@ -31,6 +38,8 @@ def create(root: Path, destination: Path, base: str, selections: list[str]):
     revision = pin(destination, "HEAD")
     path = gate.store(root) / "candidates" / (revision + ".json")
     gate.save(path, {"revision": revision, "base": baseline, "selected": selected, "passed": False})
+    if designed:
+        design_gate.reconcile(destination, revision)
     verify(destination)
     # 共同旅程和整个候选的测试各自有回执。避免把一个旅程的通过当作全量验收。
     full = run_tests.run(destination, [])
@@ -55,6 +64,8 @@ def promote(root, revision, yes):
     record = json.loads((gate.store(root) / "candidates" / (sha + ".json")).read_text())
     if not record["passed"] or record["revision"] != sha or gate.check_baseline(root, sha):
         raise ValueError("候选缺少通过的联合验收")
+    if design_gate.storage(root).exists():
+        design_gate.reconcile(root, sha)
     if git(root, "symbolic-ref", "--short", "HEAD") != "main":
         raise ValueError("请在接管副本的 main 工作树推进")
     require_clean(root, record["base"])

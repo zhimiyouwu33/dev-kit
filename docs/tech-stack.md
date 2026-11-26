@@ -23,6 +23,7 @@
 | 离线交互图（专职角色试点） | Archify | 外部 CLI | 3.3.2 固定提交 | Apache-2.0 与第三方声明 | 可选绘图工具 | 0022-select-diagram-renderer | 已采纳 | 2027-02-24 |
 | 测试框架（仅开发依赖） | `pytest` | 库 | `>=9.2,<10` | MIT（未核实） | 本项目根 | 0008-select-test-framework | 已采纳 | 2027-02-22 |
 | 模板升级引擎 | 自研编排加 `git merge-file` | 自研 | git 命令行 | git 为 GPL-2.0，仅作外部命令（未核实） | 本项目根 | 0009-select-upgrade-engine | 已采纳 | 2027-02-22 |
+| 专业工程技能 | Matt Pocock skills | 成品 | v1.3.2 | MIT | Kit 和项目宿主 | 0025-select-engineering-skills | 已采纳 | 2027-02-26 |
 | 构建后端（构建期） | `hatchling` | 库 | `>=1.33,<2` | MIT | 本项目根 | 0011-select-build-backend | 已采纳 | 2027-02-22 |
 | 单文件分发 | 标准库 `zipapp` | 库 | 随 Python | PSF | 本项目根 | 0011-select-build-backend | 已采纳 | 2027-02-22 |
 | 依赖锁定与漂移检查 | `uv` | 成品 | CI 固定版本 | MIT 或 Apache-2.0 | 本项目根；Python 模板 | 0012-select-lock-tool | 已采纳 | 2027-02-22 |

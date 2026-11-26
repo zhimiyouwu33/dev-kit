@@ -31,3 +31,5 @@ contracts/   _template.md
 modules/_node-template/    节点骨架
 toolkit/                   脚本、技能源文件、agents.toml、说明
 ```
+
+项目设计、审核和派发见[从总蓝图到联合候选](docs/manual/how-to.md#从总蓝图到联合候选)。

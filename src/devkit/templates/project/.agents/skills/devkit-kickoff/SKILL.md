@@ -7,14 +7,14 @@ description: "启动一个新项目：先与用户讨论全局设计，写成 do
 
 先核对底座。新目录用 `devkit init` 建项目；已有代码或已落档的设计用 `devkit adopt` 保留现有文件。以下步骤中“宿主初始化”专指 Claude 或 Codex 的入口设置。
 
-启动分四步，顺序固定。每一步结束都要用户确认，再进入下一步。
+从一条真实旅程开始，记录用户和失败条件。讨论时按需调用项目固定的 domain-modeling、grill-with-docs 和 codebase-design。由 Diagrammer 根据事实形成目标架构与运行流。总包与 Split 可在正式批准前反复修订物理布局、逻辑树、写域、测试与工作区预览。
 
 ## 步骤
 
 1. **讨论**：先和用户讨论目标、非目标、主要使用方式、预期扩展的领域。通用能力（命令行、存储、认证等）缺技术台账登记时，先用 `devkit-select-tech` 选型。先确认目标，再按第 3 步决定是否运行宿主初始化
-2. **落档**：把讨论结论写成 `docs/architecture/00-overview.md`，格式遵循 `docs/STYLE.md`。请用户确认「全局设计可以定稿」
+2. **落档**：把讨论结论写成 `docs/architecture/00-overview.md`，格式遵循 `docs/STYLE.md`。登记总包负责的共享资源和各端公共行为，标明开放问题
 3. **入口文件**：需要时运行所用 Agent 自带的初始化命令（如 Claude 的 `/init`），但结论统一写进 `AGENTS.md`，不超过 80 行。`CLAUDE.md` 只保留一行 `@AGENTS.md`，不要在里面另写规则
-4. **拆分**：设计定稿后调用 `devkit-split` 生成拆分树。拆分树的确认由该技能负责
+4. **拆分**：有候选蓝图时调用 `devkit-split` 生成拆分树。与设计包一起提交独立 Reviewer 复核，用户确认后由 design approve 登记
 
 ## 检查
 
@@ -23,7 +23,7 @@ description: "启动一个新项目：先与用户讨论全局设计，写成 do
 
 ## 不要做
 
-- 设计未确认就拆分，或设计未写成文档就运行宿主初始化
+- 批准前创建正式施工分支，或使用未经复核的蓝图派发
 - 让 Agent 的初始化命令覆盖已有的 `AGENTS.md`
 - 在 `CLAUDE.md` 里重复 `AGENTS.md` 的内容
 

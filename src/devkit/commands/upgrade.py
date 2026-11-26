@@ -6,6 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from devkit.core.manifest import UnsafeProjectPath
 from devkit.core.merge import MergeError
 from devkit.core.project import find_root
 from devkit.core.upgrade import UpgradeError, apply_upgrade, describe, plan_upgrade
@@ -22,14 +23,18 @@ def run(args: argparse.Namespace) -> int:
     root = (args.root or find_root()).resolve()
     try:
         plan = plan_upgrade(root)
-    except (UpgradeError, MergeError) as e:
+    except (UpgradeError, MergeError, UnsafeProjectPath) as e:
         print(f"错误：{e}", file=sys.stderr)
         return 1
     for line in describe(plan):
         print(line)
     if args.dry_run:
         return 1 if plan.manual else 0
-    res = apply_upgrade(plan)
+    try:
+        res = apply_upgrade(plan)
+    except (UpgradeError, MergeError, UnsafeProjectPath) as e:
+        print(f"错误：{e}", file=sys.stderr)
+        return 1
     for line in res.lines:
         print(line)
     if res.manual:

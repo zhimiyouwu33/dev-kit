@@ -232,3 +232,17 @@ def test_lang_overlay_upgrade(tmp_path, monkeypatch):
     apply_upgrade(plan)
     assert (d / "pyproject.toml").read_text(encoding="utf-8") == "mine\n"
     assert '{"mine": 1}' in (d / "biome.json").read_text(encoding="utf-8")
+
+
+def test_engineering_rule_upgrade_preserves_project_conflict(proj, tpl):
+    rule = "docs/engineering.md"
+    edit(proj, rule, lambda text: text.replace("ENG-3 推荐", "ENG-3 项目约定"))
+    edit(tpl, rule, lambda text: text.replace("ENG-3 推荐", "ENG-3 废止，由 ENG-4 替代"))
+    current = (proj / rule).read_bytes()
+    before = tree_hash(proj)
+    planned = plan_upgrade(proj, template_dir=tpl)
+    assert tree_hash(proj) == before
+    assert [(a.rel, a.kind) for a in planned.actions if a.kind == "conflict"] == [(rule, "conflict")]
+    assert apply_upgrade(planned).manual
+    assert (proj / rule).read_bytes() == current
+    assert "由 ENG-4 替代" in (proj / (rule + ".merge")).read_text()

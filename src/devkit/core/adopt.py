@@ -15,7 +15,7 @@ from pathlib import Path
 from devkit import __version__
 from devkit.core import manifest, vendor
 from devkit.core.templates import materialize
-from devkit.runtime import gen_adapters
+from devkit.runtime import gen_adapters, upstream_skills
 
 PROPOSED_DIR = ".devkit/proposed"
 HOOKS_MANUAL = "手动设置：git config core.hooksPath githooks（或把 githooks/pre-commit 合并进现有钩子）"
@@ -58,15 +58,10 @@ def _setup_hooks(root: Path) -> str:
 
 
 def _safe_target(root: Path, rel: str) -> Path:
-    path = Path(rel)
-    if path.is_absolute() or ".." in path.parts or not path.parts:
-        raise AdoptError("接入路径必须位于项目内")
-    target = root
-    for part in path.parts:
-        target /= part
-        if target.is_symlink():
-            raise AdoptError(f"接入路径经过符号链接，请先核对：{rel}")
-    return target
+    try:
+        return manifest.project_path(root, rel)
+    except manifest.UnsafeProjectPath as exc:
+        raise AdoptError(str(exc)) from exc
 
 
 def _load(root: Path) -> dict | None:
@@ -119,6 +114,16 @@ def adopt_project(target: Path, name: str) -> list[str]:
         exp = Path(td) / "exp"
         _expected_tree(exp, name)
         expected = manifest.list_files(exp)
+        native = upstream_skills.expected_dirs(map(Path, expected))
+        problems = upstream_skills.conflicts(root, native)
+        project_sources = {Path("toolkit/skills") / d.name for d in native}
+        problems.extend(
+            upstream_skills.collision(p)
+            for p in sorted(project_sources)
+            if (root / p).exists() or (root / p).is_symlink()
+        )
+        if problems:
+            raise AdoptError("；".join(problems))
         for rel in expected:
             _safe_target(root, rel)
             _safe_target(root, f"{manifest.BASE_DIR}/{rel}")
@@ -162,7 +167,7 @@ def adopt_project(target: Path, name: str) -> list[str]:
 
 
 def mark_done(root: Path, rel: str) -> list[str]:
-    """确认 rel 已合并：移出 pending、删除 proposed、记录当前哈希。"""
+    """确认 rel 已合并：移出 pending、删除 proposed、登记模板基线。"""
     root = root.resolve()
     rel = Path(rel).as_posix().removeprefix("./")
     f = _safe_target(root, rel)
@@ -179,13 +184,15 @@ def mark_done(root: Path, rel: str) -> list[str]:
     pending.remove(rel)
     cls = manifest.classify(rel)
     prop = root / PROPOSED_DIR / rel
-    if cls == "merge" and prop.is_file():
+    upstream = prop.read_bytes() if prop.is_file() else None
+    if cls == "merge" and upstream is not None:
         base = root / manifest.BASE_DIR / rel
         base.parent.mkdir(parents=True, exist_ok=True)
-        base.write_bytes(prop.read_bytes())
+        base.write_bytes(upstream)
     if prop.is_file():
         prop.unlink()
-    data.setdefault("files", {})[rel] = {"class": cls, "sha256": _sha(f.read_bytes())}
+    recorded = upstream if upstream is not None and cls in ("managed", "merge") else f.read_bytes()
+    data.setdefault("files", {})[rel] = {"class": cls, "sha256": _sha(recorded)}
     data["pending"] = sorted(pending)
     _save(root, data)
     return [f"已确认 {rel}，剩余待合并 {len(pending)} 个"]

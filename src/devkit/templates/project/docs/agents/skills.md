@@ -27,6 +27,13 @@
 | devkit-release-notes | devkit | 自动 | light | /devkit-release-notes | $devkit-release-notes | 登记已验收的修复与新增，按固定提交范围整理中文版本说明，或手动准备发布页草稿。 |
 | devkit-release | devkit | 只许手动 | standard | /devkit-release | $devkit-release | 发布：确认验收已通过，运行 devkit release 看计划，得到用户明确同意后才正式发布，并准备推送。 |
 | devkit-rollback | devkit | 只许手动 | standard | /devkit-rollback | $devkit-rollback | 把某个节点回退到之前发布的版本。 |
+| codebase-design | upstream | 自动 |  | /codebase-design | $codebase-design | Shared vocabulary for designing deep modules. Use when the user wants to design or improve a module's interface, find deepening opportunities, decide where a seam goes, make code more testable or AI-navigable, or when another skill needs the deep-module vocabulary. |
+| improve-codebase-architecture | upstream | 只许手动 |  | /improve-codebase-architecture | $improve-codebase-architecture | Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick. |
+| domain-modeling | upstream | 自动 |  | /domain-modeling | $domain-modeling | Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a GLOSSARY.md, or recording or editing an ADR. |
+| grill-with-docs | upstream | 只许手动 |  | /grill-with-docs | $grill-with-docs | A relentless interview to sharpen a plan or design, which also creates docs (ADR's and glossary) as we go. |
+| grilling | upstream | 自动 |  | /grilling | $grilling | Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases. |
+| tdd | upstream | 自动 |  | /tdd | $tdd | Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", or wants integration tests. |
+| code-review | upstream | 只许手动 |  | /code-review | $code-review | Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\". |
 
 ## 子 Agent（仅 Claude Code 与 Codex 用户级配置）
 

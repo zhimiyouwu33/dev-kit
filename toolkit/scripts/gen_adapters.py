@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """由 toolkit/agents.toml 和 toolkit/skills、toolkit/agents 生成 Claude Code 与 Codex 的适配文件。
 
-生成物（来源 source = "devkit" 的名字加 devkit- 前缀，project 来源（缺省）用原名；enabled = false 的不生成）：
+生成物（source = "devkit" 加 devkit- 前缀；project 和 upstream 用原名；enabled = false 的不生成）：
   .claude/skills/devkit-<名字>/     Claude Code 技能，frontmatter 带 model、effort 等 Claude 扩展字段
   .claude/agents/devkit-<名字>.md   Claude Code 子 Agent
   .agents/skills/devkit-<名字>/     Codex 技能，只保留跨工具通用的 name 与 description；
@@ -11,6 +11,7 @@
   toolkit/generated/codex-agents/   Codex 子 Agent（devkit gen --install-user 复制到 ~/.codex/agents/）
   toolkit/generated/codex-hooks.json Codex 用户级 hooks 定义
 
+上游原生技能保留文件和元数据，并以内容收据核对已安装目录。发现同名冲突时保留现有版本并报告。
 旧产物迁移：不在输出集合里、且含生成标记行的文件会被删除；不含标记的文件不碰。
 
 用法：
@@ -33,9 +34,11 @@ except ImportError:
 try:
     from . import gen_adapters_codex as cx
     from . import gen_adapters_doc as doc
+    from . import upstream_skills
 except ImportError:
     import gen_adapters_codex as cx
     import gen_adapters_doc as doc
+    import upstream_skills
 
 SCAN_DIRS = (".claude/skills", ".claude/agents", ".agents/skills", "toolkit/generated")
 MARKERS = (b.LEGACY_MARKER.encode(), b"devkit-agent-form=")
@@ -45,7 +48,7 @@ def managed_dirs(cfg: dict) -> list[Path]:
     names = [
         doc.out_name(n, sc)
         for n, sc in cfg.get("skills", {}).items()
-        if doc.is_enabled(sc) or sc.get("source", "project") == "devkit"
+        if not upstream_skills.is_upstream(sc) and (doc.is_enabled(sc) or sc.get("source") == "devkit")
     ]
     return [Path(base) / n for base in (".claude/skills", ".agents/skills") for n in names]
 
@@ -67,7 +70,7 @@ def is_generated(root: Path, rel: Path, data: bytes) -> bool:
     return False
 
 
-def legacy_files(root: Path, out: dict[Path, bytes]) -> list[Path]:
+def legacy_files(root: Path, out: dict[Path, bytes], native_dirs: set[Path]) -> list[Path]:
     """不在输出集合里、但可证明由生成器产生的文件（相对路径）；其他文件一律不碰。"""
     found = []
     for base in SCAN_DIRS:
@@ -76,6 +79,8 @@ def legacy_files(root: Path, out: dict[Path, bytes]) -> list[Path]:
             continue
         for f in sorted(d.rglob("*")):
             rel = f.relative_to(root)
+            if upstream_skills.skill_directory(rel) in native_dirs:
+                continue
             if f.is_file() and not f.is_symlink() and rel not in out and is_generated(root, rel, f.read_bytes()):
                 found.append(rel)
     return found
@@ -90,6 +95,31 @@ def prune_empty(root: Path, rel: Path) -> None:
         d = d.parent
 
 
+def native_plan(root: Path, cfg: dict, out: dict[Path, bytes]) -> tuple[set[Path], set[Path], list[str]]:
+    expected = upstream_skills.expected_dirs(out)
+    registered = {
+        host / name
+        for name, entry in cfg.get("skills", {}).items()
+        if upstream_skills.is_upstream(entry) and name in upstream_skills.NAMES
+        for host in upstream_skills.HOST_SKILLS
+    }
+    previous = {
+        host / name
+        for host in upstream_skills.HOST_SKILLS
+        for name in upstream_skills.NAMES
+        if (root / host / name / upstream_skills.RECEIPT).exists()
+    }
+    directories = registered | previous | expected
+    stale = set()
+    conflicts = []
+    for directory in sorted(directories):
+        owned, available = upstream_skills.inspect(root, directory)
+        if not available and directory in expected | previous:
+            conflicts.append(upstream_skills.collision(directory))
+        stale.update(owned.difference(out))
+    return directories, stale, conflicts
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true")
@@ -102,7 +132,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         for e in errors:
             print(f"E {e}", file=sys.stderr)
         return 1
-    legacy = legacy_files(root, out)
+    native_dirs, native_legacy, conflicts = native_plan(root, cfg, out)
+    if conflicts:
+        for problem in conflicts:
+            print(f"E {problem}", file=sys.stderr)
+        return 1
+    legacy = sorted(set(legacy_files(root, out, native_dirs)) | native_legacy)
 
     if a.check:
         stale = [

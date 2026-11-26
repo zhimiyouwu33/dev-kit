@@ -13,8 +13,10 @@ except ImportError:
     import gen_adapters_codex as cx
 try:
     from . import gen_adapters_doc as doc
+    from . import upstream_skills
 except ImportError:
     import gen_adapters_doc as doc
+    import upstream_skills
 
 PREFIX = cx.PREFIX
 BANNER = "<!-- 由 toolkit/scripts/gen_adapters.py 生成，请修改 toolkit/ 下的源文件，不要直接改这里 -->"
@@ -154,11 +156,23 @@ def build(cfg: dict, toolkit: Path) -> tuple[dict[Path, bytes], list[str]]:
         if d.name not in skills_cfg:
             errors.append(f"技能 {d.name} 没有在 agents.toml 中配置")
     for name in skills_cfg:
-        if not (toolkit / "skills" / name / "SKILL.md").exists():
+        sc = skills_cfg[name]
+        if upstream_skills.is_upstream(sc):
+            if not doc.is_enabled(sc):
+                continue
+            local = toolkit / "skills" / name
+            if local.exists() or local.is_symlink():
+                errors.append(f"上游技能 {name} 与 toolkit/skills/{name} 冲突，请保留项目副本并停用该上游技能")
+                continue
+            try:
+                out.update(upstream_skills.bundle(toolkit, name, sc))
+            except (OSError, ValueError) as exc:
+                errors.append(f"上游技能 {name}：{exc}")
+        elif not (toolkit / "skills" / name / "SKILL.md").exists():
             errors.append(f"agents.toml 配置了技能 {name}，但 toolkit/skills/{name}/SKILL.md 不存在")
     for d in skill_dirs:
         sc = skills_cfg.get(d.name)
-        if sc is None or not (d / "SKILL.md").exists() or not doc.is_enabled(sc):
+        if sc is None or upstream_skills.is_upstream(sc) or not (d / "SKILL.md").exists() or not doc.is_enabled(sc):
             continue
         tier = tiers.get(sc.get("tier", ""))
         if tier is None:

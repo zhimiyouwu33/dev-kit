@@ -7,6 +7,7 @@
 #   manual 只由用户手动调用（Claude 端 disable-model-invocation；Codex 端生成 agents/openai.yaml 关闭隐式调用）
 # source：来源。devkit = devkit 自带，生成名加 devkit- 前缀，只能停用不能删除；
 #   project = 项目自己加的（缺省），按原名生成，可以删除
+#   upstream = 固定来源的原生技能，按原名生成，只能停用不能删除
 # enabled：缺省 true；写 false 则不生成适配文件（旧产物会被清理），源文件保留
 # fork：Claude 端在隔离的子上下文里运行，适合要读大量资料的助手，不污染主对话
 
@@ -125,6 +126,36 @@ invoke = "manual"
 [skills.rollback]
 source = "devkit"
 tier = "standard"
+invoke = "manual"
+
+# ---------- 上游原生技能（toolkit/upstream/mattpocock/）----------
+
+[skills.codebase-design]
+source = "upstream"
+invoke = "auto"
+
+[skills.improve-codebase-architecture]
+source = "upstream"
+invoke = "manual"
+
+[skills.domain-modeling]
+source = "upstream"
+invoke = "auto"
+
+[skills.grill-with-docs]
+source = "upstream"
+invoke = "manual"
+
+[skills.grilling]
+source = "upstream"
+invoke = "auto"
+
+[skills.tdd]
+source = "upstream"
+invoke = "auto"
+
+[skills.code-review]
+source = "upstream"
 invoke = "manual"
 
 # ---------- 子 Agent（Claude Code 与 Codex；提示词在 toolkit/agents/<名字>.md）----------

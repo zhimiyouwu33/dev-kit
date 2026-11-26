@@ -49,5 +49,6 @@
 | docs/agents/devkit-commands.md | 全部子命令的用法与参数（由 devkit docs 生成） | 查命令参数时 | 有效 | 2026-11-24 |
 | docs/agents/skills.md | 技能与子 Agent 清单（由 devkit gen 生成） | 想知道有哪些技能、怎么手动调用时 | 有效 | 2026-11-24 |
 | docs/tech-stack.md | 技术选型台账 | 引入库或框架前 | 有效 | 2026-11-24 |
+| docs/engineering.md | 设计原则与适用工程规则 | 设计、施工、评审时 | 有效 | 2026-11-26 |
 | docs/STYLE.md | 文档与汇报的写法规范 | 写任何文档或汇报前 | 有效 | 2026-11-24 |
 | docs/NAMING.md | 目录、文件、分支、tag、提交的命名规范 | 新建任何目录或文件前 | 有效 | 2026-11-24 |

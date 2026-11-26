@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import tomllib
 from pathlib import Path
 
 try:
@@ -57,6 +58,29 @@ def find_cycle(graph: dict[str, list[str]]) -> list[str] | None:
     return None
 
 
+def public_edges(layout: Path, nodes) -> dict[tuple[str, str], str]:
+    """逐边记录项目公开入口；未选择策略时使用 ADR 0002 的默认方向。"""
+    if not layout.exists():
+        return {}
+    data = tomllib.loads(layout.read_text(encoding="utf-8")).get("public_edges", [])
+    if not isinstance(data, list):
+        raise ValueError("public_edges 需要逐条登记")
+    ids = {node.id: node for node in nodes}
+    edges = {}
+    for entry in data:
+        if not isinstance(entry, dict) or set(entry) != {"caller", "provider", "interface"}:
+            raise ValueError("公开依赖须列出 caller、provider、interface")
+        caller, provider, interface = (entry[key] for key in ("caller", "provider", "interface"))
+        if not all(isinstance(v, str) and v.strip() for v in (caller, provider, interface)):
+            raise ValueError("公开依赖的调用方、提供方与入口需要明确")
+        if caller not in ids or provider not in ids or provider not in ids[caller].deps:
+            raise ValueError(f"批准边与拆分树不一致：{caller} → {provider}")
+        if (caller, provider) in edges:
+            raise ValueError(f"公开依赖重复：{caller} → {provider}")
+        edges[caller, provider] = interface
+    return edges
+
+
 def main(argv: list[str] | None = None) -> int:
     default_root = Path(__file__).resolve().parents[2]
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -77,6 +101,11 @@ def main(argv: list[str] | None = None) -> int:
     graph: dict[str, list[str]] = {n.id: [] for n in nodes}
     integ_edges: list[tuple[str, str]] = []
 
+    try:
+        approved = public_edges(root / "docs/architecture/layout.toml", nodes)
+    except (ValueError, OSError) as exc:
+        print(f"E {exc}", file=sys.stderr)
+        return 1
     for n in nodes:
         if n.all_deps:
             integ_edges += [(n.id, m.id) for m in nodes if m.id != n.id]
@@ -86,7 +115,7 @@ def main(argv: list[str] | None = None) -> int:
                 errors.append(f"{n.id} 依赖的节点 {d} 不在表中")
                 continue
             graph[n.id].append(d)
-            if n.type == "领域" and ids[d].type == "领域":
+            if n.type == "领域" and ids[d].type == "领域" and (n.id, d) not in approved:
                 errors.append(f"领域之间不得直接依赖：{n.id} → {d}，请改走内核契约或事件")
             if ids[d].type == "外壳":
                 errors.append(f"外壳不应被依赖：{n.id} → {d}，外壳只做输入输出")
@@ -101,7 +130,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     lines = [
-        "%% C4 第 2 层：节点依赖图。回答「有哪些节点、谁依赖谁」。箭头指向被依赖者",
+        "%% 施工节点依赖图。箭头指向提供方，运行架构见项目设计包",
         "%% 由 toolkit/scripts/tree_to_mermaid.py 从 docs/architecture/tree.md 生成，不要手改",
         "flowchart TD",
     ]

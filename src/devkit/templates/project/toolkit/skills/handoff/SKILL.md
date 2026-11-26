@@ -24,3 +24,5 @@ description: 节点施工结束时补齐 HANDOFF.md 与 CHANGELOG.md，并运行
 ## 汇报
 
 按 `docs/STYLE.md` 三段：结果、位置、需要你决定的事。不超过 10 行。
+
+基于实际工作树请独立 Reviewer 用固定规格和 code-review 评审，提交前另核暂存、未暂存和未跟踪路径。报告两轴及强制门禁。

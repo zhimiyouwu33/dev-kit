@@ -1,0 +1,83 @@
+"""施工前检查设计包、登记独立审核与负责人决定、验证可运行基线。"""
+
+import json
+import sys
+from pathlib import Path
+
+from devkit.core import brownfield, skeleton
+from devkit.core.project import find_root
+from devkit.runtime import brownfield_gate, contracts_check, design_gate, run_tests, tree_to_mermaid
+
+
+def register(subparsers):
+    parser = subparsers.add_parser("design", help="检查设计、登记批准、验证施工基线和对账")
+    actions = parser.add_subparsers(dest="action", required=True)
+    for name in ("inspect", "approve", "verify", "reconcile"):
+        sub = actions.add_parser(name)
+        sub.add_argument("--root", type=Path)
+        if name == "approve":
+            sub.add_argument("--decision", required=True, help="负责人的明确批准依据")
+    parser.set_defaults(func=run)
+
+
+def run(args):
+    root = (args.root or find_root()).resolve()
+    try:
+        revision = brownfield.pin(root, "HEAD")
+        brownfield.require_clean(root, revision)
+        if args.action == "reconcile":
+            design_gate.reconcile(root, revision)
+        elif args.action == "verify":
+            plan, approval = design_gate.require(root, revision)
+            path = design_gate.ready_path(root, revision)
+            path.unlink(missing_ok=True)
+            if approval["baseline"] is not None:
+                brownfield.verify(root)
+            else:
+                for scope in [*plan.get("boundary_tests", []), plan["scope"]]:
+                    result = run_tests.run(root, [scope], case_scope=scope)
+                    print("\n".join(result.lines))
+                    if result.code or not (result.counts or {}).get("passed"):
+                        raise ValueError(f"未通过的运行基线：{scope}")
+            if plan["route"] == "new" and skeleton.check(root):
+                raise ValueError("新项目的 walking skeleton 尚未通过")
+            brownfield.require_clean(root, revision)
+            if design_gate.require(root, revision)[1] != approval:
+                raise ValueError("测试期间审批已变化")
+            brownfield_gate.save(path, approval)
+        else:
+            plan, inputs, fingerprint = design_gate.snapshot(root, revision)
+            if tree_to_mermaid.main(["--root", str(root), "--check"]) or contracts_check.main(["--root", str(root)]):
+                raise ValueError("设计依赖或公共契约检查失败")
+            if args.action == "inspect":
+                print(
+                    json.dumps(
+                        {"revision": revision, "fingerprint": fingerprint, "inputs": inputs},
+                        ensure_ascii=False,
+                        sort_keys=True,
+                    )
+                )
+            else:
+                review = design_gate.review(root, revision, plan, fingerprint)
+                if not args.decision.strip():
+                    raise ValueError("需要明确的负责人决定")
+                baseline = None
+                if design_gate.ownership.load(root, revision) is not None:
+                    brownfield.approve(root, design_gate.OVERVIEW, plan["scope"], args.decision)
+                    baseline = json.loads((brownfield_gate.store(root) / "approval.json").read_text())
+                brownfield.require_clean(root, revision)
+                brownfield_gate.save(
+                    design_gate.storage(root),
+                    dict(
+                        revision=revision,
+                        fingerprint=fingerprint,
+                        review=review,
+                        decision=args.decision,
+                        baseline=baseline,
+                    ),
+                )
+        print(f"设计 {args.action} 通过 {revision}")
+        return 0
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"设计受阻：{exc}", file=sys.stderr)
+        return 1

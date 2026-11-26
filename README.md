@@ -83,3 +83,5 @@ scripts/check.sh         接手包自检
 早期种子的手工检查范围见[种子记录](docs/design/seed-status.md)。Claude Code 与 Codex 的 hook、技能和子 Agent 实测各有适用环境，见[兼容性记录](docs/design/compatibility.md)。规则文本提供指引，能自动拦截的条件由 hook、提交检查或 CI 实现。
 
 Codex 专职绘图助手的[调用、更新和回退](docs/manual/how-to.md#调用专职绘图助手)及[试点图](docs/design/dispatch-view/README.md)。
+
+项目设计、审核和派发见[从总蓝图到联合候选](docs/manual/how-to.md#从总蓝图到联合候选)。

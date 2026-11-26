@@ -5,22 +5,21 @@ from __future__ import annotations
 
 import argparse
 import re
-import shlex
 import subprocess
 import sys
-import tomllib
 from pathlib import Path
 
 try:
-    from . import contracts_check, ownership, treelib
-    from .gen_adapters_build import CODEX_EFFORTS
+    from . import contracts_check, design_gate, ownership, treelib
     from .git_assist_lib import ref_exists
+    from .spawn_prompt import build_prompt, codex_launch
 except ImportError:
     import contracts_check
+    import design_gate
     import ownership
     import treelib
-    from gen_adapters_build import CODEX_EFFORTS
     from git_assist_lib import ref_exists
+    from spawn_prompt import build_prompt, codex_launch
 
 
 def git(*args: str, cwd: Path, check: bool = True) -> subprocess.CompletedProcess:
@@ -52,67 +51,16 @@ def related_contracts(top: Path, revision: str, node, nodes, spec: str) -> tuple
     return sorted(provided), sorted(consumed)
 
 
-def build_prompt(
-    wt: Path,
-    node,
-    feat: str,
-    revision: str,
-    provided: list[str],
-    consumed: list[str],
-    parents: list[str],
-    tests: list[str],
-    allowed: list[str] | None = None,
-) -> str:
-    nid = node.id
-    fmt = lambda xs: "、".join(f"contracts/{x}" for x in xs) or "无"  # noqa: E731
-    parent_specs = "、".join(f"modules/{p}/spec/SPEC.md" for p in parents)
-    parent_hint = f"。父节点约束见 {parent_specs}" if parents else ""
-    scope = "、".join(allowed or [f"modules/{nid}/"])
-    return f"""你是节点 {nid} 的施工 Agent，分支是 {feat}，施工基点 {revision}。
-1. 工作区：仓库根（worktree）是 {wt}，本节点目录是 {wt}/modules/{nid}。文档和命令里的相对路径都相对仓库根，\
-运行命令前先进入仓库根
-2. 先读 modules/{nid}/AGENTS.md、modules/{nid}/memory/STATE.md、modules/{nid}/spec/SPEC.md；\
-其余文档按 modules/{nid}/INDEX.md 的「何时读」按需打开，不要通读{parent_hint}
-3. 相关契约（只读，不得修改）：本节点提供：{fmt(provided)}；本节点消费：{fmt(consumed)}
-4. 只修改 {scope} 范围内的内容；不得修改 contracts/，需要变更就写 PROPOSAL.md
-5. 新建目录或文件前查 docs/NAMING.md；汇报按 docs/STYLE.md 的三段格式，不超过 10 行
-6. 测试命令（在仓库根运行）：python3 toolkit/scripts/run_tests.py -- {shlex.join(tests)}
-7. 完成后写 modules/{nid}/HANDOFF.md，更新 modules/{nid}/CHANGELOG.md，运行 python3 toolkit/scripts/docs_lint.py
-8. 不要 git commit，完成后停止，由总包评审后提交；不要自行合并
-9. 项目内的施工范围和接回流程以本项目规则为准；指令冲突时交给总包确认"""
-
-
-def codex_launch(config_text: str, directory: Path) -> str:
-    config = tomllib.loads(config_text)
-    tier = config.get("dispatch", {}).get("node_tier", "standard")
-    tiers = config.get("tiers", {})
-    settings = tiers[tier] if "dispatch" in config else tiers.get(tier, {})
-    settings = settings.get("codex", {})
-    model = settings.get("model", "")
-    effort = settings.get("effort", "")
-    if not isinstance(model, str) or not isinstance(effort, str) or (effort and effort not in CODEX_EFFORTS):
-        raise ValueError(f"档位 {tier} 的 Codex 模型或深度无效")
-    command = ["codex", "-C", str(directory)]
-    if model:
-        command.extend(["-m", model])
-    if effort:
-        command.extend(["-c", f"model_reasoning_effort={effort}"])
-    return f"Codex 施工档位 {tier}，启动命令：{shlex.join(command)}"
-
-
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("node", nargs="?")
-    ap.add_argument(
-        "--root", default=str(Path(__file__).resolve().parents[2]), help="项目根目录；脚本模式默认按脚本位置推断"
-    )
+    ap.add_argument("--root", default=str(Path(__file__).resolve().parents[2]), help="项目根目录，默认按脚本位置推断")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--base", default="main")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args(argv)
-    here = Path(a.root).resolve()
-    top = Path(git("rev-parse", "--show-toplevel", cwd=here).stdout.strip())
+    top = Path(git("rev-parse", "--show-toplevel", cwd=Path(a.root).resolve()).stdout.strip())
     if a.list:
         nodes, status = treelib.parse_tree(top / "docs/architecture/tree.md")
         print(f"拆分树状态：{status or '未知'}")
@@ -204,17 +152,25 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return 1
-    config_file = "toolkit/agents.toml"
-    config = git("show", f"{revision}:{config_file}", cwd=top, check=False)
+    config = git("show", f"{revision}:toolkit/agents.toml", cwd=top, check=False)
     codex_root = wt if allowed else wt / "modules" / node
     try:
         launch = codex_launch(config.stdout, codex_root)
     except (ValueError, TypeError, KeyError, AttributeError) as exc:
-        print(f"错误：{revision} 的 {config_file} 配置无效：{exc}", file=sys.stderr)
+        print(f"错误：{revision} 的 toolkit/agents.toml 配置无效：{exc}", file=sys.stderr)
         return 1
-    plan = []
-    if not existing:
-        plan.append(("git", "branch", integ, revision))
+    if not a.dry_run:
+        try:
+            plan_info = design_gate.require_ready(top, revision)
+            if any(n.id.startswith(node + "/") for n in nodes):
+                raise ValueError("仅可派发写域互斥的叶节点")
+            if plan_info["route"] == "new" and tag.returncode:
+                raise ValueError("必须在已批准设计上运行 devkit design verify，验证新项目骨架")
+        except (ValueError, OSError, KeyError) as exc:
+            print(f"设计门禁：{exc}", file=sys.stderr)
+            return 1
+
+    plan = [] if existing else [("git", "branch", integ, revision)]
     plan.append(("git", "worktree", "add", "-b", feat, str(wt), revision))
     print("将执行：")
     for p in plan:
@@ -228,6 +184,11 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
 
     prompt = build_prompt(wt, byid[node], feat, revision, provided, consumed, parents, tests, allowed)
+    if ref_exists(f"{revision}:docs/engineering.md", top):
+        prompt += f"""
+10. 工程规范：git show {revision}:docs/engineering.md。SPEC、契约和适用 ADR 也使用该基点。
+用 git ls-tree -r --name-only {revision} -- toolkit/upstream/mattpocock/ 核对项目固定技能。
+按本次任务点名独立技能；用 git show {revision}:<参考文件路径> 查原件。"""
     state = "派发预览" if a.dry_run else "工作树已创建"
     bar = "-" * 60
     print(f"""

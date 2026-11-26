@@ -14,8 +14,11 @@ from datetime import date
 from fnmatch import fnmatchcase
 from pathlib import Path
 
+from devkit.runtime import upstream_skills
+
 MANAGED = (
     "toolkit/scripts/*",
+    "toolkit/upstream/mattpocock/*",
     "toolkit/generated/*",
     ".claude/skills/devkit-*",
     ".claude/agents/devkit-*",
@@ -26,6 +29,7 @@ MANAGED = (
     "docs/agents/devkit-commands.md",
 )
 MERGE = (
+    "docs/engineering.md",
     "docs/NAMING.md",
     "docs/STYLE.md",
     ".gitignore",
@@ -41,6 +45,22 @@ MANIFEST = ".devkit/manifest.json"
 BASE_DIR = ".devkit/base"
 
 
+class UnsafeProjectPath(ValueError):
+    """目标路径不能安全地解释为项目内的普通路径。"""
+
+
+def project_path(root: Path, rel: str) -> Path:
+    path = Path(rel)
+    if path.is_absolute() or ".." in path.parts or not path.parts:
+        raise UnsafeProjectPath(f"路径必须位于项目内：{rel}")
+    target = root
+    for part in path.parts:
+        target /= part
+        if target.is_symlink():
+            raise UnsafeProjectPath(f"路径经过符号链接，请先核对：{rel}")
+    return target
+
+
 def _match(rel: str, patterns: tuple[str, ...]) -> bool:
     # fnmatch 的 * 可跨目录，正好对应 ** 语义
     return any(fnmatchcase(rel, p) for p in patterns)
@@ -49,7 +69,7 @@ def _match(rel: str, patterns: tuple[str, ...]) -> bool:
 def classify(rel_path: str) -> str:
     """返回 "managed" | "scaffold" | "merge"。"""
     rel = rel_path.replace("\\", "/")
-    if _match(rel, MANAGED):
+    if _match(rel, MANAGED) or upstream_skills.skill_directory(Path(rel)) is not None:
         return "managed"
     if _match(rel, MERGE):
         return "merge"

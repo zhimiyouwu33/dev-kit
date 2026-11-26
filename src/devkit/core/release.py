@@ -5,12 +5,21 @@ from __future__ import annotations
 import contextlib
 import datetime
 import io
+import json
 import re
 import sys
 from pathlib import Path
 
-from devkit.core import lockfile
-from devkit.runtime import commitmsg_check, contracts_check, docs_lint, ownership, run_tests, tree_to_mermaid
+from devkit.core import brownfield, lockfile
+from devkit.runtime import (
+    brownfield_gate,
+    commitmsg_check,
+    contracts_check,
+    docs_lint,
+    ownership,
+    run_tests,
+    tree_to_mermaid,
+)
 from devkit.runtime import git_assist_lib as lib
 from devkit.runtime import git_assist_ops as ops
 
@@ -48,7 +57,7 @@ def _run_quiet(fn, argv: list[str]) -> tuple[int, str]:
     return code, buf.getvalue()
 
 
-def gate(root: Path) -> tuple[list[str], str]:
+def gate(root: Path, restored_ownership: str | None = None) -> tuple[list[str], str]:
     """运行发布检查，返回失败说明和共同用例的实测记录。"""
     revision = lib.head(root)
     scope = run_tests.INTEGRATION_SCOPE
@@ -75,6 +84,19 @@ def gate(root: Path) -> tuple[list[str], str]:
             problems += [f"共同验收测试未通过（{scope}，至少需要一个实际通过的用例）：", *result.lines]
         else:
             verified = f"{scope} @ {revision} (passed={counts['passed']}, skipped={counts['skipped']})"
+    records = brownfield_gate.store(root)
+    approval_file = records / "approval.json"
+    tracked = ownership.present(root, revision, [ownership.CONFIG])
+    if (tracked or (records / "source.json").exists()) and not approval_file.is_file():
+        problems.append("存量项目缺少本机批准记录，请先运行 devkit brownfield approve 和 verify")
+    elif approval_file.exists():
+        try:
+            approval = json.loads(approval_file.read_text())
+            passed, logs = brownfield.run_approved_journey(root, revision, approval, restored_ownership)
+            verified += f" | {approval['scope']} @ {revision} (passed={passed}, approval={approval['revision']})"
+            print("\n".join(logs))
+        except (ValueError, TypeError, KeyError, OSError) as exc:
+            problems.append(f"存量项目的旧旅程验收未通过：{exc}")
     if lib.head(root) != revision or not lib.is_clean(root):
         problems.append("受验提交或工作区已变化，请核对改动并重新验收")
     return problems, verified

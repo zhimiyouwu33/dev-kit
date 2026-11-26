@@ -9,6 +9,7 @@ from test_release_rollback import project as project  # fixture
 from test_release_rollback import run, set_version
 from test_spawn import prepare
 
+from devkit.core import brownfield
 from devkit.runtime import brownfield_gate, ownership
 
 
@@ -39,7 +40,7 @@ def test_overlaps_and_prefixes():
             ownership.validate(sample)
 
 
-def enroll(repo: Path):
+def enroll(repo: Path, link_target: str = "rate"):
     import shutil
 
     prepare(repo)
@@ -49,6 +50,7 @@ def enroll(repo: Path):
     tree.write_text("".join(x for x in tree.read_text().splitlines(True) if "invoices" not in x))
     config(repo, {NODE: ["legacy/mod", "tests/billing"], "kernel": ["legacy/mod2"]})
     write(repo, "legacy/mod/rate", "1\n")
+    (repo / "legacy/mod/rate-link").symlink_to(link_target)
     write(repo, "legacy/mod2/rate", "2\n")
     write(
         repo,
@@ -73,6 +75,14 @@ def test_spawn_needs_exact_baseline_even_with_force(repo):
     assert run_script(repo, "spawn.py", NODE, "--force").returncode == 1
     assert not rev(repo, "HEAD") == old
     assert not git(repo, "branch", "--list", FEAT).stdout.strip()
+
+
+def test_existing_symlink_cannot_escape_an_approved_write_area(repo):
+    sha = enroll(repo, "../../contracts")
+    result = run_script(repo, "spawn.py", NODE, "--force")
+    assert result.returncode == 1 and "符号链接可能越界" in result.stderr
+    with pytest.raises(ValueError, match="符号链接可能越界"):
+        ownership.check_delta(repo, sha, sha, NODE)
 
 
 def test_region_cannot_drop_the_main_ownership_policy(repo):
@@ -120,30 +130,91 @@ def test_symlink_in_binding_is_rejected(repo):
         ownership.load(repo, "HEAD")
 
 
-def test_release_and_rollback_legacy_source_after_move(project):
+def record_journey(project: Path):
+    write(project, "pytest.ini", "[pytest]\ntestpaths = modules\npython_files = check*.py\n")
+    write(
+        project,
+        "journey/check_legacy.py",
+        "from pathlib import Path\n"
+        "def test_product():\n"
+        "    paths = [Path('engine/todo/code.txt'), Path('legacy/todo/code.txt')]\n"
+        "    content = next(p.read_text() for p in paths if p.is_file())\n"
+        "    if Path('require-current').is_file():\n"
+        "        assert content == 'new product\\n'\n",
+    )
+
+
+def approve_journey(project: Path):
+    brownfield.approve(project, "docs/architecture/tree.md", "journey", "D1")
+
+
+def test_release_rechecks_approved_journey_even_when_excluded_by_testpaths(project, capsys):
+    config(project, {"domains/todo": ["legacy/todo"], "shells/cli": ["app/cli"]})
+    write(project, "legacy/todo/code.txt", "new product\n")
+    write(project, "require-current", "yes")
+    record_journey(project)
+    commit_all(project, "feat: retain legacy journey")
+    approve_journey(project)
+    brownfield.verify(project)
+    write(project, "legacy/todo/code.txt", "broken product\n")
+    commit_all(project, "feat: change product")
+    initial = rev(project, "main")
+    assert run(project, "release", "0.1.0", "--yes") == 1
+    assert "关键旅程须实际运行且通过" in capsys.readouterr().err
+    assert not (project / "release.lock").exists() and not git(project, "tag", "--list").stdout.strip()
+    assert rev(project, "main") == initial
+    clone = project.parent / "fresh"
+    git(project, "clone", "--no-local", str(project), str(clone))
+    assert not brownfield_gate.store(clone).exists()
+    assert run(clone, "release", "0.1.0", "--yes") == 1
+    assert "缺少本机批准记录" in capsys.readouterr().err
+    assert rev(clone, "main") == initial and not (clone / "release.lock").exists()
+    assert not git(clone, "tag", "--list").stdout.strip()
+
+
+@pytest.mark.parametrize("require_current", [False, True])
+def test_release_and_rollback_legacy_source_after_move(project, require_current, capsys):
     first = {"domains/todo": ["legacy/todo"], "shells/cli": ["app/cli"]}
     config(project, first)
     write(project, "legacy/todo/code.txt", "old product\n")
     write(project, "app/cli/entry.txt", "cli\n")
+    record_journey(project)
     commit_all(project, "feat: first product")
+    approve_journey(project)
     assert run(project, "release", "0.1.0", "--yes") == 0
     (project / "engine").mkdir()
     git(project, "mv", "legacy/todo", "engine/todo")
     config(project, {**first, "domains/todo": ["engine/todo"]})
     commit_all(project, "refactor: move code")
+    approve_journey(project)
     assert run(project, "release", "0.2.0", "--yes") == 1
     assert not git(project, "tag", "--list", "release/v0.2.0").stdout.strip()
     set_version(project, "0.2.0", prev=("0.1.0",))
     write(project, "engine/todo/code.txt", "new product\n")
+    if require_current:
+        write(project, "require-current", "yes")
     commit_all(project, "feat: second product")
     assert run(project, "release", "0.2.0", "--yes") == 0
+    approval = brownfield_gate.store(project) / "approval.json"
+    previous = approval.read_bytes()
     write(project, "legacy/todo/replacement.txt", "different owner\n")
     commit_all(project, "feat: reuse former path")
     assert run(project, "rollback", "domains/todo", "--to", "0.1.0", "--with", "shells/cli", "--yes") == 1
     assert (project / "legacy/todo/replacement.txt").read_text() == "different owner\n"
     git(project, "rm", "legacy/todo/replacement.txt")
     commit_all(project, "chore: retire replacement")
-    assert run(project, "rollback", "domains/todo", "--to", "0.1.0", "--with", "shells/cli", "--yes") == 0
+    before = rev(project, "main")
+    lock = (project / "release.lock").read_text()
+    rc = run(project, "rollback", "domains/todo", "--to", "0.1.0", "--with", "shells/cli", "--yes")
+    assert approval.read_bytes() == previous
+    if require_current:
+        assert rc == 1 and rev(project, "main") == before and (project / "release.lock").read_text() == lock
+        assert "关键旅程须实际运行且通过" in capsys.readouterr().err
+        assert git(project, "branch", "--show-current").stdout.strip() == "rollback/domains-todo-0.1.0"
+        assert not git(project, "tag", "--list", "release/v0.2.1").stdout.strip()
+        assert not brownfield_gate.receipt(project, rev(project, "HEAD")).exists()
+        return
+    assert rc == 0 and "journey @" in (project / "release.lock").read_text()
     assert ownership.load(project, "HEAD") == first
     assert (project / "legacy/todo/code.txt").read_text() == "old product\n"
     assert not (project / "engine/todo/code.txt").exists()

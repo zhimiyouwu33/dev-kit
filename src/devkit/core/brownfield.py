@@ -89,27 +89,43 @@ def approve(root, blueprint, scope, decision):
     print(f"已登记批准的设计和测试范围 {revision} {scope}")
 
 
+def run_approved_journey(root, revision, approval, restored_ownership=None):
+    """复跑批准的原旅程。回退仅可使用计划算出的完整映射，父提交仍须匹配原批准。"""
+    require_clean(root, revision)
+    scope = approval["scope"]
+    git(root, "merge-base", "--is-ancestor", approval["revision"], revision)
+    mapping = "docs/architecture/ownership.toml"
+    approved_at = revision if restored_ownership is None else pin(root, revision + "^")
+    if approval["blueprint"] != source_path(root, revision, approval["path"]) or approval["ownership"] != source_path(
+        root, approved_at, mapping
+    ):
+        raise ValueError("蓝图或责任映射已变化，需要新的批准")
+    if restored_ownership is not None:
+        expected = subprocess.check_output(
+            ["git", "hash-object", "--stdin"], cwd=root, input=restored_ownership.encode()
+        )
+        if expected.decode().strip() != source_path(root, revision, mapping):
+            raise ValueError("恢复后的责任映射与回退计划不符")
+    if source_path(root, revision, scope) != approval["journey"]:
+        raise ValueError("已批准的验收用例已变化，请核对后重新批准")
+    result = run_tests.run(root, [scope], case_scope=scope)
+    counts = result.counts or {}
+    require_clean(root, revision)
+    if approval != json.loads((gate.store(root) / "approval.json").read_text()):
+        raise ValueError("验收过程中批准记录已变化，请重新核对")
+    if result.code or not counts.get("passed") or counts.get("errors") or counts.get("failures"):
+        raise ValueError("关键旅程须实际运行且通过\n" + "\n".join(result.lines))
+    return counts["passed"], result.lines
+
+
 def verify(root):
     revision = pin(root, "HEAD")
     require_clean(root, revision)
     path = gate.receipt(root, revision)
     approval = json.loads((gate.store(root) / "approval.json").read_text())
-    scope = approval["scope"]
-    git(root, "merge-base", "--is-ancestor", approval["revision"], revision)
-    if approval["blueprint"] != source_path(root, revision, approval["path"]) or approval["ownership"] != source_path(
-        root, revision, "docs/architecture/ownership.toml"
-    ):
-        raise ValueError("蓝图或责任映射已变化，需要新的批准")
-    if source_path(root, revision, scope) != approval["journey"]:
-        raise ValueError("已批准的验收用例已变化，请核对后重新批准")
     path.unlink(missing_ok=True)
-    result = run_tests.run(root, [scope], case_scope=scope)
-    counts = result.counts or {}
-    print("\n".join(result.lines))
-    require_clean(root, revision)
-    passed = counts.get("passed", 0)
-    if result.code or not passed or counts.get("errors") or counts.get("failures"):
-        raise ValueError("关键旅程须实际运行且通过")
+    passed, lines = run_approved_journey(root, revision, approval)
+    print("\n".join(lines))
     gate.save(
         path,
         {
@@ -118,7 +134,7 @@ def verify(root):
             "state": "passed",
             "approval_revision": approval["revision"],
             "passed": passed,
-            "checks": result.lines,
+            "checks": lines,
             "environment": [platform.system(), sys.version.split()[0], os.name],
         },
     )

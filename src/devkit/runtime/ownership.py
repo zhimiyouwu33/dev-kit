@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import json
 import os
+import posixpath
 import re
 import subprocess
 import tomllib
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 try:
     from .treelib import parse_tree_text
@@ -156,6 +157,7 @@ def check_delta(root: Path, base: str, tip: str, node: str) -> None:
     if mapping is None:
         raise ValueError("基点没有存量节点写域")
     allowed = roots(mapping, node)
+    check_existing_links(root, base, allowed)
     check_tree(root, base, tip, allowed)
 
 
@@ -171,6 +173,32 @@ def check_tree(root: Path, base: str, tip: str, allowed: list[str]) -> None:
 
 def feature_base(root: Path, region: str, feature: str) -> str:
     return _git(root, "merge-base", region, feature).decode().strip()
+
+
+def check_existing_links(root: Path, revision: str, allowed: list[str]) -> None:
+    """派发前检查既有链接。只允许前导 ..，避免先经过另一链接再折返时误判目的地。"""
+    entries = _git(root, "ls-tree", "-rz", revision, "--", *allowed)
+    for entry in entries.split(b"\0"):
+        if not entry:
+            continue
+        info, raw_path = entry.split(b"\t", 1)
+        path = os.fsdecode(raw_path)
+        if info.startswith(b"160000 "):
+            raise ValueError(f"写域包含子模块：{path}")
+        if not info.startswith(b"120000 "):
+            continue
+        target = os.fsdecode(_git(root, "cat-file", "blob", info.split()[-1].decode()))
+        parts = list(PurePosixPath(target).parts)
+        while parts and parts[0] == "..":
+            parts.pop(0)
+        resolved = posixpath.normpath(posixpath.join(posixpath.dirname(path), target))
+        if (
+            PureWindowsPath(target).drive
+            or "\\" in target
+            or ".." in parts
+            or not any(under(resolved, p) for p in allowed)
+        ):
+            raise ValueError(f"写域内既有符号链接可能越界：{path}")
 
 
 def spawn_scope(
@@ -191,7 +219,9 @@ def spawn_scope(
     problem = check_baseline(root, revision)
     if problem:
         raise ValueError(problem)
-    return roots(mapping, node), test_scopes(root, revision, mapping, node)
+    allowed = roots(mapping, node)
+    check_existing_links(root, revision, allowed)
+    return allowed, test_scopes(root, revision, mapping, node)
 
 
 def present(root: Path, revision: str, paths: list[str]) -> list[str]:

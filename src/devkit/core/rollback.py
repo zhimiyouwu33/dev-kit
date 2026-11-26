@@ -67,7 +67,7 @@ def execute(root: Path, plan: Plan, branch: str, new_ver: str, shared: list[str]
     err = rel.commit_lock(root, f"chore(rollback): restore {plan.node} to {plan.target}", paths)
     if err:
         return lib.fail(err, f"已停在 {branch}，未合并")
-    problems, verified = rel.gate(root)
+    problems, verified = rel.gate(root, plan.ownership_text)
     if problems:
         return rel.refuse(f"回退后验收未通过，已停在 {branch}，未写 release.lock、未合并 main：", problems)
     current = lockfile.read(root / lockfile.LOCK_NAME)

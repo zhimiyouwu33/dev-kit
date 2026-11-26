@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 
 from brownfield_fixture import commit, create, git, put
 
@@ -26,6 +28,19 @@ def test_recovery_scope_and_candidate(tmp_path, capsys):
     assert "fixture-value" not in (tmp_path / "private/inventory.json").read_text()
     git(r, "config", "user.email", "owner@example.invalid")
     git(r, "config", "user.name", "Owner")
+    picked = git(r, "rev-parse", "origin/approved-export")
+    alternate = git(r, "rev-parse", "origin/unapproved-export")
+    assert git(r, "show", picked + ":labels/receipt.py") != git(r, "show", alternate + ":labels/receipt.py")
+    git(r, "merge", "--no-ff", "--no-edit", picked)
+    assert git(r, "merge-base", "--is-ancestor", picked, "HEAD") == ""
+    assert (
+        subprocess.check_output(
+            [sys.executable, "-B", "-c", "from labels.receipt import receipt_text; print(receipt_text(6))"],
+            cwd=r,
+            text=True,
+        ).strip()
+        == "fee=6"
+    )
     for node in ["domains/rates", "shells/labels"]:
         put(r, "modules/" + node + "/AGENTS.md", "保留旧入口。")
     put(r, "docs/architecture/00-overview.md", "批准夹具 D1。")
@@ -39,7 +54,17 @@ def test_recovery_scope_and_candidate(tmp_path, capsys):
     base = commit(r, "docs: confirm ownership")
     original = git(r, "rev-parse", "HEAD:rates/price.py")
     ledger = tmp_path / "claims.json"
-    ledger.write_text(json.dumps([{"id": "rates", "revision": base, "inputs": {"rates/price.py": original}}]))
+    claims = [
+        {"id": "rates", "revision": base, "inputs": {"rates/price.py": original}},
+        {
+            "id": "labels",
+            "revision": base,
+            "inputs": {"labels/receipt.py": git(r, "rev-parse", "HEAD:labels/receipt.py")},
+        },
+    ]
+    ledger.write_text(json.dumps([{**claims[0], "revision": "1" * 40}]))
+    assert run("refresh", "--root", r, ledger) == 1
+    ledger.write_text(json.dumps(claims))
     assert run("verify", "--root", r) == 1
     for scope, expected in [("empty", 1), ("skipped", 1), ("journey", 0)]:
         assert run("approve", "--root", r, "--scope", scope, "--decision", "fixture D1") == 0
@@ -52,7 +77,9 @@ def test_recovery_scope_and_candidate(tmp_path, capsys):
     git(r, "switch", "-qc", "experiment", "fee")
     put(r, "rates/price.py", "def price(weight): return 0\n")
     broken = commit(r, "feat: incompatible quote")
-    assert run("refresh", "--root", r, ledger) == 0 and "需复核" in capsys.readouterr().out
+    assert run("refresh", "--root", r, ledger) == 0
+    refreshed = capsys.readouterr().out
+    assert "rates 需复核" in refreshed and "labels 可复用" in refreshed
     git(r, "switch", "-q", "main")
     assert run("candidate", tmp_path / "bad", "--root", r, "--base", base, "--select", "domains/rates=" + broken) == 1
     assert git(r, "rev-parse", "HEAD") == base

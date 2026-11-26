@@ -26,8 +26,14 @@ def unpack(archive, target):
             name = item.filename
             path = PurePosixPath(name)
             mode = stat.S_IFMT(item.external_attr >> 16)
-            if (path.is_absolute() or ".." in path.parts or "\\" in name or ":" in name or not path.parts
-                    or mode not in (0, stat.S_IFREG, stat.S_IFDIR)):
+            if (
+                path.is_absolute()
+                or ".." in path.parts
+                or "\\" in name
+                or ":" in name
+                or not path.parts
+                or mode not in (0, stat.S_IFREG, stat.S_IFDIR)
+            ):
                 raise ValueError("不支持的压缩包路径或文件类型")
             out = target.joinpath(*path.parts)
             if item.is_dir():
@@ -54,15 +60,19 @@ def receive(source, root):
         (stage / "receipt.json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n")
         try:
             os.rename(stage, target)
-        except OSError:
+        except OSError as error:
             if not target.is_dir() or target.is_symlink():
                 raise
             for p in stage.rglob("*"):
                 other = target / p.relative_to(stage)
-                if other.is_symlink() or (p.is_dir() and not other.is_dir()) or (p.is_file() and (not other.is_file() or digest(p) != digest(other))):
-                    raise ValueError("已有归档内容不一致，请核实")
+                if (
+                    other.is_symlink()
+                    or (p.is_dir() and not other.is_dir())
+                    or (p.is_file() and (not other.is_file() or digest(p) != digest(other)))
+                ):
+                    raise ValueError("已有归档内容不一致，请核实") from error
             if {p.relative_to(stage) for p in stage.rglob("*")} != {p.relative_to(target) for p in target.rglob("*")}:
-                raise ValueError("已有归档目录清单不一致")
+                raise ValueError("已有归档目录清单不一致") from error
         return target
 
 

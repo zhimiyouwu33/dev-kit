@@ -8,7 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-ENTRY = re.compile(r"^- (.+) <!-- ([a-z0-9-]+)@([0-9a-f]{40,64}) -->$", re.M)
+ENTRY = re.compile(r"^- (.+) <!-- ([a-z0-9-]+)@([0-9a-f]{40,64}) -->$", re.MULTILINE)
 VERSION = re.compile(r"\d+\.\d+\.\d+")
 
 
@@ -21,7 +21,7 @@ def commit(ref):
 
 
 def ancestor(first, last):
-    result = subprocess.run(["git", "merge-base", "--is-ancestor", first, last])
+    result = subprocess.run(["git", "merge-base", "--is-ancestor", first, last], check=False)
     if result.returncode > 1:
         raise ValueError("无法核对候选父链")
     return result.returncode == 0
@@ -29,10 +29,10 @@ def ancestor(first, last):
 
 def section(body, name):
     pattern = rf"^## {re.escape(name)}(?: - \d{{4}}-\d{{2}}-\d{{2}})?[ \t]*$"
-    matches = list(re.finditer(pattern, body, re.M))
+    matches = list(re.finditer(pattern, body, re.MULTILINE))
     if len(matches) != 1:
         raise ValueError("缺少或重复版本分节：" + name)
-    return body[matches[0].end():].split("\n## ", 1)[0].strip()
+    return body[matches[0].end() :].split("\n## ", 1)[0].strip()
 
 
 def add(args):
@@ -53,7 +53,7 @@ def add(args):
                 return
             if known:
                 raise ValueError("已有同编号的其他说明，请核对")
-            body = re.sub(r"^## 未发布$", lambda m: m[0]+"\n\n"+entry, body, count=1, flags=re.M)
+            body = re.sub(r"^## 未发布$", lambda m: m[0] + "\n\n" + entry, body, count=1, flags=re.MULTILINE)
             with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as output:
                 output.write(body)
             os.chmod(output.name, (path.stat().st_mode & 0o777) if path.exists() else 0o644)

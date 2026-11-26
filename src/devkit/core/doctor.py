@@ -12,7 +12,14 @@ from pathlib import Path
 from devkit import __version__
 from devkit.core import vendor
 from devkit.core.doctor_codex import check_agents, check_hooks, check_trust
-from devkit.core.doctor_env import check_git, check_optional_tools, check_python3, check_uv, probe_python3
+from devkit.core.doctor_env import (
+    check_git,
+    check_lang_python,
+    check_optional_tools,
+    check_python3,
+    check_uv,
+    probe_python3,
+)
 from devkit.core.doctor_names import check_names
 from devkit.core.doctor_types import FAIL, OK, WARN, Check
 from devkit.core.manifest import MANIFEST
@@ -99,7 +106,7 @@ def run_checks(
 ) -> list[Check]:
     """按固定顺序运行全部检查；python_probe 与 installed_version 供测试注入。"""
     root, home = Path(root), Path(home)
-    checks = [check_python3(python_probe), *check_git(root), *check_uv(root)]
+    checks = [check_python3(python_probe), *check_git(root), *check_uv(root), *check_lang_python(root)]
     checks += [
         check_claude_hooks(root),
         check_hooks(root, home),

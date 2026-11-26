@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling>=1.33,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "{{项目标识}}"
+version = "0.0.0"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=9.2,<10", "ruff>=0.17,<0.18"]
+
+[tool.hatch.build.targets.wheel]
+# 还没有节点时 packages 为空，bypass-selection 让构建仍能成功
+bypass-selection = true
+# devkit node add 在这里登记节点包，一行一个
+packages = [
+]
+
+[tool.pytest.ini_options]
+testpaths = ["modules"]
+norecursedirs = ["_*", ".*"]
+addopts = "-q -p no:cacheprovider --import-mode=importlib"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+# toolkit/ 是 devkit 管理的运行时副本，不按项目规则检查
+extend-exclude = ["modules/_node-template", "toolkit"]

@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -28,6 +29,7 @@ try:
 except ImportError:
     import envcheck  # type: ignore[no-redef]
 
+NO_TESTS = 5  # pytest 的退出码：没有收集到测试
 MAX_FAILURES = 5
 MSG_CHARS = 160
 TAIL_LINES = 10
@@ -35,9 +37,14 @@ LOC_RE = re.compile(r"^(\S+?\.\w+):(\d+):", re.M)
 
 
 def default_cmd(root: Path) -> list[str]:
+    """默认 pytest 命令：有 .venv 用它；没有但是 uv 项目就用 uv run；否则用当前解释器。"""
     venv_py = root / ".venv" / "bin" / "python"
-    py = str(venv_py) if venv_py.exists() else sys.executable
-    return [py, "-m", "pytest"]
+    if venv_py.exists():
+        return [str(venv_py), "-m", "pytest"]
+    uv = shutil.which("uv")
+    if (root / "pyproject.toml").is_file() and uv:
+        return [uv, "run", "--frozen", "pytest"]
+    return [sys.executable, "-m", "pytest"]
 
 
 def one_line(text: str) -> str:
@@ -119,6 +126,9 @@ def main(argv: list[str] | None = None) -> int:
         code, out = 127, f"找不到测试命令：{e}"
     elapsed = time.monotonic() - start
     log.write_text(f"$ {shlex.join(cmd)}\n{out}", encoding="utf-8")
+    if not a.cmd and code == NO_TESTS:  # pytest 退出码 5：没有收集到测试，新项目还没有节点时属正常
+        print(f"测试：通过（没有测试）\n完整日志：{log}")
+        return 0
 
     res = None
     if junit.exists():

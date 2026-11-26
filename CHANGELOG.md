@@ -11,6 +11,10 @@
 
 - 新增 `devkit feedback`：原始反馈按项目保存在本机私有目录，可由独立 Codex 会话整理为草稿，并查看或导出可共享摘要。上报前需明确目标仓库、归属和共享字段，逐单核对预览指纹并批准发送。自动发送仅适用于已开启匹配项目策略且显式标记 `--shareable` 的短摘要。已有项目更新 CLI 后，先预览模板升级，再用 `$devkit-report-feedback` 触发反馈技能，并按需注册 `devkit-feedback` 角色。私库实测已创建并关闭测试 Issue，重复提交及中断恢复均回到同一条记录。[Issue #1](https://github.com/zhimiyouwu33/workflow-kit/issues/1)。 <!-- feedback-intake@96e6f19b87ea7f14f84b568292a3be9615ba94db -->
 
+### 旧项目接入修复
+
+在副本首次运行 `devkit adopt` 时，新安装的 Kit Git 钩子现在具备执行权限。已有钩子的内容与权限保持原样。用旧版接入过的项目可用 `git config --get core.hooksPath` 和 `ls -l githooks` 核对实际生效的钩子，审阅脚本后再决定是否启用。
+
 ### NLY 验证入口
 
 本版附有 [NLY 隔离试点操作单](https://github.com/zhimiyouwu33/workflow-kit/blob/v0.2.0a2/docs/manual/how-to.md#nly-隔离试点操作单)，用于在固定版本的副本中验证既有项目接管流程。实际 NLY 验收结果需按操作单执行后另行记录。

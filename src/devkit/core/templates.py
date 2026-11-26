@@ -99,9 +99,11 @@ def materialize(
 ) -> None:
     """复制底座，lang 不为 None 时再叠加 lang_root/<lang>/。"""
     _copy_tree(base if base is not None else BASE_ROOT, dest, name, today, slug=slug if lang else None)
-    if lang is None:
-        return
-    overlay = (lang_root if lang_root is not None else LANG_ROOT) / lang
-    if not overlay.is_dir():
-        raise TemplateError(f"找不到语言叠加层 {lang}")
-    _copy_tree(overlay, dest, name, today, slug=slug, guard=("", _rels(dest)))
+    if lang is not None:
+        overlay = (lang_root if lang_root is not None else LANG_ROOT) / lang
+        if not overlay.is_dir():
+            raise TemplateError(f"找不到语言叠加层 {lang}")
+        _copy_tree(overlay, dest, name, today, slug=slug, guard=("", _rels(dest)))
+    for hook in sorted((dest / "githooks").glob("*")):  # 所有 git 钩子都要可执行，否则 git 会跳过
+        if hook.is_file():
+            hook.chmod(0o755)

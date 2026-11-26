@@ -61,9 +61,6 @@ def init_project(target: Path, name: str, lang: str | None = None, slug: str | N
     root = target.resolve()
     today = date.today().isoformat()
     materialize(root, name, today, lang, slug)
-    for hook in sorted((root / "githooks").glob("*")):  # 所有 git 钩子都要可执行，否则 git 会跳过
-        if hook.is_file():
-            hook.chmod(0o755)
     vendor.vendor(root)
     if gen_adapters.main(["--root", str(root)]) != 0:
         raise InitError("生成适配文件失败")

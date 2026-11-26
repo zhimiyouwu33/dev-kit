@@ -48,10 +48,15 @@ def existing(tmp_path):
 
 
 def test_adopt_keeps_existing_and_proposes(existing, capsys):
+    hook = existing / "githooks/pre-commit"
+    hook.parent.mkdir()
+    hook.write_text("# custom hook")
+    hook.chmod(0o640)
     before = _hashes(existing)
     assert main(["adopt", str(existing), "--name", "旧项目"]) == 0
     out = capsys.readouterr().out
     after = _hashes(existing)
+    assert hook.stat().st_mode & 0o777 == 0o640
     assert all(after[k] == v for k, v in before.items())
     for rel in ("AGENTS.md", "CLAUDE.md", ".gitignore"):
         assert (existing / ".devkit/proposed" / rel).is_file()
@@ -94,6 +99,8 @@ def test_sets_hooks_path_without_existing_hooks(tmp_path):
     _git(d, "init", "-b", "main")
     assert main(["adopt", str(d), "--name", "x"]) == 0
     assert _git(d, "config", "--get", "core.hooksPath").stdout.strip() == "githooks"
+    for hook in ("pre-commit", "commit-msg"):
+        assert (d / "githooks" / hook).stat().st_mode & 0o100
     assert _manifest(d)["pending"] == []
 
 

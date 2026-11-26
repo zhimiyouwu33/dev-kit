@@ -206,3 +206,9 @@ devkit brownfield promote <通过的联合候选SHA> --yes
 ```
 
 批准动作需要能回查的真实决定。旧范围发生变化要重验。切换区域实验时先交回同域写权，从基点新建实验工作树，选中的提交沿候选流程接回。候选失败后保留其目录以便查证，再用新目录验证修复。回退仍走已有 `devkit rollback` 的预览与批准。只在授权副本中使用这些操作。
+
+## 工程规范和设计参考
+
+从仓库根的 `docs/engineering.md` 查看生效条目。可以说“用 devkit-engineering 看这个接口的失败处理”，提供路径和典型调用。只需一般修复时沿用原任务。旧项目使用 `devkit upgrade --dry-run` 预览，升级冲突查同路径的 `.new` 或 `.merge`。首次 adopt 的冲突到 `.devkit/proposed/` 审阅，将规范入口补到项目已有的 AGENTS.md 或索引。在途工作按原派发提交评审。
+
+Codex 用户级 Reviewer 的更新用 `devkit gen --install-user` 查看计划，审阅后加 `--yes` 安装并新开会话。也可让只读评审员直接读取本项目的 `toolkit/agents/reviewer.md`。

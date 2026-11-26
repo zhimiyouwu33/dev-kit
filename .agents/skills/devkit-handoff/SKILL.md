@@ -5,7 +5,9 @@ description: "节点施工结束时补齐 HANDOFF.md 与 CHANGELOG.md，并运�
 <!-- 由 toolkit/scripts/gen_adapters.py 生成，请修改 toolkit/ 下的源文件，不要直接改这里 -->
 # 节点交接
 
-在节点自己的 worktree 里做。只改本节点目录，不提交，提交与合并由总包负责。
+在节点自己的 worktree 里做。只改派发给本节点的实际写域，不提交，提交与合并由总包负责。
+
+交付派发基点完整 SHA、允许写域及相关验证证据。提交前由 Reviewer 检查工作树的实际内容。
 
 ## 步骤
 

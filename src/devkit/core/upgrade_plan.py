@@ -6,7 +6,6 @@ import contextlib
 import hashlib
 import io
 import json
-import re
 import tempfile
 from collections import Counter
 from dataclasses import dataclass, field
@@ -15,9 +14,10 @@ from pathlib import Path
 
 from devkit import __version__
 from devkit.core import manifest, vendor
+from devkit.core.engineering_index import registered_index
 from devkit.core.merge import merge3
 from devkit.core.templates import materialize
-from devkit.migrations import MIGRATIONS, Migration
+from devkit.migrations import MIGRATIONS, Migration, select_migrations
 from devkit.runtime import gen_adapters
 
 LEFTOVER = (".new", ".merge")
@@ -88,7 +88,7 @@ def decide(rel: str, cls: str, new: bytes | None, cur: bytes | None, rec: str | 
         return Action(rel, "same")
     if cur == new:
         return Action(rel, "same", record=sha(new), base=new if is_merge else None)
-    if rec is not None and sha(cur) == rec:
+    if (is_merge and base == cur) or (not is_merge and rec is not None and sha(cur) == rec):
         return Action(rel, "overwrite", new, sha(new), new if is_merge else None)
     if not is_merge:
         return Action(rel, "same") if sha(new) == rec else Action(rel, "new", new)
@@ -159,31 +159,35 @@ def build_actions(plan: Plan) -> list[Action]:
                 (exp / rel).write_bytes(eff)
         _generate(exp)
         expected = _tree_bytes(exp)
+        register_rule = any(a.rel == "docs/engineering.md" and a.kind == "create" for a in actions)
         for rel in sorted(set(expected) | set(files)):
             cls = manifest.classify(rel)
             if cls == "merge":
                 continue
             rec = files.get(rel, {}).get("sha256")
-            actions.append(decide(rel, cls, expected.get(rel), _read(root, rel), rec, None))
+            cur = _read(root, rel)
+            if rel == "docs/INDEX.md" and cur is not None and rel in expected and register_rule:
+                try:
+                    updated = registered_index(cur, expected[rel])
+                except UnicodeDecodeError:
+                    actions.append(Action(rel, "new", expected[rel]))
+                else:
+                    actions.append(Action(rel, "same") if updated == cur else Action(rel, "merge", updated))
+            else:
+                actions.append(decide(rel, cls, expected.get(rel), cur, rec, None))
     return sorted(actions, key=lambda a: a.rel)
 
 
-def _ver(v: str) -> tuple:
-    m = re.match(r"(\d+(?:\.\d+)*)(.*)", v)
-    if not m:
-        raise UpgradeError(f"无法识别的版本号：{v}")
-    rel = tuple(int(x) for x in m.group(1).split("."))
-    suffix = m.group(2)
-    pre = re.fullmatch(r"(\.dev|a)(\d+)", suffix)
-    if pre:
-        return (rel + (0,) * (4 - len(rel)), 0 if pre[1] == ".dev" else 1, int(pre[2]))
-    return (rel + (0,) * (4 - len(rel)), 2, 0)
-
-
-def select_migrations(migrations: list[Migration], old: str, new: str) -> list[Migration]:
-    """目标版本落在 (old, new] 区间内的迁移，按目标版本排序。"""
-    picked = [m for m in migrations if _ver(old) < _ver(m[1]) <= _ver(new)]
-    return sorted(picked, key=lambda m: _ver(m[1]))
+def validate_writes(plan: Plan) -> None:
+    """在计划、执行前分别核对写入位置，保留项目中无关的链接。"""
+    manifest.project_path(plan.root, manifest.MANIFEST)
+    manifest.project_path(plan.root, ".devkit/backup")
+    suffix = {"conflict": ".merge", "new": ".new"}
+    for a in plan.actions:
+        if a.kind in ("create", "overwrite", "merge", "delete", "conflict", "new"):
+            manifest.project_path(plan.root, a.rel + suffix.get(a.kind, ""))
+        if a.base is not None:
+            manifest.project_path(plan.root, f"{manifest.BASE_DIR}/{a.rel}")
 
 
 def plan_upgrade(
@@ -195,12 +199,16 @@ def plan_upgrade(
 ) -> Plan:
     """读清单、渲染新版模板、得到每个文件的动作；不写项目。"""
     root = root.resolve()
-    mf = root / manifest.MANIFEST
+    mf = manifest.project_path(root, manifest.MANIFEST)
     if not mf.is_file():
         raise UpgradeError(f"{root} 没有 .devkit/manifest.json；既有项目请用 devkit adopt")
     data = json.loads(mf.read_text(encoding="utf-8"))
     new_version = new_version or __version__
     old = data.get("template_version", data.get("devkit_version", "0"))
+    try:
+        selected = select_migrations(MIGRATIONS if migrations is None else migrations, old, new_version)
+    except ValueError as exc:
+        raise UpgradeError(str(exc)) from exc
     plan = Plan(
         root=root,
         template_dir=template_dir or resources.files("devkit") / "templates" / "project",
@@ -210,9 +218,10 @@ def plan_upgrade(
         created=data["created"],
         files=data.get("files", {}),
         lang_root=lang_root,
-        migrations=select_migrations(MIGRATIONS if migrations is None else migrations, old, new_version),
+        migrations=selected,
     )
     plan.actions = build_actions(plan)
+    validate_writes(plan)
     return plan
 
 

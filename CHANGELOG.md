@@ -2,6 +2,8 @@
 
 ## 未发布
 
+- 本地候选新增工程规范和离线的 Matt Pocock v1.3.2 设计参考。用 `$devkit-engineering` 讨论一个接口，交接时附派发基点并分别核对规格、工程质量及实际改动路径。已有项目先运行 `devkit upgrade --dry-run`。[使用方法](docs/manual/how-to.md#工程规范和设计参考)
+
 
 ## [0.2.0a2] - 2026-11-26
 

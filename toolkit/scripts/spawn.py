@@ -103,16 +103,13 @@ def codex_launch(config_text: str, directory: Path) -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("node", nargs="?")
-    ap.add_argument(
-        "--root", default=str(Path(__file__).resolve().parents[2]), help="项目根目录；脚本模式默认按脚本位置推断"
-    )
+    ap.add_argument("--root", default=str(Path(__file__).resolve().parents[2]), help="项目根目录，默认按脚本位置推断")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--base", default="main")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args(argv)
-    here = Path(a.root).resolve()
-    top = Path(git("rev-parse", "--show-toplevel", cwd=here).stdout.strip())
+    top = Path(git("rev-parse", "--show-toplevel", cwd=Path(a.root).resolve()).stdout.strip())
     if a.list:
         nodes, status = treelib.parse_tree(top / "docs/architecture/tree.md")
         print(f"拆分树状态：{status or '未知'}")
@@ -204,17 +201,14 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return 1
-    config_file = "toolkit/agents.toml"
-    config = git("show", f"{revision}:{config_file}", cwd=top, check=False)
+    config = git("show", f"{revision}:toolkit/agents.toml", cwd=top, check=False)
     codex_root = wt if allowed else wt / "modules" / node
     try:
         launch = codex_launch(config.stdout, codex_root)
     except (ValueError, TypeError, KeyError, AttributeError) as exc:
-        print(f"错误：{revision} 的 {config_file} 配置无效：{exc}", file=sys.stderr)
+        print(f"错误：{revision} 的 toolkit/agents.toml 配置无效：{exc}", file=sys.stderr)
         return 1
-    plan = []
-    if not existing:
-        plan.append(("git", "branch", integ, revision))
+    plan = [] if existing else [("git", "branch", integ, revision)]
     plan.append(("git", "worktree", "add", "-b", feat, str(wt), revision))
     print("将执行：")
     for p in plan:
@@ -228,6 +222,11 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
 
     prompt = build_prompt(wt, byid[node], feat, revision, provided, consumed, parents, tests, allowed)
+    if ref_exists(f"{revision}:docs/engineering.md", top):
+        prompt += f"""
+10. 工程规范：git show {revision}:docs/engineering.md。SPEC、契约和适用 ADR 也使用该基点。
+按任务选择参考，用 git ls-tree -r --name-only {revision} -- toolkit/upstream/mattpocock/ 查找，
+用 git show {revision}:<参考文件路径> 读取。"""
     state = "派发预览" if a.dry_run else "工作树已创建"
     bar = "-" * 60
     print(f"""

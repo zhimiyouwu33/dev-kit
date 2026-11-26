@@ -27,6 +27,11 @@ codex  = { model = "gpt-6.2-astra", effort = "high" }
 
 # ---------- 技能（源文件在 toolkit/skills/<名字>/SKILL.md）----------
 
+[skills.engineering]
+source = "devkit"
+tier = "standard"
+invoke = "auto"
+
 [skills.split]
 source = "devkit"
 tier = "deep"
@@ -133,7 +138,7 @@ invoke = "manual"
 source = "devkit"
 tier = "deep"
 tools = ["Read", "Grep", "Glob", "Bash"]
-description = "评审节点交付物：对照 SPEC 的验收标准、契约和命名风格规范检查。节点写完 HANDOFF.md 后，或用户要求评审时使用。只读，不修改文件。"
+description = "评审节点交付物：按派发写域、规格与工程质量评审提交前的实际改动。节点写完 HANDOFF.md 后，或用户要求评审时使用。只读，不修改文件。"
 
 [subagents.doc-keeper]
 codex_effort = "high"

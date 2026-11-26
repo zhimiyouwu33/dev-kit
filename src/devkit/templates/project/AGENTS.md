@@ -7,6 +7,8 @@
 2. `docs/architecture/tree.md`：拆分树，确认你负责哪个节点
 3. 进入 `modules/<节点>/` 后，以该节点的 `AGENTS.md` 为准（离文件最近的优先）
 
+设计、施工和评审以仓库根的 `docs/engineering.md` 为工程规范；详细设计参考按需读取。
+
 ## 命令
 - 安装：`{{填写}}`
 - 测试：`{{填写}}`
@@ -14,7 +16,7 @@
 - 文档检查：`python3 toolkit/scripts/docs_lint.py`（提交前必须通过）
 
 ## 规则
-- 只修改自己节点目录。`contracts/` 只有总包能改，需要变更就写 `PROPOSAL.md`
+- 只修改派发给本节点的写域。`contracts/` 只有总包能改，需要变更就写 `PROPOSAL.md`
 - 新建任何目录或文件前，先查 `docs/NAMING.md`；表里没有的类型，先问用户，不要自创命名，不要建临时目录
 - 写文档和汇报前，先看 `docs/STYLE.md`。汇报只写三段：结果、位置、需要用户决定的事，总共不超过 10 行
 - 出现会改变行为的新需求：先在 `changes/<需求>/` 建 proposal 并告知用户，再改代码。typo 和不改行为的重构除外

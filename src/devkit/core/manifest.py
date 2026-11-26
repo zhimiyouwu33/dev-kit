@@ -16,6 +16,7 @@ from pathlib import Path
 
 MANAGED = (
     "toolkit/scripts/*",
+    "toolkit/upstream/mattpocock/*",
     "toolkit/generated/*",
     ".claude/skills/devkit-*",
     ".claude/agents/devkit-*",
@@ -26,6 +27,7 @@ MANAGED = (
     "docs/agents/devkit-commands.md",
 )
 MERGE = (
+    "docs/engineering.md",
     "docs/NAMING.md",
     "docs/STYLE.md",
     ".gitignore",
@@ -39,6 +41,22 @@ MERGE = (
 SKIP_DIRS = (".git",)
 MANIFEST = ".devkit/manifest.json"
 BASE_DIR = ".devkit/base"
+
+
+class UnsafeProjectPath(ValueError):
+    """目标路径不能安全地解释为项目内的普通路径。"""
+
+
+def project_path(root: Path, rel: str) -> Path:
+    path = Path(rel)
+    if path.is_absolute() or ".." in path.parts or not path.parts:
+        raise UnsafeProjectPath(f"路径必须位于项目内：{rel}")
+    target = root
+    for part in path.parts:
+        target /= part
+        if target.is_symlink():
+            raise UnsafeProjectPath(f"路径经过符号链接，请先核对：{rel}")
+    return target
 
 
 def _match(rel: str, patterns: tuple[str, ...]) -> bool:

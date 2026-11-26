@@ -33,3 +33,9 @@ devkit feedback export "$id"
 ```
 
 也可在 `devkit feedback prepare "$id" --repo "$repo" --owner project` 中显式提供 `--title "标题" --body "可共享摘要"`。`export` 只输出可共享 Markdown。自动发送须先用 `devkit feedback policy allow --repo "$repo" --kind bug` 开启，再对明确可共享的短摘要使用 `prepare ... --shareable`；用 `devkit feedback policy off` 关闭。`$devkit-report-feedback` 是技能入口；`devkit-feedback` 是用户级 Codex 角色。更新 CLI 后先预览模板升级，再运行 `devkit gen --install-user` 查看角色安装计划，确认后加 `--yes`。
+
+## 工程规范和设计参考
+
+从仓库根的 `docs/engineering.md` 查看生效条目。可以说“用 devkit-engineering 看这个接口的失败处理”，提供路径和典型调用。只需一般修复时沿用原任务。旧项目使用 `devkit upgrade --dry-run` 预览，升级冲突查同路径的 `.new` 或 `.merge`。首次 adopt 的冲突到 `.devkit/proposed/` 审阅，将规范入口补到项目已有的 AGENTS.md 或索引。在途工作按原派发提交评审。
+
+Codex 用户级 Reviewer 的更新用 `devkit gen --install-user` 查看计划，审阅后加 `--yes` 安装并新开会话。也可让只读评审员直接读取本项目的 `toolkit/agents/reviewer.md`。

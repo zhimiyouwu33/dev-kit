@@ -64,10 +64,12 @@ def main(argv: list[str] | None = None) -> int:
         "- 新需求先用 devkit-change-intake 建 changes/<动词-对象>/，不要直接改代码",
         "- 结束前更新 memory/STATE.md；提交前运行 python3 toolkit/scripts/docs_lint.py",
     ]
+    if (root / "docs/engineering.md").is_file():
+        parts.append("- 设计、施工和评审读 docs/engineering.md；已派发任务以派发提交为准。")
     node = find_node(start, root)
     if node:
         rel = node.relative_to(root).as_posix()
-        parts.append(f"\n当前节点：{rel}。以 {rel}/AGENTS.md 为准，只改本节点目录。")
+        parts.append(f"\n当前节点：{rel}。以 {rel}/AGENTS.md 为准，按派发写域施工。")
         state = node / "memory" / "STATE.md"
         if state.exists():
             lines = state.read_text(encoding="utf-8").splitlines()[:STATE_LINES]

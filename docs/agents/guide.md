@@ -101,3 +101,5 @@ devkit feedback export "$id"
 不用助手时，以 `devkit feedback prepare "$id" --repo "$repo" --owner kit --title "标题" --body "可共享摘要"` 显式填写共享字段。`export` 输出可共享 Markdown。逐单发送必须核对预览并批准指纹。自动发送仅在 `devkit feedback policy allow --repo "$repo" --kind bug` 已启用且这条短摘要明确使用 `prepare ... --shareable` 时可用；用 `devkit feedback policy off` 关闭。发送结果可用 `show` 查看，已发送记录重复调用会返回原回执。`$devkit-report-feedback` 是技能入口；`devkit-feedback` 是用户级 Codex 角色。
 
 存量项目在已授权副本调用 `$devkit-brownfield`；固定蓝图与验收范围后才派发。验收后的用户变更交给文档员维护根 CHANGELOG.md，可手动用 `$devkit-release-notes`。
+
+提交前交接附派发提交和实际写域。评审按基点的 `docs/engineering.md` 对规格和工程质量分别给结论，核对暂存、未暂存和未跟踪文件。

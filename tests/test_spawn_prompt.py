@@ -53,6 +53,25 @@ def test_prompt_has_all_items(repo: Path):
     assert "other-thing" not in out
     assert "python3 toolkit/scripts/run_tests.py -- modules/domains/todo" in out
     assert "以本项目规则为准" in out
+    assert ":docs/engineering.md" not in out
+
+
+def test_engineering_reference_uses_actual_integration_revision(repo: Path):
+    prepare(repo)
+    git(repo, "switch", "-qc", "integ/kernel")
+    engineering = repo / "docs/engineering.md"
+    engineering.write_text("# 基点工程规范\n", encoding="utf-8")
+    git(repo, "add", "docs/engineering.md")
+    git(repo, "commit", "-qm", "docs: add engineering guide")
+    base = git(repo, "rev-parse", "HEAD").stdout.strip()
+    git(repo, "switch", "-q", "main")
+    assert not engineering.exists()
+
+    result = run_script(repo, "spawn.py", "kernel", "--dry-run")
+    assert result.returncode == 0, result.stderr
+    assert f"git show {base}:docs/engineering.md" in result.stdout
+    assert f"git ls-tree -r --name-only {base} -- toolkit/upstream/mattpocock/" in result.stdout
+    assert f"git show {base}:<参考文件路径>" in result.stdout
 
 
 def test_no_contracts_says_none(repo: Path):

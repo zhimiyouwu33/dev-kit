@@ -75,7 +75,9 @@ def main_worktree(cwd: Path) -> Path:
 
 def changed_paths(cwd: Path) -> list[str]:
     """git status 里全部改动的路径（含未跟踪文件逐个展开；重命名的新旧路径都列出）。"""
-    raw = subprocess.run(["git", "status", "--porcelain", "-z", "-uall"], cwd=cwd, capture_output=True, check=True)
+    raw = subprocess.run(
+        ["git", "--no-optional-locks", "status", "--porcelain", "-z", "-uall"], cwd=cwd, capture_output=True, check=True
+    )
     parts = os.fsdecode(raw.stdout).split("\0")
     paths: list[str] = []
     i = 0

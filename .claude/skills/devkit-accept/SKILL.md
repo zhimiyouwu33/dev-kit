@@ -10,6 +10,8 @@ disable-model-invocation: true
 
 验收测试是节点的完成标准，先于施工写好，施工时不得为通过而修改。
 
+按 docs/engineering.md 核对受影响的真实入口、失败路径和已执行用例。
+
 ## 时机一：派发前起草
 
 1. 读各节点 `SPEC.md` 的验收标准和相关契约

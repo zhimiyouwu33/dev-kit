@@ -136,3 +136,22 @@ uv run devkit docs --check
 更新图时在独立候选目录渲染，保存完整回执。通过后按既有 Git 评审提交源、产物、回执及输入指纹。回退用原图提交恢复整组文件；卸载角色时只移除用户目录中与 Kit 生成物相同的 `devkit-diagrammer.toml`。其他项目使用已确认的图和角色版本。
 
 本机新增角色后新开 Codex 会话。子会话若不能启动渲染器，保留图源并由主线在独立候选区用固定 CLI 渲染。Linux 试点通过只读挂载源和其余工作树、只开放候选区完成交付，再用本机 Chrome 验证同一哈希的 HTML。父会话若有完全写权限，角色提示本身不能隔离文件。
+
+## 更新说明
+
+对文档助手说「整理已验收修复的更新说明」，或在 Codex 调用 `$devkit-release-notes`。在[根更新说明](../../CHANGELOG.md)查看用户影响。「未发布」可包括已进入实验线的多项修复。发布前将选定范围整理成已确认版本章节，发布页与该章节使用同一正文。
+
+## 存量项目的基线与联合候选
+
+在接管副本按 [快速开始](quickstart.md#在新目录接管旧项目) 恢复蓝图，登记节点路径。例如 TOML 表 `[nodes."domains/rates"]` 下可写 `paths = ["rates", "legacy-tests/rates"]`。公共合同留给总包，测试范围选已有产品的真实关键旅程。
+
+```sh
+devkit brownfield status
+devkit brownfield approve --scope journey --decision '负责人已批准的决定编号'
+devkit brownfield verify
+devkit spawn domains/rates
+devkit brownfield candidate ../joint-candidate --base <已验基点SHA> --select domains/rates=<成果SHA>
+devkit brownfield promote <通过的联合候选SHA> --yes
+```
+
+批准动作需要能回查的真实决定。旧范围发生变化要重验。切换区域实验时先交回同域写权，从基点新建实验工作树，选中的提交沿候选流程接回。候选失败后保留其目录以便查证，再用新目录验证修复。回退仍走已有 `devkit rollback` 的预览与批准。只在授权副本中使用这些操作。

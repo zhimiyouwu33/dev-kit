@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 from devkit.core import lockfile
-from devkit.runtime import commitmsg_check, contracts_check, docs_lint, run_tests, tree_to_mermaid
+from devkit.runtime import commitmsg_check, contracts_check, docs_lint, ownership, run_tests, tree_to_mermaid
 from devkit.runtime import git_assist_lib as lib
 from devkit.runtime import git_assist_ops as ops
 
@@ -122,12 +122,29 @@ def node_versions(root: Path, override: dict[str, str]) -> tuple[dict[str, str],
 def tag_plan(root: Path, versions: dict[str, str]) -> tuple[list[str], list[str]]:
     """返回 (要打的节点 tag, 冲突说明)：tag 已存在但节点目录与当前不同则冲突。"""
     new, conflicts = [], []
+    try:
+        current = ownership.load(root, "HEAD")
+    except ValueError as exc:
+        return [], [str(exc)]
     for node, ver in versions.items():
         tag = f"{node}/v{ver}"
         if not lib.ref_exists(f"refs/tags/{tag}", root):
             new.append(tag)
-        elif lib.git("diff", "--quiet", tag, "HEAD", "--", f"modules/{node}", cwd=root).returncode != 0:
-            conflicts.append(f"tag {tag} 已存在，但 modules/{node} 与它不同，请先升节点版本")
+            if current is not None and node not in current:
+                conflicts.append(f"节点 {node} 没有登记存量写域")
+            continue
+        try:
+            tagged = ownership.load(root, tag)
+            before = ownership.roots(tagged, node)
+            after = ownership.roots(current, node)
+        except ValueError as exc:
+            conflicts.append(str(exc))
+            continue
+        if (
+            set(before) != set(after)
+            or lib.git("--literal-pathspecs", "diff", "--quiet", tag, "HEAD", "--", *after, cwd=root).returncode
+        ):
+            conflicts.append(f"tag {tag} 已存在，但 {node} 的版本路径或内容已变化，请先升节点版本")
     return new, conflicts
 
 
@@ -142,7 +159,8 @@ def commit_lock(root: Path, message: str, paths: list[str]) -> str | None:
     if bad:
         return f"提交信息不合格：{bad}"
     before = lib.head(root)
-    lib.git("add", "--", *paths, cwd=root)
+    if paths and lib.git("--literal-pathspecs", "add", "--", *paths, cwd=root).returncode:
+        return "无法暂存发布文件"
     r = lib.git("commit", "-m", message, cwd=root)
     if r.returncode != 0:
         return "提交失败：" + " ".join(lib.tail(r))

@@ -38,4 +38,6 @@ jobs:
         run: |
           remote_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)
           [[ "$remote_sha" == "$(git rev-parse HEAD)" ]]
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "devkit ${GITHUB_REF_NAME#v}" --generate-notes
+          notes="$RUNNER_TEMP/devkit-release-notes.md"
+          python3 toolkit/skills/release-notes/notes.py draft --version "${GITHUB_REF_NAME#v}" --candidate "$GITHUB_SHA" > "$notes"
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "devkit ${GITHUB_REF_NAME#v}" --notes-file "$notes"

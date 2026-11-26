@@ -65,3 +65,5 @@
 ## 架构图与流程图
 
 Codex 中可点名 `devkit-diagrammer`，或输入 `$devkit-diagram` 并说明输入版本、读者和交付格式。节点依赖图复用拆分树，交互图使用独立工具目录中的 Archify v3.3.2。图源、验证回执和离线 HTML 随项目图表放置，文档员接回索引。
+
+存量项目在授权副本运行 `devkit brownfield status` 并使用 `$devkit-brownfield` 恢复调查。验收后使用 `$devkit-release-notes` 整理用户影响。

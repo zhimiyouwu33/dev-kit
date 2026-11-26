@@ -38,3 +38,14 @@ def test_private_zip_is_preserved_and_reused(tmp_path):
     (raw / key / "files/design/README.md").write_text("different")
     assert subprocess.run(command, capture_output=True).returncode != 0
     assert (raw / key / "files/design/README.md").read_text() == "different"
+
+
+def test_rejected_zip_keeps_destination_empty(tmp_path):
+    raw = tmp_path / "archive"
+    source = tmp_path / "invalid.zip"
+    with zipfile.ZipFile(source, "w") as z:
+        z.writestr("../outside.txt", "fixture")
+    command = [sys.executable, REPO / "toolkit/skills/research-digest/receive_zip.py", source, raw]
+    assert subprocess.run(command, capture_output=True).returncode == 1
+    assert list(raw.iterdir()) == []
+    assert source.exists() and not (tmp_path / "outside.txt").exists()

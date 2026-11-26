@@ -8,12 +8,19 @@ from pathlib import Path
 
 try:
     from . import git_assist_lib as lib
+    from . import ownership
 except ImportError:
     import git_assist_lib as lib
+    import ownership
 
 
 def merge_branch(
-    top: Path, target: str, source: str, checks: bool, test_args: list[str] | None = None
+    top: Path,
+    target: str,
+    source: str,
+    checks: bool,
+    test_args: list[str] | None = None,
+    pins: tuple[str, str] | None = None,
 ) -> tuple[bool, list[str]]:
     """把 source 以 --no-ff 并入 target；返回 (成功, 说明行)。
 
@@ -28,23 +35,31 @@ def merge_branch(
     if existing is not None:
         if not lib.is_clean(existing):
             return False, [f"拒绝：{target} 所在工作区 {existing} 有未提交改动，先处理"]
-        return _merge_in(existing, target, source, checks, test_args)
+        return _merge_in(existing, target, source, checks, test_args, pins)
     tmp = Path(tempfile.mkdtemp(prefix="devkit-merge-"))
     try:
         added = lib.git("worktree", "add", str(tmp / "wt"), target, cwd=top)
         if added.returncode != 0:
             return False, ["建临时 worktree 失败：", *lib.tail(added)]
-        return _merge_in(tmp / "wt", target, source, checks, test_args)
+        return _merge_in(tmp / "wt", target, source, checks, test_args, pins)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
         lib.git("worktree", "prune", cwd=top)
 
 
 def _merge_in(
-    wt: Path, target: str, source: str, checks: bool, test_args: list[str] | None = None
+    wt: Path,
+    target: str,
+    source: str,
+    checks: bool,
+    test_args: list[str] | None = None,
+    pins: tuple[str, str] | None = None,
 ) -> tuple[bool, list[str]]:
     before = lib.head(wt)
-    r = lib.git("merge", "--no-ff", "-m", f"merge: {source} into {target}", source, cwd=wt)
+    if pins and before != pins[0]:
+        return False, ["目标分支已变化，请重新核对差额"]
+    revision = pins[1] if pins else source
+    r = lib.git("merge", "--no-ff", "-m", f"merge: {source} into {target}", revision, cwd=wt)
     if r.returncode != 0:
         files = lib.git("diff", "--name-only", "--diff-filter=U", cwd=wt).stdout.split()
         if files and _all_generated(wt, files) and _regenerate(wt):
@@ -105,8 +120,26 @@ def _finish_regenerated(wt, target, source, before, checks, test_args) -> tuple[
 
 def integrate(top: Path, node: str, to_main: bool, base: str = "main") -> int:
     node = node.strip("/")
-    feat, integ = lib.feat_branch(node), lib.integ_branch(node)
-    ok, lines = merge_branch(top, integ, feat, checks=True, test_args=[f"modules/{node}"])
+    feat, integ = lib.feat_branch(node), ownership.region(top, node)
+    pins = None
+    tests = [f"modules/{node}"]
+    try:
+        if to_main and ownership.load(top, base) is not None:
+            return lib.fail("存量项目请使用 brownfield candidate 创建联合验收候选")
+        dest, tip = ownership.commit(top, integ), ownership.commit(top, feat)
+        fork = ownership.feature_base(top, dest, tip)
+        policy = ownership.load(top, dest)
+        if policy is not None or ownership.load(top, tip) is not None or ownership.load(top, fork) is not None:
+            if to_main:
+                return lib.fail("存量项目请使用 brownfield candidate 创建联合验收候选")
+            if policy is None or ownership.load(top, fork) != policy:
+                return lib.fail("区域写域已变化，请同步并重新派发")
+            ownership.check_delta(top, fork, tip, node)
+            tests = ownership.test_scopes(top, tip, policy, node)
+            pins = (dest, tip)
+    except ValueError as exc:
+        return lib.fail(f"拒绝：{exc}")
+    ok, lines = merge_branch(top, integ, feat, checks=True, test_args=tests, pins=pins)
     if not ok or not to_main:
         if not ok:
             return lib.fail(*lines)

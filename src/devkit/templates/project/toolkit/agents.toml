@@ -75,6 +75,11 @@ tier = "light"
 invoke = "auto"
 fork = true
 
+[skills.brownfield]
+source = "devkit"
+tier = "standard"
+invoke = "manual"
+
 [skills.kickoff]
 source = "devkit"
 tier = "standard"
@@ -99,6 +104,13 @@ invoke = "manual"
 source = "devkit"
 tier = "standard"
 invoke = "manual"
+
+[skills.release-notes]
+source = "devkit"
+tier = "light"
+invoke = "auto"
+codex_delegate = "devkit-doc-keeper"
+codex_notes = "收件文档员直接执行，不递归委派。"
 
 [skills.release]
 source = "devkit"

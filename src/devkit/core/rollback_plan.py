@@ -8,7 +8,7 @@ from pathlib import Path
 
 from devkit.core import lockfile
 from devkit.core.release import discover_nodes
-from devkit.runtime import contracts_check
+from devkit.runtime import contracts_check, ownership
 from devkit.runtime import git_assist_lib as lib
 
 SPLIT = re.compile(r"[,，、;；\s]+")
@@ -21,6 +21,8 @@ class Plan:
     release_tag: str
     lock: lockfile.Lock
     closure: dict[str, str] = field(default_factory=dict)  # 节点 -> 目标发布里的版本
+    sources: dict[str, str] = field(default_factory=dict)  # 要恢复或移除的实际路径 -> 来源提交
+    ownership_text: str | None = None
 
 
 def ver_key(v: str) -> tuple[int, ...]:
@@ -97,3 +99,38 @@ def closure(root: Path, plan: Plan) -> list[str]:
         else:
             errors.append(f"节点 {node} 不在 {plan.release_tag} 里，无法回退")
     return errors
+
+
+def bind_paths(root: Path, plan: Plan) -> None:
+    """冻结节点 tag，核对历史内容及当前归属；回退选定闭包的旧、新路径。"""
+    current = ownership.load(root, "HEAD")
+    historic = ownership.load(root, plan.release_tag)
+    if (current is None) != (historic is None):
+        raise ValueError("跨存量映射启用点回退需要先确认路径迁移")
+    updated = dict(current or {})
+    for node, version in plan.closure.items():
+        rev = ownership.commit(root, f"refs/tags/{node}/v{version}")
+        if current is None:
+            plan.sources[f"modules/{node}"] = rev
+            continue
+        old = ownership.roots(historic, node)
+        new = ownership.roots(current, node)
+        if set(old) != set(ownership.roots(ownership.load(root, rev), node)):
+            raise ValueError(f"{node} 的节点标签与目标发布登记的写域不符")
+        if lib.git("--literal-pathspecs", "diff", "--quiet", rev, plan.release_tag, "--", *old, cwd=root).returncode:
+            raise ValueError(f"{node} 的节点标签与目标发布的路径内容不符")
+        if historic is not None:
+            updated[node] = historic[node]
+        paths = sorted(set(old) | set(new))
+        previous = set(ownership.present(root, rev, paths))
+        present = set(ownership.present(root, "HEAD", paths))
+        for path in previous | present:
+            if path not in new and path in present:
+                raise ValueError(f"旧路径 {path} 现存其他内容，回退前需要裁决")
+            if path not in old and path in previous:
+                raise ValueError(f"目标发布时 {path} 不属于 {node}，需要单独裁决迁移")
+            if any(ownership.under(path, other) or ownership.under(other, path) for other in plan.sources):
+                raise ValueError(f"回退闭包路径交叠：{path}")
+            plan.sources[path] = rev
+    if current is not None and current != updated:
+        plan.ownership_text = ownership.render(updated)

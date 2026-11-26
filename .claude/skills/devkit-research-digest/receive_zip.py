@@ -41,10 +41,10 @@ def unpack(archive, target):
 
 
 def receive(source, root):
-    root.mkdir(parents=True, exist_ok=True)
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=root) as temp:
         stage = Path(temp) / "package"
-        stage.mkdir()
+        stage.mkdir(mode=0o700)
         raw = stage / "original.zip"
         shutil.copyfile(source, raw)
         fingerprint = digest(raw)
@@ -59,7 +59,7 @@ def receive(source, root):
                 raise
             for p in stage.rglob("*"):
                 other = target / p.relative_to(stage)
-                if other.is_symlink() or (p.is_dir() and not other.is_dir()) or (p.is_file() and digest(p) != digest(other)):
+                if other.is_symlink() or (p.is_dir() and not other.is_dir()) or (p.is_file() and (not other.is_file() or digest(p) != digest(other))):
                     raise ValueError("已有归档内容不一致，请核实")
             if {p.relative_to(stage) for p in stage.rglob("*")} != {p.relative_to(target) for p in target.rglob("*")}:
                 raise ValueError("已有归档目录清单不一致")

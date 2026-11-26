@@ -57,8 +57,20 @@ def _setup_hooks(root: Path) -> str:
     return "已设置 core.hooksPath=githooks"
 
 
+def _safe_target(root: Path, rel: str) -> Path:
+    path = Path(rel)
+    if path.is_absolute() or ".." in path.parts or not path.parts:
+        raise AdoptError("接入路径必须位于项目内")
+    target = root
+    for part in path.parts:
+        target /= part
+        if target.is_symlink():
+            raise AdoptError(f"接入路径经过符号链接，请先核对：{rel}")
+    return target
+
+
 def _load(root: Path) -> dict | None:
-    path = root / manifest.MANIFEST
+    path = _safe_target(root, manifest.MANIFEST)
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -80,7 +92,7 @@ def _load(root: Path) -> dict | None:
 
 
 def _save(root: Path, data: dict) -> None:
-    path = root / manifest.MANIFEST
+    path = _safe_target(root, manifest.MANIFEST)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
@@ -106,7 +118,14 @@ def adopt_project(target: Path, name: str) -> list[str]:
     with tempfile.TemporaryDirectory() as td:
         exp = Path(td) / "exp"
         _expected_tree(exp, name)
-        for rel in manifest.list_files(exp):
+        expected = manifest.list_files(exp)
+        for rel in expected:
+            _safe_target(root, rel)
+            _safe_target(root, f"{manifest.BASE_DIR}/{rel}")
+            prop = _safe_target(root, f"{PROPOSED_DIR}/{rel}")
+            if prop.exists() and (not prop.is_file() or prop.read_bytes() != (exp / rel).read_bytes()):
+                raise AdoptError(f"已有其他待合并文件，请先核对：{prop.relative_to(root)}")
+        for rel in expected:
             want = (exp / rel).read_bytes()
             dest = root / rel
             if not dest.exists():
@@ -146,7 +165,9 @@ def mark_done(root: Path, rel: str) -> list[str]:
     """确认 rel 已合并：移出 pending、删除 proposed、记录当前哈希。"""
     root = root.resolve()
     rel = Path(rel).as_posix().removeprefix("./")
-    f = root / rel
+    f = _safe_target(root, rel)
+    _safe_target(root, f"{manifest.BASE_DIR}/{rel}")
+    _safe_target(root, f"{PROPOSED_DIR}/{rel}")
     if not f.is_file():
         raise AdoptError(f"{rel} 不存在，无法确认合并")
     data = _load(root)

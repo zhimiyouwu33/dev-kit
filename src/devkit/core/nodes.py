@@ -140,6 +140,8 @@ def add_node(root: Path, path: str, node_type: str, deps: list[str], desc: str, 
     registrar = registrars.REGISTRARS.get(lang) if lang else None
     reg_files = registrar.plan(root, names) if registrar else {}
     region = path.split("/")[0]
+    if (root / "docs/architecture/ownership.toml").is_file():
+        region = path.replace("/", "-")
     branch = "main" if node_type == "集成" else f"integ/{region}"
     tree_p, index_p = root / TREE, root / INDEX
     tree = add_row(

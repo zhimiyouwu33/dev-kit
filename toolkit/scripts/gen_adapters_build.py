@@ -84,7 +84,7 @@ def _skill(d: Path, sc: dict, tier: dict, out: dict[Path, bytes], errors: list[s
     if delegate := sc.get("codex_delegate"):
         notes = sc.get("codex_notes", "")
         codex_md += (
-            "\n## Codex 委派\n\n当用户点名或手动调用本技能，或工作包授权更新图时，"
+            "\n## Codex 委派\n\n当用户点名或手动调用本技能，或工作包授权执行本技能时，"
             f"由主会话实际派给 {delegate}，等待其回执。角色不可用时报告原因。\n"
             f"\n{notes}\n"
         )

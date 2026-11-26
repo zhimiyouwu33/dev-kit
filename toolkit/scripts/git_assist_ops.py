@@ -6,11 +6,12 @@ import re
 from pathlib import Path
 
 try:
-    from . import commitmsg_check
+    from . import commitmsg_check, ownership
     from . import git_assist_lib as lib
 except ImportError:
     import commitmsg_check
     import git_assist_lib as lib
+    import ownership
 
 SEG = r"[a-z0-9][a-z0-9_-]*"
 TAG_RES = (
@@ -28,20 +29,39 @@ def checkpoint(top: Path, node: str, message: str) -> int:
     reason = commitmsg_check.check_message(message)
     if reason:
         return lib.fail(f"拒绝：提交信息不合格：{reason}", "示例：feat(domains/billing): add csv export")
-    prefix = f"modules/{node}/"
-    outside = [p for p in lib.changed_paths(wt) if not p.startswith(prefix)]
-    if outside:
-        return lib.fail(f"拒绝：节点目录 {prefix} 之外有改动（{len(outside)} 个）：", lib.clip(outside))
+    region = ownership.region(top, node)
+    before = lib.head(wt)
+    changed = lib.changed_paths(wt)
+    try:
+        base = ownership.feature_base(wt, region, before) if lib.ref_exists(region, wt) else before
+        mapping = ownership.load(wt, base)
+        allowed = ownership.roots(mapping, node)
+        ownership.check_paths(allowed, changed)
+        if mapping is not None:
+            ownership.check_delta(wt, base, before, node)
+            for path in changed:
+                if (wt / path).is_symlink() or not (wt / path).resolve().is_relative_to(wt.resolve()):
+                    raise ValueError(f"变更路径含符号链接：{path}")
+    except ValueError as exc:
+        return lib.fail(f"拒绝：{exc}")
     problem = lib.check_docs(wt)
     if problem:
         return lib.fail(*problem)
-    before = lib.head(wt)
-    lib.git("add", "--", f"modules/{node}", cwd=wt)
+    stage_scope = "." if mapping is not None else f"modules/{node}"
+    added = lib.git("--literal-pathspecs", "add", "-A", "--", stage_scope, cwd=wt)
+    if added.returncode:
+        return lib.fail("暂存失败：", *lib.tail(added))
+    if mapping is not None:
+        try:
+            ownership.check_tree(wt, base, lib.git("write-tree", cwd=wt).stdout.strip(), allowed)
+        except ValueError as exc:
+            return lib.fail(f"拒绝：{exc}")
     if not lib.git("diff", "--cached", "--name-only", cwd=wt).stdout.strip():
-        return lib.fail(f"没有可提交的改动：{prefix}")
+        return lib.fail(f"没有可提交的改动：{node}")
     r = lib.git("commit", "-m", message, cwd=wt)
     if r.returncode != 0:
-        lib.git("reset", "-q", "--", f"modules/{node}", cwd=wt)  # 撤销暂存，保留改动
+        if mapping is None:
+            lib.git("reset", "-q", "--", f"modules/{node}", cwd=wt)
         return lib.fail("提交失败：", *lib.tail(r))
     log = lib.git("log", "-1", "--format=%H%n%s", cwd=wt).stdout.splitlines()
     if not log or log[0] == before or log[1:] != [message.splitlines()[0]]:

@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""按拆分树为节点创建分支和 worktree，并打印节点 Agent 的启动提示。
-
-用法：
-  python3 toolkit/scripts/spawn.py --list                 列出节点
-  python3 toolkit/scripts/spawn.py domains/billing        派发一个节点
-  python3 toolkit/scripts/spawn.py domains/billing --dry-run
-  选项：--root 项目根  --base main  --force（跳过「拆分树已确认」与骨架检查，不建议）
-"""
+"""按拆分树为节点创建分支和 worktree，并打印节点 Agent 的启动提示。"""
 
 from __future__ import annotations
 
@@ -19,22 +12,19 @@ import tomllib
 from pathlib import Path
 
 try:
-    from . import contracts_check, treelib
+    from . import contracts_check, ownership, treelib
     from .gen_adapters_build import CODEX_EFFORTS
+    from .git_assist_lib import ref_exists
 except ImportError:
     import contracts_check
+    import ownership
     import treelib
     from gen_adapters_build import CODEX_EFFORTS
-
-parse_tree = treelib.parse_tree
+    from git_assist_lib import ref_exists
 
 
 def git(*args: str, cwd: Path, check: bool = True) -> subprocess.CompletedProcess:
     return subprocess.run(["git", *args], cwd=cwd, text=True, capture_output=True, check=check)
-
-
-def ref_exists(ref: str, cwd: Path) -> bool:
-    return git("rev-parse", "--verify", "--quiet", ref, cwd=cwd, check=False).returncode == 0
 
 
 def related_contracts(top: Path, revision: str, node, nodes, spec: str) -> tuple[list[str], list[str]]:
@@ -63,21 +53,30 @@ def related_contracts(top: Path, revision: str, node, nodes, spec: str) -> tuple
 
 
 def build_prompt(
-    wt: Path, node, feat: str, revision: str, provided: list[str], consumed: list[str], parents: list[str]
+    wt: Path,
+    node,
+    feat: str,
+    revision: str,
+    provided: list[str],
+    consumed: list[str],
+    parents: list[str],
+    tests: list[str],
+    allowed: list[str] | None = None,
 ) -> str:
     nid = node.id
     fmt = lambda xs: "、".join(f"contracts/{x}" for x in xs) or "无"  # noqa: E731
     parent_specs = "、".join(f"modules/{p}/spec/SPEC.md" for p in parents)
     parent_hint = f"。父节点约束见 {parent_specs}" if parents else ""
+    scope = "、".join(allowed or [f"modules/{nid}/"])
     return f"""你是节点 {nid} 的施工 Agent，分支是 {feat}，施工基点 {revision}。
 1. 工作区：仓库根（worktree）是 {wt}，本节点目录是 {wt}/modules/{nid}。文档和命令里的相对路径都相对仓库根，\
 运行命令前先进入仓库根
 2. 先读 modules/{nid}/AGENTS.md、modules/{nid}/memory/STATE.md、modules/{nid}/spec/SPEC.md；\
 其余文档按 modules/{nid}/INDEX.md 的「何时读」按需打开，不要通读{parent_hint}
 3. 相关契约（只读，不得修改）：本节点提供：{fmt(provided)}；本节点消费：{fmt(consumed)}
-4. 只修改 modules/{nid}/ 下的内容；不得修改 contracts/，需要变更就写 PROPOSAL.md
+4. 只修改 {scope} 范围内的内容；不得修改 contracts/，需要变更就写 PROPOSAL.md
 5. 新建目录或文件前查 docs/NAMING.md；汇报按 docs/STYLE.md 的三段格式，不超过 10 行
-6. 测试命令（在仓库根运行）：python3 toolkit/scripts/run_tests.py -- modules/{nid}
+6. 测试命令（在仓库根运行）：python3 toolkit/scripts/run_tests.py -- {shlex.join(tests)}
 7. 完成后写 modules/{nid}/HANDOFF.md，更新 modules/{nid}/CHANGELOG.md，运行 python3 toolkit/scripts/docs_lint.py
 8. 不要 git commit，完成后停止，由总包评审后提交；不要自行合并
 9. 项目内的施工范围和接回流程以本项目规则为准；指令冲突时交给总包确认"""
@@ -112,11 +111,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args(argv)
-
     here = Path(a.root).resolve()
     top = Path(git("rev-parse", "--show-toplevel", cwd=here).stdout.strip())
     if a.list:
-        nodes, status = parse_tree(top / "docs/architecture/tree.md")
+        nodes, status = treelib.parse_tree(top / "docs/architecture/tree.md")
         print(f"拆分树状态：{status or '未知'}")
         for n in nodes:
             print(f"  {n.id:<24} {n.type:<4} {n.desc}")
@@ -131,8 +129,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"错误：基准分支 {a.base} 不存在。", file=sys.stderr)
         return 1
 
-    region = node.split("/")[0]
-    integ = f"integ/{region}"
+    integ = ownership.region(top, node, a.base)
     feat = "feat/" + node.replace("/", "-")
     wt = top.parent / f"{top.name}-wt" / node.replace("/", "-")
     existing = ref_exists(f"refs/heads/{integ}", top)
@@ -173,7 +170,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"错误：{source}@{revision} 缺少节点入口 {', '.join(missing)}。请补齐或同步集成分支。", file=sys.stderr)
         return 1
     tag = git("describe", "--tags", "--abbrev=0", "--match", "skeleton/*", revision, cwd=top, check=False)
-    if tag.returncode == 0:
+    try:
+        allowed, tests = ownership.spawn_scope(top, a.base, revision, node, status)
+    except ValueError as exc:
+        print(f"错误：{exc}", file=sys.stderr)
+        return 1
+    if allowed is not None:
+        print(f"存量基线检查通过：{revision}")
+    elif tag.returncode == 0:
         tag_name = tag.stdout.strip()
         tag_sha = git("rev-parse", f"{tag_name}^{{commit}}", cwd=top).stdout.strip()
         print(f"骨架记录：{tag_name} @ {tag_sha}")
@@ -202,8 +206,9 @@ def main(argv: list[str] | None = None) -> int:
             return 1
     config_file = "toolkit/agents.toml"
     config = git("show", f"{revision}:{config_file}", cwd=top, check=False)
+    codex_root = wt if allowed else wt / "modules" / node
     try:
-        launch = codex_launch(config.stdout, wt / "modules" / node)
+        launch = codex_launch(config.stdout, codex_root)
     except (ValueError, TypeError, KeyError, AttributeError) as exc:
         print(f"错误：{revision} 的 {config_file} 配置无效：{exc}", file=sys.stderr)
         return 1
@@ -222,7 +227,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"失败：{' '.join(p)}\n{r.stderr}", file=sys.stderr)
                 return 1
 
-    prompt = build_prompt(wt, byid[node], feat, revision, provided, consumed, parents)
+    prompt = build_prompt(wt, byid[node], feat, revision, provided, consumed, parents, tests, allowed)
     state = "派发预览" if a.dry_run else "工作树已创建"
     bar = "-" * 60
     print(f"""
@@ -233,7 +238,7 @@ def main(argv: list[str] | None = None) -> int:
 
 按所用工具在对应目录开一个独立会话，把下面这段作为第一条消息（两家加载节点规则的方式不同，见 compatibility.md）：
   Claude Code：在仓库根 {wt} 启动；读到节点文件时会加载节点规则，且能读写仓库根的契约与运行测试
-  Codex：在 {wt}/modules/{node} 启动；Codex 只按启动目录加载节点 AGENTS.md
+  Codex：在 {codex_root} 启动；按提示读取节点 AGENTS.md
   {launch}
 {bar}
 {prompt}

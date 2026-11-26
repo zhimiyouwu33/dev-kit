@@ -7,9 +7,10 @@ from pathlib import Path
 
 from devkit.core import lockfile
 from devkit.core import release as rel
-from devkit.core.rollback_plan import Plan, closure, find_release, ver_key
+from devkit.core.rollback_plan import Plan, bind_paths, closure, find_release, ver_key
 from devkit.runtime import git_assist_lib as lib
 from devkit.runtime import git_assist_ops as ops
+from devkit.runtime import ownership
 
 SHARED = ("contracts", "modules/integration")
 
@@ -29,15 +30,15 @@ def shared_paths(root: Path, ref: str) -> list[str]:
 
 
 def restore(root: Path, source: str, path: str) -> str | None:
-    r = lib.git("restore", f"--source={source}", "--staged", "--worktree", path, cwd=root)
+    r = lib.git("--literal-pathspecs", "restore", f"--source={source}", "--staged", "--worktree", "--", path, cwd=root)
     return None if r.returncode == 0 else f"恢复 {path} 失败：" + " ".join(lib.tail(r))
 
 
 def print_plan(plan: Plan, branch: str, new_ver: str, shared: list[str]) -> None:
     print(f"回退计划：{plan.node} -> {plan.target}（目标发布 {plan.release_tag}）")
     print(f"回退分支：{branch}（从 main 建立）")
-    for node, ver in plan.closure.items():
-        print(f"  git restore --source={node}/v{ver} --staged --worktree modules/{node}")
+    for path, rev in sorted(plan.sources.items()):
+        print(f"  git restore --source={rev} --staged --worktree -- {path}")
     for path in shared:
         print(f"  git restore --source={plan.release_tag} --staged --worktree {path}")
     print(
@@ -51,15 +52,18 @@ def execute(root: Path, plan: Plan, branch: str, new_ver: str, shared: list[str]
     r = lib.git("switch", "-c", branch, "main", cwd=root)
     if r.returncode != 0:
         return lib.fail("建回退分支失败：", *lib.tail(r))
-    for node, ver in plan.closure.items():
-        err = restore(root, f"{node}/v{ver}", f"modules/{node}")
+    for path, rev in sorted(plan.sources.items()):
+        err = restore(root, rev, path)
         if err:
             return lib.fail(err, f"已停在 {branch}，未合并")
     for path in shared:
         err = restore(root, plan.release_tag, path)
         if err:
             return lib.fail(err, f"已停在 {branch}，未合并")
-    paths = [*(f"modules/{n}" for n in plan.closure), *shared]
+    paths = []
+    if plan.ownership_text is not None:
+        (root / ownership.CONFIG).write_text(plan.ownership_text, encoding="utf-8")
+        paths.append(ownership.CONFIG)
     err = rel.commit_lock(root, f"chore(rollback): restore {plan.node} to {plan.target}", paths)
     if err:
         return lib.fail(err, f"已停在 {branch}，未合并")
@@ -129,6 +133,10 @@ def rollback(root: Path, node: str, target: str, with_opt: str | None, yes: bool
     for ref, what in ((branch, "分支"), (f"refs/tags/release/v{new_ver}", "tag")):
         if lib.ref_exists(ref, root):
             return lib.fail(f"拒绝：回退{what} {ref} 已存在")
+    try:
+        bind_paths(root, plan)
+    except ValueError as exc:
+        return lib.fail(f"拒绝回退：{exc}")
     shared = shared_paths(root, plan.release_tag)
     print_plan(plan, branch, new_ver, shared)
     if not yes:

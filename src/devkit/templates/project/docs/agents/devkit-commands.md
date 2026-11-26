@@ -27,6 +27,93 @@
 |---|---|---|
 | `--root` | 从这个目录向上查找项目根；不给时按 hook 传入的 cwd | 无 |
 
+## devkit brownfield
+
+用途：隔离接管存量 Git 项目，核验基线与联合候选。
+
+用法：`devkit brownfield [-h] {start,status,refresh,approve,verify,candidate,promote} ...`
+
+### devkit brownfield start
+
+用途：保全本地可达提交并建立独立副本；清点未提交状态。
+
+用法：`devkit brownfield start [-h] [--revision REVISION] source destination`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `source` |  | 必填 |
+| `destination` |  | 必填 |
+| `--revision` |  | `HEAD` |
+
+### devkit brownfield status
+
+用途：无说明。
+
+用法：`devkit brownfield status [-h] [--root ROOT]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` |  | `.` |
+
+### devkit brownfield refresh
+
+用途：无说明。
+
+用法：`devkit brownfield refresh [-h] [--root ROOT] ledger`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` |  | `.` |
+| `ledger` |  | 必填 |
+
+### devkit brownfield approve
+
+用途：无说明。
+
+用法：`devkit brownfield approve [-h] [--root ROOT] [--blueprint BLUEPRINT] --scope SCOPE --decision DECISION`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` |  | `.` |
+| `--blueprint` |  | `docs/architecture/00-overview.md` |
+| `--scope` | 实际产品旅程测试目录或文件 | 必填 |
+| `--decision` | 负责人的明确批准依据 | 必填 |
+
+### devkit brownfield verify
+
+用途：无说明。
+
+用法：`devkit brownfield verify [-h] [--root ROOT]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` |  | `.` |
+
+### devkit brownfield candidate
+
+用途：无说明。
+
+用法：`devkit brownfield candidate [-h] [--root ROOT] --base BASE --select NODE=REV destination`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` |  | `.` |
+| `destination` |  | 必填 |
+| `--base` |  | 必填 |
+| `--select` |  | 必填 |
+
+### devkit brownfield promote
+
+用途：无说明。
+
+用法：`devkit brownfield promote [-h] [--root ROOT] [--yes] revision`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` |  | `.` |
+| `revision` |  | 必填 |
+| `--yes` |  | 关 |
+
 ## devkit change
 
 用途：管理节点变更单。

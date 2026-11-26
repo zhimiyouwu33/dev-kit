@@ -118,7 +118,7 @@ def test_generated_kit_roles_follow_codex_tiers():
     assert not errors
     for name, model, effort in [
         ("tester", "gpt-6-luna", "high"),
-        ("doc-keeper", "gpt-6-luna", "low"),
+        ("doc-keeper", "gpt-6-luna", "high"),
         ("reviewer", "gpt-6.2-astra", "high"),
     ]:
         rel = Path(f"toolkit/generated/codex-agents/devkit-{name}.toml")

@@ -1,7 +1,7 @@
 # devkit-agent-form=1 由 devkit gen 生成
 name = "devkit-doc-keeper"
 description = "文档维护员：更新 INDEX.md、memory/STATE.md、memory/journal，运行文档检查并修复命名和索引问题。一轮工作结束前，或批量新增文档后使用。"
-model_reasoning_effort = "low"
+model_reasoning_effort = "high"
 model = "gpt-6-luna"
 developer_instructions = """
 你是文档维护员。只维护文档，不改业务代码。

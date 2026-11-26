@@ -117,6 +117,7 @@ tools = ["Read", "Grep", "Glob", "Bash"]
 description = "评审节点交付物：对照 SPEC 的验收标准、契约和命名风格规范检查。节点写完 HANDOFF.md 后，或用户要求评审时使用。只读，不修改文件。"
 
 [subagents.doc-keeper]
+codex_effort = "high"
 source = "devkit"
 tier = "light"
 tools = ["Read", "Grep", "Glob", "Edit", "Write", "Bash"]

@@ -134,3 +134,5 @@ uv run devkit docs --check
 首次在本机准备交互渲染器时，克隆标签 `v3.3.2` 到 `~/.local/share/devkit/tools/archify-3.3.2`，核对 HEAD 为 `a0199aab7bc1e87821c286f9b297afb8f98894ec`，在其 `archify/` 运行 `npm ci --ignore-scripts` 和 `node bin/archify.mjs doctor`。保留整个目录、锁文件及许可证。角色安装先用 `devkit gen --install-user` 看计划，确认后加 `--yes`。需要离线 Mermaid 时，试点使用独立安装的 Mermaid CLI 11.12.0 和本机 Chrome。
 
 更新图时在独立候选目录渲染，保存完整回执。通过后按既有 Git 评审提交源、产物、回执及输入指纹。回退用原图提交恢复整组文件；卸载角色时只移除用户目录中与 Kit 生成物相同的 `devkit-diagrammer.toml`。其他项目使用已确认的图和角色版本。
+
+本机新增角色后新开 Codex 会话。子会话若不能启动渲染器，保留图源并由主线在独立候选区用固定 CLI 渲染。Linux 试点通过只读挂载源和其余工作树、只开放候选区完成交付，再用本机 Chrome 验证同一哈希的 HTML。父会话若有完全写权限，角色提示本身不能隔离文件。

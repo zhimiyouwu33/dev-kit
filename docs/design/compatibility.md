@@ -6,7 +6,7 @@
 
 ## 结论
 
-规则文件、技能、子 Agent、hooks 两家都有对应机制，但文件位置、字段和强制程度不同。适配层必须薄，规则只维护一份。技能里的模型和思考深度只有 Claude Code 能指定；子 Agent 两家都能指定（Codex 一侧未实测）。
+规则文件、技能、子 Agent、hooks 两家都有对应机制，但文件位置、字段和强制程度不同。适配层必须薄，规则只维护一份。技能里的模型和思考深度只有 Claude Code 能指定；子 Agent 两家都能指定（Codex 角色运行记录见下文）。
 
 ## 矩阵
 
@@ -54,3 +54,5 @@
 本机 Codex 用户级指令在三个只读试点中得到验证。完整结果给出了实际分支和节点，仅本地验证时指出上线就绪状态待核验，缺签字文件时说清需 Owner 提供的文件。试点命令和证据见[接回记录](../requirements/changes/archive/configure-codex-dispatch/tasks.md)。
 
 同日调整文档维护员的角色深度后，原生角色会话 `01a217b5-d90f-7e91-8300-6bc71268a14e` 运行元数据为 `gpt-6-luna / high`。该会话比对 ADR 0007、绘图技能与角色清单，定位到图源约定和索引归属的冲突。
+
+2026-11-26，Codex CLI 0.172.0 的具名调用与 `$devkit-diagram` 均实际派给用户级 `devkit-diagrammer`。角色自身轮次均为 Sol 6.2 / medium。fork 日志可包含此前父会话的 low 轮次，应按 turn ID 核对。已有长会话的角色列表未刷新，新开会话后成功。[试点证据](../requirements/changes/archive/add-diagrammer/tasks.md)

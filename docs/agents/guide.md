@@ -10,6 +10,8 @@
 
 运行 `devkit spawn <节点>` 后，使用输出的 Codex 启动命令进入节点目录，再粘贴任务提示。默认节点使用 standard 档，主线使用 deep 档。角色配置由 `devkit gen` 生成，用户确认安装计划后用 `devkit gen --install-user --yes` 更新。
 
+绘图工作包可由主线点名 `devkit-diagrammer`，也可手动用 `$devkit-diagram`。先核对固定输入和候选目录。对已有交互图先查指纹；需要更新才派发。[试点图源和交接入口](../design/dispatch-view/README.md)
+
 ## 常用命令
 
 | 目的 | 命令 |

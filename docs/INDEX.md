@@ -23,7 +23,7 @@
 | docs/design/dispatch-view/ | 派发视图试点设计图、源码图与回执入口 | 设计或复核派发视图、源码图或试点回执时 | 有效 | 2026-11-26 |
 | docs/design/pilot-findings.md | 核心流程试点的卡点、数据与结论 | 设计 Phase 1 到 3 的命令和技能前 | 有效 | 2026-11-24 |
 | docs/design/compatibility.md | Claude Code 与 Codex 的能力对照和实测记录 | 改适配层、hook、技能之前 | 草稿 | 2026-11-24 |
-| docs/requirements/changes/add-diagrammer/ | 已确认实施的绘图角色、触发方式与试点 | 实施或复核绘图角色范围、触发条件与试点验收时 | 有效 | 2026-11-26 |
+| docs/requirements/changes/archive/add-diagrammer/ | 绘图角色、触发方式与已签收试点 | 实施或复核绘图角色范围、触发条件与试点验收时 | 有效 | 2026-11-26 |
 | docs/requirements/changes/archive/configure-codex-dispatch/ | Codex 角色档位与派发验收 | 配置施工与测试角色时 | 有效 | 2026-11-26 |
 | docs/requirements/changes/archive/add-change-command/ | K5 创建节点变更单的提案与验收 | 核对变更单命令的接口与验收时 | 有效 | 2026-11-26 |
 | docs/requirements/changes/archive/fix-workflow/proposal.md | Codex 实验线的共同验收与接回记录 | 实施或复查 P6 时 | 有效 | 2026-11-26 |

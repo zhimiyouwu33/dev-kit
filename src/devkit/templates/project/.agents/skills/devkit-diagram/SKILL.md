@@ -5,7 +5,7 @@ description: "生成或更新架构图和流程图。用户要求画图，或设
 <!-- 由 toolkit/scripts/gen_adapters.py 生成，请修改 toolkit/ 下的源文件，不要直接改这里 -->
 # 画图
 
-普通图以 Mermaid 文本为源。Codex 专属交互视图使用固定版 Archify，JSON 为源，HTML 为派生物。更新已有交互图前，主线或脚本先运行本技能目录的 `python3 view_status.py <视图目录>/manifest.json --repo <仓库>`。退出 0 时直接交付已验证的产物；退出 1 时按变化范围委派；退出 2 时先核对错误。用户改变视图目的或指定重新设计时另开任务。
+普通图以 Mermaid 文本为源，和代码一起版本管理。
 
 ## 选哪一层
 
@@ -37,3 +37,5 @@ description: "生成或更新架构图和流程图。用户要求画图，或设
 ## Codex 委派
 
 当用户点名或手动调用本技能，或工作包授权更新图时，由主会话实际派给 devkit-diagrammer，等待其回执。角色不可用时报告原因。
+
+Codex 专属交互视图使用固定版 Archify，JSON 为源，HTML 为派生物。更新已有交互图前，主线或脚本先运行本技能目录的 `python3 view_status.py <视图目录>/manifest.json --repo <仓库>`。退出 0 时直接交付已验证的产物。退出 1 时按变化范围委派。退出 2 时先核对错误。用户改变视图目的或指定重新设计时另开任务。

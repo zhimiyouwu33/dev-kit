@@ -143,7 +143,7 @@ Codex 文档维护员需要比对版本、索引和验收记录。该角色使�
 | J1 | 文档里有架构图和流程图，用 Mermaid 文本，按 C4 分层 | 必须 | 已有 | `--mermaid` 检查通过 |
 | J2 | 节点依赖图由脚本从 tree.md 生成，零模型成本 | 必须 | 已有（沙箱验证） | `tree_to_mermaid.py` |
 | J3 | 普通画图技能使用轻量档，Codex 专职绘图角色使用 standard 档 | 应该 | 已有（配置） | `diagram` 技能档位为 light |
-| J4 | Codex 可点名或手动委派专职绘图角色，交付有来源的交互 HTML 或 Markdown 图及更新记录 | 必须 | 试点中 | 见[验收约定](changes/add-diagrammer/delta.md) |
+| J4 | Codex 可点名或手动委派专职绘图角色，交付有来源的交互 HTML 或 Markdown 图及更新记录 | 必须 | Kit 试点已验收 | 见[验收约定](changes/archive/add-diagrammer/delta.md) |
 
 ### K. 安装、升级与发布（种子几乎没有，是本项目的主要工作）
 

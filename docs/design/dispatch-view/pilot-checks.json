@@ -1,0 +1,152 @@
+{
+  "source_revision": "ba45fd824b659e83d12c1d945b8175b33664398b",
+  "codex": "0.172.0",
+  "threads": [
+    {
+      "role": "devkit-diagrammer",
+      "thread": "01a217ba-a5ed-7c10-92e9-742e27fa7875",
+      "turn": "01a217ba-a6ea-7ee2-9adc-55322ca8ad4d",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started_at": "2026-11-26T12:00:41.566Z",
+      "ended_at": "2026-11-26T12:04:46.852Z",
+      "session_usage": {
+        "input_tokens": 2040550,
+        "cached_input_tokens": 1957376,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 8677,
+        "reasoning_output_tokens": 1256,
+        "total_tokens": 2049227
+      }
+    },
+    {
+      "role": "devkit-diagrammer",
+      "thread": "01a217c0-bffc-72a2-a593-dd607aef9c45",
+      "turn": "01a217c0-c10f-79b2-b835-594adfae09c1",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started_at": "2026-11-26T12:07:22.341Z",
+      "ended_at": "2026-11-26T12:08:18.352Z",
+      "session_usage": {
+        "input_tokens": 351734,
+        "cached_input_tokens": 313600,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1643,
+        "reasoning_output_tokens": 40,
+        "total_tokens": 353377
+      }
+    },
+    {
+      "role": "devkit-diagrammer",
+      "thread": "01a217c4-64d9-70a1-a10a-810bab226c08",
+      "turn": "01a217c4-6539-74d1-898c-9544b637bfaa",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started_at": "2026-11-26T12:11:19.965Z",
+      "ended_at": "2026-11-26T12:13:21.606Z",
+      "session_usage": {
+        "input_tokens": 684441,
+        "cached_input_tokens": 621952,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4342,
+        "reasoning_output_tokens": 129,
+        "total_tokens": 688783
+      }
+    }
+  ],
+  "offline": [
+    {
+      "size": [
+        1440,
+        900
+      ],
+      "cjk": true,
+      "themeChanged": true,
+      "zoomed": [
+        "125% · 再次放大以显示标签和注释。重置图表视图"
+      ],
+      "dims": [
+        1440,
+        1440
+      ],
+      "network": [],
+      "labels": [
+        "EX / 入口与校验拒绝",
+        "02 / 派发入口与提交校验",
+        "03 / 预览与正式执行",
+        "04 / 正式派发结果",
+        "参数错误或工作区脏",
+        "正式派发要求干净",
+        "基线或集成分支不符",
+        "退出 1"
+      ]
+    },
+    {
+      "size": [
+        390,
+        844
+      ],
+      "cjk": true,
+      "themeChanged": true,
+      "zoomed": [
+        "125% · 再次放大以显示标签和注释。重置图表视图"
+      ],
+      "dims": [
+        390,
+        390
+      ],
+      "network": [],
+      "labels": [
+        "EX / 入口与校验拒绝",
+        "02 / 派发入口与提交校验",
+        "03 / 预览与正式执行",
+        "04 / 正式派发结果",
+        "参数错误或工作区脏",
+        "正式派发要求干净",
+        "基线或集成分支不符",
+        "退出 1"
+      ]
+    }
+  ],
+  "write_boundary": {
+    "exit": 0,
+    "source_and_sibling_unchanged": true,
+    "errno_per_attempt": "[30, 30, 0]",
+    "stderr": ""
+  },
+  "protected_delivery_hash": "495fe63adee2356ebdb6b8c621daadb16ccca90280e760ded59e06b11de08640",
+  "browser_checked_hash": "495fe63adee2356ebdb6b8c621daadb16ccca90280e760ded59e06b11de08640",
+  "freshness": {
+    "same": 0,
+    "changed_source": 1,
+    "changed_spec": 1,
+    "other_renderer": 1,
+    "missing": 2
+  },
+  "negatives": {
+    "bad-source": {
+      "exit": 1,
+      "diagnostics": [
+        "repository-evidence/file-missing"
+      ],
+      "old_artifact_preserved": true,
+      "lock_preserved": null
+    },
+    "bad-schema": {
+      "exit": 1,
+      "diagnostics": [
+        "schema/required"
+      ],
+      "old_artifact_preserved": true,
+      "lock_preserved": null
+    },
+    "occupied": {
+      "exit": 1,
+      "diagnostics": [
+        "delivery/concurrent-attempt"
+      ],
+      "old_artifact_preserved": true,
+      "lock_preserved": true
+    }
+  }
+}

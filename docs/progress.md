@@ -52,4 +52,4 @@ Codex 实验线完成 P6。继续实验使用 `feat/codex-phase6`，正式发行
 - K5 的[节点变更单命令](requirements/changes/archive/add-change-command/tasks.md)已在实验线完成本地验收。F7 的 [Codex 派发模型档位](requirements/changes/archive/configure-codex-dispatch/tasks.md)已通过本地验收。E6 的适配插件注册仍待排期。
 - 架构规则例外与旧项目路径映射待出现真实样本再定。
 
-- Codex 文档维护员改用 Luna/high 处理文档比对。专职[绘图助手提案](requirements/changes/add-diagrammer/proposal.md)已获批准。角色已安装，正在用 Kit 自身的节点派发流程验收。
+- Codex 文档维护员改用 Luna/high 处理文档比对。专职绘图角色已安装，Kit 自身试点 A01–A10 已通过。[可打开的派发图](design/dispatch-view/README.md) · [验收记录](requirements/changes/archive/add-diagrammer/tasks.md)。其他项目接入和正式发布待安排。

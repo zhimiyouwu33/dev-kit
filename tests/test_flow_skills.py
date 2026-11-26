@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 import subprocess
 import sys
 
 import pytest
-from conftest import REPO
+from conftest import REPO, git
 
 TEMPLATE = REPO / "src" / "devkit" / "templates" / "project"
 FLOW = ["kickoff", "add-node", "handoff", "accept", "integrate", "release", "rollback"]
@@ -55,3 +57,42 @@ def test_commands_in_bodies_exist():
         body = (REPO / f"toolkit/skills/{name}/SKILL.md").read_text(encoding="utf-8")
         for sub in re.findall(r"`devkit ([a-z][a-z-]*)", body):
             assert sub in known, f"{name} 调用了不存在的子命令 devkit {sub}"
+
+
+def test_diagram_reuse_checks_tool_inputs_and_outputs(repo, tmp_path):
+    source = "AGENTS.md"
+    output = tmp_path / "view.html"
+    output.write_bytes(b"verified")
+    manifest = tmp_path / "manifest.json"
+    record = {
+        "renderer_commit": git(repo, "rev-parse", "HEAD").stdout.strip(),
+        "inputs": {source: git(repo, "rev-parse", "HEAD:" + source).stdout.strip()},
+        "files": {output.name: hashlib.sha256(output.read_bytes()).hexdigest()},
+    }
+    manifest.write_text(json.dumps(record))
+    command = [
+        sys.executable,
+        str(TEMPLATE / ".agents/skills/devkit-diagram/view_status.py"),
+        str(manifest),
+        "--repo",
+        str(repo),
+        "--tool",
+        str(repo),
+    ]
+
+    def status():
+        return subprocess.run(command, capture_output=True).returncode
+
+    assert status() == 0
+    output.write_bytes(b"modified")
+    assert status() == 1
+    output.write_bytes(b"verified")
+    (repo / "foreign-renderer-module").touch()
+    assert status() == 1
+    (repo / "foreign-renderer-module").unlink()
+    record["inputs"][source] = "0" * 40
+    manifest.write_text(json.dumps(record))
+    assert status() == 1
+    record["inputs"] = ["invalid"]
+    manifest.write_text(json.dumps(record))
+    assert status() == 2

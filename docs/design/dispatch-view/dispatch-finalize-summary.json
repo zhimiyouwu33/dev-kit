@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/apollo/.local/state/devkit/reviews/diagrammer-ba45fd8/reviewed/candidate.json",
+    "sha256": "2e566538c6e37eb7e119ce352e8b0285e8a74ef0c77bb5bc73d15fd831803a10",
+    "bytes": 14753
+  },
+  "artifact": {
+    "path": "/home/apollo/.local/state/devkit/reviews/diagrammer-ba45fd8/reviewed/dispatch.html",
+    "sha256": "495fe63adee2356ebdb6b8c621daadb16ccca90280e760ded59e06b11de08640",
+    "bytes": 950959
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/apollo/.local/state/devkit/reviews/diagrammer-ba45fd8/reviewed/dispatch.finalize.json",
+    "summaryReceipt": "/home/apollo/.local/state/devkit/reviews/diagrammer-ba45fd8/reviewed/dispatch.finalize-summary.json",
+    "browserCheckReceipt": "/home/apollo/.local/state/devkit/reviews/diagrammer-ba45fd8/reviewed/dispatch.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "ba45fd824b659e83d12c1d945b8175b33664398b",
+    "count": 18
+  },
+  "visualReview": "not-requested",
+  "durationMs": 9527,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

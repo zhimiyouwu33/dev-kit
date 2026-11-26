@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "926118f4-1898-4324-8bb6-21c99fba8b52",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "/home/apollo/.local/state/devkit/reviews/diagrammer-ba45fd8/reviewed/candidate.json",
+  "output": "/home/apollo/.local/state/devkit/reviews/diagrammer-ba45fd8/reviewed/dispatch.html",
+  "specification": {
+    "sha256": "2e566538c6e37eb7e119ce352e8b0285e8a74ef0c77bb5bc73d15fd831803a10",
+    "bytes": 14753
+  },
+  "artifact": {
+    "sha256": "495fe63adee2356ebdb6b8c621daadb16ccca90280e760ded59e06b11de08640",
+    "bytes": 950959
+  }
+}

@@ -15,10 +15,10 @@ def git(root, *args):
 def check(manifest, repo, revision, tool):
     data = json.loads(manifest.read_text(encoding="utf-8"))
     commit = git(repo, "rev-parse", "--verify", "--end-of-options", revision + "^{commit}")
-    if git(tool, "rev-parse", "HEAD") != data["renderer_commit"] or git(tool, "status", "--porcelain", "-uno"):
+    if not isinstance(data, dict) or not all(isinstance(data.get(k), dict) and data[k] for k in ("inputs", "files")):
+        raise ValueError("缺少有效的输入或产物记录")
+    if git(tool, "rev-parse", "HEAD") != data["renderer_commit"] or git(tool, "status", "--porcelain"):
         return False
-    if not data["inputs"] or not data["files"]:
-        raise ValueError("缺少输入或产物记录")
     for name, blob in data["inputs"].items():
         if git(repo, "rev-parse", "--verify", f"{commit}:{name}") != blob:
             return False

@@ -1,0 +1,18 @@
+{
+  "view_id": "dispatch",
+  "kind": "as-is",
+  "revision": "ba45fd824b659e83d12c1d945b8175b33664398b",
+  "renderer_commit": "a0199aab7bc1e87821c286f9b297afb8f98894ec",
+  "inputs": {
+    "src/devkit/commands/spawn.py": "2239415f065259b0cc138fc2a63c66273ea48718",
+    "src/devkit/runtime/spawn.py": "e9102da374d6a9c8801fbd1659873f313366aa93"
+  },
+  "files": {
+    "candidate.json": "2e566538c6e37eb7e119ce352e8b0285e8a74ef0c77bb5bc73d15fd831803a10",
+    "dispatch-browser-check.json": "cfa8a22b31676246b561c9e36fdabef9944e4eefee46613a33c0b64f9fbef159",
+    "dispatch-delivery.json": "9477cd5aa8d6023a3181e497348337709e34eb1b5ed9ee36fe72e7317cc0a4ba",
+    "dispatch-finalize-summary.json": "f84c8bcdd1c039dde3684937a9489317c8b2eebef77eb8643395d786a6e25ef5",
+    "dispatch-finalize.json": "f7d9ec222331dc5150671b6887ade43b4fee197a1948b6d31e04f7eab74d8443",
+    "dispatch.html": "495fe63adee2356ebdb6b8c621daadb16ccca90280e760ded59e06b11de08640"
+  }
+}

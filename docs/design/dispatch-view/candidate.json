@@ -1,0 +1,514 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "DevKit 节点派发流程",
+    "subtitle": "spawn.py · 固定提交 ba45fd8 · 源码静态追踪",
+    "locale": "zh-CN",
+    "output": "dispatch.html",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    },
+    "repository": {
+      "url": "https://github.com/zhimiyouwu33/workflow-kit.git",
+      "revision": "ba45fd824b659e83d12c1d945b8175b33664398b",
+      "link_mode": "local-only"
+    }
+  },
+  "lanes": [
+    {
+      "id": "rejections",
+      "label": "入口与校验拒绝",
+      "variant": "exception"
+    },
+    {
+      "id": "dispatch",
+      "label": "派发入口与提交校验"
+    },
+    {
+      "id": "output",
+      "label": "预览与正式执行"
+    },
+    {
+      "id": "result",
+      "label": "正式派发结果"
+    }
+  ],
+  "mainPath": [
+    "request",
+    "base",
+    "tree",
+    "skeleton",
+    "preflight",
+    "plan",
+    "apply",
+    "created"
+  ],
+  "nodes": [
+    {
+      "id": "request",
+      "lane": "dispatch",
+      "col": 0,
+      "type": "backend",
+      "icon": "start",
+      "label": "读取派发请求",
+      "sublabel": "定位仓库根",
+      "sources": [
+        {
+          "path": "src/devkit/runtime/spawn.py",
+          "line": 104,
+          "end_line": 129,
+          "label": "参数、列表与脏工作区门禁"
+        },
+        {
+          "path": "src/devkit/commands/spawn.py",
+          "line": 23,
+          "end_line": 30,
+          "label": "命令行参数转发给派发脚本"
+        }
+      ],
+      "explanation": "--list 优先，从当前工作区读取拆分树并打印列表后退出 0。派发路径要求节点参数，去除路径两端的斜杠。存在未提交改动时，正式派发退出 1，预览继续检查。"
+    },
+    {
+      "id": "base",
+      "lane": "dispatch",
+      "col": 1,
+      "type": "backend",
+      "icon": "decision",
+      "label": "解析施工提交",
+      "sublabel": "优先使用集成分支",
+      "sources": [
+        {
+          "path": "src/devkit/runtime/spawn.py",
+          "line": 130,
+          "end_line": 156,
+          "label": "施工基点选择及拒绝条件"
+        }
+      ],
+      "explanation": "校验 --base 引用存在。已有本地 integ/<区域> 时选它，否则选 --base（默认 main）。解析到提交并要求 --base 是该提交的祖先。已有集成分支且 --base 不是本地分支时，还要求该参数解析到同一提交。"
+    },
+    {
+      "id": "tree",
+      "lane": "dispatch",
+      "col": 2,
+      "type": "backend",
+      "icon": "decision",
+      "label": "校验拆分树和入口",
+      "sublabel": "从施工提交读取",
+      "sources": [
+        {
+          "path": "src/devkit/runtime/spawn.py",
+          "line": 157,
+          "end_line": 174,
+          "label": "节点、拆分树状态及入口"
+        }
+      ],
+      "explanation": "在固定的施工提交里查找节点；拆分树须为「已确认」，--force 只在此处跳过确认状态。目标节点仍须存在，且须具备 AGENTS.md、memory/STATE.md、spec/SPEC.md、INDEX.md。拆分树中已有的父节点也须具备 spec/SPEC.md。"
+    },
+    {
+      "id": "skeleton",
+      "lane": "dispatch",
+      "col": 3,
+      "type": "backend",
+      "icon": "decision",
+      "label": "检查骨架记录",
+      "sublabel": "检查 skeleton/* 标签",
+      "sources": [
+        {
+          "path": "src/devkit/runtime/spawn.py",
+          "line": 175,
+          "end_line": 186,
+          "label": "骨架标签、强制与预览"
+        }
+      ],
+      "explanation": "施工提交可找到 skeleton/* 标签时打印骨架记录；找不到时，先看 --force（警告后继续），再看 --dry-run（提示正式派发会拒绝，预览继续），两者都无则退出 1。两者同时使用时走 --force 警告，后续仍是预览。"
+    },
+    {
+      "id": "preflight",
+      "lane": "dispatch",
+      "col": 4,
+      "type": "backend",
+      "icon": "decision",
+      "label": "校验派发条件",
+      "sublabel": "分支、目录、契约、配置",
+      "sources": [
+        {
+          "path": "src/devkit/runtime/spawn.py",
+          "line": 187,
+          "end_line": 209,
+          "label": "目标占用、契约及配置检查"
+        },
+        {
+          "path": "src/devkit/runtime/spawn.py",
+          "line": 40,
+          "end_line": 62,
+          "label": "推导提供及消费契约"
+        },
+        {
+          "path": "src/devkit/runtime/spawn.py",
+          "line": 86,
+          "end_line": 101,
+          "label": "解析 Codex 施工档位"
+        }
+      ],
+      "explanation": "检查目标 feat 分支及工作树路径尚未占用。从施工提交的 SPEC 和契约推导提供与消费关系，查验消费契约均存在，再校验该提交的 toolkit/agents.toml 并生成 Codex 启动命令。预览和 --force 都经过这些检查。 配置文件缺失时使用默认 standard 档，模型与思考深度继承。"
+    },
+    {
+      "id": "plan",
+      "lane": "dispatch",
+      "col": 5,
+      "type": "backend",
+      "icon": "decision",
+      "label": "打印 Git 命令计划",
+      "sublabel": "按 --dry-run 分流",
+      "sources": [
+        {
+          "path": "src/devkit/runtime/spawn.py",
+          "line": 210,
+          "end_line": 218,
+          "label": "生成并打印计划"
+        }
+      ],
+      "explanation": "尚无区域集成分支时，将从施工提交创建 integ/<区域>。计划始终包含从同一施工提交执行 git worktree add -b <feat> <目录> <提交>。"
+    },
+    {
+      "id": "deny-entry",
+      "lane": "rejections",
+      "col": 0,
+      "type": "security",
+      "icon": "stop",
+      "label": "参数错误或工作区脏",
+      "sublabel": "正式派发要求干净",
+      "sources": [
+        {
+          "path": "src/devkit/runtime/spawn.py",
+          "line": 124,
+          "end_line": 129,
+          "label": "参数错误及工作区拒绝"
+        }
+      ],
+      "explanation": "缺少节点参数由 argparse 退出 2。工作区有未提交改动，且未指定 --dry-run 时退出 1，即使用 --force 也会拒绝。"
+    },
+    {
+      "id": "deny-base",
+      "lane": "rejections",
+      "col": 1,
+      "type": "security",
+      "icon": "stop",
+      "label": "基线或集成分支不符",
+      "sublabel": "退出 1",
+      "sources": [
+        {
+          "path": "src/devkit/runtime/spawn.py",
+          "line": 130,
+          "end_line": 156,
+          "label": "基线存在、提交可检出及 ancestry"
+        }
+      ],
+      "explanation": "基线不存在、所选引用无法解析为提交，或基线与集成分支不一致时退出 1。此路径也约束 --dry-run 和 --force。"
+    },
+    {
+      "id": "deny-tree",
+      "lane": "rejections",
+      "col": 2,
+      "type": "security",
+      "icon": "stop",
+      "label": "树或节点入口不满足",
+      "sublabel": "退出 1",
+      "sources": [
+        {
+          "path": "src/devkit/runtime/spawn.py",
+          "line": 157,
+          "end_line": 174,
+          "label": "固定施工提交中的树及入口"
+        }
+      ],
+      "explanation": "节点缺失、拆分树未确认且未指定 --force，或节点及适用父节点的入口文件缺失时退出 1。"
+    },
+    {
+      "id": "deny-skeleton",
+      "lane": "rejections",
+      "col": 3,
+      "type": "security",
+      "icon": "stop",
+      "label": "正式派发缺骨架记录",
+      "sublabel": "退出 1",
+      "sources": [
+        {
+          "path": "src/devkit/runtime/spawn.py",
+          "line": 175,
+          "end_line": 186,
+          "label": "无 skeleton/* 记录的拒绝"
+        }
+      ],
+      "explanation": "没有可达的 skeleton/* 骨架标签，且没有 --force 和 --dry-run 时拒绝。"
+    },
+    {
+      "id": "deny-preflight",
+      "lane": "rejections",
+      "col": 4,
+      "type": "security",
+      "icon": "stop",
+      "label": "目标占用或前置项缺失",
+      "sublabel": "退出 1",
+      "sources": [
+        {
+          "path": "src/devkit/runtime/spawn.py",
+          "line": 187,
+          "end_line": 209,
+          "label": "分支、目录、契约及配置拒绝"
+        }
+      ],
+      "explanation": "目标分支或目标目录已存在、消费契约缺失、配置解析或档位校验失败时退出 1。"
+    },
+    {
+      "id": "preview",
+      "lane": "output",
+      "col": 4,
+      "type": "frontend",
+      "icon": "success",
+      "label": "输出派发预览",
+      "sublabel": "只打印计划与提示",
+      "sources": [
+        {
+          "path": "src/devkit/runtime/spawn.py",
+          "line": 210,
+          "end_line": 241,
+          "label": "预览跳过写入，返回启动提示"
+        }
+      ],
+      "explanation": "跳过目录创建及 Git 写命令；输出派发基线、分支、目录和启动提示，退出 0。"
+    },
+    {
+      "id": "apply",
+      "lane": "output",
+      "col": 5,
+      "type": "messagebus",
+      "icon": "active",
+      "label": "正式创建工作树",
+      "sublabel": "执行 Git 计划",
+      "sources": [
+        {
+          "path": "src/devkit/runtime/spawn.py",
+          "line": 210,
+          "end_line": 223,
+          "label": "创建父目录、集成分支及工作树"
+        }
+      ],
+      "explanation": "先创建工作树父目录，然后按打印顺序执行 Git 命令。仅在区域集成分支尚不存在时执行 git branch，再执行 git worktree add -b。"
+    },
+    {
+      "id": "command-failed",
+      "lane": "result",
+      "col": 4,
+      "type": "security",
+      "icon": "failure",
+      "label": "Git 命令失败",
+      "sublabel": "立即退出 1",
+      "sources": [
+        {
+          "path": "src/devkit/runtime/spawn.py",
+          "line": 217,
+          "end_line": 223,
+          "label": "Git 写操作失败"
+        }
+      ],
+      "explanation": "Git 命令失败时打印失败命令及 stderr，随即退出 1。此处无回滚流程，已经创建的集成分支或父目录可能保留。"
+    },
+    {
+      "id": "created",
+      "lane": "result",
+      "col": 5,
+      "type": "frontend",
+      "icon": "success",
+      "label": "工作树已创建",
+      "sublabel": "输出启动提示",
+      "sources": [
+        {
+          "path": "src/devkit/runtime/spawn.py",
+          "line": 225,
+          "end_line": 241,
+          "label": "工作树已创建与启动提示"
+        }
+      ],
+      "explanation": "正式派发的 Git 命令均成功才会到达这里。打印派发基线、分支、目录和启动提示，退出 0。操作者另开会话启动 Agent。"
+    }
+  ],
+  "edges": [
+    {
+      "id": "select-base",
+      "from": "request",
+      "to": "base",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "read-tree",
+      "from": "base",
+      "to": "tree",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "check-tag",
+      "from": "tree",
+      "to": "skeleton",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "check-target",
+      "from": "skeleton",
+      "to": "preflight",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "emit-plan",
+      "from": "preflight",
+      "to": "plan",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "reject-request",
+      "from": "request",
+      "to": "deny-entry",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "id": "reject-base",
+      "from": "base",
+      "to": "deny-base",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "id": "reject-tree",
+      "from": "tree",
+      "to": "deny-tree",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "id": "reject-skeleton",
+      "from": "skeleton",
+      "to": "deny-skeleton",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "id": "reject-preflight",
+      "from": "preflight",
+      "to": "deny-preflight",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "id": "preview-only",
+      "from": "plan",
+      "to": "preview",
+      "role": "branch",
+      "label": "预览",
+      "variant": "dashed"
+    },
+    {
+      "id": "execute-plan",
+      "from": "plan",
+      "to": "apply",
+      "role": "main",
+      "label": "正式派发",
+      "variant": "emphasis"
+    },
+    {
+      "id": "handle-git-failure",
+      "from": "apply",
+      "to": "command-failed",
+      "role": "error",
+      "label": "命令失败",
+      "variant": "security"
+    },
+    {
+      "id": "report-created",
+      "from": "apply",
+      "to": "created",
+      "label": "成功",
+      "role": "main",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "预览  --dry-run",
+      "items": [
+        "允许工作区有未提交改动。缺骨架标签时提示正式派发会被拒绝。",
+        "仍校验拆分树确认、节点入口、目标占用、消费契约和配置。",
+        "通过检查后打印 Git 计划与 Agent 启动提示，退出 0。"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "强制  --force",
+      "items": [
+        "跳过「已确认」状态检查。缺骨架标签时警告并继续。",
+        "其余门禁照常执行。与 --dry-run 同用时仍为预览，仅在缺少可达骨架标签时显示强制警告。"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "正式派发",
+      "items": [
+        "先建父目录。仅当区域集成分支不存在时创建该分支，再从同一提交执行 git worktree add -b。",
+        "目标 feat/<节点> 和工作树目录名都将节点路径的斜杠替换为连字符。",
+        "成功后打印工作树位置和启动提示，由使用者另开会话。Git 写命令失败时退出 1，代码未执行回滚。"
+      ]
+    }
+  ],
+  "semanticChecks": {
+    "allowedRoots": [
+      "request"
+    ],
+    "allowedTerminals": [
+      "deny-entry",
+      "deny-base",
+      "deny-tree",
+      "deny-skeleton",
+      "deny-preflight",
+      "preview",
+      "command-failed",
+      "created"
+    ],
+    "requiredEdges": [
+      {
+        "from": "plan",
+        "to": "preview"
+      },
+      {
+        "from": "plan",
+        "to": "apply"
+      },
+      {
+        "from": "apply",
+        "to": "command-failed"
+      },
+      {
+        "from": "apply",
+        "to": "created"
+      }
+    ],
+    "requiredPaths": [
+      {
+        "from": "request",
+        "to": "preview"
+      },
+      {
+        "from": "request",
+        "to": "created"
+      }
+    ]
+  }
+}

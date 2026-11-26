@@ -182,3 +182,5 @@ Codex 文档维护员需要比对版本、索引和验收记录。该角色使�
 - 会话里能不能被强制读文档无法保证，只能靠 hook 注入与检查拦截
 - Codex 项目内 hooks 需要信任后才运行；技能的模型和思考深度字段只有 Claude Code 支持
 - 业界已有规范层项目可复用思路，见 `docs/research/industry-landscape.md`
+
+WK-DESIGN-01 的 D01–D18 及 T01–T22 见[工程设计变更](changes/add-design/delta.md)。

@@ -58,3 +58,5 @@ Codex 实验线完成 P6。继续实验使用 `feat/codex-phase6`，正式发行
 本轮代码候选 `34bd37db4b542168c368a74f241bf0a57fa0bab4`。Kit 全量回归 438 项通过，干净环境安装、独立发布与回退负例通过。本机试点保存在 `~/.local/state/devkit/reviews/wk-bf01-isinl8if/`。用户已批准实验版 `v0.2.0a1`。远端预发布提供轮子、源码包、单文件程序与校验和，[下载与更新说明](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a1)。
 
 K15 独立反馈助手已完成本地安装及私库实测，453 项回归通过。合成测试单已关闭，[验收记录](requirements/changes/archive/add-feedback/tasks.md)可回查。`v0.2.0a2` 版本说明、安装手册和 NLY 隔离试点操作单已整理；版本发布入口为 [GitHub v0.2.0a2](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a2)。NLY 实际项目验收仍待按[操作单](manual/how-to.md#nly-隔离试点操作单)执行。
+
+WK-DESIGN-01 在独立 feat/wk-design-01 分支实施，起点 e9cb15a。施工与验收见[工作包](requirements/changes/add-design/tasks.md)。

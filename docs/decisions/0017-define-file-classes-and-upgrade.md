@@ -16,7 +16,7 @@ ADR 0009 定了 managed、scaffold、merge 三类和三方合并方式，Phase 1
 | 类 | 路径 | 含义 |
 |---|---|---|
 | managed | `toolkit/scripts/**`、`toolkit/generated/**`、`.claude/skills/devkit-*/**`、`.claude/agents/devkit-*`、`.agents/skills/devkit-*/**`、`githooks/**`、`.claude/settings.json`、`docs/agents/skills.md`、`docs/agents/devkit-commands.md` | devkit 拥有 |
-| merge | `docs/NAMING.md`、`docs/STYLE.md`、`.gitignore`、`toolkit/agents.toml`、`toolkit/skills/**`、`toolkit/agents/**` | 用户可能扩展 |
+| merge | `docs/NAMING.md`、`docs/STYLE.md`、`.gitignore`、`toolkit/agents.toml`、`toolkit/skills/**`、`toolkit/agents/**`；语言叠加层的 `.github/workflows/ci.yml`、`biome.json`、`tsconfig.json`（ADR 0021） | 用户可能扩展 |
 | scaffold | 其余（`AGENTS.md`、`CLAUDE.md`、`docs/architecture/**`、`docs/manual/**`、`modules/_node-template/**` 等） | 只建一次，之后归用户 |
 
 `init` 为每个 merge 类文件在 `.devkit/base/<路径>` 保存当时的模板版本，作为三方合并的基线。

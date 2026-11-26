@@ -32,6 +32,7 @@
 | Node 模板包管理 | `npm` workspaces | 成品 | 随 Node 24 及以上 | Artistic-2.0（未核实） | Node 模板 | 0020-select-node-template | 已采纳 | 2027-02-23 |
 | Node 模板测试 | 内置 `node:test`（JUnit 报告器） | 成品 | 随 Node 24 及以上 | MIT（未核实） | Node 模板 | 0020-select-node-template | 已采纳 | 2027-02-23 |
 | Node 模板类型检查（开发依赖） | `typescript` | 库 | `^7` | Apache-2.0（未核实） | Node 模板 | 0020-select-node-template | 已采纳 | 2027-02-23 |
+| Node 模板类型声明（开发依赖） | `@types/node` | 库 | `^24` | MIT（未核实） | Node 模板 | 0020-select-node-template | 已采纳 | 2027-02-23 |
 | Node 模板格式化与静态检查（开发依赖） | `@biomejs/biome` | 库 | `^2.6` | MIT 或 Apache-2.0（未核实） | Node 模板 | 0020-select-node-template | 已采纳 | 2027-02-23 |
 | Node 模板 CI | `actions/setup-node` | 成品 | 按 commit SHA 固定（v7.1.0） | MIT（未核实） | Node 模板 | 0020-select-node-template | 已采纳 | 2027-02-23 |
 

@@ -12,7 +12,7 @@
 |---|---|---|
 | 包管理与节点间导入 | `npm` workspaces，每个节点一个包 `@<项目标识>/<节点路径，斜杠改为短横线>` | 成品（随 Node 自带） |
 | 测试 | 内置 `node:test`，内置 JUnit 报告器 | 成品（随 Node 自带） |
-| 语言 | TypeScript：Node 直接运行 `.ts`（类型剥离），类型检查用 `typescript` 包的 `tsc --noEmit` | 库（开发依赖） |
+| 语言 | TypeScript：Node 直接运行 `.ts`（类型剥离），类型检查用 `typescript` 包的 `tsc --noEmit`，Node 内置模块的类型用 `@types/node` `^24` | 库（开发依赖） |
 | 格式化与静态检查 | Biome（一个工具） | 库（开发依赖） |
 | 锁文件漂移检查 | `npm ci --dry-run --offline` | 成品 |
 | CI | `actions/setup-node`，按 SHA 固定，`cache: npm` | 成品 |
@@ -36,6 +36,7 @@
 - JUnit 输出：`<testsuites>` 下直接是 `<testcase>`，失败信息既有属性又有子元素，`run_tests.py` 要兼容这两种写法
 - TypeScript：用 `verbatimModuleSyntax` 时包要声明 `"type": "module"`；导入要写 `.ts` 扩展名；Node 会忽略 `tsconfig.json` 的 `paths`
 - Biome：`biome init` 默认读取 `.gitignore`，没有这个文件就报错（实测）
+- `@types/node`：不装时 `tsc` 对 `node:test`、`node:assert` 报 TS2591（总包实测）；Node 自身不带类型声明，没有替代，用户 2026-11-25 确认采用
 
 ## 隔离与替换
 

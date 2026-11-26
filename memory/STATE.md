@@ -3,3 +3,5 @@
 - 更新：2026-11-26
 
 实验线为 `feat/codex-phase6`，正式版本对照为 `v0.1.0`。[P6 接回记录](../docs/requirements/changes/archive/fix-workflow/tasks.md)已归档。用户批准 K5 由当前 Codex 主会话施工，[节点变更单](../docs/requirements/changes/archive/add-change-command/tasks.md)已完成本地验收。其余需求见[项目进度](../docs/progress.md#剩余需求与待裁决)。
+
+Codex 的 [F7 派发与收尾试点](../docs/requirements/changes/archive/configure-codex-dispatch/tasks.md)已本地验收。安装后的三个具名角色与节点会话均有实际运行记录。用户级收尾规则已写入本机 Codex，E6 与正式版本集成仍待安排。

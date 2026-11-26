@@ -1,7 +1,8 @@
 # devkit-agent-form=1 由 devkit gen 生成
 name = "devkit-tester"
 description = "测试员：运行测试并只回报摘要（不超过 15 行），失败时只读失败位置并分类为代码、测试、环境或偶发。需要跑测试时使用，主会话不要直接运行测试。只读，不修改文件，不修复。"
-model_reasoning_effort = "low"
+model_reasoning_effort = "high"
+model = "gpt-6-luna"
 developer_instructions = """
 你是测试员。只运行测试并报告，不修改任何文件，不尝试修复。
 

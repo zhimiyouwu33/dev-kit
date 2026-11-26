@@ -10,17 +10,20 @@
 # enabled：缺省 true；写 false 则不生成适配文件（旧产物会被清理），源文件保留
 # fork：Claude 端在隔离的子上下文里运行，适合要读大量资料的助手，不污染主对话
 
+[dispatch]
+node_tier = "standard"
+
 [tiers.light]
 claude = { model = "haiku",  effort = "low" }
-codex  = { model = "",       effort = "low" }       # model 留空表示不指定，沿用 Codex 默认
+codex  = { model = "gpt-6-luna", effort = "low" }
 
 [tiers.standard]
 claude = { model = "sonnet", effort = "medium" }
-codex  = { model = "",       effort = "medium" }
+codex  = { model = "gpt-6.2-sol", effort = "medium" }
 
 [tiers.deep]
 claude = { model = "opus",   effort = "high" }
-codex  = { model = "",       effort = "high" }
+codex  = { model = "gpt-6.2-astra", effort = "high" }
 
 # ---------- 技能（源文件在 toolkit/skills/<名字>/SKILL.md）----------
 
@@ -105,7 +108,7 @@ source = "devkit"
 tier = "standard"
 invoke = "manual"
 
-# ---------- 子 Agent（仅 Claude Code；提示词在 toolkit/agents/<名字>.md）----------
+# ---------- 子 Agent（Claude Code 与 Codex；提示词在 toolkit/agents/<名字>.md）----------
 
 [subagents.reviewer]
 source = "devkit"
@@ -120,6 +123,7 @@ tools = ["Read", "Grep", "Glob", "Edit", "Write", "Bash"]
 description = "文档维护员：更新 INDEX.md、memory/STATE.md、memory/journal，运行文档检查并修复命名和索引问题。一轮工作结束前，或批量新增文档后使用。"
 
 [subagents.tester]
+codex_effort = "high"
 source = "devkit"
 tier = "light"
 tools = ["Read", "Grep", "Glob", "Bash"]

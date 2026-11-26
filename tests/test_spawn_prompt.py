@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shlex
 import shutil
 from pathlib import Path
 
@@ -43,6 +44,8 @@ def test_prompt_has_all_items(repo: Path):
     # 全流程验收发现：Claude 从节点目录启动会被拒绝访问仓库根，启动目录按工具分开
     assert f"Claude Code：在仓库根 {wt} 启动" in out
     assert f"Codex：在 {wt}/modules/domains/todo 启动" in out
+    legacy = next(line for line in out.splitlines() if "Codex 施工档位 standard" in line)
+    assert " -m " not in legacy and "model_reasoning_effort=medium" in legacy
     for doc in ("AGENTS.md", "memory/STATE.md", "spec/SPEC.md", "INDEX.md"):
         assert f"modules/domains/todo/{doc}" in out
     assert "本节点提供：contracts/todo-service.md；" in out
@@ -70,3 +73,42 @@ def test_explicit_dependency_and_provider_override_filename(repo: Path):
     assert r.returncode == 0 and "本节点消费：contracts/other-thing.md" in r.stdout
     assert "kernel-task-store" not in r.stdout
     assert "OMEGA" not in r.stdout and "rtk" not in r.stdout
+
+
+def test_codex_launch_uses_dispatched_revision(repo: Path):
+    prepare(repo)
+    config = repo / "toolkit/agents.toml"
+    config.write_text('[dispatch]\nnode_tier="custom"\n[tiers.custom.codex]\nmodel="example-model"\neffort="high"\n')
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "chore: configure node model")
+    config.write_text("invalid TOML")
+    result = run_script(repo, "spawn.py", "kernel", "--dry-run")
+    assert result.returncode == 0, result.stderr
+    command = next(
+        line.split("启动命令：")[1] for line in result.stdout.splitlines() if "Codex 施工档位 custom" in line
+    )
+    assert shlex.split(command) == [
+        "codex",
+        "-C",
+        str(repo.parent / "proj-wt/kernel/modules/kernel"),
+        "-m",
+        "example-model",
+        "-c",
+        "model_reasoning_effort=high",
+    ]
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "test: malformed configuration")
+    result = run_script(repo, "spawn.py", "kernel")
+    assert result.returncode == 1 and "agents.toml 配置无效" in result.stderr
+    assert not git(repo, "branch", "--list", "integ/kernel").stdout
+
+
+def test_claude_only_legacy_tier_can_still_dispatch(repo: Path):
+    prepare(repo)
+    (repo / "toolkit/agents.toml").write_text('[tiers.standard.claude]\nmodel = "sonnet"\n')
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "test: legacy Claude tier")
+    result = run_script(repo, "spawn.py", "kernel")
+    assert result.returncode == 0, result.stderr
+    command = next(line.partition("启动命令：")[2] for line in result.stdout.splitlines() if "启动命令：" in line)
+    assert shlex.split(command) == ["codex", "-C", str(repo.parent / "proj-wt/kernel/modules/kernel")]

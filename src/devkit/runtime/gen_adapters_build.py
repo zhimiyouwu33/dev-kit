@@ -120,8 +120,12 @@ def _subagents(toolkit: Path, cfg: dict, out: dict[Path, bytes], errors: list[st
         fm.append("---")
         out[Path(".claude/agents") / f"{full}.md"] = ("\n".join(fm) + "\n" + BANNER + "\n" + text).encode()
         x = tier.get("codex", {})
+        effort = sa.get("codex_effort", x.get("effort", ""))
+        if not isinstance(effort, str) or (effort and effort not in CODEX_EFFORTS):
+            errors.append(f"子 Agent {name} 的 Codex 深度无效：{effort}")
+            continue
         out[Path("toolkit/generated/codex-agents") / f"{full}.toml"] = cx.agent_toml(
-            full, sa["description"], x.get("effort", ""), x.get("model", ""), text
+            full, sa["description"], effort, x.get("model", ""), text
         )
 
 

@@ -22,6 +22,7 @@
 | docs/design/flow-acceptance.md | Phase 3 全流程验收：数据、试点卡点处理情况、新发现 | 规划 Phase 3 收尾与 Phase 4 前 | 有效 | 2026-11-25 |
 | docs/design/pilot-findings.md | 核心流程试点的卡点、数据与结论 | 设计 Phase 1 到 3 的命令和技能前 | 有效 | 2026-11-24 |
 | docs/design/compatibility.md | Claude Code 与 Codex 的能力对照和实测记录 | 改适配层、hook、技能之前 | 草稿 | 2026-11-24 |
+| docs/requirements/changes/archive/configure-codex-dispatch/ | Codex 角色档位与派发验收 | 配置施工与测试角色时 | 有效 | 2026-11-26 |
 | docs/requirements/changes/archive/add-change-command/ | K5 创建节点变更单的提案与验收 | 核对变更单命令的接口与验收时 | 有效 | 2026-11-26 |
 | docs/requirements/changes/archive/fix-workflow/proposal.md | Codex 实验线的共同验收与接回记录 | 实施或复查 P6 时 | 有效 | 2026-11-26 |
 | docs/requirements/changes/archive/fix-workflow/delta.md | 修复后的验收标准 | 评审三个回归场景时 | 有效 | 2026-11-26 |

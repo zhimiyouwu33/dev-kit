@@ -20,6 +20,8 @@
 | 位置 | 字段 | 含义 |
 |---|---|---|
 | `[tiers.<档位>]` | `claude`、`codex` | 档位 `light`、`standard`、`deep` 对应的 `model` 与 `effort`；`model` 留空表示沿用默认 |
+| `[dispatch]` | `node_tier` | Codex 节点施工档位，缺省为 `standard`。派发命令读取实际施工提交中的配置 |
+| `[subagents.<名字>]` | `codex_effort` | 单独指定该角色的 Codex 思考深度；模型继续使用角色档位 |
 | `[skills.<名字>]` | `tier` | 该技能使用的档位 |
 | `[skills.<名字>]` | `invoke` | `auto` 允许模型自动触发；`manual` 只由用户手动调用 |
 | `[skills.<名字>]` | `source` | `devkit` 为自带，只能停用；`project`（缺省）为项目自有，可删除 |

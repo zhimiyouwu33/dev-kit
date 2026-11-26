@@ -12,15 +12,19 @@ from __future__ import annotations
 
 import argparse
 import re
+import shlex
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 try:
     from . import contracts_check, treelib
+    from .gen_adapters_build import CODEX_EFFORTS
 except ImportError:
     import contracts_check
     import treelib
+    from gen_adapters_build import CODEX_EFFORTS
 
 parse_tree = treelib.parse_tree
 
@@ -77,6 +81,24 @@ def build_prompt(
 7. 完成后写 modules/{nid}/HANDOFF.md，更新 modules/{nid}/CHANGELOG.md，运行 python3 toolkit/scripts/docs_lint.py
 8. 不要 git commit，完成后停止，由总包评审后提交；不要自行合并
 9. 项目内的施工范围和接回流程以本项目规则为准；指令冲突时交给总包确认"""
+
+
+def codex_launch(config_text: str, directory: Path) -> str:
+    config = tomllib.loads(config_text)
+    tier = config.get("dispatch", {}).get("node_tier", "standard")
+    tiers = config.get("tiers", {})
+    settings = tiers[tier] if "dispatch" in config else tiers.get(tier, {})
+    settings = settings.get("codex", {})
+    model = settings.get("model", "")
+    effort = settings.get("effort", "")
+    if not isinstance(model, str) or not isinstance(effort, str) or (effort and effort not in CODEX_EFFORTS):
+        raise ValueError(f"档位 {tier} 的 Codex 模型或深度无效")
+    command = ["codex", "-C", str(directory)]
+    if model:
+        command.extend(["-m", model])
+    if effort:
+        command.extend(["-c", f"model_reasoning_effort={effort}"])
+    return f"Codex 施工档位 {tier}，启动命令：{shlex.join(command)}"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -178,6 +200,13 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return 1
+    config_file = "toolkit/agents.toml"
+    config = git("show", f"{revision}:{config_file}", cwd=top, check=False)
+    try:
+        launch = codex_launch(config.stdout, wt / "modules" / node)
+    except (ValueError, TypeError, KeyError, AttributeError) as exc:
+        print(f"错误：{revision} 的 {config_file} 配置无效：{exc}", file=sys.stderr)
+        return 1
     plan = []
     if not existing:
         plan.append(("git", "branch", integ, revision))
@@ -205,6 +234,7 @@ def main(argv: list[str] | None = None) -> int:
 按所用工具在对应目录开一个独立会话，把下面这段作为第一条消息（两家加载节点规则的方式不同，见 compatibility.md）：
   Claude Code：在仓库根 {wt} 启动；读到节点文件时会加载节点规则，且能读写仓库根的契约与运行测试
   Codex：在 {wt}/modules/{node} 启动；Codex 只按启动目录加载节点 AGENTS.md
+  {launch}
 {bar}
 {prompt}
 {bar}""")

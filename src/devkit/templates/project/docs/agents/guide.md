@@ -6,6 +6,10 @@
 
 给在本项目工作的 Agent：怎么用 devkit 的检查、生成与技能。给人读的手册见 `docs/manual/`。
 
+## Codex 节点派发
+
+运行 `devkit spawn <节点>` 后，使用输出的 Codex 启动命令进入节点目录，再粘贴任务提示。默认节点使用 standard 档，主线使用 deep 档。角色配置由 `devkit gen` 生成，用户确认安装计划后用 `devkit gen --install-user --yes` 更新。
+
 ## 常用命令
 
 | 目的 | 命令 |

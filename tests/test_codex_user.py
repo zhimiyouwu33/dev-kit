@@ -105,3 +105,24 @@ def test_cli_without_yes_returns_1_and_writes_nothing(tmp_path: Path):
     assert not home.exists()
     assert main([*argv, "--yes"]) == 0
     assert (home / ".codex/hooks.json").exists()
+
+
+def test_generated_kit_roles_follow_codex_tiers():
+    import tomllib
+
+    from devkit.runtime.gen_adapters_build import build, load_config
+
+    toolkit = Path(__file__).resolve().parents[1] / "toolkit"
+    cfg = load_config(toolkit)
+    files, errors = build(cfg, toolkit)
+    assert not errors
+    for name, model, effort in [
+        ("tester", "gpt-6-luna", "high"),
+        ("doc-keeper", "gpt-6-luna", "low"),
+        ("reviewer", "gpt-6.2-astra", "high"),
+    ]:
+        rel = Path(f"toolkit/generated/codex-agents/devkit-{name}.toml")
+        role = tomllib.loads(files[rel].decode())
+        assert (role["model"], role["model_reasoning_effort"]) == (model, effort)
+    cfg["subagents"]["tester"]["codex_effort"] = "invalid"
+    assert build(cfg, toolkit)[1]

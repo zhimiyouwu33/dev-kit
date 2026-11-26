@@ -46,3 +46,9 @@
 
 - 实测每一行，并把结果写进「实测」列
 - 为 Codex 子 Agent 单独调研，再决定是否生成
+
+## Codex 节点与角色模型
+
+2026-11-26，Codex CLI 0.172.0。节点会话在派发工作树的 `modules/kernel` 目录启动，三个会话的运行记录均为 `gpt-6.2-sol`、`medium`。独立角色线程中，`devkit-tester` 为 `gpt-6-luna / high`，`devkit-doc-keeper` 为 `gpt-6-luna / low`，`devkit-reviewer` 为 `gpt-6.2-astra / high`。独立的 `testagent` 也以 `gpt-6-luna / high` 完成回归测试。
+
+本机 Codex 用户级指令在三个只读试点中得到验证。完整结果给出了实际分支和节点，仅本地验证时指出上线就绪状态待核验，缺签字文件时说清需 Owner 提供的文件。试点命令和证据见[接回记录](../requirements/changes/archive/configure-codex-dispatch/tasks.md)。

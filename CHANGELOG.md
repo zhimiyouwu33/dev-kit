@@ -2,7 +2,22 @@
 
 ## 未发布
 
-- 新增 `devkit feedback`：原始反馈按项目保存在本机私有目录，可由独立 Codex 会话整理为草稿，并查看或导出可共享摘要；上报前须明确指定目标仓库、归属和共享字段，逐单核对预览指纹后批准发送。自动发送只适用于已开启匹配项目策略且显式标记 `--shareable` 的短摘要。此功能不包含在已安装的 `v0.2.0a1` 中；使用包含该实现的 CLI 后，已有项目需先预览模板升级，用 `$devkit-report-feedback` 触发反馈技能，并按需注册 `devkit-feedback` 角色。真实私库回执已关闭：[Issue #1](https://github.com/zhimiyouwu33/workflow-kit/issues/1)。 <!-- feedback-intake@96e6f19b87ea7f14f84b568292a3be9615ba94db -->
+
+## [0.2.0a2] - 2026-11-26
+
+这是从稳定版 `v0.1.0` 起的 Codex 实验版，包含独立反馈助手。Kit 本身和测试夹具通过验收，453 项测试通过。NLY 实际项目尚未验收，先按手册中的隔离试点操作单执行并记录结果。
+
+### 新功能
+
+- 新增 `devkit feedback`：原始反馈按项目保存在本机私有目录，可由独立 Codex 会话整理为草稿，并查看或导出可共享摘要。上报前需明确目标仓库、归属和共享字段，逐单核对预览指纹并批准发送。自动发送仅适用于已开启匹配项目策略且显式标记 `--shareable` 的短摘要。已有项目更新 CLI 后，先预览模板升级，再用 `$devkit-report-feedback` 触发反馈技能，并按需注册 `devkit-feedback` 角色。私库实测已创建并关闭测试 Issue，重复提交及中断恢复均回到同一条记录。[Issue #1](https://github.com/zhimiyouwu33/workflow-kit/issues/1)。 <!-- feedback-intake@96e6f19b87ea7f14f84b568292a3be9615ba94db -->
+
+### NLY 验证入口
+
+本版附有 [NLY 隔离试点操作单](https://github.com/zhimiyouwu33/workflow-kit/blob/v0.2.0a2/docs/manual/how-to.md#nly-隔离试点操作单)，用于在固定版本的副本中验证既有项目接管流程。实际 NLY 验收结果需按操作单执行后另行记录。
+
+### 下载、升级与回退
+
+从 [GitHub v0.2.0a2 实验版页面](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a2)下载四个附件，在新目录核验 `SHA256SUMS` 后安装。详细命令见对应版本的[快速开始](https://github.com/zhimiyouwu33/workflow-kit/blob/v0.2.0a2/docs/manual/quickstart.md)；Python 需为 3.12 或更高版本。CLI 升级不会自动修改已有项目模板，先运行 `devkit upgrade --dry-run` 审阅，再决定是否应用。退回稳定版时重新安装 `v0.1.0` 制品；已应用的模板文件按项目自身 Git 记录审阅和恢复。其他操作见[操作指南](https://github.com/zhimiyouwu33/workflow-kit/blob/v0.2.0a2/docs/manual/how-to.md)。
 
 ## [0.2.0a1] - 2026-11-26
 

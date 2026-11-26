@@ -10,4 +10,4 @@ K14 结果限于 Kit 夹具。NLY 和附件 A18 不在本次目标内；E6 适�
 
 用户已批准推送实验线并提供可下载的预发布版本 `v0.2.0a1`。制品与使用说明入口见 README。
 
-K15 反馈助手已验收，固定实现 96e6f19，私库 Issue #1 已关闭。后续实验版从[工作包](../docs/requirements/changes/archive/add-feedback/tasks.md)续接。
+K15 反馈助手已验收，453 项回归通过，私库 Issue #1 已关闭。[v0.2.0a2 更新说明与发布入口](../CHANGELOG.md)已整理；NLY 实际验证待按[隔离试点操作单](../docs/manual/how-to.md#nly-隔离试点操作单)执行，验收结果见[反馈工作包](../docs/requirements/changes/archive/add-feedback/tasks.md)。

@@ -80,7 +80,7 @@
 
 ## 反馈记录与上报
 
-K15 仅在包含该功能的本地 Kit 检出或更新后的版本可用；已安装 `v0.2.0a1` 不包含 `feedback` 命令。新功能可在 Kit 仓库用 `uv run devkit feedback ...` 调用；要更新全局 CLI，在仓库运行 `uv tool install --reinstall .`。更新后在项目根目录先运行 `devkit upgrade --dry-run` 审阅模板差异，再决定是否应用。用户级角色用 `devkit gen --install-user` 预览，确认后加 `--yes`。角色入口为 `$devkit-report-feedback`。
+反馈随实验版 `v0.2.0a2` 提供。安装后运行 `devkit feedback --help` 检查入口。原始反馈按项目保存在本机私有目录。已有项目先用 `devkit upgrade --dry-run` 审阅模板差异。用户级角色用 `devkit gen --install-user` 预览，确认后加 `--yes`。技能入口为 `$devkit-report-feedback`。
 
 ```sh
 id=$(devkit feedback record --owner project --kind bug --assist "记录一条最小事实和预期行为")

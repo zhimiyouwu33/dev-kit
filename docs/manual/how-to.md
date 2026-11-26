@@ -45,7 +45,7 @@ devkit 自带的技能只能停用，不能删除。
 
 ## 记录或上报反馈
 
-反馈先保存在当前项目对应的本机私有目录。已安装的 `v0.2.0a1` 不含此功能；在 Kit 仓库检出中用 `uv run devkit` 可直接调用本地功能。要更新全局 CLI，在该仓库运行 `uv tool install --reinstall .`；项目内先用 `devkit upgrade --dry-run` 预览模板差异。
+反馈随实验版 `v0.2.0a2` 提供。安装后运行 `devkit feedback --help` 检查入口。原始反馈按项目保存在本机私有目录。已有项目先用 `devkit upgrade --dry-run` 审阅模板差异。
 
 ```sh
 id=$(uv run devkit feedback record --owner kit --kind idea --assist "描述遇到的情况和期望结果")
@@ -162,6 +162,35 @@ uv run devkit docs --check
 ## 更新说明
 
 对文档助手说「整理已验收修复的更新说明」，或在 Codex 调用 `$devkit-release-notes`。在[根更新说明](../../CHANGELOG.md)查看用户影响。「未发布」可包括已进入实验线的多项修复。发布前将选定范围整理成已确认版本章节，发布页与该章节使用同一正文。
+
+## NLY 隔离试点操作单
+
+目标是用已安装的实验版复原一条可复跑的旧流程。先按[安装步骤](quickstart.md#安装)核对 `devkit --version` 显示 `devkit 0.2.0a2`。在选定的 NLY 工作树根目录打开终端，核对分支、提交、未提交文件和可用空间。多个工作树各有用途，选定能代表这次验证的版本后再继续。
+
+```sh
+git status -sb
+git rev-parse --show-toplevel HEAD
+git worktree list
+df -h "$HOME"
+```
+
+在同一终端运行下面一组命令。新目录位于用户主目录，须有空间存放 Git 历史与检出。清单记录未提交文件名，副本只包含已提交的代码；本地数据、未跟踪文件、子模块与 LFS 对象需单独核实。运行后比对打印的两个提交号，并保留输出的试点路径。
+
+```sh
+src=$(git rev-parse --show-toplevel) &&
+  base=$(git -C "$src" rev-parse HEAD) &&
+  trial=$(mktemp -d "$HOME/nly-kit-pilot.XXXXXXXX") &&
+  devkit brownfield start "$src" "$trial/intake" --revision "$base" &&
+  cd "$trial/intake/project" &&
+  git rev-parse HEAD &&
+  devkit brownfield status
+```
+
+确认当前目录为 `$trial/intake/project`。已有 `.devkit/manifest.json` 时运行 `devkit upgrade --dry-run`，核对升级内容再应用。首次接入运行 `devkit adopt . --name NLY`，用 `git status --short` 核对生成文件与待合并建议，保留 NLY 原有规则。确认技能已生成后在该副本启动 `codex`，发送以下首条消息。
+
+> $devkit-brownfield 本次只验证 NLY 的一个旧流程。请先核对固定提交，列出一个能离线复跑的关键用户流程、真实入口、旧源码与测试路径、历史设计冲突及未证项。只在本副本整理蓝图与责任映射，给出测试范围供我批准。沿用离线夹具，保持服务、生产数据与远端原状。
+
+在副本按 NLY 已登记的锁文件准备独立测试环境与脱敏夹具。核对 `docs/architecture/00-overview.md`、`docs/architecture/ownership.toml` 和选定的离线用例，审阅后在副本提交，确保工作树干净。按下一节用真实批准记录与实际测试路径运行 `approve`、`verify`。**试点通过条件**为指定用例实际通过至少一项、当前提交有对应基线回执，且原 NLY 工作树的分支、HEAD 和工作区状态与开始时一致。缺数据或用例时登记缺口并停在调查阶段；这里即可结束首轮验证。试用发现 Kit 问题可在副本运行 `devkit feedback record --owner kit --kind idea "建议内容"` 先记在本地。
 
 ## 存量项目的基线与联合候选
 

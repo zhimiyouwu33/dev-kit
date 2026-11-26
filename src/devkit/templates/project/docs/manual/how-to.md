@@ -14,7 +14,7 @@
 
 ## 记录或上报反馈
 
-反馈先保存在当前项目对应的本机私有目录。已安装的 `v0.2.0a1` 不含此功能；在 Kit 仓库检出中可用 `uv run devkit` 运行当前本地版本。要更新全局 CLI，在该仓库运行 `uv tool install --reinstall .`。项目内先用 `devkit upgrade --dry-run` 审阅模板差异。
+反馈随实验版 `v0.2.0a2` 提供。安装后运行 `devkit feedback --help` 检查入口。原始反馈按项目保存在本机私有目录。已有项目先用 `devkit upgrade --dry-run` 审阅模板差异。
 
 ```sh
 id=$(devkit feedback record --owner project --kind bug --assist "描述遇到的情况和期望结果")

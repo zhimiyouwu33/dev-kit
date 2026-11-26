@@ -6,7 +6,7 @@
 
 ## 当前阶段
 
-Phase 0 到 3 已完成。Phase 4 的四个任务包已在本地完成，Python 和 Node 试点都已交接并集成。结果见[语言模板验收记录](design/phase4-plan.md#本地验收结果)。远端 `main` 最近通过 CI 的提交为 Phase 3 的 `a138aa3`，Phase 4 待用户确认推送。
+Phase 0 到 4 已完成。Python 和 Node 试点都已交接并集成，见[语言模板验收记录](design/phase4-plan.md#本地验收结果)。远端 `main` 的 `6ee5fd2` 通过 [CI](https://github.com/zhimiyouwu33/workflow-kit/actions/runs/45778331527)：lint 通过，Ubuntu 和 macOS 的 Python 3.12、3.14 四个组合各有 375 项通过、1 项跳过。
 
 ## 阶段状态
 
@@ -16,13 +16,14 @@ Phase 0 到 3 已完成。Phase 4 的四个任务包已在本地完成，Python 
 | Phase 1 可安装的命令行骨架 | 已完成 |
 | Phase 2 清单与升级 | 已完成 |
 | Phase 3 git 助手与全流程命令 | 已完成，含收尾包（`docs/design/flow-acceptance.md`） |
-| Phase 4 语言模板 | 本地验收通过，待推送并核对 CI |
-| Phase 5 至 Phase 6 | 未开始 |
+| Phase 4 语言模板 | 两个试点验收通过，已推送，CI 通过 |
+| Phase 5 发布 | 已启动，按[发布计划](design/phase5-plan.md)施工 |
+| Phase 6 自举与文档 | 未开始 |
 
 ## 恢复工作时
 
 1. 读 `AGENTS.md` 与本文件，核对当前分支、待推送提交和远端 `main`。新环境用 `bash scripts/dev-setup.sh` 建立并验证。
-2. 用户确认推送后，核对同一提交的 lint 与四个测试任务。进入 Phase 5 前另行确认。
+2. Phase 5 已批准启动，发布条件与三个任务包见 `docs/design/phase5-plan.md`。
 3. 试点保留在 `~/devkit-pilot/`、`~/devkit-pilot-p3/`、`~/devkit-pilot-p4-py/` 与 `~/devkit-pilot-p4-node/`。
 
 ## 主要决定（详细记录见 git 历史与各 ADR）
@@ -45,4 +46,4 @@ Phase 0 到 3 已完成。Phase 4 的四个任务包已在本地完成，Python 
 
 ## 阻塞与待裁决
 
-- 待用户确认将 Phase 4 推送到远端 `main`。
+- Phase 5 的推送和正式发布在本地验收后另行确认。

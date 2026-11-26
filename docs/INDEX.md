@@ -16,6 +16,7 @@
 | docs/design/seed-status.md | 种子已验证、未验证和已知问题，沙箱测试怎么复现 | Phase 0 必读；重构种子脚本前 | 有效 | 2026-11-24 |
 | docs/design/phase3-plan.md | Phase 3 的依赖声明格式与 6 个任务包 | Phase 3 期间每个任务包开工前 | 有效 | 2026-11-25 |
 | docs/design/phase4-plan.md | Phase 4 语言模板的 4 个任务包与本地验收结果 | 核对语言模板范围、试点与阶段验收时 | 有效 | 2026-11-25 |
+| docs/design/phase5-plan.md | Phase 5 的构建、发布条件与安装验收 | 构建或发布 devkit 时 | 有效 | 2026-11-25 |
 | docs/design/phase2-plan.md | Phase 2 的 6 个任务包 | Phase 2 期间每个任务包开工前 | 有效 | 2026-11-24 |
 | docs/design/phase1-plan.md | Phase 1 的包结构与 7 个任务包 | Phase 1 期间每个任务包开工前 | 有效 | 2026-11-24 |
 | docs/design/flow-acceptance.md | Phase 3 全流程验收：数据、试点卡点处理情况、新发现 | 规划 Phase 3 收尾与 Phase 4 前 | 有效 | 2026-11-25 |

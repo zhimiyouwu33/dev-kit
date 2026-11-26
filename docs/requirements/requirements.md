@@ -164,6 +164,7 @@ Codex 文档维护员需要比对版本、索引和验收记录。该角色使�
 | K12 | 环境漂移提示：会话简报、`run_tests.py`、`doctor` 发现本地环境与锁文件或最低 Python 版本不一致时给出修复命令；`tester` 把这类失败归为「环境」 | 应该 | 已有（`run_tests.py`、会话简报与 `doctor`） | 环境缺包、版本不符两种情况的测试 |
 | K13 | 用户可感知的修复与新增有未发布条目，每个正式版本有用户可读的更新与升级说明 | 必须 | 本地定向已验证 | [版本说明验收](changes/archive/add-release-notes/tasks.md) |
 | K14 | 旧项目可在独立目录恢复有依据的蓝图和运行基线，绑定旧源码路径并进入独立施工与联合验收 | 必须 | Kit 夹具本地定向已验证 | [Kit 夹具验收](changes/archive/add-brownfield/tasks.md) |
+| K15 | 安装后可就地记录问题或建议，由独立助手区分项目和 Kit，按逐单或项目预授权提交并回查 | 必须 | 施工中 | [反馈验收条件](changes/add-feedback/delta.md) |
 
 ## 非功能需求
 

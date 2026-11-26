@@ -13,6 +13,7 @@
 | devkit-git | devkit | 只许手动 | light | /devkit-git | $devkit-git | 提交、合并、同步主线、打 tag、准备推送、清理已合并分支。 |
 | devkit-select-tech | devkit | 自动 | standard | /devkit-select-tech | $devkit-select-tech | 技术选型调研，复用优先。 |
 | devkit-change-intake | devkit | 自动 | standard | /devkit-change-intake | $devkit-change-intake | 把新需求落成文档。 |
+| devkit-report-feedback | devkit | 自动 | light | /devkit-report-feedback | $devkit-report-feedback | 用户要求记一下 Kit 使用问题、反馈建议或上报 Issue 时使用。 |
 | devkit-manual | devkit | 自动 | standard | /devkit-manual | $devkit-manual | 维护说明书。 |
 | devkit-index-keeper | devkit | 自动 | light | /devkit-index-keeper | $devkit-index-keeper | 维护文档索引。 |
 | devkit-diagram | devkit | 自动 | light | /devkit-diagram | $devkit-diagram | 生成或更新架构图和流程图。 |
@@ -35,3 +36,4 @@
 | devkit-doc-keeper | devkit | light | 文档维护员：更新 INDEX.md、memory/STATE.md、memory/journal，运行文档检查并修复命名和索引问题。一轮工作结束前，或批量新增文档后使用。 |
 | devkit-tester | devkit | light | 测试员：运行测试并只回报摘要（不超过 15 行），失败时只读失败位置并分类为代码、测试、环境或偶发。需要跑测试时使用，主会话不要直接运行测试。只读，不修改文件，不修复。 |
 | devkit-diagrammer | devkit | standard | Codex 专职绘图助手。按用户或已授权工作包的要求，根据固定的源码或设计生成、更新和核查 Mermaid 或离线 Archify HTML，回传图源、证据和未知项。 |
+| devkit-feedback | devkit | light | 整理单条明确委派的 Kit 或业务反馈，建议归属并生成中文草稿。发送由反馈命令按权限执行。 |

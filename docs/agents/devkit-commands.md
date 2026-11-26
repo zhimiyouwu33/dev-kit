@@ -181,6 +181,114 @@
 | `--root` | 项目根目录（默认自动查找） | 无 |
 | `--home` | 用户主目录（默认 ~） | 无 |
 
+## devkit feedback
+
+用途：本地记录反馈、独立整理、预览并提交 Issue。
+
+用法：`devkit feedback [-h] [--root ROOT] {record,list,show,assist,preview,export,prepare,send,policy} ...`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` | 来源项目，默认当前目录 | `.` |
+
+### devkit feedback record
+
+用途：保存原始反馈，立即返回编号。
+
+用法：`devkit feedback record [-h] [--owner {kit,project,unknown}] [--kind {bug,idea}] [--assist] description`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `description` | 单条反馈，传 - 从标准输入读取 | 必填 |
+| `--owner` | （可选：kit, project, unknown） | `unknown` |
+| `--kind` | （可选：bug, idea） | `idea` |
+| `--assist` | 另开独立进程整理，本命令立即返回 | 关 |
+
+### devkit feedback list
+
+用途：列出当前项目的记录。
+
+用法：`devkit feedback list [-h]`
+
+### devkit feedback show
+
+用途：查看私有原文、状态和助手建议。
+
+用法：`devkit feedback show [-h] id`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `id` |  | 必填 |
+
+### devkit feedback assist
+
+用途：在新的 Codex 会话整理这一条反馈。
+
+用法：`devkit feedback assist [-h] id`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `id` |  | 必填 |
+
+### devkit feedback preview
+
+用途：显示要提交的仓库、正文和批准指纹。
+
+用法：`devkit feedback preview [-h] id`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `id` |  | 必填 |
+
+### devkit feedback export
+
+用途：向标准输出导出可共享 Markdown。
+
+用法：`devkit feedback export [-h] id`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `id` |  | 必填 |
+
+### devkit feedback prepare
+
+用途：选择目标并准备待发送正文。
+
+用法：`devkit feedback prepare [-h] --repo REPO --owner {kit,project} [--title TITLE] [--suggestion] [--body BODY] [--shareable] id`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `id` |  | 必填 |
+| `--repo` |  | 必填 |
+| `--owner` | （可选：kit, project） | 必填 |
+| `--title` |  | 无 |
+| `--suggestion` | 预览独立会话整理好的标题和摘要 | 关 |
+| `--body` | 可共享正文，传 - 从标准输入读取 | 无 |
+| `--shareable` | 允许匹配的项目政策发送这份摘要 | 关 |
+
+### devkit feedback send
+
+用途：按预览指纹批准发送或查询已有回执。
+
+用法：`devkit feedback send [-h] --approve APPROVE id`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `id` |  | 必填 |
+| `--approve` | 最近一次预览显示的完整指纹 | 必填 |
+
+### devkit feedback policy
+
+用途：查看、开启或关闭当前项目的自动发送。
+
+用法：`devkit feedback policy [-h] [--repo REPO] [--kind {bug,idea}] {show,allow,off}`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `mode` | （可选：show, allow, off） | 必填 |
+| `--repo` |  | 无 |
+| `--kind` | （可选：bug, idea） | 无 |
+
 ## devkit gen
 
 用途：生成 Claude Code 与 Codex 的适配文件。

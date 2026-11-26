@@ -52,6 +52,11 @@ source = "devkit"
 tier = "standard"
 invoke = "auto"
 
+[skills.report-feedback]
+source = "devkit"
+tier = "light"
+invoke = "auto"
+
 [skills.manual]
 source = "devkit"
 tier = "standard"
@@ -149,3 +154,10 @@ source = "devkit"
 tier = "standard"
 codex_only = true
 description = "Codex 专职绘图助手。按用户或已授权工作包的要求，根据固定的源码或设计生成、更新和核查 Mermaid 或离线 Archify HTML，回传图源、证据和未知项。"
+
+[subagents.feedback]
+source = "devkit"
+tier = "light"
+codex_only = true
+codex_effort = "high"
+description = "整理单条明确委派的 Kit 或业务反馈，建议归属并生成中文草稿。发送由反馈命令按权限执行。"

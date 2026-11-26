@@ -28,6 +28,7 @@
 | 依赖锁定与漂移检查 | `uv` | 成品 | CI 固定版本 | MIT 或 Apache-2.0 | 本项目根；Python 模板 | 0012-select-lock-tool | 已采纳 | 2027-02-22 |
 | 格式化与静态检查（开发依赖） | `ruff` | 库 | `>=0.17,<0.18` | MIT | 本项目根 | 0013-select-lint-format | 已采纳 | 2027-02-22 |
 | 命令行解析 | 标准库 `argparse` | 库 | 随 Python | PSF | 本项目根 | 0014-select-cli-parser | 已采纳 | 2027-02-22 |
+| 反馈提交 | GitHub Issues 与可选 gh CLI | 成品 | 使用已有认证 | 服务条款／MIT | 已批准反馈的发送器 | 0024-select-feedback | 已采纳 | 2027-02-24 |
 | 持续集成 | GitHub Actions 加 `astral-sh/setup-uv` | 成品 | 动作按 commit SHA 固定 | 服务条款 | 本项目根 | 0015-select-ci | 已采纳 | 2027-02-22 |
 | Python 模板节点布局 | 单根项目，`hatchling` 包列表可编辑安装 | 库 | 跟随 0011 | MIT | Python 模板 | 0019-select-python-template | 已采纳 | 2027-02-23 |
 | Python 模板测试与检查 | `pytest`（importlib 模式）、`ruff`、`uv`、`setup-uv` | 库、成品 | 跟随 0008、0012、0013、0015 | 见各 ADR | Python 模板 | 0019-select-python-template | 已采纳 | 2027-02-23 |

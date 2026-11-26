@@ -166,3 +166,19 @@ def test_confirmed_create_denial_can_retry_after_permission_grant(record, gh, mo
     monkeypatch.setattr(remote.subprocess, "run", runner)
     assert remote.send(record, REPO, digest, lambda _: None) == URL
     assert len(gh[1]) == 1
+
+
+@pytest.mark.parametrize("case", ["no-cli", "disabled"])
+def test_unavailable_channel_retains_shareable_export(record, monkeypatch, case):
+    def unavailable(argv, **kwargs):
+        if case == "no-cli":
+            raise FileNotFoundError("gh")
+        return subprocess.CompletedProcess(
+            argv, 0, stdout=json.dumps({"nameWithOwner": REPO, "hasIssuesEnabled": False})
+        )
+
+    monkeypatch.setattr(remote.subprocess, "run", unavailable)
+    _, body, digest = remote.preview(record, REPO)
+    with pytest.raises(ValueError):
+        remote.send(record, REPO, digest, lambda _: pytest.fail("unexpected write"))
+    assert record["state"] == "draft" and remote.preview(record, REPO)[1] == body

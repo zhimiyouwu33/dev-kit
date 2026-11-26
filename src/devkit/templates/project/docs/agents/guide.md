@@ -23,6 +23,28 @@
 
 不要直接运行测试框架把原始输出读进主会话。
 
+## 反馈记录与上报
+
+已安装 `v0.2.0a1` 不包含 K15 的 `feedback` 命令。在 Kit 仓库检出中可用 `uv run devkit feedback ...` 调用当前本地版本；要更新全局 CLI，在仓库运行 `uv tool install --reinstall .`。更新后在项目根目录先用 `devkit upgrade --dry-run` 审阅模板差异；用户级角色通过 `devkit gen --install-user` 预览，确认后加 `--yes`。角色入口为 `$devkit-report-feedback`。
+
+```sh
+id=$(devkit feedback record --owner project --kind idea --assist "记录一条最小事实和期望结果")
+devkit feedback list
+devkit feedback show "$id"
+```
+
+`show` 包含本机私有原文、状态和助手建议。不加 `--assist` 时，原文只保存在本机；加上后，该条原文会发送给 Codex 模型，在独立会话整理建议。记录、模型整理和 GitHub 发布分别触发。要上报时，先明确指定目标仓库、归属以及可共享标题和正文，再查看完整预览。助手建议需单独核对：
+
+```sh
+repo=owner/repo
+devkit feedback prepare "$id" --repo "$repo" --owner project --suggestion
+devkit feedback preview "$id"
+devkit feedback send "$id" --approve '粘贴预览显示的完整指纹'
+devkit feedback export "$id"
+```
+
+不使用助手时，`prepare` 接受显式 `--title "标题" --body "可共享摘要"`。`export` 只输出可共享 Markdown。逐单发送须核对并批准预览指纹；自动发送须先用 `devkit feedback policy allow --repo "$repo" --kind bug` 开启，再对明确可共享的短摘要使用 `prepare ... --shareable`。用 `devkit feedback policy off` 关闭该项目策略。`$devkit-report-feedback` 是技能入口；`devkit-feedback` 是用户级 Codex 角色。
+
 ## 跨区任务
 
 从接回节点的变更单读取共同目标、责任范围和相关契约，各节点在自己的工作树内实施。交接时写受测提交、命令、计数与日志路径。总包在候选提交显式运行 `devkit test -- modules/integration/tests`，核对业务用例和用户验收后关闭共同任务。

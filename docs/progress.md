@@ -56,3 +56,5 @@ Codex 实验线完成 P6。继续实验使用 `feat/codex-phase6`，正式发行
 - Codex 文档维护员改用 Luna/high 处理文档比对。专职绘图角色已安装，Kit 自身试点 A01–A10 已通过。[可打开的派发图](design/dispatch-view/README.md) · [验收记录](requirements/changes/archive/add-diagrammer/tasks.md)。其他项目接入和正式发布待安排。
 
 本轮代码候选 `34bd37db4b542168c368a74f241bf0a57fa0bab4`。Kit 全量回归 438 项通过，干净环境安装、独立发布与回退负例通过。本机试点保存在 `~/.local/state/devkit/reviews/wk-bf01-isinl8if/`。用户已批准实验版 `v0.2.0a1`。远端预发布提供轮子、源码包、单文件程序与校验和，[下载与更新说明](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a1)。
+
+K15 独立反馈助手已完成本地安装及私库实测，453 项回归通过。合成测试单已关闭，[验收记录](requirements/changes/archive/add-feedback/tasks.md)可回查。功能待进入下一实验版。

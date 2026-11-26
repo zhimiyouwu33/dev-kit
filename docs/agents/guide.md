@@ -78,4 +78,26 @@
 
 改了命令、技能或用户可感知的行为后，用 `devkit-manual` 更新说明书。
 
+## 反馈记录与上报
+
+K15 仅在包含该功能的本地 Kit 检出或更新后的版本可用；已安装 `v0.2.0a1` 不包含 `feedback` 命令。新功能可在 Kit 仓库用 `uv run devkit feedback ...` 调用；要更新全局 CLI，在仓库运行 `uv tool install --reinstall .`。更新后在项目根目录先运行 `devkit upgrade --dry-run` 审阅模板差异，再决定是否应用。用户级角色用 `devkit gen --install-user` 预览，确认后加 `--yes`。角色入口为 `$devkit-report-feedback`。
+
+```sh
+id=$(devkit feedback record --owner project --kind bug --assist "记录一条最小事实和预期行为")
+devkit feedback list
+devkit feedback show "$id"
+```
+
+不加 `--assist` 时，原文只保存在本机；加上后，该条用户指定原文会发送给 Codex 模型，在独立会话整理建议。记录、模型整理和 GitHub 发布分别触发。助手建议需人工核对；用户要求上报时，再明确指定仓库、归属和可共享标题、正文。`prepare --suggestion` 只选择待审阅建议，不能替代人工预览。
+
+```sh
+repo=owner/repo
+devkit feedback prepare "$id" --repo "$repo" --owner project --suggestion
+devkit feedback preview "$id"
+devkit feedback send "$id" --approve '粘贴预览显示的完整指纹'
+devkit feedback export "$id"
+```
+
+不用助手时，以 `devkit feedback prepare "$id" --repo "$repo" --owner kit --title "标题" --body "可共享摘要"` 显式填写共享字段。`export` 输出可共享 Markdown。逐单发送必须核对预览并批准指纹。自动发送仅在 `devkit feedback policy allow --repo "$repo" --kind bug` 已启用且这条短摘要明确使用 `prepare ... --shareable` 时可用；用 `devkit feedback policy off` 关闭。发送结果可用 `show` 查看，已发送记录重复调用会返回原回执。`$devkit-report-feedback` 是技能入口；`devkit-feedback` 是用户级 Codex 角色。
+
 存量项目在已授权副本调用 `$devkit-brownfield`；固定蓝图与验收范围后才派发。验收后的用户变更交给文档员维护根 CHANGELOG.md，可手动用 `$devkit-release-notes`。

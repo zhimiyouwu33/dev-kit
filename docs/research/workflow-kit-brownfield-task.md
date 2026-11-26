@@ -6,7 +6,7 @@
 
 这份摘要整理用户提供的 BF-01 任务包，供现场复核与工作包规划使用。它表达已确认的目标和验收方向，具体实现、技术选型及旧项目事实仍须结合当前仓库和目标项目核实。
 
-当前施工范围以随后确认的 [Kit 工作包](../requirements/changes/add-brownfield/proposal.md) 为准。下文保留原附件的试点要求供溯源。
+当前施工范围以随后确认的 [Kit 工作包](../requirements/changes/archive/add-brownfield/proposal.md) 为准。下文保留原附件的试点要求供溯源。
 
 ## 用户目标
 
@@ -36,4 +36,8 @@ Git 无法使用、多仓库、子模块/LFS、非支持语言等情形需报告
 
 ## 原件与来源
 
-原件为 2026-11-26 用户提供的 “Workflow Kit Brownfield Task” ZIP，附件未声明使用许可。SHA-256 为 `e8d7ed46249574b305f5c1839fb12108c3f088016882ba2b9cb8f7c004ea09c4`。原件仅存于本机 `/home/apollo/.local/state/devkit/reviews/brownfield-task/raw/brownfield-task.zip`，不会随项目提交。安全解压目录为 `/home/apollo/.local/state/devkit/reviews/brownfield-task/extracted/workflow-kit-brownfield-task/`；其中 `00-READ-FIRST.md` 为入口，另有需求、工作流设计、上游复用、验收和启动指令五份资料。压缩包路径遍历及符号链接检查通过，共 6 个条目、57,233 字节解压内容。
+原件为 2026-11-26 用户提供的 “Workflow Kit Brownfield Task” ZIP，附件未声明使用许可。SHA-256 为 `e8d7ed46249574b305f5c1839fb12108c3f088016882ba2b9cb8f7c004ea09c4`。原件仅存于本机 `/home/apollo/.local/state/devkit/reviews/brownfield-task/raw/brownfield-task.zip`，不会随项目提交。安全解压目录为 `/home/apollo/.local/state/devkit/reviews/brownfield-task/extracted/workflow-kit-brownfield-task/workflow-kit-brownfield-task/`；其中 `00-READ-FIRST.md` 为入口，另有需求、工作流设计、上游复用、验收和启动指令五份资料。压缩包路径遍历及符号链接检查通过，共 6 个条目、57,233 字节解压内容。
+
+## Kit 夹具的验收结论
+
+在代码 `34bd37db4b542168c368a74f241bf0a57fa0bab4` 上完成本地验证。安装、通用 A01–A17、装入独立环境后的实跑、发布与回退反例及未覆盖范围见[逐项验收](../requirements/changes/archive/add-brownfield/tasks.md)。用户确认 A18 的真实项目接入不在本轮范围。

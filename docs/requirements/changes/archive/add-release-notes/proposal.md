@@ -1,6 +1,6 @@
 # 用户可读的版本更新说明
 
-- 状态：已确认
+- 状态：已完成（本地验收）
 - 负责：Workflow Kit 总包
 
 Kit 自身发布工作流调用 GitHub 的 `--generate-notes`。接入项目另有节点 CHANGELOG、handoff 与 release.lock。用户需要从一个入口看清每次修复和新增功能对自己的影响，以及升级时要做什么。

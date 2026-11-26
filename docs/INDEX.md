@@ -23,9 +23,9 @@
 | docs/design/dispatch-view/ | 派发视图试点设计图、源码图与回执入口 | 设计或复核派发视图、源码图或试点回执时 | 有效 | 2026-11-26 |
 | docs/design/pilot-findings.md | 核心流程试点的卡点、数据与结论 | 设计 Phase 1 到 3 的命令和技能前 | 有效 | 2026-11-24 |
 | docs/design/compatibility.md | Claude Code 与 Codex 的能力对照和实测记录 | 改适配层、hook、技能之前 | 草稿 | 2026-11-24 |
-| docs/requirements/changes/add-release-notes/ | 更新说明职责与发布验收提案 | 设计修复记录、版本说明和升级指引时 | 草稿 | 2026-11-26 |
-| docs/requirements/changes/add-brownfield/ | Kit 的存量项目接管工作包 | 设计旧项目入口、路径绑定与联合候选时 | 草稿 | 2026-11-26 |
-| docs/requirements/changes/fix-document-intake/ | 文档附件收件与 hook 恢复 | 验证已有违规时能读取和修复时 | 有效 | 2026-11-26 |
+| docs/requirements/changes/archive/add-release-notes/ | Kit 用户可读版本更新说明工作包与本地验收 | 登记已验收修复、准备版本说明或核对升级指引时 | 有效 | 2026-11-26 |
+| docs/requirements/changes/archive/add-brownfield/ | Kit 存量项目接管工作包与夹具验收 | 设计旧项目入口、路径绑定或联合候选时 | 有效 | 2026-11-26 |
+| docs/requirements/changes/archive/fix-document-intake/ | 文档附件收件与 hook 恢复工作包及回归验收 | 外来附件重复收件、诊断遮蔽或受控修复时 | 有效 | 2026-11-26 |
 | docs/requirements/changes/archive/add-diagrammer/ | 绘图角色、触发方式与已签收试点 | 实施或复核绘图角色范围、触发条件与试点验收时 | 有效 | 2026-11-26 |
 | docs/requirements/changes/archive/configure-codex-dispatch/ | Codex 角色档位与派发验收 | 配置施工与测试角色时 | 有效 | 2026-11-26 |
 | docs/requirements/changes/archive/add-change-command/ | K5 创建节点变更单的提案与验收 | 核对变更单命令的接口与验收时 | 有效 | 2026-11-26 |

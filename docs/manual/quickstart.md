@@ -61,7 +61,7 @@ uv run devkit adopt --done docs/STYLE.md --root ../existing
 
 安装一次 Kit 命令即可在不同项目中使用。从原项目旁边运行 `devkit brownfield start /路径/旧项目 /路径/接管目录 --revision HEAD`。目标目录须尚不存在。进入 `接管目录/project`，在这里运行 `devkit adopt . --name 项目名`，核对待合并文件，再从这个副本启动 Codex，输入 `$devkit-brownfield`。新建项目仍用 `devkit init`。
 
-开发当前实验线从 Kit 仓库运行 `uv sync --frozen` 和 `uv run devkit --version`。装指定提交或标签到用户命令环境可用 `uv tool install --reinstall 'git+https://github.com/zhimiyouwu33/workflow-kit.git@完整提交号或标签'`。实验线的包版本可能仍显示 0.1.0，可用 `devkit brownfield --help` 与安装来源确认功能。更新已接入的项目，先在项目内运行 `devkit upgrade --dry-run` 查看模板差异。更新本机 CLI 和更新项目模板是两步。
+开发当前实验线从 Kit 仓库运行 `uv sync --frozen` 和 `uv run devkit --version`。要让当前检出可从各项目直接调用，在 Kit 仓库执行 `uv tool install --reinstall .`。需要固定本机尚未推送的提交时，用 `uv tool install --reinstall "git+file:///Kit仓库的绝对路径@完整提交号"`。从远端装指定提交或标签可用 `uv tool install --reinstall 'git+https://github.com/zhimiyouwu33/workflow-kit.git@完整提交号或标签'`。实验线的包版本可能仍显示 0.1.0，可用 `devkit brownfield --help` 与安装来源确认功能。更新已接入的项目，先在项目内运行 `devkit upgrade --dry-run` 查看模板差异。更新本机 CLI 和更新项目模板是两步。
 
 ## 自检
 

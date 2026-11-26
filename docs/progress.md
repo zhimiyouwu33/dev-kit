@@ -49,9 +49,10 @@ Codex 实验线完成 P6。继续实验使用 `feat/codex-phase6`，正式发行
 ## 剩余需求与待裁决
 
 - 2026-11-26 核对：远端实验线 `ad87782` 的 CI 已通过，远端 `main` 仍在 `v0.1.0`。
-- K5 的[节点变更单命令](requirements/changes/archive/add-change-command/tasks.md)已在实验线完成本地验收。F7 的 [Codex 派发模型档位](requirements/changes/archive/configure-codex-dispatch/tasks.md)已通过本地验收。E6 的适配插件注册仍待排期。
-- 架构规则例外与旧项目路径映射待出现真实样本再定。
+- I5、K13、K14 已完成本地验收；各工作包的验收结果和全量测试记录见[收件修复](requirements/changes/archive/fix-document-intake/tasks.md)、[版本更新说明](requirements/changes/archive/add-release-notes/tasks.md)与[存量项目接管](requirements/changes/archive/add-brownfield/tasks.md)。K14 仅为 Kit 夹具结果，NLY 不在本次目标内。
+- K5 的[节点变更单命令](requirements/changes/archive/add-change-command/tasks.md)已在实验线完成本地验收。F7 的 [Codex 派发模型档位](requirements/changes/archive/configure-codex-dispatch/tasks.md)已通过本地验收。E6 的适配插件注册仍待排期。正式发行版仍为 `v0.1.0`。
+- 已支持逻辑节点绑定旧源码路径；更复杂的真实项目映射及架构例外，待有授权项目时再核对。
 
 - Codex 文档维护员改用 Luna/high 处理文档比对。专职绘图角色已安装，Kit 自身试点 A01–A10 已通过。[可打开的派发图](design/dispatch-view/README.md) · [验收记录](requirements/changes/archive/add-diagrammer/tasks.md)。其他项目接入和正式发布待安排。
 
-文档收件修复待回归。其后先做[版本更新说明](requirements/changes/add-release-notes/proposal.md)，再用可重复夹具验证 [WK-BF-01](requirements/changes/add-brownfield/proposal.md)。NLY 仅作例子。
+本轮代码候选 `34bd37db4b542168c368a74f241bf0a57fa0bab4`。Kit 全量回归 438 项通过，干净环境安装、独立发布与回退负例通过。本机试点保存在 `~/.local/state/devkit/reviews/wk-bf01-isinl8if/`。下一步可将实验分支推送远端运行 CI，正式发版需另行确认。

@@ -1,7 +1,7 @@
 # 技术选型台账
 
 - 状态：有效
-- 更新：2026-11-24
+- 更新：2026-11-25
 
 这里是全项目所有技术选型的唯一登记处。每一行对应 `docs/decisions/` 或节点 `decisions/` 里的一份选型 ADR，详细理由在 ADR 里，这里只放结论，方便一眼看全。
 
@@ -27,6 +27,13 @@
 | 格式化与静态检查（开发依赖） | `ruff` | 库 | `>=0.17,<0.18` | MIT | 本项目根 | 0013-select-lint-format | 已采纳 | 2027-02-22 |
 | 命令行解析 | 标准库 `argparse` | 库 | 随 Python | PSF | 本项目根 | 0014-select-cli-parser | 已采纳 | 2027-02-22 |
 | 持续集成 | GitHub Actions 加 `astral-sh/setup-uv` | 成品 | 动作按 commit SHA 固定 | 服务条款 | 本项目根 | 0015-select-ci | 已采纳 | 2027-02-22 |
+| Python 模板节点布局 | 单根项目，`hatchling` 包列表可编辑安装 | 库 | 跟随 0011 | MIT | Python 模板 | 0019-select-python-template | 已采纳 | 2027-02-23 |
+| Python 模板测试与检查 | `pytest`（importlib 模式）、`ruff`、`uv`、`setup-uv` | 库、成品 | 跟随 0008、0012、0013、0015 | 见各 ADR | Python 模板 | 0019-select-python-template | 已采纳 | 2027-02-23 |
+| Node 模板包管理 | `npm` workspaces | 成品 | 随 Node 24 及以上 | Artistic-2.0（未核实） | Node 模板 | 0020-select-node-template | 已采纳 | 2027-02-23 |
+| Node 模板测试 | 内置 `node:test`（JUnit 报告器） | 成品 | 随 Node 24 及以上 | MIT（未核实） | Node 模板 | 0020-select-node-template | 已采纳 | 2027-02-23 |
+| Node 模板类型检查（开发依赖） | `typescript` | 库 | `^7` | Apache-2.0（未核实） | Node 模板 | 0020-select-node-template | 已采纳 | 2027-02-23 |
+| Node 模板格式化与静态检查（开发依赖） | `@biomejs/biome` | 库 | `^2.6` | MIT 或 Apache-2.0（未核实） | Node 模板 | 0020-select-node-template | 已采纳 | 2027-02-23 |
+| Node 模板 CI | `actions/setup-node` | 成品 | 按 commit SHA 固定（v7.1.0） | MIT（未核实） | Node 模板 | 0020-select-node-template | 已采纳 | 2027-02-23 |
 
 类型取：成品、库、框架、脚手架、自研。
 
@@ -54,6 +61,12 @@
 | 依赖锁定 | pip-tools、pip 锁定、PDM、Poetry | 缺少「只检查不改动」的过期或漂移检查，或仍是实验性 | 2026-11-24 |
 | 格式化与静态检查 | black 加 flake8 加 isort | 与 ruff 能力重叠，配置多三倍 | 2026-11-24 |
 | 命令行解析 | click、typer | 引入运行时依赖 | 2026-11-24 |
+| Python 模板节点布局 | uv workspace | 子节点放在父成员目录内时无法锁定（实测）；普通 `uv sync` 会卸掉成员包 | 2026-11-25 |
+| Python 模板节点布局 | 只用 pytest `pythonpath` | 节点代码离开 pytest 无法导入，外壳节点不能运行 | 2026-11-25 |
+| Node 模板包管理 | pnpm、yarn | Node 25 起不再随发行版提供 corepack，需另外安装 | 2026-11-25 |
+| Node 模板测试 | vitest、jest | 多一个依赖；`node:test` 已满足需要（未做功能对比） | 2026-11-25 |
+| Node 模板语言 | JavaScript 加 JSDoc | 契约接口没有类型检查 | 2026-11-25 |
+| Node 模板格式化与静态检查 | Prettier 加 ESLint、oxlint 加 oxfmt | 前者两个工具两套配置；后者 oxfmt 仍在 beta（2026-02） | 2026-11-25 |
 
 ## 复检规则
 

@@ -16,7 +16,7 @@
 | docs/design/seed-status.md | 种子已验证、未验证和已知问题，沙箱测试怎么复现 | Phase 0 必读；重构种子脚本前 | 有效 | 2026-11-24 |
 | docs/design/phase3-plan.md | Phase 3 的依赖声明格式与 6 个任务包 | Phase 3 期间每个任务包开工前 | 有效 | 2026-11-25 |
 | docs/design/phase4-plan.md | Phase 4 语言模板的 4 个任务包与本地验收结果 | 核对语言模板范围、试点与阶段验收时 | 有效 | 2026-11-25 |
-| docs/design/phase5-plan.md | Phase 5 的构建、发布条件与安装验收 | 构建或发布 devkit 时 | 有效 | 2026-11-25 |
+| docs/design/phase5-plan.md | Phase 5 的构建、发布条件与安装验收 | 构建或发布 devkit 时 | 有效 | 2026-11-26 |
 | docs/design/phase2-plan.md | Phase 2 的 6 个任务包 | Phase 2 期间每个任务包开工前 | 有效 | 2026-11-24 |
 | docs/design/phase1-plan.md | Phase 1 的包结构与 7 个任务包 | Phase 1 期间每个任务包开工前 | 有效 | 2026-11-24 |
 | docs/design/flow-acceptance.md | Phase 3 全流程验收：数据、试点卡点处理情况、新发现 | 规划 Phase 3 收尾与 Phase 4 前 | 有效 | 2026-11-25 |
@@ -28,7 +28,7 @@
 | docs/handoff/kickoff-prompt.md | 给接手 Agent 的第一条消息 | 用户启动会话时 | 有效 | 2026-11-24 |
 | docs/decisions/ | 已做决定的 ADR 与模板 | 想知道某个选择的原因时；做新决定前 | 有效 | 2026-11-25 |
 | docs/manual/quickstart.md | 用户手册·教程：安装、语言模板、init、adopt、doctor | 第一次使用 devkit 时 | 有效 | 2026-11-25 |
-| docs/manual/how-to.md | 用户手册·操作指南：升级、技能管理、Codex 配置、测试 | 要完成某个具体任务时 | 有效 | 2026-11-24 |
+| docs/manual/how-to.md | 用户手册·操作指南：升级、技能管理、测试、构建与发布 | 要完成某个具体任务时 | 有效 | 2026-11-26 |
 | docs/manual/reference.md | 用户手册·参考：命令与技能清单入口、agents.toml 字段 | 查字段或命令时 | 有效 | 2026-11-24 |
 | docs/manual/explanation.md | 用户手册·原理说明：工作流与设计原因，链接到方案与 ADR | 想知道为什么这样设计时 | 有效 | 2026-11-24 |
 | docs/agents/guide.md | Agent 说明书：常用命令、语言模板节点交接、提交规矩、技能启动 | Agent 开工前 | 有效 | 2026-11-25 |

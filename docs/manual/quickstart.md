@@ -1,14 +1,26 @@
 # 快速开始
 
 - 状态：有效
-- 更新：2026-11-25
+- 更新：2026-11-26
 - 负责：devkit
 
 本教程带你装好 devkit，新建或接入项目，并检查本机环境。
 
 ## 安装
 
-在 devkit 仓库里同步依赖，之后用 `uv run devkit` 调用：
+拿到发布包后，用 Python 3.12 或更高版本运行。以下以版本 `0.1.0` 为例。访问私有仓库和下载附件需要仓库访问权限。
+
+```sh
+gh release download v0.1.0 --repo zhimiyouwu33/workflow-kit --dir devkit-download
+cd devkit-download
+shasum -a 256 -c SHA256SUMS
+uv tool install ./devkit-0.1.0-py3-none-any.whl
+devkit --version
+```
+
+四个附件下载齐全、三件制品校验通过后再安装。也可直接用 `python3 devkit.pyz --version` 运行单文件，或用 `pipx install git+https://github.com/zhimiyouwu33/workflow-kit.git@v0.1.0` 安装该标签的代码。
+
+在 devkit 仓库里开发时，同步依赖并用 `uv run devkit` 调用：
 
 ```
 uv sync
@@ -23,7 +35,7 @@ uv run devkit --version
 uv run devkit init ../demo --name 示例项目 --lang python
 ```
 
-从 devkit 仓库执行上面的命令。要建 Node 项目，把 `python` 改为 `node`。省略 `--lang` 会生成通用骨架。如果目录名无法用作包名，例如目录名全是中文，加 `--slug demo` 指定包名使用的项目标识。
+示例采用仓库开发方式。已安装发布包时，后续命令中的 `uv run devkit` 直接写为 `devkit`。要建 Node 项目，把 `python` 改为 `node`。省略 `--lang` 会生成通用骨架。如果目录名无法用作包名，例如目录名全是中文，加 `--slug demo` 指定包名使用的项目标识。
 
 在生成的项目根目录运行安装与测试命令。首次安装生成的锁文件随项目提交。
 

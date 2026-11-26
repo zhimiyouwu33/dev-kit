@@ -1,7 +1,7 @@
 # 操作指南
 
 - 状态：有效
-- 更新：2026-11-24
+- 更新：2026-11-26
 - 负责：devkit
 
 按任务查步骤。每个任务只写命令和判断点；参数全集见 [reference.md](reference.md)。
@@ -77,6 +77,21 @@ uv run ruff format --check src tests
 | 14 | 回退 | `devkit-rollback`（`devkit rollback`） |
 
 流程里有两个人工确认点：验收通过后由用户确认，发布前由用户明确同意。`devkit-accept`、`devkit-integrate`、`devkit-release`、`devkit-rollback` 只许手动启动。
+
+## 构建和发布 devkit
+
+在 devkit 仓库运行 `python3 scripts/build-release.py`。默认输出到 `dist/`，其中有轮子、源码包、`devkit.pyz` 和 `SHA256SUMS`。再次构建可用 `--out-dir <空目录>` 保留上次的结果。
+
+对已提交的候选版本运行安装验收。以下命令在仓库根目录运行，用同一提交的安装包、Git 源和单文件分别建立新项目、检查文档和适配文件。
+
+```sh
+source_url=$(python3 -c 'from pathlib import Path; print(Path.cwd().as_uri())')
+bash scripts/check-release.sh dist "git+${source_url}@$(git rev-parse HEAD)" 0.1.0
+```
+
+维护者核对 `src/devkit/__init__.py` 中的版本，取得用户对提交和版本的发布批准后，将候选提交推到 `main`。该提交的 CI 通过后，再为同一提交打 `vX.Y.Z` 标签并推送。发布工作流复用 CI，检查标签和包版本、构建并通过三种安装验收后，上传四个附件到 GitHub 私有发布页。
+
+发布后将四个附件下载到新的空目录。再次运行上面的验收脚本，传入下载目录、`git+https://github.com/zhimiyouwu33/workflow-kit.git@<该标签的完整提交号>` 和版本号。私有 Git 安装使用本机已有的仓库读取凭据。
 
 ## 更新说明书
 

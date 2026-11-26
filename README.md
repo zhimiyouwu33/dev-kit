@@ -1,12 +1,16 @@
-# devkit（工作名）接手包
+# devkit
 
-这是交给本地 Claude Code（Opus）接手开发的项目起点。里面有合并后的需求规格、方案、路线图、已经写好的种子（目录骨架、规范文档、检查脚本、技能、两家适配）和启动提示。
+devkit 是供 Claude Code 和 Codex 共用的项目开发工具包。安装发布包后可用 `devkit init` 创建项目。维护工具包本身时，从这个仓库工作。
 
 ## 目标
 
 做出一个可安装、可版本化升级的开发工具包：在任意项目里 `devkit init` 或 `devkit adopt`，得到统一的目录与文档规范、拆分与并行施工机制、可复用技能，以及从需求到集成、验收、发布、交接和回退的完整工作流，Claude Code 与 Codex 通用。本项目最终要产出可安装、可部署的发布版本。
 
-## 三步启动
+## 安装发布包
+
+从仓库的 GitHub 私有发布页下载同一版本的四个文件，在下载目录执行 `shasum -a 256 -c SHA256SUMS`。校验通过后运行 `uv tool install ./devkit-0.1.0-py3-none-any.whl`，再用 `devkit --version` 检查版本。单文件入口为 `python3 devkit.pyz --help`。安装和创建项目的完整步骤见[快速开始](docs/manual/quickstart.md)。
+
+## 从接手包启动开发
 
 1. 解压到本地一个空目录，进入该目录，运行 `git init`，再运行 `git add -A && git commit -m "chore: import handoff package"`
 2. 运行 `git config core.hooksPath githooks`，再运行 `bash scripts/check.sh`，应显示「全部通过」
@@ -32,7 +36,7 @@ bash scripts/dev-setup.sh
 
 - 测试（摘要输出）：`python3 toolkit/scripts/run_tests.py`；完整输出：`uv run pytest`
 - 检查：`bash scripts/check.sh`；代码风格：`uv run ruff check src tests` 与 `uv run ruff format --check src tests`
-- 构建：`uv build`
+- 构建发布制品：`python3 scripts/build-release.py`
 - 命令行：`uv run devkit --help`
 
 ## 目录

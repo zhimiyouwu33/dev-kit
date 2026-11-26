@@ -1,7 +1,7 @@
 # 进度
 
 - 状态：有效
-- 更新：2026-11-25
+- 更新：2026-11-26
 - 维护：接手 Agent 每次会话结束前覆盖更新，保持在 60 行以内；历史细节写进 git 提交信息
 
 ## 当前阶段
@@ -17,13 +17,13 @@ Phase 0 到 4 已完成。Python 和 Node 试点都已交接并集成，见[语�
 | Phase 2 清单与升级 | 已完成 |
 | Phase 3 git 助手与全流程命令 | 已完成，含收尾包（`docs/design/flow-acceptance.md`） |
 | Phase 4 语言模板 | 两个试点验收通过，已推送，CI 通过 |
-| Phase 5 发布 | 已启动，按[发布计划](design/phase5-plan.md)施工 |
+| Phase 5 发布 | 候选版本 `0.1.0` 已构建并在本地通过三种安装验收，待批准推送、发布与下载验证。见[发布记录](design/phase5-plan.md) |
 | Phase 6 自举与文档 | 未开始 |
 
 ## 恢复工作时
 
 1. 读 `AGENTS.md` 与本文件，核对当前分支、待推送提交和远端 `main`。新环境用 `bash scripts/dev-setup.sh` 建立并验证。
-2. Phase 5 已批准启动，发布条件与三个任务包见 `docs/design/phase5-plan.md`。
+2. 确认候选提交和版本后，按 `docs/manual/how-to.md` 中的发布步骤推送、检查 CI 并验证私有发布页的附件。
 3. 试点保留在 `~/devkit-pilot/`、`~/devkit-pilot-p3/`、`~/devkit-pilot-p4-py/` 与 `~/devkit-pilot-p4-node/`。
 
 ## 主要决定（详细记录见 git 历史与各 ADR）
@@ -46,4 +46,4 @@ Phase 0 到 4 已完成。Python 和 Node 试点都已交接并集成，见[语�
 
 ## 阻塞与待裁决
 
-- Phase 5 的推送和正式发布在本地验收后另行确认。
+- 待用户批准推送候选提交，并在 CI 通过后发布 `v0.1.0`。

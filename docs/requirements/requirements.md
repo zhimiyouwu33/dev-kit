@@ -142,13 +142,13 @@
 
 | 编号 | 需求 | 优先级 | 现状 | 验收 |
 |---|---|---|---|---|
-| K1 | 可独立安装：`pipx` 或 `uv tool install` 能从本地构建的发布包、GitHub 私有发布页或 git 地址安装，装完有 `devkit` 命令；不发布到 PyPI | 必须 | 部分（从轮子装进干净环境已验证；从 git 地址与发布页安装在 Phase 5） | 在干净环境里一条命令装好并运行 `devkit --version` |
+| K1 | 可独立安装：`pipx` 或 `uv tool install` 能从本地构建的发布包、GitHub 私有发布页或 git 地址安装，装完有 `devkit` 命令；不发布到 PyPI | 必须 | 本地轮子、Git 提交和单文件入口已验证，远端标签与发布页待验 | 在干净环境里一条命令装好并运行 `devkit --version` |
 | K2 | `devkit init`：生成项目骨架，写 `.devkit/manifest.json`（工具版本、选项、受管文件的哈希） | 必须 | 已有（`devkit init` 与暂定分类的 `.devkit/manifest.json`；分类在 Phase 2 定案） | 生成结果通过 `docs_lint` 与 `gen_adapters --check` |
 | K3 | `devkit upgrade`：只更新受管文件；用户改过的文件做三方合并或提示冲突，绝不静默覆盖；支持 `--dry-run` | 必须 | 已有（`devkit upgrade`，ADR 0017） | 覆盖「用户未改」「用户已改」「双方都改」三类的测试 |
 | K4 | `devkit doctor`：检查 Python、git、可选工具、hooks 是否启用与被信任、适配文件是否最新，以及 devkit 提供的子 Agent、技能与用户全局配置是否重名 | 应该 | 已有（`devkit doctor`，14 项检查） | 输出可操作的修复建议 |
 | K5 | 命令集：`init`、`adopt`、`upgrade`、`doctor`、`node add`、`change new`、`lint`、`gen`、`tree`、`spawn`、`release`、`rollback` | 必须 | 部分（已有 `init`、`lint`、`gen`、`tree`、`spawn`、`brief`、`test`、`deps`、`vendor`；缺 `adopt`、`upgrade`、`doctor`、`node add`、`change new`、`release`、`rollback`） | 脚本重构为包内模块，由统一入口调用 |
 | K6 | 为目标项目提供开发环境：`init` 可选语言模板，生成依赖管理、测试、格式化、CI 的最小配置 | 应该 | 未做 | 至少两种语言（建议 Python 与 Node）的模板可跑通测试 |
-| K7 | 本项目构建可发布制品：轮子、源码包、单文件可执行包（zipapp）、SHA256 校验和 | 必须 | 未做 | CI 在打 tag 时产出制品并上传到 GitHub 私有发布页；本地一条命令也能构建 |
+| K7 | 本项目构建可发布制品：轮子、源码包、单文件可执行包（zipapp）、SHA256 校验和 | 必须 | 本地构建已通过，发布工作流待首次标签验证 | CI 在打 tag 时产出制品并上传到 GitHub 私有发布页；本地一条命令也能构建 |
 | K8 | 本项目的开发环境一键建立：克隆后运行一个脚本即可开发、测试 | 必须 | 已有（`scripts/dev-setup.sh`，全新克隆两次运行已验证） | 干净机器上按 README 走通 |
 | K9 | 本项目自举：自己的文档和流程使用本工具包 | 应该 | 部分（接手包已按规范写） | `docs_lint` 在本项目根目录通过 |
 | K10 | 依赖必须先登记台账：清单（`pyproject.toml`、`package.json`）里的直接依赖都要在 `docs/tech-stack.md` 是「已采纳」，否则提交前检查与 CI 拦截，不依赖 Agent 记得 | 必须 | 已有（`deps_check.py`，本项目） | D001 未登记、D002 未采纳各有测试；提交前检查调用 |

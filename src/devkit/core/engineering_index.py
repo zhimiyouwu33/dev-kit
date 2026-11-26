@@ -4,7 +4,6 @@ from pathlib import Path
 
 from devkit.runtime.lint_index import IndexChecks
 
-
 # 已退役的 v0.2.0a3 工程调度入口，只对已登记且未修改的原件执行清理。
 A3_ENGINEERING = "414f31f5075b522b7c91fb56ad46338c0e462971060822ca47295b61877f97d3"
 

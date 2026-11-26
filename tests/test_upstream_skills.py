@@ -123,8 +123,15 @@ def test_upgrade_refreshes_pristine_skills_and_detects_foreign_files(installed, 
     shutil.copytree(TEMPLATE, proposed)
     rel = Path("tdd/tests.md")
     source = proposed / UPSTREAM / rel
-    data = source.read_bytes() + b"\n# Simulated new upstream version\n"
+    previous = source.read_bytes()
+    data = previous + b"\n# Simulated new upstream version\n"
     source.write_bytes(data)
+    with pytest.raises(UpgradeError, match="SOURCE.md"):
+        plan_upgrade(installed, template_dir=proposed)
+    ledger = proposed / UPSTREAM / "SOURCE.md"
+    ledger.write_text(
+        ledger.read_text().replace(hashlib.sha256(previous).hexdigest(), hashlib.sha256(data).hexdigest())
+    )
     plan = plan_upgrade(installed, template_dir=proposed)
     result = apply_upgrade(plan)
     assert result.checks_ok, result.lines

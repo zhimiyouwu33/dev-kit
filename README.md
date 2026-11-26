@@ -10,7 +10,7 @@ devkit 是供 Claude Code 和 Codex 共用的项目开发工具包。安装发�
 
 从仓库的 GitHub 私有发布页下载同一版本的四个文件，在下载目录执行 `shasum -a 256 -c SHA256SUMS`。校验通过后运行 `uv tool install ./devkit-0.1.0-py3-none-any.whl`，再用 `devkit --version` 检查版本。单文件入口为 `python3 devkit.pyz --help`。安装和创建项目的完整步骤见[快速开始](docs/manual/quickstart.md)。
 
-## 从接手包启动开发
+## 历史接手包的启动方式
 
 1. 解压到本地一个空目录，进入该目录，运行 `git init`，再运行 `git add -A && git commit -m "chore: import handoff package"`
 2. 运行 `git config core.hooksPath githooks`，再运行 `bash scripts/check.sh`，应显示「全部通过」
@@ -55,9 +55,8 @@ toolkit/ .claude/ .agents/ .codex/ githooks/   从种子安装的副本，让本
 scripts/check.sh         接手包自检
 ```
 
-## 诚实的说明
+## 版本与验证记录
 
-- 种子里的脚本在沙箱里手工测试过，但**没有在真实的 Claude Code 与 Codex 里跑过 hook 和技能**，也没有自动化测试。第一阶段先解决这两件事
-- 「可安装」「可升级」「可发布」是本项目要做的主要工作，种子里几乎没有，详见 `docs/requirements/requirements.md` 的 K 组
-- 规则文件对 Agent 只是建议，真正的强制来自 hook 与提交前检查
-- 技术选型倾向没有经过调研，开工前要用 `select-tech` 走一遍
+`v0.1.0` 已发布，构建、安装与下载验收见[发布记录](docs/design/phase5-plan.md)。工具包的使用方法见[用户手册](docs/manual/quickstart.md)，接手维护见[Agent 说明书](docs/agents/guide.md)。
+
+早期种子的手工检查范围见[种子记录](docs/design/seed-status.md)。Claude Code 与 Codex 的 hook、技能和子 Agent 实测各有适用环境，见[兼容性记录](docs/design/compatibility.md)。规则文本提供指引，能自动拦截的条件由 hook、提交检查或 CI 实现。

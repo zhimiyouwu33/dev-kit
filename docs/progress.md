@@ -23,7 +23,7 @@ Phase 0 到 5 已完成。`devkit v0.1.0` 已发布到 GitHub 私有仓库。轮
 ## 恢复工作时
 
 1. 读 `AGENTS.md` 与本文件，核对当前分支、待推送提交和远端 `main`。新环境用 `bash scripts/dev-setup.sh` 建立并验证。
-2. 进入 Phase 6 前另行确认。后续发布按 `docs/manual/how-to.md` 的构建、标签和下载验收步骤操作。
+2. Codex 线路已完成[P6 前工作流复核](research/workflow-review.md)，发布验收、重复接入、派发基线各有可复现问题。先确认修复顺序及跨区试点，再定 P6。后续发布按 `docs/manual/how-to.md` 的构建、标签和下载验收步骤操作。
 3. 试点保留在 `~/devkit-pilot/`、`~/devkit-pilot-p3/`、`~/devkit-pilot-p4-py/` 与 `~/devkit-pilot-p4-node/`。
 
 ## 主要决定（详细记录见 git 历史与各 ADR）
@@ -46,4 +46,4 @@ Phase 0 到 5 已完成。`devkit v0.1.0` 已发布到 GitHub 私有仓库。轮
 
 ## 阻塞与待裁决
 
-- 等用户确认进入 Phase 6。
+- 待用户决定是否先修三项已复现问题，并把一次跨区任务接回纳入 P6 自举试点。

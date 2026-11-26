@@ -61,4 +61,4 @@ WK-DESIGN-01 从 a2 独立开发，本线为 `feat/wk-design-01`。两项负责�
 
 K15 独立反馈助手已完成本地安装及私库实测，453 项回归通过。合成测试单已关闭，[验收记录](requirements/changes/archive/add-feedback/tasks.md)可回查。`v0.2.0a2` 版本说明、安装手册和 NLY 隔离试点操作单已整理；版本发布入口为 [GitHub v0.2.0a2](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a2)。NLY 实际项目验收仍待按[操作单](manual/how-to.md#nly-隔离试点操作单)执行。
 
-WK-DESIGN-01 在独立 feat/wk-design-01 分支实施，起点 e9cb15a。施工与验收见[工作包](requirements/changes/add-design/tasks.md)。
+WK-DESIGN-01 本地候选 `690392c` 已完成新旧联合施工、跨入口反例、升级与回退验证。两种 Linux Python 各 474 项通过。详细结果及宿主限制见[工作包](requirements/changes/add-design/tasks.md)。

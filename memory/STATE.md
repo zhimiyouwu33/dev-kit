@@ -12,4 +12,4 @@ K14 结果限于 Kit 夹具。NLY 和附件 A18 不在本次目标内；E6 适�
 
 K15 反馈助手已验收，453 项回归通过，私库 Issue #1 已关闭。[v0.2.0a2 更新说明与发布入口](../CHANGELOG.md)已整理；NLY 实际验证待按[隔离试点操作单](../docs/manual/how-to.md#nly-隔离试点操作单)执行，验收结果见[反馈工作包](../docs/requirements/changes/archive/add-feedback/tasks.md)。
 
-WK-DESIGN-01 独立施工线起于 v0.2.0a2。本地受验候选 `d97ac39640708b54bd2224b01f2c8e73123db3ed`。负责人已批准按项目逐条允许公开依赖和项目级导入检查。当前验收入口见[工作包](../docs/requirements/changes/add-design/tasks.md)。
+WK-DESIGN-01 从 v0.2.0a2 独立开发，受验源码 `690392c3a101640903d6676d7fc059deb1d787cc`。项目级公开边和源码检查已获负责人批准。新旧项目签收与实际范围见[验收记录](../docs/requirements/changes/add-design/tasks.md)。

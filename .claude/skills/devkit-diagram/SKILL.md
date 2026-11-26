@@ -1,13 +1,13 @@
 ---
 name: devkit-diagram
-description: "生成或更新架构图和流程图（Mermaid 文本）。用户要求画图，或设计、契约、拆分树发生变化需要同步图时使用。节点依赖图优先用脚本从 tree.md 生成，不要手画。"
+description: "生成或更新架构图和流程图。用户要求画图，或设计、契约、拆分树发生变化需要同步图时使用。节点依赖图优先用脚本从 tree.md 生成，不要手画。"
 model: haiku
 effort: low
 ---
 <!-- 由 toolkit/scripts/gen_adapters.py 生成，请修改 toolkit/ 下的源文件，不要直接改这里 -->
 # 画图
 
-图是文本（Mermaid，`.mmd`），和代码一起版本管理，不放截图。
+普通图以 Mermaid 文本为源。Codex 专属交互视图使用固定版 Archify，JSON 为源，HTML 为派生物。更新已有交互图前，主线或脚本先运行本技能目录的 `python3 view_status.py <视图目录>/manifest.json --repo <仓库>`。退出 0 时直接交付已验证的产物；退出 1 时按变化范围委派；退出 2 时先核对错误。用户改变视图目的或指定重新设计时另开任务。
 
 ## 选哪一层
 
@@ -27,7 +27,7 @@ effort: low
 3. 一张图不超过 15 个节点。放不下就拆成两张，或提高抽象层级
 4. 命名按 `docs/NAMING.md`；文字用中文，标识符用英文
 5. 校验语法：`python3 toolkit/scripts/docs_lint.py --mermaid`
-6. 更新所在目录的 `INDEX.md`
+6. 将产物、依据与回执交给文档员登记到所在目录索引
 
 ## 要求
 

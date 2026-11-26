@@ -63,6 +63,7 @@ tier = "light"
 invoke = "auto"
 
 [skills.diagram]
+codex_delegate = "devkit-diagrammer"
 source = "devkit"
 tier = "light"
 invoke = "auto"
@@ -129,3 +130,9 @@ source = "devkit"
 tier = "light"
 tools = ["Read", "Grep", "Glob", "Bash"]
 description = "测试员：运行测试并只回报摘要（不超过 15 行），失败时只读失败位置并分类为代码、测试、环境或偶发。需要跑测试时使用，主会话不要直接运行测试。只读，不修改文件，不修复。"
+
+[subagents.diagrammer]
+source = "devkit"
+tier = "standard"
+codex_only = true
+description = "Codex 专职绘图助手。按用户或已授权工作包的要求，根据固定的源码或设计生成、更新和核查 Mermaid 或离线 Archify HTML，回传图源、证据和未知项。"

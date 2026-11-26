@@ -116,7 +116,11 @@ def test_generated_kit_roles_follow_codex_tiers():
     cfg = load_config(toolkit)
     files, errors = build(cfg, toolkit)
     assert not errors
+    assert Path(".claude/agents/devkit-diagrammer.md") not in files
+    assert b"devkit-diagrammer" in files[Path(".agents/skills/devkit-diagram/SKILL.md")]
+    assert b"devkit-diagrammer" not in files[Path(".claude/skills/devkit-diagram/SKILL.md")]
     for name, model, effort in [
+        ("diagrammer", "gpt-6.2-sol", "medium"),
         ("tester", "gpt-6-luna", "high"),
         ("doc-keeper", "gpt-6-luna", "high"),
         ("reviewer", "gpt-6.2-astra", "high"),

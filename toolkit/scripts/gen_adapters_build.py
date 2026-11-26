@@ -81,6 +81,12 @@ def _skill(d: Path, sc: dict, tier: dict, out: dict[Path, bytes], errors: list[s
     cdesc = desc + (MANUAL_NOTE if manual else "")
     codex_md = f"---\nname: {name}\ndescription: {q(cdesc)}\n---\n{BANNER}\n" + body.lstrip("\n")
 
+    if delegate := sc.get("codex_delegate"):
+        codex_md += (
+            "\n## Codex 委派\n\n当用户点名或手动调用本技能，或工作包授权更新图时，"
+            f"由主会话实际派给 {delegate}，等待其回执。角色不可用时报告原因。\n"
+        )
+
     for f in sorted(p for p in d.rglob("*") if p.is_file()):
         rel = f.relative_to(d)
         if rel.as_posix() == "SKILL.md":
@@ -118,7 +124,8 @@ def _subagents(toolkit: Path, cfg: dict, out: dict[Path, bytes], errors: list[st
         if c.get("effort"):
             fm.append(f"effort: {c['effort']}")
         fm.append("---")
-        out[Path(".claude/agents") / f"{full}.md"] = ("\n".join(fm) + "\n" + BANNER + "\n" + text).encode()
+        if not sa.get("codex_only", False):
+            out[Path(".claude/agents") / f"{full}.md"] = ("\n".join(fm) + "\n" + BANNER + "\n" + text).encode()
         x = tier.get("codex", {})
         effort = sa.get("codex_effort", x.get("effort", ""))
         if not isinstance(effort, str) or (effort and effort not in CODEX_EFFORTS):

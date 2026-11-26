@@ -105,7 +105,7 @@ Codex 文档维护员需要比对版本、索引和验收记录。该角色使�
 | F3 | 技能清单：`split`、`spawn`、`select-tech`、`change-intake`、`index-keeper`、`diagram`、`research-digest`，子 Agent：`reviewer`、`doc-keeper` | 必须 | 已有（已加 `devkit-` 前缀） | 全部存在且通过生成器校验；生成的技能与子 Agent 名统一加 `devkit-` 前缀（Q14） |
 | F4 | 补全流程技能：`add-node`、`integrate`、`accept`、`release`、`rollback`、`handoff` | 必须 | 已有（7 个流程技能与对应命令） | 每个有技能文本和对应命令；验收后、发布前各有一个人工确认点；`accept` 在派发前按 SPEC 验收标准生成验收测试草案，节点以它为完成标准 |
 | F5 | 独立测试 Agent `tester`：调用测试摘要命令（完整日志写文件，只输出计数与失败位置），失败时只读失败处并分类（代码、测试、环境、偶发），回报不超过 15 行；只读不改代码；轻量档；主会话与节点 Agent 不直接跑全量测试 | 必须 | 已有（`run_tests.py`、`devkit-tester` 两家均生成；token 对比见试点记录） | 两家都生成；试点中有「直接跑测试」与「交给 tester」的主会话 token 对比，节省目标按基线确定 |
-| F6 | 子 Agent 两家都生成：Claude 在项目 `.claude/agents/*.md`，Codex 在用户级 `~/.codex/agents/devkit-*.toml`（E7），档位都来自 `agents.toml` | 必须 | 已有（`devkit gen` 生成，`devkit gen --install-user` 安装到用户级） | 生成物在两家工具里能被调用，且档位生效 |
+| F6 | 子 Agent 默认两家生成，专属角色按宿主生成：Claude 在项目 `.claude/agents/*.md`，Codex 在用户级 `~/.codex/agents/devkit-*.toml`（E7），档位都来自 `agents.toml` | 必须 | 已有（`devkit gen` 生成，`devkit gen --install-user` 安装到用户级） | 生成物在两家工具里能被调用，且档位生效 |
 | F7 | 节点 Agent 默认档位：`spawn` 生成的启动提示写明模型档位，总包用 deep，节点施工默认 standard，在 `agents.toml` 一处配置 | 应该 | 实验线已完成 Codex 节点派发与角色实测，见[验收记录](changes/archive/configure-codex-dispatch/tasks.md) | 启动提示含档位，改 `agents.toml` 后生成物随之变化 |
 | F8 | git 助手（用户 2026-11-24 提出）：提交、合并、锚点 tag、把主线改动同步到节点分支、推送准备、分支与 worktree 清理，由助手完成并只向总包回报摘要；能被动融入流程，也能手动命令启动；目标是减少主线上下文污染与 token 浪费、提高质量 | 必须 | 已有（`devkit git`，全流程验收已用） | 每类操作有测试；回报有行数上限；推送、强推、删除未合并分支、发布都必须经人批准 |
 | F9 | 说明书（用户 2026-11-24 提出）：给人读的用户手册与给 Agent 读的说明书分开，在项目里维护并检查是否过期；有独立的维护技能并配置模型档位与思考深度；目标项目同样获得手册骨架与维护技能 | 必须 | 已有（实验线完成 P6 手册和 README 冷启动验收） | 手册与实际命令、技能不一致时检查失败；维护技能在行为变化时可被触发，也能手动启动 |
@@ -142,7 +142,8 @@ Codex 文档维护员需要比对版本、索引和验收记录。该角色使�
 |---|---|---|---|---|
 | J1 | 文档里有架构图和流程图，用 Mermaid 文本，按 C4 分层 | 必须 | 已有 | `--mermaid` 检查通过 |
 | J2 | 节点依赖图由脚本从 tree.md 生成，零模型成本 | 必须 | 已有（沙箱验证） | `tree_to_mermaid.py` |
-| J3 | 画图助手用低档模型 | 应该 | 已有（配置） | `diagram` 技能档位为 light |
+| J3 | 普通画图技能使用轻量档，Codex 专职绘图角色使用 standard 档 | 应该 | 已有（配置） | `diagram` 技能档位为 light |
+| J4 | Codex 可点名或手动委派专职绘图角色，交付有来源的交互 HTML 或 Markdown 图及更新记录 | 必须 | 试点中 | 见[验收约定](changes/add-diagrammer/delta.md) |
 
 ### K. 安装、升级与发布（种子几乎没有，是本项目的主要工作）
 

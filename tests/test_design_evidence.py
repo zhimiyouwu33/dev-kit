@@ -1,6 +1,8 @@
 """Receipts bind actual review evidence and candidate-only behavior to Git objects."""
 
 import sys
+import tomllib
+from pathlib import Path
 
 import pytest
 from brownfield_fixture import commit, git, put
@@ -62,3 +64,16 @@ def test_scoped_counts_use_project_root_under_outer_pytest_config(tmp_path):
     put(root, "checks/test_boundary.py", "def test_scoped():\n    assert True\n")
     result = run_tests.run(root, ["checks/test_boundary.py"], case_scope="checks/test_boundary.py")
     assert result.code == 0 and result.counts["passed"] == 1
+
+
+def test_installed_manual_includes_runnable_review_fields():
+    root = Path(__file__).resolve().parents[1]
+    manual = Path("docs/manual/how-to.md")
+    heading = "## 从总蓝图到联合候选"
+    source = (root / manual).read_text().split(heading)[1].split("\n## ")[0]
+    installed = (root / "src/devkit/templates/project" / manual).read_text()
+    assert installed.split(heading)[1].split("\n## ")[0] == source
+    blocks = [block.split("```")[0] for block in source.split("```toml\n")[1:]]
+    review = next(record for block in blocks if "reviewer" in (record := tomllib.loads(block)))
+    assert review["evidence"] and review["evidence_files"]
+    assert review["fingerprint"] and review["specification"] == review["engineering"] == "pass"

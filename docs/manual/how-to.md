@@ -228,7 +228,17 @@ boundary_tests = ["journey/test_import_boundaries.py"]
 ```
 
 4. 存量路线使用 `route = "existing"`，填写 `as_is` 和 `migration` 两个来源路径。已批准的跨领域单向公开边使用 `[[public_edges]]`，分别给出 `caller`、`provider` 和 `interface`，并在顶层 `boundary_tests` 指定实际运行源码边界工具的项目测试。把相应的锁、例外和工具配置列入 `inputs`。多个区域暂缺适用的源码检查时，必须用 `boundary_exemption` 说明原因和未覆盖范围。有跨领域公开边时必须运行边界测试。`retain` 列出需要保留的旧路径，`retire` 列出批准撤除的旧路径。
-5. 运行 `devkit design inspect`。独立 Reviewer 从该提交和指纹核对规格、工程及失败反例。修正发现后重审，在 `docs/architecture/design-review.toml` 登记 `fingerprint`、`reviewer`、`specification`、`engineering` 、记录发现和复核结果的 `evidence`，以及列出已提交审核依据路径的 `evidence_files`。只有两轴实际通过才能填写 `"pass"`。将报告提交后，按负责人真实决定运行 `devkit design approve --decision "<批准记录>"` 和 `devkit design verify`。
+5. 运行 `devkit design inspect`。独立 Reviewer 从该提交和指纹核对规格、工程及失败反例。修正后重审，把实际结果登记到 `docs/architecture/design-review.toml`。下例中的身份、指纹、结论和路径均须替换为本次已核实的记录。将依据文件和审核记录提交后，按负责人决定执行 `devkit design approve --decision "<批准记录>"` 和 `devkit design verify`。
+
+```toml
+reviewer = "项目独立审查者"
+fingerprint = "<design inspect 输出的完整指纹>"
+specification = "pass"
+engineering = "pass"
+evidence = ["写明核对的真实入口、反例及修正结果"]
+evidence_files = ["docs/architecture/design-findings.md"]
+```
+
 6. 从同一基点运行 `devkit spawn <叶节点> --base <完整提交>`。区域按 SPEC 施工，通过 handoff 及独立代码评审后由总包接回。布局、公共合同等变化须定向复核。未改公共输入的局部任务沿用原设计批准，按当前提交复验行为。
 7. 使用 `devkit brownfield candidate <独立候选目录> --base <SHA> --select <节点>=<提交>`，每个参与区域给一项 select。运行 `devkit design reconcile` 查目标目录与实际 Git 树。源码依赖由项目工具验收，真实运行及跨端行为由测试验收。新增行为可将独立用例写进 `modules/integration/tests/receipt_cases.py`，用布局顶层的 `candidate_tests` 显式列出；该文件在设计时固定，联合候选逐项执行。常规骨架仍运行已有的自动发现套件。
 8. 在本地试点批准接回后，`devkit brownfield promote <候选 SHA> --yes` 快进 `main`。执行 `devkit design advance <参与节点>` 同步已合入的区域，再用 `devkit git tidy` 清理已合入的施工工作树。下一轮对当前提交执行 `devkit design verify` 后正常派发。只有设计依据或审核证据改变才需重新批准。

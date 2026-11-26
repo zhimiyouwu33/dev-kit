@@ -8,7 +8,7 @@
 
 ## 安装
 
-拿到发布包后，用 Python 3.12 或更高版本运行。以下以版本 `0.1.0` 为例。访问私有仓库和下载附件需要仓库访问权限。
+拿到发布包后，用 Python 3.12 或更高版本运行。以下以 P5 标签 `v0.1.0` 为例。安装 Codex 实验线的步骤见仓库 [README](../../README.md#第一个项目)。访问私有仓库和下载附件需要仓库访问权限。
 
 ```sh
 gh release download v0.1.0 --repo zhimiyouwu33/workflow-kit --dir devkit-download
@@ -48,7 +48,7 @@ uv run devkit init ../demo --name 示例项目 --lang python
 
 ## 接入已有项目
 
-`devkit adopt` 把 devkit 的文件加进已有项目，不修改任何已有文件。与已有文件冲突的内容写成待合并文件，由你确认后合并。
+`devkit adopt` 在已有项目中补齐底座，保留用户原文件，同时维护自己的清单。在实验线，已接入的项目沿用原有清单；升级前先运行 `devkit upgrade --dry-run`。与已有文件冲突的内容写成待合并文件，由你确认后合并。
 
 ```
 uv run devkit adopt ../existing --name 已有项目

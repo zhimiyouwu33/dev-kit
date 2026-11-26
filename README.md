@@ -6,7 +6,25 @@ devkit 是供 Claude Code 和 Codex 共用的项目开发工具包。安装发�
 
 做出一个可安装、可版本化升级的开发工具包：在任意项目里 `devkit init` 或 `devkit adopt`，得到统一的目录与文档规范、拆分与并行施工机制、可复用技能，以及从需求到集成、验收、发布、交接和回退的完整工作流，Claude Code 与 Codex 通用。本项目最终要产出可安装、可部署的发布版本。
 
-## 安装发布包
+## 第一个项目
+
+需要 Python 3.12 或以上、Git 和 uv。在已取得私有仓库访问权限的机器上，下面的命令安装 Codex 实验线；已经位于该分支的干净检出时，可从第三行开始。要复现其中一次实验，可在安装前切换到对应提交。安装 P5 的用户可用 `uv tool install --reinstall .` 切换当前工具到实验线。
+
+```sh
+git clone --branch feat/codex-phase6 --single-branch https://github.com/zhimiyouwu33/workflow-kit.git workflow-kit-codex
+cd workflow-kit-codex
+uv tool install .
+devkit --version
+devkit init ../demo --name demo --lang python
+cd ../demo
+uv sync
+devkit lint
+devkit test
+```
+
+`devkit` 命令位于 uv 的工具目录，Shell 找不到时用 `uv tool update-shell` 并重新打开终端。新项目会有 `.devkit/manifest.json`，文档检查应通过，首次测试可以显示零项。随后和 Agent 讨论目标，确认后写入 `docs/architecture/00-overview.md`，再决定是否拆分。已有项目从[接入指南](docs/manual/quickstart.md#接入已有项目)开始。
+
+## 安装 P5 发布包
 
 从仓库的 GitHub 私有发布页下载同一版本的四个文件，在下载目录执行 `shasum -a 256 -c SHA256SUMS`。校验通过后运行 `uv tool install ./devkit-0.1.0-py3-none-any.whl`，再用 `devkit --version` 检查版本。单文件入口为 `python3 devkit.pyz --help`。安装和创建项目的完整步骤见[快速开始](docs/manual/quickstart.md)。
 

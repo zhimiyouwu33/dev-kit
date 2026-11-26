@@ -57,12 +57,26 @@ def _setup_hooks(root: Path) -> str:
     return "已设置 core.hooksPath=githooks"
 
 
-def _load(root: Path) -> dict:
+def _load(root: Path) -> dict | None:
+    path = root / manifest.MANIFEST
     try:
-        data = json.loads((root / manifest.MANIFEST).read_text(encoding="utf-8"))
-        return data if isinstance(data, dict) else {}
-    except (OSError, ValueError):
-        return {}
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        if path.is_symlink():
+            raise AdoptError(f"{path} 指向不存在的清单，请先恢复清单") from None
+        return None
+    except (OSError, ValueError) as e:
+        raise AdoptError(f"{path} 无法读取，请先恢复清单：{e}") from e
+    if not (
+        isinstance(data, dict)
+        and data.get("created")
+        and isinstance(data.get("files"), dict)
+        and isinstance(data.get("options", {}), dict)
+        and isinstance(data.get("pending", []), list)
+        and all(isinstance(rel, str) for rel in data.get("pending", []))
+    ):
+        raise AdoptError(f"{path} 内容不完整，请先恢复清单")
+    return data
 
 
 def _save(root: Path, data: dict) -> None:
@@ -77,8 +91,15 @@ def adopt_project(target: Path, name: str) -> list[str]:
         raise AdoptError(f"{target} 不存在或不是目录")
     root = target.resolve()
     data = _load(root)
-    files = dict(data.get("files", {}))
-    pending = set(data.get("pending", []))
+    if data is not None:
+        pending = data.get("pending", [])
+        lines = [f"{root} 已接入。升级前可运行 devkit upgrade --dry-run。"]
+        if pending:
+            lines.append("待合并文件（合并后运行 devkit adopt --done <路径>）：")
+            lines.extend(f"  {rel}" for rel in pending)
+        return lines
+    files = {}
+    data = {}
     created: list[str] = []
     skipped = 0
     conflicts: list[str] = []
@@ -98,18 +119,16 @@ def adopt_project(target: Path, name: str) -> list[str]:
                     manifest.save_base(root, rel)
             elif dest.is_file() and dest.read_bytes() == want:
                 skipped += 1
-                pending.discard(rel)
                 (root / PROPOSED_DIR / rel).unlink(missing_ok=True)
             else:
                 prop = root / PROPOSED_DIR / rel
                 prop.parent.mkdir(parents=True, exist_ok=True)
                 prop.write_bytes(want)
                 conflicts.append(rel)
-    pending = {p for p in pending | set(conflicts) if (root / PROPOSED_DIR / p).is_file()}
     hook_line = _setup_hooks(root)
     data.update(devkit_version=__version__, template_version=__version__, options={"name": name})
     data.setdefault("created", date.today().isoformat())
-    data.update(files=files, pending=sorted(pending))
+    data.update(files=files, pending=sorted(conflicts))
     _save(root, data)
     lines = [
         f"已接入 {name}：{root}",
@@ -131,6 +150,8 @@ def mark_done(root: Path, rel: str) -> list[str]:
     if not f.is_file():
         raise AdoptError(f"{rel} 不存在，无法确认合并")
     data = _load(root)
+    if data is None:
+        raise AdoptError(f"{root} 没有 {manifest.MANIFEST}，请先接入项目")
     pending = list(data.get("pending", []))
     if rel not in pending:
         raise AdoptError(f"{rel} 不在待合并清单里")

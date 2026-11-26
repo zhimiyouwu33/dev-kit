@@ -2,4 +2,4 @@
 
 - 更新：2026-11-26
 
-当前阶段、待决定事项见[项目进度](../docs/progress.md)。受验提交、复现与接回结果见[工作流复核](../docs/research/workflow-review.md)。
+实验线 `feat/codex-phase6` 以 `v0.1.0` 为对照。当前任务与证据入口见[施工与接回](../docs/requirements/changes/fix-workflow/tasks.md)，阶段状态见[项目进度](../docs/progress.md)。

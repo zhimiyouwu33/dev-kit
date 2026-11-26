@@ -1,7 +1,7 @@
 # Agent 使用指南
 
 - 状态：有效
-- 更新：2026-11-25
+- 更新：2026-11-26
 - 负责：devkit
 
 给在本仓库工作的 Agent：用哪些命令、哪些文件不能手改、怎么提交、怎么启动技能。给人读的手册见 [docs/manual/](../manual/quickstart.md)。
@@ -24,7 +24,13 @@
 
 在生成的项目根目录按 `AGENTS.md` 安装依赖、运行检查。用 `devkit node add` 建节点，命令会将 Python 包登记在根 `pyproject.toml`，或将 Node 工作区登记在根 `package.json`。消费方通过契约里约定的包名导入提供方。
 
-交接前运行 `python3 toolkit/scripts/run_tests.py -- modules/<节点>` 检查节点及其子节点。Node 模板还要运行 `npm run typecheck` 和 `npm run lint`。Node 默认按测试文件汇总，要逐例核对可加 `-- --test-isolation=none modules/<节点>` 作为测试脚本的参数。
+交接前运行 `python3 toolkit/scripts/run_tests.py -- modules/<节点>` 检查节点及其子节点。Node 模板还要运行 `npm run typecheck` 和 `npm run lint`。Node 的共同用例放入 `modules/integration/tests/`；节点范围和共同范围各自可单独复测。
+
+## 跨区域任务的接回
+
+在负责接回的区域选用一份已有变更单，写清共同目标、涉及节点和可运行的共同用例。各节点引用同一变更单，按本区范围施工。用外部技能拆票时先约定写入位置，复用已分配的工作树和提交负责人。
+
+交接时记受测提交、运行命令、通过与跳过数、原始证据位置。接回人检查共同用例后记录结论，单个节点完成时仅更新该节点的进度。
 
 ## 不能手改的文件
 

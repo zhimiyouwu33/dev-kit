@@ -16,7 +16,7 @@ description: 把新需求落成文档。当对话中出现会改变行为的新�
 
 ## 步骤
 
-1. **确定归属节点**：读 `docs/architecture/tree.md`，找出需求属于哪个节点。涉及多个节点时，拆成每个节点一个需求，并说明依赖关系
+1. **确定归属节点**：读 `docs/architecture/tree.md`，找出需求属于哪个节点。涉及多个节点时，先选一个接回节点，在它的变更单记共同目标、验收用例和接回人。各节点的工作项引用该单，注明允许修改的范围和接口依赖
 2. **查重**：读该节点 `spec/SPEC.md` 和 `changes/` 目录，确认不是已有需求或已完成的需求
 3. **命名**：`<动词>-<对象>`，动词取 `add`、`change`、`remove`、`fix`、`refactor`、`migrate`，对象用英文短横线，如 `add-export-csv`
 4. **建目录**：复制 `changes/_template/` 为 `changes/<需求名>/`
@@ -37,4 +37,4 @@ description: 把新需求落成文档。当对话中出现会改变行为的新�
 
 ## 完成时
 
-全部任务完成并验收后：把 delta 合并进 `spec/SPEC.md`，整个需求目录移到 `changes/archive/`，更新 `CHANGELOG.md` 和 `INDEX.md`。proposal 的手册影响不为「无」时，完成后用 `devkit-manual` 更新说明书。
+跨区任务由接回人在同一基点验证共同用例，记下提交、命令、计数与原始证据位置。全部任务完成并验收后：把 delta 合并进 `spec/SPEC.md`，整个需求目录移到 `changes/archive/`，更新 `CHANGELOG.md` 和 `INDEX.md`。proposal 的手册影响不为「无」时，完成后用 `devkit-manual` 更新说明书。

@@ -74,3 +74,34 @@ def test_parent_and_child_branches_coexist(repo: Path):
     assert r.returncode == 0, r.stderr
     branches = git(repo, "branch", "--list").stdout
     assert "feat/domains-billing-invoices" in branches
+
+
+def test_spawn_with_stale_integration_requires_intentional_base(repo: Path):
+    prepare(repo)
+    old = git(repo, "rev-parse", "HEAD").stdout.strip()
+    git(repo, "branch", "integ/domains", old)
+    # main 的节点和集成分支上的节点不同。
+    node = repo / "modules/domains/billing/invoices/spec/SPEC.md"
+    node.write_text("changed on main")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", "docs: update child")
+    r = spawn(repo, "domains/billing/invoices")
+    assert r.returncode == 1 and old in r.stderr and "--base" in r.stderr
+    assert git(repo, "rev-parse", "integ/domains").stdout.strip() == old
+    assert not git(repo, "branch", "--list", "feat/domains-billing-invoices").stdout.strip()
+    assert not (repo.parent / "proj-wt").exists()
+    r = spawn(repo, "domains/billing/invoices", "--base", old)
+    assert r.returncode == 0 and old in r.stdout
+    assert "父节点约束见 modules/domains/billing/spec/SPEC.md" in r.stdout
+    assert git(repo, "rev-parse", "feat/domains-billing-invoices").stdout.strip() == old
+
+
+def test_spawn_rejects_missing_entry_before_creating_branches(repo: Path):
+    prepare(repo)
+    git(repo, "rm", "modules/kernel/INDEX.md")
+    git(repo, "commit", "-qm", "docs: missing index")
+    for args in (("--dry-run",), ("--force",), ()):
+        r = spawn(repo, "kernel", *args)
+        assert r.returncode == 1 and "modules/kernel/INDEX.md" in r.stderr
+    assert not git(repo, "branch", "--list", "integ/kernel", "feat/kernel").stdout.strip()
+    assert not (repo.parent / "proj-wt").exists()

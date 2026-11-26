@@ -56,7 +56,7 @@ def init_project(target: Path, name: str, lang: str | None = None, slug: str | N
     """创建项目，返回要打印的信息行。目录已存在且非空时抛 InitError。"""
     slug = _resolve_slug(target, lang, slug)
     if target.exists() and (not target.is_dir() or any(target.iterdir())):
-        raise InitError(f"{target} 已存在且非空；已有项目请等 Phase 2 的 devkit adopt")
+        raise InitError(f"{target} 已存在且非空；已有项目请用 devkit adopt 接入")
     target.mkdir(parents=True, exist_ok=True)
     root = target.resolve()
     today = date.today().isoformat()

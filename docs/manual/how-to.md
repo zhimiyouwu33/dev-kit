@@ -15,6 +15,8 @@ uv run devkit upgrade --dry-run
 uv run devkit upgrade
 ```
 
+执行前先确认当前提交，保留已入库的清单、锁文件和本地改动。核对计划中列出的覆盖、合并和保留项。
+
 有冲突的文件会生成 `.new` 或 `.merge` 文件，处理后再运行 `devkit doctor` 确认。分类规则见 [ADR 0017](../decisions/0017-define-file-classes-and-upgrade.md)。
 
 ## 管理技能
@@ -57,14 +59,14 @@ uv run ruff format --check src tests
 
 ## 拆分到发布的流程
 
-全流程分 14 个阶段，门禁见 [workflow-lifecycle.md](../design/workflow-lifecycle.md)。技能正文在 `toolkit/skills/`，这里只列各阶段用什么。Claude Code 里用 `/devkit-<名字>`，Codex 里用 `$devkit-<名字>`。
+新项目先用 `devkit init` 在空目录安装底座；已有源码用 `devkit adopt`。底座就绪以后，全流程分 14 个阶段，门禁见 [workflow-lifecycle.md](../design/workflow-lifecycle.md)。技能正文在 `toolkit/skills/`，这里只列各阶段用什么。Claude Code 里用 `/devkit-<名字>`，Codex 里用 `$devkit-<名字>`。
 
 | 序号 | 阶段 | 技能或命令 |
 |---|---|---|
 | 1 | 讨论 | `devkit-kickoff` 第 1 步 |
 | 2 | 选型 | `devkit-select-tech` |
 | 3 | 设计落档 | `devkit-kickoff` 第 2 步 |
-| 4 | 初始化 | `devkit-kickoff` 第 3 步，`devkit init`、`devkit adopt` |
+| 4 | 初始化 | `devkit-kickoff` 第 3 步，按需运行宿主自己的初始化命令 |
 | 5 | 拆分 | `devkit-split`，新增节点用 `devkit-add-node`（`devkit node add`） |
 | 6 | 骨架 | `devkit skeleton check` |
 | 7 | 派发 | `devkit-accept`（先起草验收测试），再 `devkit-spawn`（`devkit spawn`） |
@@ -77,6 +79,17 @@ uv run ruff format --check src tests
 | 14 | 回退 | `devkit-rollback`（`devkit rollback`） |
 
 流程里有两个人工确认点：验收通过后由用户确认，发布前由用户明确同意。`devkit-accept`、`devkit-integrate`、`devkit-release`、`devkit-rollback` 只许手动启动。
+
+## 实验线故障排查
+
+| 现象 | 处理 |
+|---|---|
+| init 提示目标非空 | 确认是正确的已有项目和版本，先提交或备份现有工作，再用 `devkit adopt`。检查 `.devkit/proposed/` 中的建议。 |
+| 再次接入已经有清单的项目 | 核对清单中的项目名、语言和标识。解决待合并项用 `devkit adopt --done <路径>`，更新模板先看 `devkit upgrade --dry-run`。 |
+| 嵌套节点派发失败 | 核对提示中的集成分支、提交和缺失的节点文件。审查并把增加节点的提交集成到该分支，再重试。派发保留已有分支。 |
+| 节点测试通过，发布仍被拒绝 | 从同一候选提交运行 `devkit test -- modules/integration/tests`。检查缺失、失败、全部跳过的用例和摘要里的原始日志，修复后再看发布计划。 |
+
+验收要记录受测提交、共同用例范围和计数。骨架标签记载骨架检查的历史提交；项目发布还需要当前结果和用户确认。旧项目接入后保留源码布局，逐项登记区域与现有路径，并按原项目的命令验证构建和测试。
 
 ## 构建和发布 devkit
 

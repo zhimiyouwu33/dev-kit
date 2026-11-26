@@ -107,3 +107,39 @@ def test_non_git_dir_not_initialized(tmp_path, capsys):
 
 def test_missing_directory(tmp_path):
     assert main(["adopt", str(tmp_path / "nope"), "--name", "x"]) == 1
+
+
+def test_readopt_keeps_project_identity_and_upgrade_plan(tmp_path, capsys):
+    d = tmp_path / "language-project"
+    assert main(["init", str(d), "--name", "original", "--slug", "custom-id", "--lang", "python"]) == 0
+    (d / ".gitignore").write_text("custom settings\n")
+    before = _hashes(d)
+    capsys.readouterr()
+    assert main(["upgrade", "--dry-run", "--root", str(d)]) == 0
+    plan = capsys.readouterr().out
+    assert main(["adopt", str(d), "--name", "different"]) == 0
+    assert "已接入" in capsys.readouterr().out
+    assert _hashes(d) == before
+    assert main(["upgrade", "--dry-run", "--root", str(d)]) == 0
+    assert capsys.readouterr().out == plan
+
+
+def test_readopt_preserves_unfinished_merge(existing, capsys):
+    assert main(["adopt", str(existing), "--name", "x"]) == 0
+    (existing / ".devkit/proposed/.gitignore").write_text("unfinished merge")
+    snapshot = _hashes(existing)
+    capsys.readouterr()
+    assert main(["adopt", str(existing), "--name", "x"]) == 0
+    assert ".gitignore" in capsys.readouterr().out
+    assert _hashes(existing) == snapshot
+
+
+@pytest.mark.parametrize("text", ["[", "null", "{}", '{"created":"yesterday","files":[]}'])
+def test_unreadable_existing_manifest_stops_before_changes(existing, text, capsys):
+    p = existing / ".devkit/manifest.json"
+    p.parent.mkdir()
+    p.write_text(text)
+    snapshot = _hashes(existing)
+    assert main(["adopt", str(existing), "--name", "x"]) == 1
+    assert "恢复清单" in capsys.readouterr().err
+    assert _hashes(existing) == snapshot

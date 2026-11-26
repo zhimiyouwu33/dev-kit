@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 from conftest import git
+from test_lang_node import MAJOR
 
 from devkit.core import lockfile
 from devkit.core.release import discover_nodes
@@ -74,7 +75,7 @@ def set_version(root: Path, ver: str, *, prev: tuple[str, ...] = ()) -> None:
         name = node.split("/")[1]
         write(root, f"modules/{node}/tests/check{name}.py", f"def test_{name}():\n    assert '{ver}' == '{ver}'\n")
         write(root, f"modules/{node}/tests/code{ver.replace('.', '')}.py", ver)
-    write(root, "modules/integration/checke2e.py", f"def test_e2e():\n    assert '{ver}'\n")
+    write(root, "modules/integration/tests/checke2e.py", f"def test_e2e():\n    assert '{ver}'\n")
     for old in prev or ():
         for node in ("domains/todo", "shells/cli"):
             (root / f"modules/{node}/tests/code{old.replace('.', '')}.py").unlink(missing_ok=True)
@@ -145,8 +146,10 @@ def test_release_plan_without_yes_writes_nothing(project: Path, capsys):
 
 
 def test_release_with_yes(project: Path):
+    tested = lib.head(project)
     release_010(project)
     lock = lockfile.read(project / "release.lock")
+    assert lock.verified_by == f"modules/integration/tests @ {tested} (passed=1, skipped=0)"
     assert lock.release == "0.1.0" and lock.contracts == {"todo-service": "0.1.0"}
     assert lock.modules == {"domains/todo": "0.1.0", "shells/cli": "0.1.0"}
     assert tags(project) == {"release/v0.1.0", "domains/todo/v0.1.0", "shells/cli/v0.1.0"}
@@ -160,6 +163,48 @@ def test_release_refused_when_tests_fail(project: Path, capsys):
     assert run(project, "release", "0.1.0", "--yes") == 1
     assert "测试未通过" in capsys.readouterr().err
     assert tags(project) == set() and not (project / "release.lock").exists()
+
+
+@pytest.mark.parametrize("case", ["missing", "empty", "skip", "fail"])
+def test_release_requires_executed_integration_cases(project: Path, case: str, capsys):
+    suite = project / "modules/integration/tests/checke2e.py"
+    suite.unlink()
+    if case == "empty":
+        suite.write_text("# no cases\n")
+    elif case == "skip":
+        suite.write_text("import pytest\n@pytest.mark.skip\ndef test_e2e(): pass\n")
+    elif case == "fail":
+        suite.write_text("def test_e2e(): assert False\n")
+    else:
+        suite.parent.rmdir()
+    commit(project, "test: change shared suite")
+    assert run(project, "release", "0.1.0", "--yes") == 1
+    captured = capsys.readouterr()
+    assert "verified_by:" not in captured.out and "modules/integration/tests" in captured.err
+    assert not tags(project) and not (project / "release.lock").exists()
+
+
+@pytest.mark.skipif(MAJOR is None or MAJOR < 24, reason="需要 Node 24 及以上")
+def test_shared_node_cases_drive_default_tests_and_release(project: Path, capsys):
+    write(project, "package.json", '{"workspaces": ["modules/domains/todo"]}')
+    write(project, "modules/domains/todo/tests/unit.test.mjs", "import {test} from 'node:test'; test('ok',()=>{});")
+    shared = "modules/integration/tests/shared.test.mjs"
+    write(project, shared, "import {test} from 'node:test'; test('bad',()=>{throw Error('bad')});")
+    commit(project, "test: fail shared case outside workspaces")
+    from devkit.runtime import run_tests
+
+    assert run_tests.main(["--root", str(project)]) == 1
+    assert run(project, "release", "0.1.0") == 1
+    assert "verified_by:" not in capsys.readouterr().out
+    for text in ["", "test.skip('later',()=>{})", "describe('empty',()=>{})"]:
+        write(project, shared, f"import {{test,describe}} from 'node:test'; {text}")
+        commit(project, "test: absent shared coverage")
+        assert run(project, "release", "0.1.0", "--yes") == 1
+        assert not tags(project) and "verified_by:" not in capsys.readouterr().out
+    write(project, shared, "import {test} from 'node:test'; test('ok',()=>{}); test.skip('future',()=>{});")
+    commit(project, "test: exercise shared behavior")
+    assert run(project, "release", "0.1.0") == 1
+    assert f"modules/integration/tests @ {lib.head(project)} (passed=1, skipped=1)" in capsys.readouterr().out
 
 
 def test_release_refused_off_main_or_dirty(project: Path, capsys):
@@ -206,8 +251,8 @@ def test_rollback_with_closure_restores_release(project: Path, capsys):
     assert "release/v0.2.1" in tags(project)
     parents = git(project, "log", "-1", "--format=%P", "main").stdout.split()
     assert len(parents) == 2
-    first, second = (git(project, "rev-parse", "--short", p).stdout.strip() for p in (parents[1] + "~1", parents[1]))
-    assert lock.verified_by == f"integration/e2e @ {first}"
+    first, second = (git(project, "rev-parse", p).stdout.strip() for p in (parents[1] + "~1", parents[1]))
+    assert lock.verified_by == f"modules/integration/tests @ {first} (passed=1, skipped=0)"
     assert git(project, "show", "--name-only", "--format=", first).stdout.split().count("release.lock") == 0
     assert git(project, "show", "--name-only", "--format=", second).stdout.split() == ["release.lock"]
     assert git(project, "branch", "--show-current").stdout.strip() == "main"

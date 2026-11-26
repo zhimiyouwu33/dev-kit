@@ -48,11 +48,13 @@ def _run_quiet(fn, argv: list[str]) -> tuple[int, str]:
     return code, buf.getvalue()
 
 
-def gate(root: Path) -> list[str]:
-    """验收关卡：测试、docs_lint、contracts_check、tree 检查；返回未通过项的说明（空表示全通过）。"""
+def gate(root: Path) -> tuple[list[str], str]:
+    """运行发布检查，返回失败说明和共同用例的实测记录。"""
+    revision = lib.head(root)
+    scope = run_tests.INTEGRATION_SCOPE
     r = ["--root", str(root)]
     checks = [
-        ("测试", run_tests.main, r),
+        ("测试", run_tests.main, [*r, "--", f"--ignore={scope}"]),
         ("文档检查", docs_lint.main, r),
         ("契约检查", contracts_check.main, r),
         ("拆分树检查", tree_to_mermaid.main, [*r, "--check"]),
@@ -63,7 +65,19 @@ def gate(root: Path) -> list[str]:
         if code != 0:
             tail = [x for x in out.splitlines() if x.strip()][-3:]
             problems += [f"{name}未通过：", *["  " + x for x in tail]]
-    return problems
+    verified = ""
+    if not (root / scope).is_dir():
+        problems.append(f"缺少共同验收目录 {scope}")
+    else:
+        result = run_tests.run(root, [scope])
+        counts = result.counts
+        if result.code or not counts or counts["passed"] < 1 or counts["errors"] or counts["failures"]:
+            problems += [f"共同验收测试未通过（{scope}，至少需要一个实际通过的用例）：", *result.lines]
+        else:
+            verified = f"{scope} @ {revision} (passed={counts['passed']}, skipped={counts['skipped']})"
+    if lib.head(root) != revision or not lib.is_clean(root):
+        problems.append("受验提交或工作区已变化，请核对改动并重新验收")
+    return problems, verified
 
 
 def precheck(root: Path) -> list[str]:
@@ -143,13 +157,15 @@ def release(root: Path, version: str, nodes_opt: str | None, yes: bool) -> int:
         return lib.fail(f"拒绝：版本 {version} 不是 X.Y.Z")
     if lib.ref_exists(f"refs/tags/release/v{version}", root):
         return lib.fail(f"拒绝：release/v{version} 已存在")
-    problems = precheck(root) + gate(root)
+    problems = precheck(root)
+    if problems:
+        return refuse("拒绝发布：", problems)
+    problems, verified = gate(root)
     versions, errors = node_versions(root, parse_nodes_opt(nodes_opt))
     new_tags, conflicts = tag_plan(root, versions)
     problems += errors + conflicts
     if problems:
         return refuse("拒绝发布：", problems)
-    verified = f"integration/e2e @ {lib.head(root)[:7]}"
     lock = lockfile.Lock(
         release=version,
         date=datetime.date.today().isoformat(),

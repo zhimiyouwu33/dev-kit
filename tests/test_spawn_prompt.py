@@ -58,3 +58,15 @@ def test_no_contracts_says_none(repo: Path):
     assert r.returncode == 0, r.stderr
     assert "本节点消费：无" in r.stdout
     assert "本节点提供：contracts/kernel-task-store.md" in r.stdout
+
+
+def test_explicit_dependency_and_provider_override_filename(repo: Path):
+    prepare(repo)
+    (repo / "contracts/other-thing.md").write_text("# 契约\n- 提供方：kernel\n")
+    (repo / "modules/domains/todo/spec/SPEC.md").write_text("# SPEC\n## 依赖\n- 契约 other-thing ^1.0\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", "docs: specify dependency")
+    r = run_script(repo, "spawn.py", "domains/todo", "--dry-run")
+    assert r.returncode == 0 and "本节点消费：contracts/other-thing.md" in r.stdout
+    assert "kernel-task-store" not in r.stdout
+    assert "OMEGA" not in r.stdout and "rtk" not in r.stdout

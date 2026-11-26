@@ -99,12 +99,9 @@ def test_explicit_cmd_exit_5_is_not_rewritten(tmp_path: Path):
 
 
 def _default_cmd():
-    import importlib.util
+    from devkit.runtime import run_tests
 
-    spec = importlib.util.spec_from_file_location("run_tests_under_test", SCRIPT)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod, mod.default_cmd
+    return run_tests, run_tests.default_cmd
 
 
 def test_default_cmd_selection(tmp_path: Path, monkeypatch):

@@ -24,7 +24,10 @@ def _cells(line: str) -> list[str]:
 
 def parse_tree(path: Path) -> tuple[list[Node], str]:
     """返回 (节点列表, 状态)。状态取自 `- 状态：` 行，找不到返回空串。"""
-    text = path.read_text(encoding="utf-8")
+    return parse_tree_text(path.read_text(encoding="utf-8"))
+
+
+def parse_tree_text(text: str) -> tuple[list[Node], str]:
     m = re.search(r"^- 状态：\s*(.+)$", text, re.M)
     status = m.group(1).strip() if m else ""
 

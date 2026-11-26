@@ -10,7 +10,7 @@ description: 按拆分树为节点创建独立分支和 worktree，并生成该�
 ## 前置检查（缺一不可，否则停下来告诉用户）
 
 - `docs/architecture/tree.md` 状态是「已确认」
-- 骨架已在主干跑通，契约版本已升到 1.0
+- 核对骨架检查对应的提交与实际派发版本；技能流程约定契约派发前升到 1.0，版本由总包审查
 - 工作区干净：`git status` 无未提交改动
 - `python3 toolkit/scripts/docs_lint.py` 通过
 

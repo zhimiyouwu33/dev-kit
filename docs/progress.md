@@ -18,12 +18,12 @@ Phase 0 到 5 已完成。`devkit v0.1.0` 已发布到 GitHub 私有仓库。轮
 | Phase 3 git 助手与全流程命令 | 已完成，含收尾包（`docs/design/flow-acceptance.md`） |
 | Phase 4 语言模板 | 两个试点验收通过，已推送，CI 通过 |
 | Phase 5 发布 | 已完成，`v0.1.0` 对应提交 `d5c1f53`，发布和下载验收均通过 |
-| Phase 6 自举与文档 | 未开始 |
+| Phase 6 自举与文档 | Codex 实验线施工中 |
 
 ## 恢复工作时
 
 1. 读 `AGENTS.md` 与本文件，核对当前分支、待推送提交和远端 `main`。新环境用 `bash scripts/dev-setup.sh` 建立并验证。
-2. Codex 线路已完成[P6 前工作流复核](research/workflow-review.md)，发布验收、重复接入、派发基线各有可复现问题。先确认修复顺序及跨区试点，再定 P6。后续发布按 `docs/manual/how-to.md` 的构建、标签和下载验收步骤操作。
+2. Codex 实验线用 `feat/codex-phase6` 施工与远端同步。对照点为 `v0.1.0`，任务和接回记录见[实验线变更单](requirements/changes/fix-workflow/proposal.md)。
 3. 试点保留在 `~/devkit-pilot/`、`~/devkit-pilot-p3/`、`~/devkit-pilot-p4-py/` 与 `~/devkit-pilot-p4-node/`。
 
 ## 主要决定（详细记录见 git 历史与各 ADR）
@@ -46,4 +46,4 @@ Phase 0 到 5 已完成。`devkit v0.1.0` 已发布到 GitHub 私有仓库。轮
 
 ## 阻塞与待裁决
 
-- 待用户决定是否先修三项已复现问题，并把一次跨区任务接回纳入 P6 自举试点。
+- 架构规则例外与旧项目路径映射待出现真实样本再定。

@@ -20,6 +20,10 @@
 
 「可部署」只指 devkit 自身的制品。目标项目由 devkit 管到 `release.lock`、tag、变更记录与人工确认，构建与部署交给语言模板生成的 CI。
 
+## Codex 实验线的验收增量
+
+以 P5 标签 `v0.1.0` 为对照，实验线单独推送。A2/K3 增验重复接入保留项目身份和升级基线，B2/C1 增验实际工作树含节点，C3/F4 增验当前提交的共同测试确实运行并通过。F9/K9 用一次跨区工作包和 README 首次安装建项目验收。详见[工作流变更单](changes/fix-workflow/proposal.md)。
+
 ## 范围
 
 范围内：脚手架与升级、文档与命名规范及其检查、拆分与并行施工机制、技能与子 Agent 及其适配、技术选型流程、跨工具兼容、发布与回退流程、本项目自身的构建与发布。
@@ -63,8 +67,8 @@
 | 编号 | 需求 | 优先级 | 现状 | 验收 |
 |---|---|---|---|---|
 | C1 | 每个节点一个独立 git 分支和 worktree，一个 Agent | 必须 | 已有（`spawn.py`，沙箱验证） | 父子节点分支可共存，重复派发被拒绝 |
-| C2 | 分支树：`main` ← `integ/<区域>` ← `feat/<节点>`，自下而上合并 | 必须 | 部分（约定有，无合并命令） | 有合并与门禁的命令或技能 |
-| C3 | 每个节点能独立测试：契约测试加 fake，最终接入集成节点验收 | 必须 | 部分（模板有占位） | 示例项目里有可运行的契约测试样例 |
+| C2 | 分支树：`main` ← `integ/<区域>` ← `feat/<节点>`，自下而上合并 | 必须 | 已有（git integrate 与 Phase 3 试点） | 有合并与门禁的命令或技能 |
+| C3 | 每个节点能独立测试：契约测试加 fake，最终接入集成节点验收 | 必须 | 已有（Phase 3 试点含独立节点和共同用例） | 示例项目里有可运行的契约测试样例 |
 | C4 | 节点独立版本、可选择与其他区域合并的版本，可回退到某个版本 | 必须 | 已有（`devkit release`、`devkit rollback`，全流程验收中回退结果与目标发布逐字节一致） | `devkit release`、`devkit rollback` 能改清单并验证 |
 | C5 | 契约破坏性变更：升大版本，N 与 N-1 过渡期 | 应该 | 已有（`contracts_check` 的 K001 到 K004） | 契约头部版本被检查，破坏性变更需要标记 |
 
@@ -127,7 +131,7 @@
 |---|---|---|---|---|
 | I1 | 不同 Agent 的产物风格一致，避免 Codex 产物难读而被跳过 | 必须 | 部分 | 见 I2 到 I4 |
 | I2 | 文档风格规范和对话汇报格式（结果、位置、需要用户决定的事，不超过 10 行） | 必须 | 已有（`STYLE.md`） | S001 到 S004 |
-| I3 | 三层强制：提交前检查与 CI、编辑后 hook、会话简报 hook | 必须 | 部分（脚本已测，hook 未在真实工具验证） | 真实 Claude Code 与 Codex 里 hook 触发并回传错误 |
+| I3 | 三层强制：提交前检查与 CI、编辑后 hook、会话简报 hook | 必须 | 已有历史实测（适用环境和日期见 compatibility.md） | 真实 Claude Code 与 Codex 里 hook 触发并回传错误 |
 | I4 | 如实说明强制程度：规则是建议，检查才是强制 | 必须 | 已有（写在 README） | 文档里有强制程度表 |
 
 ### J. 图
@@ -146,8 +150,8 @@
 | K2 | `devkit init`：生成项目骨架，写 `.devkit/manifest.json`（工具版本、选项、受管文件的哈希） | 必须 | 已有（`devkit init` 与暂定分类的 `.devkit/manifest.json`；分类在 Phase 2 定案） | 生成结果通过 `docs_lint` 与 `gen_adapters --check` |
 | K3 | `devkit upgrade`：只更新受管文件；用户改过的文件做三方合并或提示冲突，绝不静默覆盖；支持 `--dry-run` | 必须 | 已有（`devkit upgrade`，ADR 0017） | 覆盖「用户未改」「用户已改」「双方都改」三类的测试 |
 | K4 | `devkit doctor`：检查 Python、git、可选工具、hooks 是否启用与被信任、适配文件是否最新，以及 devkit 提供的子 Agent、技能与用户全局配置是否重名 | 应该 | 已有（`devkit doctor`，14 项检查） | 输出可操作的修复建议 |
-| K5 | 命令集：`init`、`adopt`、`upgrade`、`doctor`、`node add`、`change new`、`lint`、`gen`、`tree`、`spawn`、`release`、`rollback` | 必须 | 部分（已有 `init`、`lint`、`gen`、`tree`、`spawn`、`brief`、`test`、`deps`、`vendor`；缺 `adopt`、`upgrade`、`doctor`、`node add`、`change new`、`release`、`rollback`） | 脚本重构为包内模块，由统一入口调用 |
-| K6 | 为目标项目提供开发环境：`init` 可选语言模板，生成依赖管理、测试、格式化、CI 的最小配置 | 应该 | 未做 | 至少两种语言（建议 Python 与 Node）的模板可跑通测试 |
+| K5 | 命令集：`init`、`adopt`、`upgrade`、`doctor`、`node add`、`change new`、`lint`、`gen`、`tree`、`spawn`、`release`、`rollback` | 必须 | 部分（已有 `init`、`lint`、`gen`、`tree`、`spawn`、`brief`、`test`、`deps`、`vendor`；另有 `adopt`、`upgrade`、`doctor`、`node add`、`release`、`rollback`；`change new` 尚缺） | 脚本重构为包内模块，由统一入口调用 |
+| K6 | 为目标项目提供开发环境：`init` 可选语言模板，生成依赖管理、测试、格式化、CI 的最小配置 | 应该 | 已有（Phase 4 的 Python、Node 试点） | 至少两种语言（建议 Python 与 Node）的模板可跑通测试 |
 | K7 | 本项目构建可发布制品：轮子、源码包、单文件可执行包（zipapp）、SHA256 校验和 | 必须 | 已有（v0.1.0 标签自动发布四个附件，下载校验通过） | CI 在打 tag 时产出制品并上传到 GitHub 私有发布页；本地一条命令也能构建 |
 | K8 | 本项目的开发环境一键建立：克隆后运行一个脚本即可开发、测试 | 必须 | 已有（`scripts/dev-setup.sh`，全新克隆两次运行已验证） | 干净机器上按 README 走通 |
 | K9 | 本项目自举：自己的文档和流程使用本工具包 | 应该 | 部分（接手包已按规范写） | `docs_lint` 在本项目根目录通过 |

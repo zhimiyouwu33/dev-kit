@@ -23,6 +23,7 @@ import tempfile
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import NamedTuple
 
 try:
     from . import envcheck, langinfo
@@ -35,6 +36,15 @@ MAX_FAILURES = 5
 MSG_CHARS = 160
 TAIL_LINES = 10
 LOC_RE = re.compile(r"^(\S+?\.\w+):(\d+):", re.M)
+
+
+INTEGRATION_SCOPE = "modules/integration/tests"
+
+
+class RunResult(NamedTuple):
+    code: int
+    counts: dict | None
+    lines: list[str]
 
 
 def default_cmd(root: Path) -> list[str]:
@@ -66,7 +76,7 @@ def node_cmd(root: Path, extra: list[str], junit: Path) -> list[str] | None:
         else:
             flags.append(arg)
     if not has_path:
-        files = langinfo.node_test_files(root, langinfo.node_workspaces(root))
+        files = langinfo.node_test_files(root, [*langinfo.node_workspaces(root), INTEGRATION_SCOPE])
     if ignored:
         files = [f for f in files if not any((root / f).resolve().is_relative_to(p) for p in ignored)]
     if not files:
@@ -95,8 +105,9 @@ def _case_loc(case: ET.Element, body: str, root: Path | None) -> str:
     return f
 
 
-def parse_junit(path: Path, root: Path | None = None) -> dict:
-    tree = ET.parse(path).getroot()
+def parse_junit(path: Path, root: Path | None = None, *, node: bool = False) -> dict:
+    parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=node))
+    tree = ET.parse(path, parser).getroot()
     suites = [tree] if tree.tag == "testsuite" else list(tree.iter("testsuite"))
     cases = list(tree.iter("testcase"))
     nested = any(s.find(".//testsuite") is not None for s in suites)
@@ -124,6 +135,26 @@ def parse_junit(path: Path, root: Path | None = None) -> dict:
                 total[k] += int(s.get(k, 0) or 0)
             total["time"] += float(s.get("time", 0) or 0)
     total["passed"] = total["tests"] - total["failures"] - total["errors"] - total["skipped"]
+    if node:
+        # node:test 会把空文件和空 describe 报作通过的 testcase。汇总排除了空 suite，
+        # 仍需扣除以文件路径为名称的隐式用例。
+        summary = dict(
+            match.groups()
+            for item in tree.iter(ET.Comment)
+            if (match := re.fullmatch(r"\s*(pass|fail|cancelled|skipped|todo) (\d+)\s*", item.text or ""))
+        )
+        wrappers = sum(
+            1
+            for case in cases
+            if case.get("file")
+            and case.get("name") in (case.get("file"), _case_loc(case, "", root))
+            and all(case.find(k) is None for k in ("failure", "error", "skipped"))
+        )
+        total["passed"] = max(0, int(summary["pass"]) - wrappers)
+        total["failures"] = int(summary["fail"])
+        total["errors"] = int(summary["cancelled"])
+        total["skipped"] = int(summary["skipped"]) + int(summary["todo"])
+        total["tests"] = sum(total[k] for k in ("passed", "failures", "errors", "skipped"))
     total["failed"] = failed
     return total
 
@@ -148,29 +179,21 @@ def report(code: int, res: dict | None, log: Path, junit: Path, elapsed: float, 
     return lines
 
 
-def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--root", default=str(Path(__file__).resolve().parents[2]))
-    ap.add_argument("--cmd", help="测试命令；不给则用 pytest，并自动加 --junitxml")
-    ap.add_argument("--junit", help="测试命令自己写出的 JUnit XML 路径（配合 --cmd）")
-    ap.add_argument("rest", nargs=argparse.REMAINDER, help="`--` 之后的参数原样传给测试命令")
-    a = ap.parse_args(argv)
-
-    root = Path(a.root).resolve()
-    run_dir = Path(tempfile.gettempdir()) / "devkit-tests" / root.name / time.strftime("%Y%m%d-%H%M%S")
-    run_dir.mkdir(parents=True, exist_ok=True)
+def run(root: Path, extra: list[str], *, command: str | None = None, junit_path: str | None = None) -> RunResult:
+    parent = Path(tempfile.gettempdir()) / "devkit-tests" / root.name
+    parent.mkdir(parents=True, exist_ok=True)
+    run_dir = Path(tempfile.mkdtemp(prefix=time.strftime("%Y%m%d-%H%M%S-"), dir=parent))
     log = run_dir / "output.log"
-    extra = a.rest[1:] if a.rest[:1] == ["--"] else a.rest
-    if a.cmd:
-        cmd = shlex.split(a.cmd) + extra
-        junit = (root / a.junit) if a.junit else run_dir / "junit.xml"
-    elif langinfo.project_lang(root) == "node":
+    node = not command and langinfo.project_lang(root) == "node"
+    if command:
+        cmd = shlex.split(command) + extra
+        junit = (root / junit_path) if junit_path else run_dir / "junit.xml"
+    elif node:
         junit = run_dir / "junit.xml"
         cmd = node_cmd(root, extra, junit)
         if cmd is None:
             log.write_text("没有找到 node:test 测试文件\n", encoding="utf-8")
-            print(f"测试：通过（没有测试）\n完整日志：{log}")
-            return 0
+            return RunResult(0, None, ["测试：通过（没有测试）", f"完整日志：{log}"])
     else:
         junit = run_dir / "junit.xml"
         cmd = default_cmd(root) + [f"--junitxml={junit}"] + extra
@@ -184,20 +207,34 @@ def main(argv: list[str] | None = None) -> int:
         code, out = 127, f"找不到测试命令：{e}"
     elapsed = time.monotonic() - start
     log.write_text(f"$ {shlex.join(cmd)}\n{out}", encoding="utf-8")
-    if not a.cmd and code == NO_TESTS:  # pytest 退出码 5：没有收集到测试，新项目还没有节点时属正常
-        print(f"测试：通过（没有测试）\n完整日志：{log}")
-        return 0
+    if not command and not node and code == NO_TESTS:  # pytest 退出码 5：没有收集到测试，新项目还没有节点时属正常
+        return RunResult(0, None, ["测试：通过（没有测试）", f"完整日志：{log}"])
 
     res = None
     if junit.exists():
         try:
-            res = parse_junit(junit, root)
-        except ET.ParseError:
+            res = parse_junit(junit, root, node=node)
+        except (ET.ParseError, KeyError, ValueError):
             res = None
+    lines = report(code, res, log, junit, elapsed, out)
     if drift:
-        print("环境：与锁文件不一致，先运行 uv sync")
-    print("\n".join(report(code, res, log, junit, elapsed, out)))
-    return code
+        lines.insert(0, "环境：与锁文件不一致，先运行 uv sync")
+    return RunResult(code, res, lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--root", default=str(Path(__file__).resolve().parents[2]))
+    ap.add_argument("--cmd", help="测试命令；不给则用 pytest，并自动加 --junitxml")
+    ap.add_argument("--junit", help="测试命令自己写出的 JUnit XML 路径（配合 --cmd）")
+    ap.add_argument("rest", nargs=argparse.REMAINDER, help="`--` 之后的参数原样传给测试命令")
+    a = ap.parse_args(argv)
+
+    root = Path(a.root).resolve()
+    extra = a.rest[1:] if a.rest[:1] == ["--"] else a.rest
+    result = run(root, extra, command=a.cmd, junit_path=a.junit)
+    print("\n".join(result.lines))
+    return result.code
 
 
 if __name__ == "__main__":

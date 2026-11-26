@@ -11,7 +11,7 @@ description: "发布：确认验收已通过，运行 devkit release 看计划�
 
 - `devkit-accept` 的集成后验收已通过，且用户已确认
 - 要发布的节点已并入 main，`devkit contracts check` 通过
-- 工作区干净
+- 工作区干净，共同验收用例位于 `modules/integration/tests/`，候选提交上有实际执行并通过的用例
 
 ## 步骤
 

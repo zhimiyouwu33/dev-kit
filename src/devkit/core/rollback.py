@@ -63,8 +63,7 @@ def execute(root: Path, plan: Plan, branch: str, new_ver: str, shared: list[str]
     err = rel.commit_lock(root, f"chore(rollback): restore {plan.node} to {plan.target}", paths)
     if err:
         return lib.fail(err, f"已停在 {branch}，未合并")
-    restored = lib.head(root)[:7]
-    problems = rel.gate(root)
+    problems, verified = rel.gate(root)
     if problems:
         return rel.refuse(f"回退后验收未通过，已停在 {branch}，未写 release.lock、未合并 main：", problems)
     current = lockfile.read(root / lockfile.LOCK_NAME)
@@ -73,7 +72,7 @@ def execute(root: Path, plan: Plan, branch: str, new_ver: str, shared: list[str]
         date=datetime.date.today().isoformat(),
         contracts=rel.contract_versions(root),
         modules={**current.modules, **plan.closure},
-        verified_by=f"integration/e2e @ {restored}",
+        verified_by=verified,
         rollback_of=current.release,
         restored_from=plan.release_tag.removeprefix("release/v"),
     )

@@ -14,7 +14,6 @@ from devkit.core import doctor, doctor_codex, doctor_env, doctor_names
 from devkit.core.doctor import FAIL, OK, WARN, Check, run_checks
 
 REPO = Path(__file__).resolve().parents[1]
-GEN = REPO / "toolkit/generated"
 
 
 def by_name(checks: list[Check], name: str) -> Check:
@@ -24,13 +23,10 @@ def by_name(checks: list[Check], name: str) -> Check:
 @pytest.fixture
 def proj(tmp_path: Path) -> Path:
     root = tmp_path / "project"
-    shutil.copytree(GEN, root / "toolkit/generated")
-    shutil.copytree(REPO / ".claude", root / ".claude")
-    shutil.copytree(REPO / ".agents", root / ".agents")
+    dirs = (".claude", ".agents", "toolkit/generated", "toolkit/skills", "toolkit/upstream", "toolkit/agents")
+    for directory in dirs:
+        shutil.copytree(REPO / directory, root / directory)
     shutil.copy2(REPO / "toolkit/agents.toml", root / "toolkit/agents.toml")
-    shutil.copytree(REPO / "toolkit/skills", root / "toolkit/skills")
-    shutil.copytree(REPO / "toolkit/upstream", root / "toolkit/upstream")
-    shutil.copytree(REPO / "toolkit/agents", root / "toolkit/agents")
     (root / "docs/agents").mkdir(parents=True)
     shutil.copy2(REPO / "docs/agents/skills.md", root / "docs/agents/skills.md")  # P5 起也是生成物
     subprocess.run(["git", "init", "-q"], cwd=root, check=True)

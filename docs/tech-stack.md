@@ -1,7 +1,7 @@
 # 技术选型台账
 
 - 状态：有效
-- 更新：2026-11-25
+- 更新：2026-11-26
 
 这里是全项目所有技术选型的唯一登记处。每一行对应 `docs/decisions/` 或节点 `decisions/` 里的一份选型 ADR，详细理由在 ADR 里，这里只放结论，方便一眼看全。
 
@@ -23,6 +23,8 @@
 | 离线交互图（专职角色试点） | Archify | 外部 CLI | 3.3.2 固定提交 | Apache-2.0 与第三方声明 | 可选绘图工具 | 0022-select-diagram-renderer | 已采纳 | 2027-02-24 |
 | 测试框架（仅开发依赖） | `pytest` | 库 | `>=9.2,<10` | MIT（未核实） | 本项目根 | 0008-select-test-framework | 已采纳 | 2027-02-22 |
 | 模板升级引擎 | 自研编排加 `git merge-file` | 自研 | git 命令行 | git 为 GPL-2.0，仅作外部命令（未核实） | 本项目根 | 0009-select-upgrade-engine | 已采纳 | 2027-02-22 |
+| Python 源码边界 | Import Linter 与 Grimp | 项目开发工具 | 2.17、3.20 | BSD-2-Clause | 获准的 Python 试点 | 0027-select-import-checks | 已采纳 | 2027-02-26 |
+| TS 导入边界 | 项目已有 Biome | 项目开发工具 | 2.6.9（试点） | MIT 或 Apache-2.0 | 获准的 JS/TS 试点 | 0027-select-import-checks | 已采纳 | 2027-02-26 |
 | 专业工程技能 | Matt Pocock skills | 成品 | v1.3.2 | MIT | Kit 和项目宿主 | 0025-select-engineering-skills | 已采纳 | 2027-02-26 |
 | 构建后端（构建期） | `hatchling` | 库 | `>=1.33,<2` | MIT | 本项目根 | 0011-select-build-backend | 已采纳 | 2027-02-22 |
 | 单文件分发 | 标准库 `zipapp` | 库 | 随 Python | PSF | 本项目根 | 0011-select-build-backend | 已采纳 | 2027-02-22 |

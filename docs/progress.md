@@ -10,6 +10,8 @@ Phase 0 到 5 已完成。`devkit v0.1.0` 已发布到 GitHub 私有仓库。轮
 
 Codex 实验线完成 P6。继续实验使用 `feat/codex-phase6`，正式发行版见上述 P5 记录。
 
+WK-DESIGN-01 从 a2 独立开发，本线为 `feat/wk-design-01`。两项负责人裁决及实际验收分项见[联合候选记录](requirements/changes/add-design/tasks.md)。
+
 ## 阶段状态
 
 | 阶段 | 状态 |

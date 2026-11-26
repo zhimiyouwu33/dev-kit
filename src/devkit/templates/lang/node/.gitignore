@@ -1,0 +1,24 @@
+# 外部调研资料：原始包与解压内容不进版本库（要共享就用 Git LFS，并从这里移除对应行）
+# 每个资料的 SOURCE.md 保留入库，方便别人知道资料从哪来
+modules/*/research/raw/*
+!modules/*/research/raw/.gitkeep
+modules/*/research/extracted/*/**
+!modules/*/research/extracted/*/SOURCE.md
+
+# 工作记忆日志可按团队习惯决定是否入库
+# modules/*/memory/journal/*
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# worktree 若建在仓库内部时忽略
+.worktrees/
+
+# devkit 升级备份，不入库
+.devkit/backup/
+
+# Node 依赖与构建产物
+node_modules/
+dist/
+*.tsbuildinfo

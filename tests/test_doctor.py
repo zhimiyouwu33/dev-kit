@@ -233,3 +233,18 @@ def test_lang_python_checks(proj, monkeypatch):
     (proj / "pyproject.toml").write_text("", encoding="utf-8")
     monkeypatch.setattr(doctor_env.shutil, "which", lambda _: "/usr/bin/uv")
     assert all(c.status == OK for c in doctor_env.check_lang_python(proj))
+
+
+def test_lang_node_checks(proj, monkeypatch):
+    assert doctor_env.check_lang_node(proj) == []  # 没有清单
+    _lang_manifest(proj, "node")
+    monkeypatch.setattr(doctor_env.shutil, "which", lambda _: None)
+    assert [c.status for c in doctor_env.check_lang_node(proj)] == [FAIL, FAIL, FAIL]
+    (proj / "package.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(doctor_env.shutil, "which", lambda _: "/usr/bin/x")
+    monkeypatch.setattr(doctor_env, "_node_major", lambda _: 22)
+    got = {c.name: c for c in doctor_env.check_lang_node(proj)}
+    assert got["node（Node 模板）"].status == FAIL and "22" in got["node（Node 模板）"].detail
+    assert got["Node 根项目"].status == OK and got["npm（Node 模板）"].status == OK
+    monkeypatch.setattr(doctor_env, "_node_major", lambda _: 24)
+    assert all(c.status == OK for c in doctor_env.check_lang_node(proj))

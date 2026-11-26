@@ -1,0 +1,20 @@
+{
+  "name": "{{项目标识}}",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [],
+  "scripts": {
+    "test": "python3 toolkit/scripts/run_tests.py",
+    "typecheck": "tsc -p .",
+    "lint": "biome ci .",
+    "format": "biome format --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6",
+    "@types/node": "^24",
+    "typescript": "^7"
+  }
+}

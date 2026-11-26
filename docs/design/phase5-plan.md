@@ -24,4 +24,10 @@
 | Git | 隔离的 pipx 环境，安装来源固定到本地仓库提交 `29fa655` | 安装元数据中的提交一致，Node 模板初始化和两项检查通过 |
 | 单文件 | 用 `python3 -I devkit.pyz` 启动 | 版本一致，Python 模板初始化和两项检查通过 |
 
-三件制品的 SHA-256 均匹配。独立解开源码包后再次构建轮子，包内 229 个 devkit 文件逐字节相同。私有发布页面的附件与远端 Git 安装待标签发布后验证。
+三件制品的 SHA-256 均匹配。独立解开源码包后再次构建轮子，包内 229 个 devkit 文件逐字节相同。
+
+## 私有发布验收
+
+用户批准发布 `devkit v0.1.0`。[main CI](https://github.com/zhimiyouwu33/workflow-kit/actions/runs/45780791923) 通过后，标签指向同一提交 `d5c1f53`。Ubuntu 与 macOS 的 Python 3.12、3.14 四组各通过 379 项、跳过 1 项。[标签工作流](https://github.com/zhimiyouwu33/workflow-kit/actions/runs/45781066872) 通过全部 6 个任务，发布四个附件。
+
+从[私有发布页](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.1.0) 下载到新目录，三件制品均通过 `shasum -a 256 -c SHA256SUMS`。下载的轮子、远端 Git 提交、下载的单文件包分别报告版本 `0.1.0`，三者均能初始化项目并通过 `lint --strict`、`gen --check`。

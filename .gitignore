@@ -17,3 +17,4 @@ __pycache__/
 
 # 本项目开发环境
 .venv/
+/dist/

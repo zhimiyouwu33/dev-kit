@@ -18,6 +18,9 @@ path = "src/devkit/__init__.py"
 [tool.hatch.build.targets.wheel]
 packages = ["src/devkit"]
 
+[tool.hatch.build.targets.sdist]
+only-include = ["src/devkit", "pyproject.toml", "README.md"]
+
 [dependency-groups]
 dev = ["pytest>=9.2,<10", "ruff>=0.17,<0.18"]
 

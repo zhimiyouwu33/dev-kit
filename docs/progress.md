@@ -46,6 +46,8 @@ Codex 实验线完成 P6。继续实验使用 `feat/codex-phase6`，正式发行
 | C1 | 协作约定：Opus 设计审查并负责提交合并，Sonnet 按任务包施工，Phase 1 只用 Claude；远程是 GitHub 私有仓库 `zhimiyouwu33/workflow-kit`，本地历史推到新分支 `main`，`archive/v1` 不动 |
 | L4 | Phase 4 选型（用户 2026-11-25 确认，ADR 0019 到 0021）：Python 用单根项目加 hatchling 包列表；Node 用 npm workspaces、`node:test`、TypeScript（类型剥离加 `tsc`）、Biome，Node 24 及以上；语言叠加层覆盖底座，清单记录 `lang` 与 `slug`；同时施工的子 Agent 一次 1 个 |
 
-## 阻塞与待裁决
+## 剩余需求与待裁决
 
+- 2026-11-26 核对：远端实验线 `ad87782` 的 CI 已通过，远端 `main` 仍在 `v0.1.0`。
+- K5 的[节点变更单命令](requirements/changes/archive/add-change-command/tasks.md)已在实验线完成本地验收。E6 的适配插件注册与 F7 的派发模型档位仍待排期。
 - 架构规则例外与旧项目路径映射待出现真实样本再定。

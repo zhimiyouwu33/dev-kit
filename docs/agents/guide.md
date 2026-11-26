@@ -10,6 +10,7 @@
 
 | 目的 | 命令 |
 |---|---|
+| 在负责节点创建变更草稿 | `devkit change new <节点路径> <变更名>` |
 | 跑测试（只输出摘要） | `python3 toolkit/scripts/run_tests.py`，或交给 `devkit-tester` 子 Agent |
 | 提交前总检查 | `bash scripts/check.sh` |
 | 文档检查 | `python3 toolkit/scripts/docs_lint.py --strict` |

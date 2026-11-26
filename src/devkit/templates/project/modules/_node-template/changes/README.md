@@ -3,7 +3,7 @@
 一个需求一个目录，目录名用短横线英文或拼音，如 `add-export-csv`。
 
 ## 流程
-1. 复制 `_template/` 为 `changes/<需求名>/`
+1. 运行 `devkit change new {{节点路径}} <需求名>`，从本节点的 `_template/` 创建三份草稿
 2. 填 `proposal.md`（为什么、范围），告知用户并等待确认
 3. 填 `delta.md`（对 SPEC 的增、改、删）和 `tasks.md`（任务清单）
 4. 按 tasks 施工；完成一项勾一项

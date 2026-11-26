@@ -19,6 +19,16 @@ uv run devkit upgrade
 
 有冲突的文件会生成 `.new` 或 `.merge` 文件，处理后再运行 `devkit doctor` 确认。分类规则见 [ADR 0017](../decisions/0017-define-file-classes-and-upgrade.md)。
 
+## 在节点创建变更单
+
+假设拆分树里已有 `domains/billing` 节点，在项目中运行：
+
+```sh
+devkit change new domains/billing add-export-csv
+```
+
+打开命令输出的 `proposal.md`，写清目的与验收条件。在同目录的 `delta.md` 写规格差异，在 `tasks.md` 列出施工项，待提案确认后开工。三份草稿使用该节点自己的 `changes/_template/`。提示重名时，先打开已有提案核对。
+
 ## 管理技能
 
 技能源文件在 `toolkit/skills/<名字>/SKILL.md`，命令会同时重新生成 Claude 与 Codex 两边的适配文件。

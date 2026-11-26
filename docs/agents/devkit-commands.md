@@ -27,6 +27,24 @@
 |---|---|---|
 | `--root` | 从这个目录向上查找项目根；不给时按 hook 传入的 cwd | 无 |
 
+## devkit change
+
+用途：管理节点变更单。
+
+用法：`devkit change [-h] <动作> ...`
+
+### devkit change new
+
+用途：从负责节点的模板创建变更草稿。
+
+用法：`devkit change new [-h] [--root ROOT] node name`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `node` | 拆分树中登记的节点路径，如 domains/billing | 必填 |
+| `name` | 动词开头的变更名，如 add-export-csv | 必填 |
+| `--root` | 项目根目录（默认自动查找） | 无 |
+
 ## devkit contracts
 
 用途：契约版本与依赖检查。

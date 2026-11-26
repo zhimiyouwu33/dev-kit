@@ -150,7 +150,7 @@
 | K2 | `devkit init`：生成项目骨架，写 `.devkit/manifest.json`（工具版本、选项、受管文件的哈希） | 必须 | 已有（`devkit init` 与暂定分类的 `.devkit/manifest.json`；分类在 Phase 2 定案） | 生成结果通过 `docs_lint` 与 `gen_adapters --check` |
 | K3 | `devkit upgrade`：只更新受管文件；用户改过的文件做三方合并或提示冲突，绝不静默覆盖；支持 `--dry-run` | 必须 | 已有（`devkit upgrade`，ADR 0017） | 覆盖「用户未改」「用户已改」「双方都改」三类的测试 |
 | K4 | `devkit doctor`：检查 Python、git、可选工具、hooks 是否启用与被信任、适配文件是否最新，以及 devkit 提供的子 Agent、技能与用户全局配置是否重名 | 应该 | 已有（`devkit doctor`，14 项检查） | 输出可操作的修复建议 |
-| K5 | 命令集：`init`、`adopt`、`upgrade`、`doctor`、`node add`、`change new`、`lint`、`gen`、`tree`、`spawn`、`release`、`rollback` | 必须 | 部分（已有 `init`、`lint`、`gen`、`tree`、`spawn`、`brief`、`test`、`deps`、`vendor`；另有 `adopt`、`upgrade`、`doctor`、`node add`、`release`、`rollback`；`change new` 尚缺） | 脚本重构为包内模块，由统一入口调用 |
+| K5 | 命令集：`init`、`adopt`、`upgrade`、`doctor`、`node add`、`change new`、`lint`、`gen`、`tree`、`spawn`、`release`、`rollback` | 必须 | 已有（实验线补齐 `change new`，[节点变更单验收](changes/archive/add-change-command/tasks.md)通过） | 脚本重构为包内模块，由统一入口调用 |
 | K6 | 为目标项目提供开发环境：`init` 可选语言模板，生成依赖管理、测试、格式化、CI 的最小配置 | 应该 | 已有（Phase 4 的 Python、Node 试点） | 至少两种语言（建议 Python 与 Node）的模板可跑通测试 |
 | K7 | 本项目构建可发布制品：轮子、源码包、单文件可执行包（zipapp）、SHA256 校验和 | 必须 | 已有（v0.1.0 标签自动发布四个附件，下载校验通过） | CI 在打 tag 时产出制品并上传到 GitHub 私有发布页；本地一条命令也能构建 |
 | K8 | 本项目的开发环境一键建立：克隆后运行一个脚本即可开发、测试 | 必须 | 已有（`scripts/dev-setup.sh`，全新克隆两次运行已验证） | 干净机器上按 README 走通 |

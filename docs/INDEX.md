@@ -33,6 +33,7 @@
 | docs/requirements/changes/archive/fix-workflow/proposal.md | Codex 实验线的共同验收与接回记录 | 实施或复查 P6 时 | 有效 | 2026-11-26 |
 | docs/requirements/changes/archive/fix-workflow/delta.md | 修复后的验收标准 | 评审三个回归场景时 | 有效 | 2026-11-26 |
 | docs/requirements/changes/archive/fix-workflow/tasks.md | 施工、独立验证与接回依据 | 接手续作或查验收结果时 | 有效 | 2026-11-26 |
+| docs/research/workflow-kit-engineering.md | WK-ENG-01 草案来源、取舍与现场验收入口 | 回查需求原文或比较实施范围时 | 有效 | 2026-11-26 |
 | docs/research/workflow-kit-brownfield-task.md | 用户提供的存量项目接管目标、边界和验收摘要 | 评估 Brownfield 接管提案、核对本机原件来源和验收要求时 | 有效 | 2026-11-26 |
 | docs/research/workflow-review.md | P6 前的工作流复核、三个可复现问题与候选需求差额 | 定 P6 范围、接收跨区任务或复核发布门禁时 | 有效 | 2026-11-26 |
 | docs/research/industry-landscape.md | 业界现成项目与方法，附链接 | 做选型或借鉴现成方案时 | 有效 | 2026-11-24 |
@@ -51,4 +52,4 @@
 | docs/engineering.md | 生效工程规范和设计参考 | 开始开发或评审改动时 | 有效 | 2026-11-26 |
 | docs/STYLE.md | 文档与汇报的写法规范 | 写任何文档或汇报前 | 有效 | 2026-11-24 |
 | docs/NAMING.md | 目录、文件、分支、tag、提交的命名规范 | 新建任何目录或文件前 | 有效 | 2026-11-24 |
-| docs/requirements/changes/add-engineering/ | 工程规范工作包与验证记录 | 复核正式版技能接入时 | 有效 | 2026-11-26 |
+| docs/requirements/changes/archive/add-engineering/ | 工程规范工作包与验证记录 | 复核正式版技能接入时 | 有效 | 2026-11-26 |

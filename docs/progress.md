@@ -59,4 +59,4 @@ Codex 实验线完成 P6。继续实验使用 `feat/codex-phase6`，正式发行
 
 K15 独立反馈助手已完成本地安装及私库实测，453 项回归通过。合成测试单已关闭，[验收记录](requirements/changes/archive/add-feedback/tasks.md)可回查。`v0.2.0a2` 版本说明、安装手册和 NLY 隔离试点操作单已整理；版本发布入口为 [GitHub v0.2.0a2](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a2)。NLY 实际项目验收仍待按[操作单](manual/how-to.md#nly-隔离试点操作单)执行。
 
-WK-ENG-01 首轮已接入派发、安装模板与提交前评审。本地候选为 `0.2.0a3`，上游固定 Matt Pocock v1.3.2；取舍与验收见[工程规范工作包](requirements/changes/add-engineering/tasks.md)。
+WK-ENG-01 本地安装候选为 `0.2.0a3`，源码 `4f8afc8`。两个独立施工节点按同一规则接回，联合候选的 7 项测试通过。试点、升级与发布检查见[工程规范工作包](requirements/changes/archive/add-engineering/tasks.md)。Claude Code 冷会话及业务项目接入待验。

@@ -12,4 +12,4 @@ K14 结果限于 Kit 夹具。NLY 和附件 A18 不在本次目标内；E6 适�
 
 K15 反馈助手已验收，453 项回归通过，私库 Issue #1 已关闭。[v0.2.0a2 更新说明与发布入口](../CHANGELOG.md)已整理；NLY 实际验证待按[隔离试点操作单](../docs/manual/how-to.md#nly-隔离试点操作单)执行，验收结果见[反馈工作包](../docs/requirements/changes/archive/add-feedback/tasks.md)。
 
-WK-ENG-01 实验线已接入工程规则、离线原件与只读评审。本轮候选的验收、证据与未测项见[工作包](../docs/requirements/changes/add-engineering/tasks.md)。
+WK-ENG-01 的本地安装候选为 `0.2.0a3`（`4f8afc8`）。已验证 Codex 冷接手、双区域联合候选、定制项目升级和三种安装入口；Claude 冷会话待配额恢复。[验收日志与现场范围](../docs/requirements/changes/archive/add-engineering/tasks.md)。

@@ -52,3 +52,13 @@ def test_design_evidence_and_deferred_scenarios(tmp_path):
     assert design_gate.snapshot(root, changed)[2] != before
     with pytest.raises(ValueError, match="过期"):
         design_gate.require(root, changed)
+
+
+def test_scoped_counts_use_project_root_under_outer_pytest_config(tmp_path):
+    from devkit.runtime import run_tests
+
+    put(tmp_path, "pytest.ini", "[pytest]\n")
+    root = tmp_path / "nested"
+    put(root, "checks/test_boundary.py", "def test_scoped():\n    assert True\n")
+    result = run_tests.run(root, ["checks/test_boundary.py"], case_scope="checks/test_boundary.py")
+    assert result.code == 0 and result.counts["passed"] == 1

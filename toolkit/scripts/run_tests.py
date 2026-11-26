@@ -106,7 +106,7 @@ def run(
             return RunResult(0, None, ["测试：通过（没有测试）", f"完整日志：{log}"])
     else:
         junit = run_dir / "junit.xml"
-        reporting = ["-o", "junit_family=xunit1"] if case_scope else []
+        reporting = [f"--rootdir={root}", "-o", "junit_family=xunit1"] if case_scope else []
         cmd = default_cmd(root) + [f"--junitxml={junit}", *reporting, *extra]
 
     drift = envcheck.env_status(root)[0] == "drift"

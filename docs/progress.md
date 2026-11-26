@@ -1,12 +1,12 @@
 # 进度
 
 - 状态：有效
-- 更新：2026-11-24
+- 更新：2026-11-25
 - 维护：接手 Agent 每次会话结束前覆盖更新，保持在 60 行以内；历史细节写进 git 提交信息
 
 ## 当前阶段
 
-暂停于 Phase 3 与 Phase 4 之间（用户 2026-11-25 决定先停）。Phase 0 到 3 均已完成并经 CI 验证；下一步是 Phase 4 语言模板，开工前要用户确认。
+Phase 0 到 3 已完成。远端默认分支 `main` 已收到修复 `a138aa3`。[CI 记录](https://github.com/zhimiyouwu33/workflow-kit/actions/runs/45761191027) 中 lint 通过，Ubuntu 和 macOS 上的 Python 3.12、3.14 四个组合均为 308 项通过、1 项跳过。当前暂停，Phase 4 语言模板待用户确认后启动。
 
 ## 阶段状态
 
@@ -16,7 +16,8 @@
 | Phase 1 可安装的命令行骨架 | 已完成 |
 | Phase 2 清单与升级 | 已完成 |
 | Phase 3 git 助手与全流程命令 | 已完成，含收尾包（`docs/design/flow-acceptance.md`） |
-| Phase 4 至 Phase 6 | 未开始 |
+| Phase 4 语言模板 | 进行中（调研） |
+| Phase 5 至 Phase 6 | 未开始 |
 
 ## 恢复工作时
 
@@ -44,4 +45,4 @@
 
 ## 阻塞与待裁决
 
-- 等用户确认进入 Phase 4
+- Phase 4 的选型 ADR 与计划待用户审核

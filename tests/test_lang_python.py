@@ -37,25 +37,12 @@ def sync_or_skip(root: Path) -> None:
         pytest.skip(f"uv sync 失败（可能没有网络或缓存）：{r.stderr.strip().splitlines()[-1:]}")
 
 
-def link_child(root: Path, child: str) -> None:
-    parent, name = child.rsplit("/", 1)
-    idx = root / "modules" / parent / "INDEX.md"
-    lines = idx.read_text(encoding="utf-8").split("\n")
-    last = max(i for i, ln in enumerate(lines) if ln.startswith("|"))
-    lines.insert(last + 1, f"| {name}/INDEX.md | 子节点 {name} 的文档索引 | 需要了解子节点时 | 有效 | 2026-11-25 |")
-    idx.write_text("\n".join(lines), encoding="utf-8")
-
-
 def make_project(base: Path, nodes: tuple[str, ...]) -> Path:
     root = base / "demo-app"
     assert main(["init", str(root), "--name", "示例", "--lang", "python"]) == 0
     for n in nodes:
         rc = main(["node", "add", n, "--type", TYPES[n], "--desc", "样例", "--root", str(root)])
-        if n.count("/") == 2:  # 子节点要由人把它登记进父节点索引，此前文档检查必然报 I004
-            assert rc == 1
-            link_child(root, n)
-        else:
-            assert rc == 0
+        assert rc == 0, n  # 子节点由 node add 自动登记进父节点索引
     sync_or_skip(root)
     return root
 

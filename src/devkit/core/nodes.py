@@ -117,6 +117,16 @@ def _options(root: Path) -> dict:
     return opts if isinstance(opts, dict) else {}
 
 
+def parent_node(root: Path, path: str) -> str | None:
+    """最近的已有父节点路径（其目录下有 INDEX.md）；没有返回 None。"""
+    parts = path.split("/")
+    for i in range(len(parts) - 1, 0, -1):
+        cand = "/".join(parts[:i])
+        if (root / "modules" / cand / "INDEX.md").is_file():
+            return cand
+    return None
+
+
 def add_node(root: Path, path: str, node_type: str, deps: list[str], desc: str, uses: list[str], now=None) -> AddResult:
     """新增节点。写文件前先完成全部校验、内容生成与登记计划；任何一步失败都不写文件。"""
     now = now or datetime.now()
@@ -149,6 +159,14 @@ def add_node(root: Path, path: str, node_type: str, deps: list[str], desc: str, 
         "入口索引",
         {"节点": path, "入口索引": f"modules/{path}/INDEX.md", "负责分支": branch},
     )
+    parent = parent_node(root, path)
+    parent_index = None
+    if parent:  # 子节点登记进父节点索引（docs_lint I004）
+        p_idx = root / "modules" / parent / "INDEX.md"
+        child = path[len(parent) + 1 :]
+        row = {"路径": f"{child}/INDEX.md", "一句话": f"子节点 {path} 的文档索引", "何时读": "需要了解子节点时"}
+        row.update({"状态": "有效", "更新": now.strftime("%Y-%m-%d")})
+        parent_index = (p_idx, add_row(p_idx.read_text(encoding="utf-8"), "路径", row))
     for rel, data in files.items():
         dest = root / "modules" / path / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -157,6 +175,8 @@ def add_node(root: Path, path: str, node_type: str, deps: list[str], desc: str, 
         (root / rel).write_text(text, encoding="utf-8")
     tree_p.write_text(tree, encoding="utf-8")
     index_p.write_text(index, encoding="utf-8")
+    if parent_index:
+        parent_index[0].write_text(parent_index[1], encoding="utf-8")
     notes = registrar.post(root) if registrar else []
     return AddResult(run_checks(root), notes)
 

@@ -90,3 +90,16 @@ def test_lang_without_slug_is_rejected(tmp_path):
     with pytest.raises(nodes.NodeError, match="slug"):
         nodes.add_node(proj, "domains/todo", "领域", [], "待办", [])
     assert not (proj / "modules/domains/todo").exists()
+
+
+def test_child_node_is_registered_in_parent_index(tmp_path):
+    from devkit.core import nodes
+    from devkit.core.init import init_project
+
+    proj = tmp_path / "proj"
+    init_project(proj, "示例")
+    assert nodes.add_node(proj, "domains/billing", "领域", [], "计费", []).failed == []
+    res = nodes.add_node(proj, "domains/billing/invoices", "领域", [], "发票", [])
+    assert res.failed == []
+    idx = (proj / "modules/domains/billing/INDEX.md").read_text(encoding="utf-8")
+    assert "| invoices/INDEX.md | 子节点 domains/billing/invoices 的文档索引 |" in idx

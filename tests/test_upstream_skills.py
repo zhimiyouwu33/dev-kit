@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import re
 import shutil
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -140,3 +141,22 @@ def test_upgrade_refreshes_pristine_skills_and_detects_foreign_files(installed, 
     assert receipt.read_bytes() == original
     with pytest.raises(UpgradeError, match=r"\.claude/skills/tdd"):
         plan_upgrade(installed, template_dir=proposed)
+
+
+def test_generation_refuses_missing_upstream_reference(installed):
+    (installed / UPSTREAM / "tdd/mocking.md").unlink()
+    before = (installed / HOSTS[1] / "tdd/SKILL.md").read_bytes()
+    assert main(["gen", "--root", str(installed)]) == 1
+    assert (installed / HOSTS[1] / "tdd/SKILL.md").read_bytes() == before
+
+
+def test_codex_config_preserves_unrelated_selections():
+    from devkit.core.codex_skills import scoped_config
+
+    rows = [{"name": "tdd", "enabled": False}, {"path": "/else", "enabled": True}]
+    paths = [{"name": "tdd", "path": "/project/tdd"}, {"name": "tdd", "path": "/user/tdd"}]
+    config = tomllib.loads(scoped_config({"tdd": "/project/tdd"}, rows, paths))["skills"]["config"]
+    assert config[:2] == rows
+    assert config[2:] == [{"path": "/project/tdd", "enabled": True}, {"path": "/user/tdd", "enabled": False}]
+    with pytest.raises(ValueError, match="尚未发现"):
+        scoped_config({"tdd": "/missing"}, rows, paths)

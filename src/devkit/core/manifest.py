@@ -86,6 +86,10 @@ def list_files(root: Path) -> list[str]:
     return sorted(out)
 
 
+def tree_bytes(root: Path) -> dict[str, bytes]:
+    return {rel: (root / rel).read_bytes() for rel in list_files(root)}
+
+
 def write_manifest(root: Path, version: str, options: dict) -> Path:
     """扫描 root 下全部文件（不含 .git 与 .devkit/），写 .devkit/manifest.json。"""
     files = {

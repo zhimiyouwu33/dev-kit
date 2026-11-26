@@ -14,14 +14,12 @@ from pathlib import Path
 
 from devkit import __version__
 from devkit.core import manifest, vendor
-from devkit.core.engineering_index import registered_index
+from devkit.core.engineering_index import A3_ENGINEERING, registered_index
 from devkit.core.merge import merge3
 from devkit.core.templates import materialize
 from devkit.migrations import MIGRATIONS, Migration, select_migrations
 from devkit.runtime import gen_adapters, upstream_skills
 
-# 文件身份来自 v0.2.0a3 模板的原始字节。
-A3_ENGINEERING = "414f31f5075b522b7c91fb56ad46338c0e462971060822ca47295b61877f97d3"
 LEFTOVER = (".new", ".merge")
 LABELS = {
     "create": "新建",
@@ -114,10 +112,6 @@ def _read(root: Path, rel: str) -> bytes | None:
     return p.read_bytes() if p.is_file() else None
 
 
-def _tree_bytes(tree: Path) -> dict[str, bytes]:
-    return {rel: (tree / rel).read_bytes() for rel in manifest.list_files(tree)}
-
-
 def _effective(a: Action, cur: bytes | None) -> bytes | None:
     """动作执行后该文件在项目里的内容。"""
     if a.kind in ("create", "overwrite", "merge"):
@@ -149,7 +143,7 @@ def build_actions(plan: Plan) -> list[Action]:
             base=plan.template_dir,
             lang_root=plan.lang_root,
         )
-        tpl = _tree_bytes(exp)
+        tpl = manifest.tree_bytes(exp)
         paths = set(tpl) | set(files) | set(manifest.list_files(root))
         merge_paths = sorted(r for r in paths if manifest.classify(r) == "merge" and not r.endswith(LEFTOVER))
         actions = []
@@ -165,7 +159,7 @@ def build_actions(plan: Plan) -> list[Action]:
                 (exp / rel).parent.mkdir(parents=True, exist_ok=True)
                 (exp / rel).write_bytes(eff)
         _generate(exp)
-        expected = _tree_bytes(exp)
+        expected = manifest.tree_bytes(exp)
         register_rule = any(a.rel == "docs/engineering.md" and a.kind == "create" for a in actions)
         for rel in sorted(set(expected) | set(files)):
             cls = manifest.classify(rel)

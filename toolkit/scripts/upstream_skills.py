@@ -53,6 +53,16 @@ def bundle(toolkit: Path, name: str, entry: dict) -> dict[Path, bytes]:
     if header is None or f"name: {name}" not in header[1].splitlines():
         raise ValueError(f"上游技能 {name} 缺少有效的 name")
     files[Path("LICENSE")] = (toolkit / UPSTREAM / "LICENSE").read_bytes()
+    ledger = (toolkit / UPSTREAM / "SOURCE.md").read_text(encoding="utf-8")
+    listed = {}
+    for path, digest in re.findall(r"^\| `([^`]+)` \| `([0-9a-f]{64})` \|$", ledger, re.M):
+        parts = Path(path).parts
+        if path == "LICENSE":
+            listed[Path(path)] = digest
+        elif len(parts) > 3 and parts[0] == "skills" and parts[2] == name:
+            listed[Path(*parts[3:])] = digest
+    if {p: _sha(data) for p, data in files.items()} != listed:
+        raise ValueError(f"上游技能 {name} 的原件、许可证或配套资料与 SOURCE.md 不符")
 
     out = {}
     for host in HOST_SKILLS:

@@ -15,6 +15,9 @@ def register(subparsers) -> None:
     p.add_argument("--root", type=Path, default=None, help="项目根目录（默认自动查找）")
     sub = p.add_subparsers(dest="action", metavar="<动作>", required=True)
     actions = [sub.add_parser("list", help="列出技能与子 Agent")]
+    native = sub.add_parser("codex-config", help="为本次 Codex 会话选择项目内的固定技能")
+    native.add_argument("names", nargs="+", metavar="技能名")
+    actions.append(native)
     n = sub.add_parser("new", help="新增项目技能")
     n.add_argument("name", help="小写字母、数字、短横线")
     n.add_argument("--manual", action="store_true", help="只许手动调用")
@@ -34,6 +37,11 @@ def register(subparsers) -> None:
 def run(args: argparse.Namespace) -> int:
     root = (args.root or find_root()).resolve()
     try:
+        if args.action == "codex-config":
+            from devkit.core.codex_skills import config_for
+
+            print(config_for(root, args.names))
+            return 0
         if args.action == "list":
             print(skills.list_text(root))
             return 0
@@ -43,7 +51,7 @@ def run(args: argparse.Namespace) -> int:
             msgs = skills.remove_skill(root, skills.resolve(root, args.name))
         else:
             return skills.regenerate_toggle(root, skills.resolve(root, args.name), args.action == "enable")
-    except skills.SkillError as e:
+    except (skills.SkillError, ValueError, OSError, KeyError, IndexError, TimeoutError) as e:
         print(f"E {e}", file=sys.stderr)
         return 1
     for m in msgs:

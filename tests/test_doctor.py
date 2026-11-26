@@ -29,6 +29,7 @@ def proj(tmp_path: Path) -> Path:
     shutil.copytree(REPO / ".agents", root / ".agents")
     shutil.copy2(REPO / "toolkit/agents.toml", root / "toolkit/agents.toml")
     shutil.copytree(REPO / "toolkit/skills", root / "toolkit/skills")
+    shutil.copytree(REPO / "toolkit/upstream", root / "toolkit/upstream")
     shutil.copytree(REPO / "toolkit/agents", root / "toolkit/agents")
     (root / "docs/agents").mkdir(parents=True)
     shutil.copy2(REPO / "docs/agents/skills.md", root / "docs/agents/skills.md")  # P5 起也是生成物

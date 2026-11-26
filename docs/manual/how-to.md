@@ -234,3 +234,11 @@ boundary_tests = ["journey/test_import_boundaries.py"]
 8. 在本地试点批准接回后，`devkit brownfield promote <候选 SHA> --yes` 快进 `main`。执行 `devkit design advance <参与节点>` 同步已合入的区域，再用 `devkit git tidy` 清理已合入的施工工作树。下一轮对当前提交执行 `devkit design verify` 后正常派发。只有设计依据或审核证据改变才需重新批准。
 
 升级前保存项目提交和当前 CLI 版本，在干净副本中先执行 `devkit upgrade --dry-run`。同名宿主技能冲突先确认归属，保留自定义文件，再执行升级。出现 .merge 或 .new 时审阅差异。在途任务按原提交及原工具链完成。回退时同时还原项目提交、锁文件及对应的 CLI 安装；未提交数据独立备份。
+
+若 Codex 的同名用户技能被优先启用，可在该项目目录运行以下命令，只为新开的会话选择列出的项目副本。普通会话仍按宿主现有选择启动。
+
+```sh
+selection=$(devkit skill codex-config tdd codebase-design) && codex -c "$selection"
+```
+
+参数使用已安装的 Codex CLI 读取当前生效设置。它保留无关技能的选择，项目固定技能缺失、已停用或项目副本有改动时会提示原因。不同工作树的绝对路径不同，要在实际施工树中运行。

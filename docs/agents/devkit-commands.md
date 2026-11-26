@@ -495,6 +495,17 @@
 |---|---|---|
 | `--root` | 项目根目录（默认自动查找） | 无 |
 
+### devkit skill codex-config
+
+用途：为本次 Codex 会话选择项目内的固定技能。
+
+用法：`devkit skill codex-config [-h] [--root ROOT] 技能名 [技能名 ...]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `names` |  | 必填 |
+| `--root` | 项目根目录（默认自动查找） | 无 |
+
 ### devkit skill new
 
 用途：新增项目技能。

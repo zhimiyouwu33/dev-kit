@@ -117,12 +117,14 @@
 
 用途：创建新项目。
 
-用法：`devkit init [-h] --name NAME directory`
+用法：`devkit init [-h] --name NAME [--lang LANG] [--slug SLUG] directory`
 
 | 参数 | 说明 | 默认值 |
 |---|---|---|
 | `directory` | 新项目目录（不存在或为空） | 必填 |
 | `--name` | 项目名 | 必填 |
+| `--lang` | 语言叠加层（可用语言见错误提示；不给则只用底座） | 无 |
+| `--slug` | 项目标识（小写字母、数字、短横线；带 --lang 时默认由目录名推出） | 无 |
 
 ## devkit lint
 

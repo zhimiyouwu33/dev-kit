@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+import json
 import re
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+from devkit.core import manifest, registrars
+from devkit.core.node_files import build_files, node_names, provided_contracts
+from devkit.core.registrars import NodeError
 from devkit.runtime import docs_lint, tree_to_mermaid
 
 TYPES = ("内核", "领域", "外壳", "横切", "集成")
@@ -28,11 +33,12 @@ PATH_HINT = {
 USES_RE = re.compile(r"^([a-z][a-z0-9]*(?:-[a-z0-9]+)*)\^(\d+\.\d+)$")
 TREE = "docs/architecture/tree.md"
 INDEX = "docs/INDEX.md"
-SPEC_PLACEHOLDER = "（一句话，只说这个节点负责什么）"
 
 
-class NodeError(Exception):
-    """新增节点的前置条件不满足。"""
+@dataclass
+class AddResult:
+    failed: list[str] = field(default_factory=list)  # 未通过的检查
+    notes: list[str] = field(default_factory=list)  # 登记后处理的提示行
 
 
 def validate(root: Path, path: str, node_type: str, desc: str, uses: list[str]) -> list[tuple[str, str]]:
@@ -57,90 +63,6 @@ def validate(root: Path, path: str, node_type: str, desc: str, uses: list[str]) 
             raise NodeError(f"--uses 格式应为 契约名^X.Y（如 todo-service^0.2），收到 {u}")
         pairs.append((m.group(1), m.group(2)))
     return pairs
-
-
-def render(text: str, path: str, desc: str, now: datetime) -> str:
-    """替换节点占位符；其余占位符原样保留。"""
-    mid = re.sub(r"[^a-zA-Z0-9]", "_", path)
-    text = text.replace("subgraph {{节点名}}", f'subgraph {mid}["{path}"]')
-    for key, val in (
-        ("{{节点名}}", path),
-        ("{{节点路径}}", path),
-        ("{{日期时间}}", now.strftime("%Y-%m-%d %H:%M")),
-        ("{{日期}}", now.strftime("%Y-%m-%d")),
-        ("{{一句话，与 spec/SPEC.md 保持一致}}", desc),
-    ):
-        text = text.replace(key, val)
-    return text
-
-
-def provided_contracts(root: Path, path: str) -> list[str]:
-    """按契约文件名前缀「<节点路径最后一段>-」推断该节点提供的契约（规则同 spawn）。"""
-    d = root / "contracts"
-    prefix = path.split("/")[-1] + "-"
-    if not d.is_dir():
-        return []
-    return sorted(p.name for p in d.glob("*.md") if not p.name.startswith("_") and p.name.startswith(prefix))
-
-
-def agents_text(text: str, path: str) -> str:
-    """把 AGENTS.md「命令」一节的占位符换成可用命令。"""
-    for label, cmd in (
-        ("测试", f"python3 toolkit/scripts/run_tests.py -- modules/{path}"),
-        ("契约测试", f"python3 toolkit/scripts/run_tests.py -- modules/{path}/tests"),
-        ("构建", "无（由语言模板决定）"),
-    ):
-        text = text.replace(
-            f"- {label}：`{{{{填写}}}}`", f"- {label}：`{cmd}`" if label != "构建" else f"- {label}：{cmd}"
-        )
-    return text
-
-
-def spec_text(text: str, desc: str, uses: list[tuple[str, str]], provided: list[str]) -> str:
-    """把职责、状态、对外接口与依赖行写进 SPEC.md。"""
-    text = text.replace("- 状态：草稿 / 已确认", "- 状态：草稿", 1)
-    iface = "\n".join(f"- contracts/{n}" for n in provided) or "无"
-    text = text.replace("（引用 contracts/ 中的条目，不在此重复定义）", iface, 1)
-    if desc:
-        text = text.replace(SPEC_PLACEHOLDER, desc, 1)
-    if uses:
-        lines = "\n".join(f"- 契约 {n} ^{v}" for n, v in uses)
-        text = re.sub(
-            r"(## 依赖\n.*?)(\n*)(?=\n## |\Z)", lambda m: f"{m.group(1)}\n{lines}\n", text, count=1, flags=re.S
-        )
-    return text
-
-
-def build_files(
-    src: Path, path: str, desc: str, uses: list[tuple[str, str]], now: datetime, provided: list[str]
-) -> dict[str, bytes]:
-    """读模板，返回 {相对路径: 内容}。下划线开头的路径本身是模板，原样保留。"""
-    out: dict[str, bytes] = {}
-
-    def walk(d: Path, rel: str, verbatim: bool) -> None:
-        for item in sorted(d.iterdir()):
-            if item.name == "__pycache__":
-                continue
-            r = f"{rel}{item.name}"
-            keep = verbatim or item.name.startswith("_")
-            if item.is_dir():
-                walk(item, r + "/", keep)
-                continue
-            data = item.read_bytes()
-            if not keep:
-                try:
-                    text = render(data.decode("utf-8"), path, desc or "（待补充）", now)
-                    if r == "spec/SPEC.md":
-                        text = spec_text(text, desc, uses, provided)
-                    elif r == "AGENTS.md":
-                        text = agents_text(text, path)
-                    data = text.encode("utf-8")
-                except UnicodeDecodeError:
-                    pass
-            out[r] = data
-
-    walk(src, "", False)
-    return out
 
 
 def _table_span(lines: list[str], header_key: str) -> tuple[int, int, int]:
@@ -185,11 +107,28 @@ def add_row(text: str, header_key: str, row: dict[str, str], replace_type: str =
     return "\n".join(lines)
 
 
-def add_node(root: Path, path: str, node_type: str, deps: list[str], desc: str, uses: list[str], now=None) -> list[str]:
-    """新增节点。写文件前先完成全部校验与内容生成；返回检查未通过的项目名。"""
+def _options(root: Path) -> dict:
+    p = root / manifest.MANIFEST
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    opts = data.get("options") if isinstance(data, dict) else None
+    return opts if isinstance(opts, dict) else {}
+
+
+def add_node(root: Path, path: str, node_type: str, deps: list[str], desc: str, uses: list[str], now=None) -> AddResult:
+    """新增节点。写文件前先完成全部校验、内容生成与登记计划；任何一步失败都不写文件。"""
     now = now or datetime.now()
     pairs = validate(root, path, node_type, desc, uses)
-    files = build_files(root / "modules/_node-template", path, desc, pairs, now, provided_contracts(root, path))
+    opts = _options(root)
+    lang = opts.get("lang")
+    names = node_names(path, opts.get("slug"))
+    if lang and names is None:
+        raise NodeError(f"清单记录了语言 {lang}，但缺少项目标识 slug；检查 .devkit/manifest.json")
+    files = build_files(root / "modules/_node-template", path, desc, pairs, now, provided_contracts(root, path), names)
+    registrar = registrars.REGISTRARS.get(lang) if lang else None
+    reg_files = registrar.plan(root, names) if registrar else {}
     region = path.split("/")[0]
     branch = "main" if node_type == "集成" else f"integ/{region}"
     tree_p, index_p = root / TREE, root / INDEX
@@ -214,9 +153,12 @@ def add_node(root: Path, path: str, node_type: str, deps: list[str], desc: str, 
         dest = root / "modules" / path / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
+    for rel, text in reg_files.items():
+        (root / rel).write_text(text, encoding="utf-8")
     tree_p.write_text(tree, encoding="utf-8")
     index_p.write_text(index, encoding="utf-8")
-    return run_checks(root)
+    notes = registrar.post(root) if registrar else []
+    return AddResult(run_checks(root), notes)
 
 
 def run_checks(root: Path) -> list[str]:

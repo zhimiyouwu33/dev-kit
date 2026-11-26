@@ -10,12 +10,11 @@ import json
 import subprocess
 import tempfile
 from datetime import date
-from importlib import resources
 from pathlib import Path
 
 from devkit import __version__
 from devkit.core import manifest, vendor
-from devkit.core.init import _copy_tree
+from devkit.core.templates import materialize
 from devkit.runtime import gen_adapters
 
 PROPOSED_DIR = ".devkit/proposed"
@@ -32,7 +31,7 @@ def _sha(data: bytes) -> str:
 
 def _expected_tree(dest: Path, name: str) -> None:
     """在 dest 里按 init 的方式生成期望树。"""
-    _copy_tree(resources.files("devkit") / "templates" / "project", dest, name, date.today().isoformat())
+    materialize(dest, name, date.today().isoformat())
     vendor.vendor(dest)
     if gen_adapters.main(["--root", str(dest)]) != 0:
         raise AdoptError("生成适配文件失败")

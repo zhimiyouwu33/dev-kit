@@ -32,6 +32,9 @@ MERGE = (
     "toolkit/agents.toml",
     "toolkit/skills/*",
     "toolkit/agents/*",
+    ".github/workflows/ci.yml",
+    "biome.json",
+    "tsconfig.json",
 )
 SKIP_DIRS = (".git",)
 MANIFEST = ".devkit/manifest.json"

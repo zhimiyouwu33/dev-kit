@@ -96,3 +96,43 @@ def test_all_git_hooks_are_executable(proj):
     hooks = [p for p in (proj / "githooks").iterdir() if p.is_file()]
     assert {p.name for p in hooks} >= {"pre-commit", "commit-msg"}
     assert all(os.access(p, os.X_OK) for p in hooks)
+
+
+def _fake_lang(tmp_path, monkeypatch):
+    from test_templates import make_overlay
+
+    from devkit.core import templates
+
+    root = make_overlay(tmp_path / "lang")
+    monkeypatch.setattr(templates, "LANG_ROOT", root)
+
+
+def test_manifest_options_without_lang(proj):
+    data = json.loads((proj / ".devkit/manifest.json").read_text(encoding="utf-8"))
+    assert data["options"] == {"name": "示例项目"}
+
+
+def test_init_unknown_lang(tmp_path, monkeypatch, capsys):
+    _fake_lang(tmp_path, monkeypatch)
+    assert main(["init", str(tmp_path / "p"), "--name", "n", "--lang", "zzz"]) == 1
+    assert "可用语言：fake" in capsys.readouterr().err
+
+
+def test_init_with_lang(tmp_path, monkeypatch):
+    _fake_lang(tmp_path, monkeypatch)
+    d = tmp_path / "My_App"
+    assert main(["init", str(d), "--name", "n", "--lang", "fake"]) == 0
+    assert (d / "pyproject.toml").read_text(encoding="utf-8") == 'name = "my-app"\n'
+    data = json.loads((d / ".devkit/manifest.json").read_text(encoding="utf-8"))
+    assert data["options"] == {"name": "n", "lang": "fake", "slug": "my-app"}
+    assert data["files"]["pyproject.toml"]["class"] == "scaffold"
+    assert data["files"]["biome.json"]["class"] == "merge"
+
+
+def test_init_lang_needs_slug_for_chinese_dir(tmp_path, monkeypatch, capsys):
+    _fake_lang(tmp_path, monkeypatch)
+    d = tmp_path / "示例"
+    assert main(["init", str(d), "--name", "n", "--lang", "fake"]) == 1
+    assert "--slug" in capsys.readouterr().err
+    assert main(["init", str(d), "--name", "n", "--lang", "fake", "--slug", "BAD"]) == 1
+    assert main(["init", str(d), "--name", "n", "--lang", "fake", "--slug", "demo"]) == 0

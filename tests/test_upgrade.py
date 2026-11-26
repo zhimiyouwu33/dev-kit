@@ -203,3 +203,25 @@ def test_migration_runs_once_in_range(proj, tpl):
     assert any("迁移" in line for line in res.lines)
     plan2 = plan_upgrade(proj, template_dir=tpl, new_version="0.2.0", migrations=migs)
     assert plan2.migrations == []
+
+
+def test_lang_overlay_upgrade(tmp_path, monkeypatch):
+    from test_templates import make_overlay
+
+    from devkit.core import templates
+
+    lang_root = make_overlay(tmp_path / "lang")
+    monkeypatch.setattr(templates, "LANG_ROOT", lang_root)
+    d = tmp_path / "demo"
+    assert main(["init", str(d), "--name", "n", "--lang", "fake"]) == 0
+    # 用户改了 scaffold 与 merge 两类叠加文件，叠加层的 merge 文件随后有新版
+    (d / "pyproject.toml").write_text("mine\n", encoding="utf-8")
+    (d / "biome.json").write_text('{"v": 1}\n{"mine": 1}\n', encoding="utf-8")
+    (lang_root / "fake/biome.json").write_text('{"v": 2}\n{"v": 1}\n', encoding="utf-8")
+    plan = plan_upgrade(d, lang_root=lang_root)
+    kinds = {a.rel: a.kind for a in plan.actions}
+    assert kinds["biome.json"] in ("merge", "conflict")
+    assert kinds.get("pyproject.toml", "same") == "same"
+    apply_upgrade(plan)
+    assert (d / "pyproject.toml").read_text(encoding="utf-8") == "mine\n"
+    assert '{"mine": 1}' in (d / "biome.json").read_text(encoding="utf-8")

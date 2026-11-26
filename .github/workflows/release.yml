@@ -1,0 +1,40 @@
+name: release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    if: ${{ !github.event.deleted }}
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: 核对标签与包版本
+        run: |
+          version=$(PYTHONPATH=src python3 -c 'from devkit import __version__; print(__version__)')
+          [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ && "$GITHUB_REF_NAME" == "v$version" ]]
+      - name: 构建并验证三种安装方式
+        run: |
+          python3 scripts/build-release.py
+          source_url=$(python3 -c 'from pathlib import Path; print(Path.cwd().as_uri())')
+          bash scripts/check-release.sh dist "git+${source_url}@$(git rev-parse HEAD)" "${GITHUB_REF_NAME#v}"
+      - name: 发布已验收的制品
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          remote_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)
+          [[ "$remote_sha" == "$(git rev-parse HEAD)" ]]
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "devkit ${GITHUB_REF_NAME#v}" --generate-notes

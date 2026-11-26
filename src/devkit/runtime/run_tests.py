@@ -51,7 +51,11 @@ def default_cmd(root: Path) -> list[str]:
 def node_cmd(root: Path, extra: list[str], junit: Path) -> list[str] | None:
     """node:test 命令；没有任何测试文件返回 None。目录参数换成其下的测试文件，文件原样传入。"""
     flags, files, has_path = [], [], False
+    ignored: list[Path] = []
     for arg in extra:
+        if arg.startswith("--ignore="):
+            ignored.append((root / arg.removeprefix("--ignore=")).resolve())
+            continue
         target = root / arg
         if not arg.startswith("-") and target.is_dir():
             has_path = True
@@ -63,6 +67,8 @@ def node_cmd(root: Path, extra: list[str], junit: Path) -> list[str] | None:
             flags.append(arg)
     if not has_path:
         files = langinfo.node_test_files(root, langinfo.node_workspaces(root))
+    if ignored:
+        files = [f for f in files if not any((root / f).resolve().is_relative_to(p) for p in ignored)]
     if not files:
         return None
     files = list(dict.fromkeys(files))

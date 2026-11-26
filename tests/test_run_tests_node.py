@@ -80,6 +80,20 @@ def test_default_runs_workspaces_only_without_duplicates(tmp_path: Path):
 
 
 @needs_node
+def test_main_merge_excludes_only_pending_acceptance(tmp_path: Path):
+    root = node_project(tmp_path)
+    write(root, "modules/integration/pending.test.ts", FAIL)
+    write(root, "modules/integration-client/client.test.ts", PASS)
+    workspaces = ["modules/a", "modules/integration", "modules/integration-client"]
+    write(root, "package.json", json.dumps({"workspaces": workspaces}))
+    r = digest(root, "--", "--ignore=modules/integration")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert r.stdout.startswith("测试：通过（通过 3，失败 0")
+    r = digest(root)
+    assert r.returncode == 1 and "pending.test.ts" in r.stdout
+
+
+@needs_node
 def test_directory_argument_selects_one_node(tmp_path: Path):
     r = digest(node_project(tmp_path), "--", "modules/a/sub")
     assert r.returncode == 0, r.stdout + r.stderr

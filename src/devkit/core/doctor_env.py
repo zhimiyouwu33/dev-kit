@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 import subprocess
 from collections.abc import Callable
@@ -95,3 +96,25 @@ def check_optional_tools() -> Check:
     if shutil.which("mmdc"):
         return Check("mmdc", OK, "mermaid-cli 可用，图的语法可校验")
     return Check("mmdc", WARN, "没有 mmdc，图的语法无法校验", "npm install -g @mermaid-js/mermaid-cli")
+
+
+def check_lang_python(root: Path) -> list[Check]:
+    """清单记录 lang=python 时：根 pyproject.toml 与 uv 都必须在。"""
+    try:
+        opts = json.loads((root / ".devkit/manifest.json").read_text(encoding="utf-8")).get("options")
+    except (OSError, ValueError, AttributeError):
+        return []
+    if not isinstance(opts, dict) or opts.get("lang") != "python":
+        return []
+    out = []
+    if (root / "pyproject.toml").is_file():
+        out.append(Check("Python 根项目", OK, "根 pyproject.toml 在"))
+    else:
+        out.append(Check("Python 根项目", FAIL, "清单记录 lang=python，但缺少根 pyproject.toml", "devkit upgrade"))
+    if shutil.which("uv"):
+        out.append(Check("uv（Python 模板）", OK, "uv 可用"))
+    else:
+        out.append(
+            Check("uv（Python 模板）", FAIL, "Python 模板要用 uv，但找不到", "安装 uv：https://docs.astral.sh/uv/")
+        )
+    return out

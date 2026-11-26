@@ -214,3 +214,22 @@ def test_cli_output_and_exit_codes(proj, home, capsys):
     assert "失败 Codex 用户级 hooks：" in out
     assert "    修复：devkit gen --install-user --yes" in out
     assert out.strip().splitlines()[-1].startswith("共 ")
+
+
+def _lang_manifest(root: Path, lang: str | None) -> None:
+    (root / ".devkit").mkdir(exist_ok=True)
+    opts = {"name": "x"} if lang is None else {"name": "x", "lang": lang, "slug": "x"}
+    (root / ".devkit/manifest.json").write_text(json.dumps({"options": opts}), encoding="utf-8")
+
+
+def test_lang_python_checks(proj, monkeypatch):
+    assert doctor_env.check_lang_python(proj) == []  # 没有清单
+    _lang_manifest(proj, None)
+    assert doctor_env.check_lang_python(proj) == []  # 没选语言
+    _lang_manifest(proj, "python")
+    monkeypatch.setattr(doctor_env.shutil, "which", lambda _: None)
+    got = {c.name: c for c in doctor_env.check_lang_python(proj)}
+    assert got["Python 根项目"].status == FAIL and got["uv（Python 模板）"].status == FAIL
+    (proj / "pyproject.toml").write_text("", encoding="utf-8")
+    monkeypatch.setattr(doctor_env.shutil, "which", lambda _: "/usr/bin/uv")
+    assert all(c.status == OK for c in doctor_env.check_lang_python(proj))

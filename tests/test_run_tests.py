@@ -77,3 +77,46 @@ def test_unparsable_run_reports_tail_and_exit_code(tmp_path: Path, cmd: str):
     )
     assert r.returncode != 0
     assert r.stdout.startswith("测试：无法解析结果")
+
+
+def test_default_pytest_without_tests_is_a_pass(tmp_path: Path):
+    root = tmp_path / "empty"
+    root.mkdir()
+    r = subprocess.run([sys.executable, str(SCRIPT), "--root", str(root)], text=True, capture_output=True)
+    assert r.returncode == 0
+    assert r.stdout.startswith("测试：通过（没有测试）")
+
+
+def test_explicit_cmd_exit_5_is_not_rewritten(tmp_path: Path):
+    root = make_suite(tmp_path, "")
+    cmd = f"{sys.executable} -c 'import sys; sys.exit(5)'"
+    r = subprocess.run(
+        [sys.executable, str(SCRIPT), "--root", str(root), "--cmd", cmd, "--junit", "junit.xml"],
+        text=True,
+        capture_output=True,
+    )
+    assert r.returncode == 5
+
+
+def _default_cmd():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("run_tests_under_test", SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod, mod.default_cmd
+
+
+def test_default_cmd_selection(tmp_path: Path, monkeypatch):
+    mod, default_cmd = _default_cmd()
+    monkeypatch.setattr(mod.shutil, "which", lambda _: "/bin/uv")
+    assert default_cmd(tmp_path) == [sys.executable, "-m", "pytest"]  # 没有 pyproject.toml
+    (tmp_path / "pyproject.toml").write_text("", encoding="utf-8")
+    assert default_cmd(tmp_path) == ["/bin/uv", "run", "--frozen", "pytest"]
+    monkeypatch.setattr(mod.shutil, "which", lambda _: None)
+    assert default_cmd(tmp_path) == [sys.executable, "-m", "pytest"]  # 找不到 uv
+    py = tmp_path / ".venv/bin/python"
+    py.parent.mkdir(parents=True)
+    py.write_text("", encoding="utf-8")
+    monkeypatch.setattr(mod.shutil, "which", lambda _: "/bin/uv")
+    assert default_cmd(tmp_path) == [str(py), "-m", "pytest"]  # .venv 优先

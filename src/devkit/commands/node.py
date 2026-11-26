@@ -34,10 +34,13 @@ def run(args: argparse.Namespace) -> int:
     root = (args.root or find_root()).resolve()
     deps = [d.strip() for d in args.deps.replace("，", ",").split(",") if d.strip()]
     try:
-        failed = nodes.add_node(root, args.path.strip("/"), args.node_type, deps, args.desc, args.uses)
+        result = nodes.add_node(root, args.path.strip("/"), args.node_type, deps, args.desc, args.uses)
     except nodes.NodeError as e:
         print(f"E {e}", file=sys.stderr)
         return 1
+    failed = result.failed
+    for note in result.notes:
+        print(note)
     print(f"已新增节点 {args.path}：modules/{args.path}，并登记到 {nodes.TREE} 与 {nodes.INDEX}")
     if failed:
         print(f"E 检查未通过：{'、'.join(failed)}（不回滚，请按上面的输出修复）", file=sys.stderr)

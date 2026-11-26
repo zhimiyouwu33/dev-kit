@@ -15,8 +15,8 @@ from pathlib import Path
 
 from devkit import __version__
 from devkit.core import manifest, vendor
-from devkit.core.init import _copy_tree
 from devkit.core.merge import merge3
+from devkit.core.templates import materialize
 from devkit.migrations import MIGRATIONS, Migration
 from devkit.runtime import gen_adapters
 
@@ -58,6 +58,7 @@ class Plan:
     files: dict
     migrations: list[Migration] = field(default_factory=list)
     actions: list[Action] = field(default_factory=list)
+    lang_root: object = None  # 测试用，默认 LANG_ROOT
 
     @property
     def manual(self) -> bool:
@@ -131,7 +132,16 @@ def build_actions(plan: Plan) -> list[Action]:
     name = plan.options.get("name", root.name)
     with tempfile.TemporaryDirectory() as tmp:
         exp = Path(tmp) / "exp"
-        _copy_tree(plan.template_dir, exp, name, plan.created)
+        lang = plan.options.get("lang")
+        materialize(
+            exp,
+            name,
+            plan.created,
+            lang,
+            plan.options.get("slug"),
+            base=plan.template_dir,
+            lang_root=plan.lang_root,
+        )
         tpl = _tree_bytes(exp)
         paths = set(tpl) | set(files) | set(manifest.list_files(root))
         merge_paths = sorted(r for r in paths if manifest.classify(r) == "merge" and not r.endswith(LEFTOVER))
@@ -177,6 +187,7 @@ def plan_upgrade(
     template_dir: object = None,
     new_version: str | None = None,
     migrations: list[Migration] | None = None,
+    lang_root: object = None,
 ) -> Plan:
     """读清单、渲染新版模板、得到每个文件的动作；不写项目。"""
     root = root.resolve()
@@ -194,6 +205,7 @@ def plan_upgrade(
         options=data.get("options", {}),
         created=data["created"],
         files=data.get("files", {}),
+        lang_root=lang_root,
         migrations=select_migrations(MIGRATIONS if migrations is None else migrations, old, new_version),
     )
     plan.actions = build_actions(plan)

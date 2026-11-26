@@ -6,7 +6,7 @@
 
 ## 当前阶段
 
-Phase 0 到 3 已完成。远端默认分支 `main` 已收到修复 `a138aa3`。[CI 记录](https://github.com/zhimiyouwu33/workflow-kit/actions/runs/45761191027) 中 lint 通过，Ubuntu 和 macOS 上的 Python 3.12、3.14 四个组合均为 308 项通过、1 项跳过。Phase 4 语言模板施工中：选型与计划已确认（ADR 0019 到 0021，`docs/design/phase4-plan.md`），4 个任务包按顺序做，当前 P1 叠加机制。
+Phase 0 到 3 已完成。Phase 4 的四个任务包已在本地完成，Python 和 Node 试点都已交接并集成。结果见[语言模板验收记录](design/phase4-plan.md#本地验收结果)。远端 `main` 最近通过 CI 的提交为 Phase 3 的 `a138aa3`，Phase 4 待用户确认推送。
 
 ## 阶段状态
 
@@ -16,15 +16,14 @@ Phase 0 到 3 已完成。远端默认分支 `main` 已收到修复 `a138aa3`。
 | Phase 1 可安装的命令行骨架 | 已完成 |
 | Phase 2 清单与升级 | 已完成 |
 | Phase 3 git 助手与全流程命令 | 已完成，含收尾包（`docs/design/flow-acceptance.md`） |
-| Phase 4 语言模板 | 施工中（P1） |
+| Phase 4 语言模板 | 本地验收通过，待推送并核对 CI |
 | Phase 5 至 Phase 6 | 未开始 |
 
 ## 恢复工作时
 
-1. 读 `AGENTS.md`（含协作约定）与本文件；运行 `bash scripts/dev-setup.sh` 确认环境与 309 项测试
-2. 按 `docs/design/phase4-plan.md` 继续下一个任务包，一次派 1 个 `coder`；施工 worktree 在会话 scratchpad 的 `wt4-<包>`
-3. Phase 4 要顺带解决的遗留：节点间导入与测试同名冲突（X2、X3），根 `AGENTS.md` 的命令占位符（X1）
-4. 本机状态：用户级 `~/.codex/hooks.json` 有两条 devkit hook（已信任），`~/.codex/agents/` 有 3 个 devkit 子 Agent；试点目录 `~/devkit-pilot/`、`~/devkit-pilot-p3/` 保留作回归参照；worktree `wt4-p1`（分支 `feat/phase4-p1`）用于 P1
+1. 读 `AGENTS.md` 与本文件，核对当前分支、待推送提交和远端 `main`。新环境用 `bash scripts/dev-setup.sh` 建立并验证。
+2. 用户确认推送后，核对同一提交的 lint 与四个测试任务。进入 Phase 5 前另行确认。
+3. 试点保留在 `~/devkit-pilot/`、`~/devkit-pilot-p3/`、`~/devkit-pilot-p4-py/` 与 `~/devkit-pilot-p4-node/`。
 
 ## 主要决定（详细记录见 git 历史与各 ADR）
 
@@ -46,4 +45,4 @@ Phase 0 到 3 已完成。远端默认分支 `main` 已收到修复 `a138aa3`。
 
 ## 阻塞与待裁决
 
-- 无
+- 待用户确认将 Phase 4 推送到远端 `main`。

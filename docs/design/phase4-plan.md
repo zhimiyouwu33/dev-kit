@@ -20,3 +20,18 @@
 ## 不在 Phase 4 内
 
 发布流水线与制品（Phase 5）；一个项目多语言；给已有项目加语言叠加层。
+
+## 本地验收结果
+
+两个新项目均从 `devkit init`、`node add`、骨架检查走到派发、交接和两级集成。表中数据来自集成后的试点 `main`。
+
+| 试点与施工方 | 节点 | 集成提交 | 结果 |
+|---|---|---|---|
+| `~/devkit-pilot-p4-py/`，Claude | `domains/todo` | `54fc361` | 36 项通过，0 跳过 |
+| `~/devkit-pilot-p4-node/`，Codex | `domains/todo` | `4ac32ac` | 逐例统计 6 项通过，0 跳过。TypeScript 与 Biome 检查通过 |
+
+Node 试点首次合入 main 时，测试程序收到不支持的 `--ignore=modules/integration`，合并自动撤销。修复 `56d45c2` 在收集 Node 测试文件时排除指定路径。回归测试覆盖同前缀的兄弟节点仍参与合并检查、全量测试仍能发现失败的验收用例。试点通过 `devkit upgrade` 更新后，原集成命令通过。
+
+另用两个新项目复核 X2、X3。两个节点保留同名测试文件，消费方通过包名导入内核的 fake。Python 和 Node 各有 4 项全量测试、2 项领域节点测试通过，均能在测试框架外导入并调用 fake。
+
+devkit 自身在 `56d45c2` 运行 `python3 toolkit/scripts/run_tests.py`，376 项通过，0 失败、0 错误、0 跳过。阶段自检 `bash scripts/check.sh` 通过。

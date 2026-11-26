@@ -1,10 +1,10 @@
 # 快速开始
 
 - 状态：有效
-- 更新：2026-11-24
+- 更新：2026-11-25
 - 负责：devkit
 
-本教程带你从零装好 devkit，建出一个新项目或接入一个已有项目，并确认环境没有问题。全程四步，每步一条命令。
+本教程带你装好 devkit，新建或接入项目，并检查本机环境。
 
 ## 安装
 
@@ -20,10 +20,19 @@ uv run devkit --version
 `devkit init` 在一个空目录里生成完整的项目骨架，并初始化 git 仓库。
 
 ```
-uv run devkit init ../demo --name 示例项目
+uv run devkit init ../demo --name 示例项目 --lang python
 ```
 
-目录必须不存在或为空；非空目录请用下一节的 `devkit adopt`。
+从 devkit 仓库执行上面的命令。要建 Node 项目，把 `python` 改为 `node`。省略 `--lang` 会生成通用骨架。如果目录名无法用作包名，例如目录名全是中文，加 `--slug demo` 指定包名使用的项目标识。
+
+在生成的项目根目录运行安装与测试命令。首次安装生成的锁文件随项目提交。
+
+| 模板 | 安装依赖 | 运行测试 |
+|---|---|---|
+| Python | `uv sync` | `python3 toolkit/scripts/run_tests.py` |
+| Node（24 及以上，另需 python3） | `npm install` | `npm test` |
+
+新项目还没有节点时，测试摘要会显示「没有测试」。添加第一个节点后，同一命令会运行节点自带的样例测试。项目目录必须不存在或为空，已有代码的目录请用下一节的 `devkit adopt`。
 
 ## 接入已有项目
 

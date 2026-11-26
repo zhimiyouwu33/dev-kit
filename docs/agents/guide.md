@@ -20,6 +20,12 @@
 
 不要直接运行 `pytest` 把原始输出读进主会话。全部子命令见 [devkit-commands.md](devkit-commands.md)。
 
+## 语言模板项目的节点交接
+
+在生成的项目根目录按 `AGENTS.md` 安装依赖、运行检查。用 `devkit node add` 建节点，命令会将 Python 包登记在根 `pyproject.toml`，或将 Node 工作区登记在根 `package.json`。消费方通过契约里约定的包名导入提供方。
+
+交接前运行 `python3 toolkit/scripts/run_tests.py -- modules/<节点>` 检查节点及其子节点。Node 模板还要运行 `npm run typecheck` 和 `npm run lint`。Node 默认按测试文件汇总，要逐例核对可加 `-- --test-isolation=none modules/<节点>` 作为测试脚本的参数。
+
 ## 不能手改的文件
 
 | 文件 | 如何更新 |

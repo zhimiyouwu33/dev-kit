@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -83,6 +84,56 @@ def test_manifests_under_modules_are_checked_and_templates_skipped(tmp_path: Pat
     r = run(root)
     assert "modules/domains/billing/pyproject.toml" in r.stderr
     assert "_node-template" not in r.stderr
+
+
+def with_manifest(root: Path, lang: str) -> Path:
+    (root / ".devkit").mkdir()
+    (root / ".devkit/manifest.json").write_text(json.dumps({"options": {"lang": lang}}), encoding="utf-8")
+    return root
+
+
+@pytest.mark.parametrize(
+    "lang,files,hint",
+    [
+        ("python", {"pyproject.toml": '[project]\nname="x"\n'}, "uv.lock: 缺少锁文件，运行 uv sync"),
+        ("node", {"package.json": "{}"}, "package-lock.json: 缺少锁文件，运行 npm install 生成锁文件并提交"),
+    ],
+)
+def test_language_project_without_lock_fails(tmp_path: Path, lang: str, files: dict, hint: str):
+    root = with_manifest(project(tmp_path), lang)
+    for name, text in files.items():
+        (root / name).write_text(text, encoding="utf-8")
+    r = run(root)
+    assert r.returncode == 1
+    assert f"E D003 {hint}" in r.stderr
+
+
+def test_project_without_lang_missing_lock_is_not_an_error(tmp_path: Path):
+    r = run(project(tmp_path, '[project]\nname="x"\n'))
+    assert r.returncode == 0, r.stderr
+
+
+@pytest.mark.skipif(shutil.which("npm") is None, reason="需要 npm")
+def test_npm_lock_drift_reports_d003(tmp_path: Path):
+    root = project(tmp_path, package={"name": "app", "version": "1.0.0"})
+    subprocess.run(["npm", "install", "--package-lock-only", "--offline"], cwd=root, check=True, capture_output=True)
+    assert run(root).returncode == 0
+    (root / "package.json").write_text(
+        json.dumps({"name": "app", "version": "1.0.0", "workspaces": ["modules/a"]}), encoding="utf-8"
+    )
+    (root / "modules/a").mkdir(parents=True)
+    (root / "modules/a/package.json").write_text('{"name": "a", "version": "1.0.0"}', encoding="utf-8")
+    r = run(root)
+    assert r.returncode == 1
+    assert "E D003 package-lock.json: 锁文件与 package.json 不一致，运行 npm install" in r.stderr
+
+
+def test_workspace_internal_packages_need_no_ledger_entry(tmp_path: Path):
+    root = project(tmp_path, package={"name": "@app/root", "devDependencies": {"@app/a": "*"}})
+    (root / "modules/a").mkdir(parents=True)
+    (root / "modules/a/package.json").write_text(json.dumps({"name": "@app/a"}), encoding="utf-8")
+    r = run(root)
+    assert r.returncode == 0, r.stderr
 
 
 def test_this_repository_passes():

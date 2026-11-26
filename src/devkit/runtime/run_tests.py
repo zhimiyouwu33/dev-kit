@@ -5,7 +5,7 @@
 结果从 JUnit XML 解析（ADR 0008），所以任何能产出 JUnit XML 的测试工具都能用。
 
 用法：
-  python3 toolkit/scripts/run_tests.py                     自动选 pytest
+  python3 toolkit/scripts/run_tests.py                     自动选 pytest；Node 项目用 node --test
   python3 toolkit/scripts/run_tests.py -- tests/test_x.py  `--` 之后的参数传给测试命令
   python3 toolkit/scripts/run_tests.py --cmd "npm test" --junit reports/junit.xml
 退出码与测试命令一致。只用标准库。
@@ -25,9 +25,10 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 try:
-    from . import envcheck
+    from . import envcheck, langinfo
 except ImportError:
     import envcheck  # type: ignore[no-redef]
+    import langinfo  # type: ignore[no-redef]
 
 NO_TESTS = 5  # pytest 的退出码：没有收集到测试
 MAX_FAILURES = 5
@@ -47,31 +48,75 @@ def default_cmd(root: Path) -> list[str]:
     return [sys.executable, "-m", "pytest"]
 
 
+def node_cmd(root: Path, extra: list[str], junit: Path) -> list[str] | None:
+    """node:test 命令；没有任何测试文件返回 None。目录参数换成其下的测试文件，文件原样传入。"""
+    flags, files, has_path = [], [], False
+    for arg in extra:
+        target = root / arg
+        if not arg.startswith("-") and target.is_dir():
+            has_path = True
+            files += langinfo.node_test_files(root, [arg])
+        elif not arg.startswith("-") and target.is_file():
+            has_path = True
+            files.append(arg)
+        else:
+            flags.append(arg)
+    if not has_path:
+        files = langinfo.node_test_files(root, langinfo.node_workspaces(root))
+    if not files:
+        return None
+    files = list(dict.fromkeys(files))
+    reporters = ["--test-reporter=spec", "--test-reporter-destination=stdout"]
+    reporters += ["--test-reporter=junit", f"--test-reporter-destination={junit}"]
+    return ["node", "--test", *reporters, *flags, *files]
+
+
 def one_line(text: str) -> str:
     s = " ".join((text or "").split())
     return s if len(s) <= MSG_CHARS else s[: MSG_CHARS - 1] + "…"
 
 
-def parse_junit(path: Path) -> dict:
-    root = ET.parse(path).getroot()
-    suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
+def _case_loc(case: ET.Element, body: str, root: Path | None) -> str:
+    locs = LOC_RE.findall(body)
+    if locs:
+        return f"{locs[-1][0]}:{locs[-1][1]}"
+    f = case.get("file", "")  # node:test 把测试文件放在 testcase 的 file 属性里
+    if f and root is not None:
+        try:
+            f = Path(f).relative_to(root).as_posix()
+        except ValueError:
+            pass
+    return f
+
+
+def parse_junit(path: Path, root: Path | None = None) -> dict:
+    tree = ET.parse(path).getroot()
+    suites = [tree] if tree.tag == "testsuite" else list(tree.iter("testsuite"))
+    cases = list(tree.iter("testcase"))
+    nested = any(s.find(".//testsuite") is not None for s in suites)
     total = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0, "time": 0.0}
+    from_cases = not suites or nested  # node:test：没有 testsuite 层，或 describe 嵌套
     failed = []
-    for s in suites:
-        for k in ("tests", "failures", "errors", "skipped"):
-            total[k] += int(s.get(k, 0) or 0)
-        total["time"] += float(s.get("time", 0) or 0)
-        for case in s.iter("testcase"):
-            for kind in ("failure", "error"):
-                el = case.find(kind)
-                if el is None:
-                    continue
-                body = el.text or ""
-                locs = LOC_RE.findall(body)
-                loc = f"{locs[-1][0]}:{locs[-1][1]}" if locs else ""
-                name = "::".join(x for x in (case.get("classname", ""), case.get("name", "")) if x)
-                msg = el.get("message") or (body.strip().splitlines() or [""])[-1]
-                failed.append((name, kind, one_line(msg), loc))
+    for case in cases:
+        kinds = {k: case.find(k) for k in ("failure", "error", "skipped")}
+        if from_cases:
+            total["tests"] += 1
+            total["time"] += float(case.get("time", 0) or 0)
+            for k, el in kinds.items():
+                total[k + "s" if k != "skipped" else k] += el is not None
+        for kind in ("failure", "error"):
+            el = kinds[kind]
+            if el is None:
+                continue
+            body = el.text or ""
+            name = "::".join(x for x in (case.get("classname", ""), case.get("name", "")) if x)
+            msg = el.get("message") or (body.strip().splitlines() or [""])[-1]
+            failed.append((name, kind, one_line(msg), _case_loc(case, body, root)))
+    if not from_cases:
+        for s in suites:
+            for k in ("tests", "failures", "errors", "skipped"):
+                total[k] += int(s.get(k, 0) or 0)
+            total["time"] += float(s.get("time", 0) or 0)
     total["passed"] = total["tests"] - total["failures"] - total["errors"] - total["skipped"]
     total["failed"] = failed
     return total
@@ -113,6 +158,13 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd:
         cmd = shlex.split(a.cmd) + extra
         junit = (root / a.junit) if a.junit else run_dir / "junit.xml"
+    elif langinfo.project_lang(root) == "node":
+        junit = run_dir / "junit.xml"
+        cmd = node_cmd(root, extra, junit)
+        if cmd is None:
+            log.write_text("没有找到 node:test 测试文件\n", encoding="utf-8")
+            print(f"测试：通过（没有测试）\n完整日志：{log}")
+            return 0
     else:
         junit = run_dir / "junit.xml"
         cmd = default_cmd(root) + [f"--junitxml={junit}"] + extra
@@ -133,7 +185,7 @@ def main(argv: list[str] | None = None) -> int:
     res = None
     if junit.exists():
         try:
-            res = parse_junit(junit)
+            res = parse_junit(junit, root)
         except ET.ParseError:
             res = None
     if drift:

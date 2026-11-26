@@ -173,7 +173,11 @@ def _ver(v: str) -> tuple:
     if not m:
         raise UpgradeError(f"无法识别的版本号：{v}")
     rel = tuple(int(x) for x in m.group(1).split("."))
-    return (rel + (0,) * (4 - len(rel)), 0 if "dev" in m.group(2) else 1)
+    suffix = m.group(2)
+    pre = re.fullmatch(r"(\.dev|a)(\d+)", suffix)
+    if pre:
+        return (rel + (0,) * (4 - len(rel)), 0 if pre[1] == ".dev" else 1, int(pre[2]))
+    return (rel + (0,) * (4 - len(rel)), 2, 0)
 
 
 def select_migrations(migrations: list[Migration], old: str, new: str) -> list[Migration]:

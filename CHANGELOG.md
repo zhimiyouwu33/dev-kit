@@ -2,11 +2,35 @@
 
 ## 未发布
 
-- 已有 Git 项目可以在独立目录接管，保留旧入口，给旧源码分配负责人，并在接回、发布与回退时实跑批准的业务流程。升级实验线 CLI 后可用 brownfield start；接管副本需要登记蓝图、路径与验收用例。 <!-- add-brownfield@34bd37db4b542168c368a74f241bf0a57fa0bab4 -->
+## [0.2.0a1] - 2026-11-26
+
+这是从稳定版 `v0.1.0` 起的实验版，适用于希望试用 Codex 协作流程和以下新增能力的维护者。稳定版仍为 `v0.1.0`；本版本已在 Kit 自身及测试夹具上验收，不代表其他项目的接入或生产流程已经验收。
+
+### 新功能
+
+- Codex 可按角色配置模型与思考深度：节点施工、主线、测试、文档维护和评审分别使用项目配置的档位。升级 CLI 后，先预览并更新项目模板，再安装生成的角色配置。 <!-- configure-codex-dispatch@a9436e402f3838c4c1f769acf2be2d7b7a2c1103 -->
+
+- 新增 `devkit change new <节点路径> <变更名>`，按指定节点的模板创建变更草稿；支持嵌套节点和定制模板，遇到重名会保留原文件并报错。 <!-- add-change-command@732d5f481956453e52a40839dad3d00de1029c4f -->
+
+- 新增专职绘图助手，可从已固定的代码与设计输入生成可离线浏览的派发流程 HTML，也可维护并渲染 Mermaid 图。Kit 自身的派发图试点已验收；其他项目需先确认图源、工具版本和适用范围。 <!-- add-diagrammer@8293daaffef4c8e779df016c1818397df62689dd -->
+
+### 改进与修复
+
+- 发布验收现在会核对测试确实执行并通过，重试接入时保留项目身份、文件归属和待处理建议，节点派发按实际使用的拆分树版本检查入口；拒绝或缺少通过用例时不会标记为已验证。 <!-- fix-workflow@34bd37db4b542168c368a74f241bf0a57fa0bab4 -->
+
+- 已有 Git 项目可以在独立目录接管，保留旧入口，给旧源码分配负责人，并在接回、发布与回退时实跑批准的业务流程。升级实验线 CLI 后可用 `devkit brownfield start`；接管副本需要登记蓝图、路径与验收用例。 <!-- add-brownfield@34bd37db4b542168c368a74f241bf0a57fa0bab4 -->
 
 - 现在可以让文档助手整理修复与新增功能，按固定提交生成发布说明。已有项目先更新 CLI，再预览模板升级并同步给 Codex 的角色。 <!-- add-release-notes@e44100d0fe260090b150cfbbd723e7cbf01416fb -->
 
 - 文档目录收到未登记附件时，Codex 可以继续读取诊断并修复。文档员可按内容归档 ZIP，重复收件复用原件。已有项目先预览模板更新，再同步角色。 <!-- fix-document-intake@84d42c45997000e26f57bd5417247c060ea9ffbd -->
+
+### 安装、升级与回退
+
+从 [GitHub 实验版页面](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a1)下载四个附件，在新目录校验 `SHA256SUMS` 后安装对应轮子；具体命令见[快速开始](https://github.com/zhimiyouwu33/workflow-kit/blob/v0.2.0a1/docs/manual/quickstart.md)。使用 Python 3.12 或更高版本可直接运行 `python3 devkit.pyz --help`。此候选包版本为 `0.2.0a1`。
+
+升级 CLI 不会自动改动已有项目模板。先运行 `devkit upgrade --dry-run` 审阅差异，再决定是否应用；配置角色时也先预览模板更新。需要退回稳定版时，重新安装 `v0.1.0` 对应制品。已应用的项目模板改动按项目自己的 Git 记录审阅和恢复；发布、业务回退和绘图成果回退仍按各自的批准流程处理，见[操作指南](https://github.com/zhimiyouwu33/workflow-kit/blob/v0.2.0a1/docs/manual/how-to.md)。
+
+本实验版面向 Python 3.12 及以上的 devkit 安装环境，并包含 Python 与 Node 项目模板；Node 模板另需 Node.js 24 及以上。绘图 HTML/图源流程仅在 Kit 自身试点中验收，其他仓库、JBL/NLY 场景及生产运行不在本次验收范围内。
 
 ## [0.1.0]
 

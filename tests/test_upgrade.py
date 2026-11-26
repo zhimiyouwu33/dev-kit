@@ -9,6 +9,7 @@ from devkit.cli import main
 from devkit.commands import upgrade as cmd
 from devkit.core.merge import merge3
 from devkit.core.upgrade import apply_upgrade, plan_upgrade
+from devkit.core.upgrade_plan import select_migrations
 
 PKG_TPL = Path(__file__).resolve().parents[1] / "src" / "devkit" / "templates" / "project"
 NAMING = "docs/NAMING.md"
@@ -187,6 +188,12 @@ def test_backup_and_manifest(proj, tpl):
     assert data["template_version"] == data["devkit_version"] == "0.2.0"
     assert data["options"] == {"name": "示例"} and data["created"]
     assert res.checks_ok, res.lines
+
+
+def test_alpha_upgrade_stops_before_stable_migrations():
+    versions = ["0.2.0.dev1", "0.2.0a1", "0.2.0a2", "0.2.0a10", "0.2.0"]
+    steps = [("0.1.0", version, lambda root: None) for version in reversed(versions)]
+    assert [step[1] for step in select_migrations(steps, "0.2.0a1", "0.2.0a10")] == versions[2:4]
 
 
 def test_migration_runs_once_in_range(proj, tpl):

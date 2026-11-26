@@ -1,6 +1,6 @@
 # devkit
 
-[用户更新说明与升级影响](CHANGELOG.md)
+[下载实验版 v0.2.0a1](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a1) · [用户更新说明与升级影响](CHANGELOG.md)
 
 
 devkit 是供 Claude Code 和 Codex 共用的项目开发工具包。安装发布包后可用 `devkit init` 创建项目。维护工具包本身时，从这个仓库工作。

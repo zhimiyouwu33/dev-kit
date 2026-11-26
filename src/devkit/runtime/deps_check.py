@@ -6,8 +6,8 @@
 检查的清单：仓库根和 modules/ 下的 pyproject.toml、package.json。
   D001  依赖没有登记到台账
   D002  依赖已登记，但状态不是「已采纳」
-  D003  uv.lock 与 pyproject.toml 不一致（需求 K11）
-  D004  uv 不可用，跳过锁文件检查（警告，不算失败）
+  D003  锁文件与清单不一致（uv.lock、package-lock.json，需求 K11），或带语言的项目缺锁文件
+  D004  uv 或 npm 不可用，跳过锁文件检查（警告，不算失败）
 用法：python3 toolkit/scripts/deps_check.py [--root 路径]
 """
 
@@ -21,9 +21,10 @@ import tomllib
 from pathlib import Path
 
 try:
-    from . import envcheck
+    from . import envcheck, langinfo
 except ImportError:
     import envcheck  # type: ignore[no-redef]
+    import langinfo  # type: ignore[no-redef]
 
 LEDGER = "docs/tech-stack.md"
 SKIP_DIRS = {".git", ".venv", "node_modules", "__pycache__"}
@@ -99,18 +100,53 @@ def manifests(root: Path):
                 yield p
 
 
+def internal_names(root: Path) -> set[str]:
+    """仓库内各 package.json 的 name：工作区内部包，不需要登记。"""
+    names = set()
+    for m in manifests(root):
+        if m.name == "package.json":
+            name = json.loads(m.read_text(encoding="utf-8")).get("name")
+            if isinstance(name, str):
+                names.add(norm(name))
+    return names
+
+
 def check(root: Path) -> list[str]:
     ledger = read_ledger(root)
+    internal = internal_names(root)
     issues = []
     for m in manifests(root):
         deps = python_deps(m) if m.suffix == ".toml" else node_deps(m)
         rel = m.relative_to(root).as_posix()
         for d in deps:
+            if norm(d) in internal and m.name == "package.json":
+                continue
             status = ledger.get(norm(d))
             if status is None:
                 issues.append(f"E D001 {rel}: 依赖 {d} 没有登记到 {LEDGER}。先用 select-tech 选型，经用户确认后登记")
             elif status != "已采纳":
                 issues.append(f"E D002 {rel}: 依赖 {d} 在台账里的状态是「{status}」，确认采纳前不得加入清单")
+    return issues
+
+
+def lock_issues(root: Path) -> list[str]:
+    """锁文件检查：漂移与（带语言项目的）缺失报 D003，工具不可用打印 D004 警告。"""
+    issues = []
+    lang = langinfo.manifest_lang(root)
+    checks = (
+        ("uv.lock", "pyproject.toml", "python", "运行 uv lock", "uv", envcheck.lock_status),
+        ("package-lock.json", "package.json", "node", "运行 npm install", "npm", envcheck.npm_lock_status),
+    )
+    for lock, manifest, name, fix, tool, status in checks:
+        if lang == name and (root / manifest).is_file() and not (root / lock).is_file():
+            gen = "运行 uv sync 生成锁文件并提交" if name == "python" else "运行 npm install 生成锁文件并提交"
+            issues.append(f"E D003 {lock}: 缺少锁文件，{gen}")
+            continue
+        state, msg = status(root)
+        if state == "stale":
+            issues.append(f"E D003 {lock}: 锁文件与 {manifest} 不一致，{fix}")
+        elif state == "skipped" and f"{tool} 不可用" in msg:
+            print(f"W D004 {lock}: {msg}，跳过锁文件检查", file=sys.stderr)
     return issues
 
 
@@ -120,11 +156,7 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     root = Path(a.root)
     issues = check(root)
-    state, msg = envcheck.lock_status(root)
-    if state == "stale":
-        issues.append("E D003 uv.lock: 锁文件与 pyproject.toml 不一致，运行 uv lock")
-    elif state == "skipped" and "uv 不可用" in msg:
-        print(f"W D004 uv.lock: {msg}，跳过锁文件检查", file=sys.stderr)
+    issues += lock_issues(root)
     for i in issues:
         print(i, file=sys.stderr)
     print(f"依赖检查：问题 {len(issues)}")

@@ -74,3 +74,31 @@ def env_status(root: Path, timeout: int = TIMEOUT) -> tuple[str, str]:
     if code == 1:
         return "drift", f"环境与锁文件不一致，先运行 {FIX_SYNC}"
     return "skipped", f"uv sync --check 退出码 {code}：{_last_line(out)}"
+
+
+def npm_lock_status(root: Path, timeout: int = TIMEOUT) -> tuple[str, str]:
+    """package-lock.json 是否与 package.json 一致：("ok"|"stale"|"skipped", 说明)。
+
+    用 `npm ci --dry-run --offline`（npm 11.16.0 实测，ADR 0020）：漂移时退出码 1、不改文件、不联网。
+    """
+    root = Path(root)
+    if not (root / "package.json").is_file():
+        return "skipped", "没有 package.json"
+    if not (root / "package-lock.json").is_file():
+        return "skipped", "没有 package-lock.json"
+    npm = shutil.which("npm")
+    if not npm:
+        return "skipped", "npm 不可用"
+    try:
+        p = subprocess.run(
+            [npm, "ci", "--dry-run", "--offline"], cwd=root, text=True, capture_output=True, timeout=timeout
+        )
+    except subprocess.TimeoutExpired:
+        return "skipped", f"npm 超时（{timeout}s）"
+    except OSError as e:
+        return "skipped", f"npm 无法运行：{e}"
+    if p.returncode == 0:
+        return "ok", "锁文件与 package.json 一致"
+    if p.returncode == 1:
+        return "stale", "锁文件与 package.json 不一致，运行 npm install"
+    return "skipped", f"npm ci --dry-run 退出码 {p.returncode}：{_last_line(p.stdout + p.stderr)}"

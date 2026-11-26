@@ -44,7 +44,13 @@ NODE_MARKERS = {"spec", "memory", "changes", "research"}
 NODE_REQUIRED = ["AGENTS.md", "CLAUDE.md", "INDEX.md", "spec/SPEC.md", "memory/STATE.md"]
 SCOPE_TOP = ["docs", "contracts", "modules"]
 PRUNE_DIRS = {".git", "node_modules", "src", "tests", "__pycache__"}
-INDEX_EXEMPT_NAMES = {"INDEX.md", "AGENTS.md", "CLAUDE.md", "README.md"}
+INDEX_EXEMPT_NAMES = {
+    "INDEX.md",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "README.md",
+    "package.json",
+}  # package.json：Node 节点包清单
 INDEX_EXEMPT_DIRS = {"archive", "journal", "raw", "extracted", "src", "tests"}
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+)?$")
 EMOJI_RE = re.compile("[\U0001f300-\U0001faff✅❌✨⚠⭐]")

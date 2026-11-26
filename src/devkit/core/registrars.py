@@ -32,9 +32,11 @@ REGISTRARS: dict[str, Registrar] = {}
 
 
 def _register_builtin() -> None:
+    from devkit.core.lang_node import NodeRegistrar
     from devkit.core.lang_python import PythonRegistrar  # 放在函数里：lang_python 要导入本模块的 NodeError
 
     REGISTRARS["python"] = PythonRegistrar()
+    REGISTRARS["node"] = NodeRegistrar()
 
 
 _register_builtin()

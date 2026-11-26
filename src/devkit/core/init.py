@@ -20,6 +20,9 @@ NEXT_STEPS = (
 )
 
 
+INSTALL_CMD = {"python": "uv sync", "node": "npm install"}
+
+
 class InitError(Exception):
     """init 的前置条件不满足。"""
 
@@ -76,4 +79,6 @@ def init_project(target: Path, name: str, lang: str | None = None, slug: str | N
     manifest.write_manifest(root, __version__, options)
     total = sum(1 for f in root.rglob("*") if f.is_file() and ".git" not in f.relative_to(root).parts)
     lines.append(f"共 {total} 个文件，清单：.devkit/manifest.json")
+    if lang in INSTALL_CMD:
+        lines.append(f"先运行 {INSTALL_CMD[lang]} 生成锁文件，并随第一次提交入库（提交前检查会拦截缺锁文件）")
     return [*lines, *NEXT_STEPS]

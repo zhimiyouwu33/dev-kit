@@ -6,6 +6,7 @@ import sys
 import pytest
 
 from devkit.cli import main
+from devkit.core.init import init_project
 from devkit.core.manifest import classify
 
 
@@ -136,3 +137,11 @@ def test_init_lang_needs_slug_for_chinese_dir(tmp_path, monkeypatch, capsys):
     assert "--slug" in capsys.readouterr().err
     assert main(["init", str(d), "--name", "n", "--lang", "fake", "--slug", "BAD"]) == 1
     assert main(["init", str(d), "--name", "n", "--lang", "fake", "--slug", "demo"]) == 0
+
+
+@pytest.mark.parametrize(("lang", "cmd"), [("python", "uv sync"), ("node", "npm install")])
+def test_init_lang_hints_install_before_next_steps(tmp_path, lang, cmd):
+    lines = init_project(tmp_path / "app", "n", lang=lang)
+    hint = next(i for i, ln in enumerate(lines) if ln.startswith(f"先运行 {cmd} "))
+    assert hint < next(i for i, ln in enumerate(lines) if ln.startswith("接下来"))
+    assert not any("先运行" in ln for ln in init_project(tmp_path / "plain", "n"))

@@ -118,3 +118,44 @@ def check_lang_python(root: Path) -> list[Check]:
             Check("uv（Python 模板）", FAIL, "Python 模板要用 uv，但找不到", "安装 uv：https://docs.astral.sh/uv/")
         )
     return out
+
+
+MIN_NODE = 24
+
+
+def _node_major(exe: str) -> int | None:
+    try:
+        p = subprocess.run([exe, "--version"], text=True, capture_output=True, timeout=10)
+        return int(p.stdout.strip().lstrip("v").split(".")[0])
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None
+
+
+def check_lang_node(root: Path) -> list[Check]:
+    """清单记录 lang=node 时：根 package.json、node（>=24）与 npm 都必须在。"""
+    try:
+        opts = json.loads((root / ".devkit/manifest.json").read_text(encoding="utf-8")).get("options")
+    except (OSError, ValueError, AttributeError):
+        return []
+    if not isinstance(opts, dict) or opts.get("lang") != "node":
+        return []
+    out = []
+    if (root / "package.json").is_file():
+        out.append(Check("Node 根项目", OK, "根 package.json 在"))
+    else:
+        out.append(Check("Node 根项目", FAIL, "清单记录 lang=node，但缺少根 package.json", "devkit upgrade"))
+    name = "node（Node 模板）"
+    node = shutil.which("node")
+    major = _node_major(node) if node else None
+    if not node:
+        out.append(Check(name, FAIL, "Node 模板要用 node，但找不到", f"安装 Node {MIN_NODE} 或更高版本"))
+    elif major is None or major < MIN_NODE:
+        shown = "无法识别" if major is None else f"主版本 {major}"
+        out.append(Check(name, FAIL, f"node {shown}，低于 {MIN_NODE}", f"升级到 Node {MIN_NODE} 或更高版本"))
+    else:
+        out.append(Check(name, OK, f"node 主版本 {major}"))
+    if shutil.which("npm"):
+        out.append(Check("npm（Node 模板）", OK, "npm 可用"))
+    else:
+        out.append(Check("npm（Node 模板）", FAIL, "Node 模板要用 npm，但找不到", "安装 npm（随 Node 提供）"))
+    return out

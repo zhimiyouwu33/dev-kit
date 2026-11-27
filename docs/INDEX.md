@@ -5,6 +5,7 @@
 
 | 路径 | 一句话 | 何时读 | 状态 | 更新 |
 |---|---|---|---|---|
+| docs/requirements/changes/add-curation/ | 资料收件与专业恢复需求及验收 | 核对本轮范围、设计与施工授权时 | 草稿 | 2026-11-27 |
 | docs/requirements/changes/fix-delivery/ | 区域交付修复的范围与核验 | 派发、接回和复测时 | 有效 | 2026-11-27 |
 | docs/requirements/changes/add-continuity/ | 设计规范继承、技能导航与协作 | 讨论规范固化、技能准入和会话接手时 | 有效 | 2026-11-27 |
 | docs/requirements/changes/add-update/ | Kit 统一升级与区域同步需求 | 讨论更新入口、在途保护与验收时 | 有效 | 2026-11-27 |
@@ -37,6 +38,7 @@
 | docs/requirements/changes/archive/fix-workflow/proposal.md | Codex 实验线的共同验收与接回记录 | 实施或复查 P6 时 | 有效 | 2026-11-26 |
 | docs/requirements/changes/archive/fix-workflow/delta.md | 修复后的验收标准 | 评审三个回归场景时 | 有效 | 2026-11-26 |
 | docs/requirements/changes/archive/fix-workflow/tasks.md | 施工、独立验证与接回依据 | 接手续作或查验收结果时 | 有效 | 2026-11-26 |
+| docs/research/kit-curation.zip | 资料工单与专业方法试验原件 | 复核来源、盲评和试验成本时 | 有效 | 2026-11-27 |
 | docs/research/workflow-kit-brownfield-task.md | 用户提供的存量项目接管目标、边界和验收摘要 | 评估 Brownfield 接管提案、核对本机原件来源和验收要求时 | 有效 | 2026-11-26 |
 | docs/research/workflow-review.md | P6 前的工作流复核、三个可复现问题与候选需求差额 | 定 P6 范围、接收跨区任务或复核发布门禁时 | 有效 | 2026-11-26 |
 | docs/research/industry-landscape.md | 业界现成项目与方法，附链接 | 做选型或借鉴现成方案时 | 有效 | 2026-11-24 |

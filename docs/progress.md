@@ -4,6 +4,8 @@
 - 更新：2026-11-27
 - 维护：接手 Agent 每次会话结束前覆盖更新，保持在 60 行以内；历史细节写进 git 提交信息
 
+WK-DOC-CURATION-01 已从 a5 收尾 44d9b07 冷接手，独立需求、选型与施工方案见[本轮入口](requirements/changes/add-curation/proposal.md)。当前为施工前审核，产品验收与联合候选尚待授权后执行。
+
 ## 当前交付
 
 当前可安装的实验版是 `v0.2.0a5`（GitHub 预发布，附 wheel、源码包、单文件程序及校验和）；稳定版为 `v0.1.0`（标签提交 `d5c1f53`）。当前实验施工线为 `feat/wk-design-01`。中间标签 `v0.2.0a3+design.1`、`v0.2.0a3+design.2` 没有发布包；普通 `v0.2.0a3` 指向另一工程线 `7f366e3`，不在本版祖先链，也没有 GitHub 发布。见 [README](../README.md) 与[更新说明](../CHANGELOG.md)。

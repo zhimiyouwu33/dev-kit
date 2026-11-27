@@ -19,7 +19,7 @@
 | 目的 | 命令 |
 |---|---|
 | 在负责节点创建变更草稿 | `devkit change new <节点路径> <变更名>` |
-| 跑测试（只输出摘要） | `python3 toolkit/scripts/run_tests.py`，或交给 `devkit-tester` 子 Agent |
+| 跑测试（只输出摘要） | `python3 toolkit/scripts/run_tests.py` |
 | 提交前总检查 | `bash scripts/check.sh` |
 | 文档检查 | `python3 toolkit/scripts/docs_lint.py --strict` |
 | 代码风格 | `uv run ruff check src tests`、`uv run ruff format --check src tests` |
@@ -27,7 +27,9 @@
 | 重新生成命令参考 | `uv run devkit docs` |
 | 同步运行时副本 | `uv run devkit vendor` |
 
-不要直接运行 `pytest` 把原始输出读进主会话。全部子命令见 [devkit-commands.md](devkit-commands.md)。
+固定提交、测试命令、环境和输入一致时复用结果。程序直接执行测试、解析 JUnit 并输出摘要。需要判断失败原因或独立复核时，只交付相关用例、提交和日志位置。派发前用 `devkit role tester --base <提交>` 查期望的模型和深度；启动器支持时显式传入，并从执行者的宿主元数据核对实际值。宿主未暴露的参数记为未知。
+
+全部子命令见 [devkit-commands.md](devkit-commands.md)。
 
 ## 语言模板项目的节点交接
 

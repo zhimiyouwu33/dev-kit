@@ -4,6 +4,8 @@
 - 更新：2026-11-27
 - 维护：接手 Agent 每次会话结束前覆盖更新，保持在 60 行以内；历史细节写进 git 提交信息
 
+a6 收口复核已定位 Python 3.14 的命令用法差异。后继候选为 0.2.0a7，原始验收与定向复核见[逐项结果](requirements/changes/add-curation/acceptance.md)。
+
 资料收件和重大恢复的本地 0.2.0a6 候选已构建，产品提交 `e936a009ac0da72c261d47530ecbdcae43664cd0`。安装用户从已发布 a5 开始；审核者从[固定候选](handoff/curation.md)进入。
 
 开发线 `feat/wk-design-01` 对应 a6 Git 注释标签；标签提交额外包含交接文档，wheel 仍基于产品提交 e936a00。普通下载仍为 GitHub 预发布 `v0.2.0a5`；a6 尚无 GitHub Release 或下载制品。下一步仅待负责人确认是否正式发布。

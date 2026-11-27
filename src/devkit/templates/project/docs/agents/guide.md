@@ -16,12 +16,12 @@
 |---|---|
 | 在负责节点创建变更草稿 | `devkit change new <节点路径> <变更名>` |
 | 文档检查（提交前必须通过） | `python3 toolkit/scripts/docs_lint.py --strict` |
-| 测试（只输出摘要） | `devkit test`，或交给 `devkit-tester` 子 Agent |
+| 测试（只输出摘要） | `devkit test` |
 | 重新生成适配文件 | `devkit gen` |
 | 环境自检 | `devkit doctor` |
 | 升级 devkit 管理的文件 | `devkit upgrade --dry-run`，确认后 `devkit upgrade` |
 
-不要直接运行测试框架把原始输出读进主会话。
+固定提交、测试命令、环境和输入一致时复用结果。程序直接执行测试、解析 JUnit 并输出摘要。需要判断失败原因或独立复核时，只交付相关用例、提交和日志位置。派发前用 `devkit role tester --base <提交>` 查期望的模型和深度；启动器支持时显式传入，并从执行者的宿主元数据核对实际值。宿主未暴露的参数记为未知。
 
 ## 反馈记录与上报
 

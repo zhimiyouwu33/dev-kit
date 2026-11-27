@@ -25,6 +25,18 @@ def test_render_is_stable():
     assert docs.render_commands() == docs.render_commands()
 
 
+def test_intake_verify_usage_matches_accepted_forms():
+    parser = build_parser()
+    prefix = ["intake", "verify"]
+    assert parser.parse_args([*prefix, "receipt-id", "--output", "original"]).source == "receipt-id"
+    assert parser.parse_args([*prefix, "--legacy", "archive"]).legacy == Path("archive")
+    for invalid in ([], ["receipt-id", "--legacy", "archive"]):
+        with pytest.raises(SystemExit) as exc:
+            parser.parse_args([*prefix, *invalid])
+        assert exc.value.code == 2
+    assert "(source [--output OUTPUT] [--owner OWNER] | --legacy ARCHIVE/SHA)" in docs.render_commands()
+
+
 def test_every_subcommand_has_a_section():
     text = docs.render_commands()
     parser = build_parser()

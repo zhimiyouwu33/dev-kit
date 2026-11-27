@@ -28,6 +28,8 @@ def register(subparsers):
     ):
         sub = actions.add_parser(name, help=description)
         if name == "verify":
+            # argparse 3.12 and 3.14 render a mixed positional/option group differently.
+            sub.usage = "%(prog)s [-h] (source [--output OUTPUT] [--owner OWNER] | --legacy ARCHIVE/SHA)"
             valid = sub.add_mutually_exclusive_group(required=True)
             valid.add_argument("source", nargs="?")
             valid.add_argument("--legacy", type=Path, metavar="ARCHIVE/SHA")

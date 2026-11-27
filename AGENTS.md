@@ -18,7 +18,7 @@
 - 文档检查：`python3 toolkit/scripts/docs_lint.py`
 - 重新生成适配文件：`python3 toolkit/scripts/gen_adapters.py`
 - 开发环境：`uv sync`
-- 测试：交给 `devkit-tester` 子 Agent，或运行 `python3 toolkit/scripts/run_tests.py`（只输出摘要）。不要直接运行 `pytest` 把原始输出读进主会话
+- 测试：直接运行 `python3 toolkit/scripts/run_tests.py` 生成 JUnit 和摘要。需要独立判断时，把固定提交、命令、失败用例和日志位置交给测试员。不要直接运行 `pytest` 把原始输出读进主会话
 - 依赖检查：`python3 toolkit/scripts/deps_check.py`（提交前自动运行）
 - 构建：`uv build`（轮子与源码包）
 - 说明书：用户手册 `docs/manual/`，Agent 说明书 `docs/agents/guide.md`；命令参考用 `uv run devkit docs` 生成，叙述由 `devkit-manual` 技能维护

@@ -444,7 +444,7 @@
 
 用途：核验原件和清单，或导出到新位置。
 
-用法：`devkit intake verify [-h] [--legacy ARCHIVE/SHA] [--output OUTPUT] [--owner OWNER] [source]`
+用法：`devkit intake verify [-h] (source [--output OUTPUT] [--owner OWNER] | --legacy ARCHIVE/SHA)`
 
 | 参数 | 说明 | 默认值 |
 |---|---|---|

@@ -2,7 +2,7 @@
 
 - 更新：2026-11-27
 
-WK-DOC-CURATION-01 已从 a5 收尾 44d9b07 冷接手，独立需求、选型与施工方案见[本轮入口](../docs/requirements/changes/add-curation/proposal.md)。当前为施工前审核，产品验收与联合候选尚待授权后执行。
+WK-DOC-CURATION-01 已从 a5 收尾 44d9b07 冷接手，独立需求、选型与施工方案见[本轮入口](../docs/requirements/changes/add-curation/proposal.md)。固定方案 f7f1dc5 已通过[独立复核](../docs/requirements/changes/add-curation/review.md)，待所有者确认需求、A19 范围及施工授权。
 
 当前可安装实验版是 GitHub 预发布 `v0.2.0a5`，有轮子、源码包、`devkit.pyz` 与 `SHA256SUMS`；稳定版是 `v0.1.0`。中间标签 `v0.2.0a3+design.1` 和 `v0.2.0a3+design.2` 没有发布包。实验施工线为 `feat/wk-design-01`。用户入口见 [README](../README.md)、[更新说明](../CHANGELOG.md) 与[快速开始](../docs/manual/quickstart.md)。
 

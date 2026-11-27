@@ -62,7 +62,7 @@ def test_idempotent(tmp_path: Path):
     assert not list((home / ".codex").glob("*.bak"))
 
 
-def test_changed_command_is_replaced_in_place(tmp_path: Path):
+def test_unowned_changed_command_is_preserved(tmp_path: Path):
     root, home = make_project(tmp_path), tmp_path / "home"
     old = {"hooks": [{"type": "command", "command": ": devkit-hook-form=0; old"}]}
     (home / ".codex").mkdir(parents=True)
@@ -73,10 +73,10 @@ def test_changed_command_is_replaced_in_place(tmp_path: Path):
     arr = read_hooks(home)["SessionStart"]
     assert len(arr) == 3
     assert arr[0] == OTHER and arr[2] == OTHER
-    assert "devkit-hook-form=1" in arr[1]["hooks"][0]["command"]
+    assert arr[1] == old
 
 
-def test_only_marked_agent_files_are_overwritten(tmp_path: Path):
+def test_unowned_marked_agent_files_are_preserved(tmp_path: Path):
     root, home = make_project(tmp_path), tmp_path / "home"
     agents = home / ".codex/agents"
     agents.mkdir(parents=True)
@@ -85,9 +85,7 @@ def test_only_marked_agent_files_are_overwritten(tmp_path: Path):
     (agents / "other.toml").write_text("keep\n", encoding="utf-8")
     install_user(root, home, apply=True)
     assert (agents / "devkit-tester.toml").read_text(encoding="utf-8") == "name = 'mine'\n"
-    assert (agents / "devkit-reviewer.toml").read_bytes() == (
-        root / "toolkit/generated/codex-agents/devkit-reviewer.toml"
-    ).read_bytes()
+    assert "x = 1" in (agents / "devkit-reviewer.toml").read_text()
     assert (agents / "other.toml").read_text(encoding="utf-8") == "keep\n"
 
 

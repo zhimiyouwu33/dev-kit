@@ -1,6 +1,7 @@
 """在独立工作树组合获准的区域提交。正式线只快进已验证候选。"""
 
 import json
+import subprocess
 from pathlib import Path
 
 from devkit.core.brownfield import git, pin, require_clean, verify
@@ -132,6 +133,13 @@ def promote(root, revision, yes):
 
 
 def advance(root, node):
+    from devkit.runtime.region_lock import region_lock
+
+    with region_lock(root):
+        _advance_candidate(root, node)
+
+
+def _advance_candidate(root, node):
     """只将已验收、已纳入当前 main 的区域分支快进，保留未合并工作。"""
     revision = pin(root, "main")
     require_clean(root, revision)
@@ -173,6 +181,53 @@ def advance(root, node):
         }:
             raise ValueError("节点未获当前批准")
         git(root, "merge-base", "--is-ancestor", previous, record["revision"])
-    git(root, "merge-base", "--is-ancestor", previous, revision)
-    git(root, "update-ref", "refs/heads/" + branch, revision, previous)
+    from devkit.core import update_regions
+
+    group = [a for a in update_regions.inventory(root, revision) if a.branch == branch]
+    current = next((a for a in group if a.node == node and a.tip == previous), None)
+    if current is None:
+        raise ValueError("区域与原始盘点不一致")
+    advance_verified(root, revision, current, group, infrastructure=False)
     print(f"{branch} 已快进到 {revision}，可执行 devkit git tidy 清理已合并工作树")
+
+
+def advance_verified(root, base, expected, siblings, *, infrastructure=True):
+    """Caller holds the common region lock. Git verifies every known feature and main atomically."""
+    from devkit.core import update_regions
+
+    if infrastructure:
+        update_regions.require_verified(root, base)
+        if not update_regions.proves_infrastructure(root, expected.tip, base):
+            candidate = gate.store(root) / "candidates" / (base + ".json")
+            record = json.loads(candidate.read_text()) if candidate.is_file() else {}
+            if record.get("revision") != base or record.get("passed") is not True:
+                raise ValueError("缺少从区域前驱到当前固定提交的纯基础设施或联合候选回执")
+            fresh = [a for a in update_regions.inventory(root, base) if a.branch == expected.branch]
+            if fresh != siblings:
+                raise ValueError("区域盘点已变化")
+            return _advance_candidate(root, expected.node)
+    else:
+        require_clean(root, base)
+    fresh = update_regions.inventory(root, base)
+    group = [a for a in fresh if a.branch == expected.branch]
+    if group != siblings or not group or any(not a.eligible for a in group):
+        raise ValueError(f"{expected.branch} 盘点已变化，请重新核对在途、工作树和提交")
+    previous = expected.tip
+    if not lib.is_ancestor(previous, base, root):
+        raise ValueError("区域含未合并提交")
+    guards = {lib.feat_branch(a.node): "0" * len(base) for a in group}
+    for a in group:
+        guards.update(a.features)
+    lines = [
+        "start",
+        f"verify refs/heads/main {base}",
+        *(f"verify refs/heads/{r} {v}" for r, v in guards.items()),
+        f"update refs/heads/{expected.branch} {base} {previous}",
+        "prepare",
+        "commit",
+    ]
+    proc = subprocess.run(
+        ["git", "update-ref", "--stdin"], cwd=root, input="\n".join(lines) + "\n", capture_output=True, text=True
+    )
+    if proc.returncode:
+        raise ValueError(f"区域引用已变化：{proc.stderr.strip()}")

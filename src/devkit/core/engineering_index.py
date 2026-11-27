@@ -8,15 +8,14 @@ from devkit.runtime.lint_index import IndexChecks
 A3_ENGINEERING = "414f31f5075b522b7c91fb56ad46338c0e462971060822ca47295b61877f97d3"
 
 
-def registered_index(index: bytes, template: bytes) -> bytes:
+def registered_index(index: bytes, template: bytes, rule: str = "docs/engineering.md") -> bytes:
     """首次新增规范时仅登记该行，保留项目自有索引的其他内容。"""
-    rule = "docs/engineering.md"
     rows = IndexChecks.parse_index(index.decode("utf-8"))
-    if any(Path(row[0].strip("`")) in (Path(rule), Path("docs"), Path(".")) for row in rows):
+    if any(Path(row[0].strip("`")) in (Path(rule), *Path(rule).parents) for row in rows):
         return index
     lines = template.splitlines()
     header = next((line for line in lines if line.startswith("| 路径 |".encode())), None)
-    row = next((line for line in lines if line.startswith(b"| docs/engineering.md |")), None)
+    row = next((line for line in lines if line.startswith(f"| {rule} |".encode())), None)
     if not header or not row:
         return index
     newline = b"\r\n" if b"\r\n" in index else b"\n"

@@ -25,6 +25,7 @@
 | 模板升级引擎 | 自研编排加 `git merge-file` | 自研 | git 命令行 | git 为 GPL-2.0，仅作外部命令（未核实） | 本项目根 | 0009-select-upgrade-engine | 已采纳 | 2027-02-22 |
 | Python 源码边界 | Import Linter 与 Grimp | 项目开发工具 | 2.17、3.20 | BSD-2-Clause | 获准的 Python 试点 | 0027-select-import-checks | 已采纳 | 2027-02-26 |
 | TS 导入边界 | 项目已有 Biome | 项目开发工具 | 2.6.9（试点） | MIT 或 Apache-2.0 | 获准的 JS/TS 试点 | 0027-select-import-checks | 已采纳 | 2027-02-26 |
+| 资料收件与历史恢复 | Kit research-digest、Brownfield 及定向追溯参考 | 既有工具和方法借鉴 | 固定原件见 ADR 0029 | DiUS MIT，采用方法 | Kit 与接入区 | 0029-select-curation | 已采纳 | 2027-02-25 |
 | 专业工程技能 | Matt Pocock skills | 成品 | v1.3.2 | MIT | Kit 和项目宿主 | 0025-select-engineering-skills | 已采纳 | 2027-02-26 |
 | 构建后端（构建期） | `hatchling` | 库 | `>=1.33,<2` | MIT | 本项目根 | 0011-select-build-backend | 已采纳 | 2027-02-22 |
 | 单文件分发 | 标准库 `zipapp` | 库 | 随 Python | PSF | 本项目根 | 0011-select-build-backend | 已采纳 | 2027-02-22 |

@@ -213,7 +213,7 @@ def test_engineering_rule_upgrade_preserves_project_conflict(proj, tpl):
 @pytest.mark.parametrize("parent", [False, True])
 def test_register_new_manuals_without_replacing_index(proj, tpl, parent):
     index = proj / "docs/INDEX.md"
-    names = ("docs/manual/update.md", "docs/manual/continuity.md", "docs/manual/curation.md")
+    names = ("docs/manual/update.md", "docs/manual/continuity.md")
     # Exercise a pre-followup manifest even after the new manuals are part of the shipping baseline.
     m = manifest(proj)
     for name in names:

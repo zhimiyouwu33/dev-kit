@@ -9,7 +9,7 @@ description: "收到文件、资料目录或压缩包，或用户要求整理收
 
 1. 在当前区域执行 `devkit intake receive 路径`。保留回执 id，用 `devkit intake show ID` 查看来源、成员、精确摘要和已有分类。从回执核原字节、目录、空目录与未读边界。旧 ZIP 用 `devkit intake verify --legacy 归档目录/SHA`。授权不明时保留投递件，报告需要哪位负责人接手。
 2. 在受权私有环境按实际内容读取。短件可读全文；大包先核清单，再按问题定位成员及页段。识别参考、决定、需求、设计、规范、审核、证据和未知资料，允许新类别。一份混合包按成员分别引用。署名、适用区域、版本、授权与替代关系回查投递上下文。对同字节的不同出处单独判断权威性。
-3. 用 `devkit intake classify ID --file 私有分类.json` 保存主题、类型、用途、归属、未读范围及必要裁决。只要公开范围有疑问，先保留私有记录。公开前按共享许可写一页摘要，使用来源号与必要成员定位，交叉区的引用由目标写者接回。详见目标项目 docs/manual/curation.md。
+3. 用 `devkit intake classify ID --file 私有分类.json` 保存主题、类型、用途、归属、未读范围及必要裁决。只要公开范围有疑问，先保留私有记录。公开前按共享许可写一页摘要，使用来源号与必要成员定位，交叉区的引用由目标写者接回。详见目标项目 toolkit/skills/research-digest/curation.md。
 4. 用 `devkit intake publish ID --file 发布计划.json` 将摘要和专题索引登记到本区，对照预期旧摘要。中断用 `devkit intake resume ID --topic 专题`；其他写者已改索引时先对账。核对总索引或区域 INDEX → 专题 INDEX → 摘要、SOURCE → 回执原件。运行 devkit lint 检查。
 5. 只有资料影响有效需求、公共设计或工程规范时，转交 change-intake。恢复多版历史时转交 brownfield，列出完整覆盖单位与检查点。其余收件到索引即结束，报告已归档内容和可查入口。
 

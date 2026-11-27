@@ -2,6 +2,8 @@
 
 把文件、目录或 ZIP 的路径交给当前区域的 Agent，或者先运行 `devkit intake scan` 查看本区约定地址。盘点可在只读会话运行。收件后保存来源号；按来源号找原件，按项目或区域索引浏览获准公开的内容。
 
+目标项目中，同一手册随 research-digest 固定安装在 `toolkit/skills/research-digest/curation.md`。从 a5 升级时沿用原项目索引，入口见工程规范和技能清单。
+
 ## 收件与归属
 
 1. 在项目根、区域目录或派发工作树执行 `devkit intake scan`。派发区使用现有票据和会话身份。无票项目由负责人在已提交的 layout.toml 指定 `intake_owner`，也可在本项目用 `git config --local devkit.intakeOwner 负责人会话身份` 登记。Kit 读取现有宿主身份或明确配置的 DEVKIT_SESSION_ID，写权来自项目负责人或当前固定票。仅有同一系统账户时，Kit 的核验属于流程约束。

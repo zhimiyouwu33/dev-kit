@@ -14,8 +14,9 @@ import sys
 from pathlib import Path
 
 try:
-    from . import envcheck
+    from . import dispatch_context, envcheck
 except ImportError:
+    import dispatch_context
     import envcheck  # type: ignore[no-redef]
 
 MAX_CHARS = 3000
@@ -67,6 +68,9 @@ def main(argv: list[str] | None = None) -> int:
     if (root / "docs/engineering.md").is_file():
         parts.append("- 设计、施工和评审读 docs/engineering.md；已派发任务以派发提交为准。")
     node = find_node(start, root)
+    assigned_node, brief = dispatch_context.recover(root)
+    if assigned_node:
+        node = root / "modules" / assigned_node
     if node:
         rel = node.relative_to(root).as_posix()
         parts.append(f"\n当前节点：{rel}。以 {rel}/AGENTS.md 为准，按派发写域施工。")
@@ -82,6 +86,8 @@ def main(argv: list[str] | None = None) -> int:
     text = "\n".join(parts)
     if len(text) > MAX_CHARS:
         text = text[:MAX_CHARS] + "\n……（已截断）"
+    if brief:
+        text = brief + "\n" + text
     print(
         json.dumps(
             {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}}, ensure_ascii=False

@@ -268,6 +268,7 @@ private_sources = ["app/internal_label.py"]
 公共实现和测试按原字节固定；变动私有源码时，在正式线已确认增量的 tasks.md 记录 `- 已核私有成果：路径 完整Git-blob`，不是施工者在自己分支自批。即使区域已确认成果，也不能仅凭该标记放行代码；公共行为不能证明未变时，默认升级到独审。私有源码只允许列入已登记写域内的普通文件。未分类的区域实现按公共输入处理。普通文本编辑仍须复核。区域 SPEC 末尾的 `## 已验局部增量` 只收 `- 完整提交:modules/a/changes/fix-label/delta.md`；该可达提交必须含已确认的 proposal、delta 和 tasks。同一规格不再誊写一次。公共引用、公共语义有疑问或不能证明只影响本区时，停止并定向独审。
 
 受影响代码定点独审仍写原 `design-review.toml`，不用另一份审批台账：`[[implementation_review]]` 记 `node`、`path`、`before` 和 `after` 两个确切源码 blob、`cases = ["journey/test_receipt.py::test_denial_keeps_receipt"]`。仅支持文件中的普通顶层 pytest 函数：按完整 `相对文件.py::test_名称` 单独选择并核对报告的文件、模块归属和唯一实际通过结果；同名类方法不能抵替。其他烟测成功、跳过或缺失都不能顶替。此快捷方式不适用于未证明的其他语言宿主，用常规复核。范围无法确定时不登记。
+局部规格要写入有效 SPEC 时，由负责公共边界复核的人核对增量文字与真实入口的行为。涉及所有入口、契约或拒绝后状态的变化走公共设计审核。若决定只影响本区域，在正式线原有 `docs/architecture/design-review.toml` 末尾追加 `[[local_spec_review]]`，仅填写 `node`、`folder` 和 `source`。后者是包含已核 proposal.md、delta.md、tasks.md 以及当时私有源码的完整提交。已有公共审核原文及证据保留。旧项目已有自由文字附录时，首次复验须回到历史来源核对三份原文，并在原审核文件补登记。更新已声明私有实现时，在同一文件追加 `[[implementation_review]]`，绑定实际前后 blob 和具名边界用例，tasks.md 登记准确成果。下轮以前一轮接回的源码为起点。到新基点执行 `devkit design verify`，按需 advance、派发或复用。定点审核复用现有负责人和审核记录。
 
 先讨论并确认 delta，区域实现后，在固定候选实跑共同旅程及 local checks。将增量引用合回 SPEC，变更单移到 archive；新 SHA 必须再次运行 `devkit design verify`。冷克隆不拷本机收据：存量项目在原 layout 声明 `source_revision` 完整源提交；在可达的原批准 SHA 按原决定重新登记，再切回交付 SHA 实跑。不能提供真实决定/可达原件就停，不能创建虚假授权。
 
@@ -295,3 +296,5 @@ needs = ["T1:result"]
 `blob = ""` 是待实施状态，不是成果。在同目录的 proposal.md 由负责人确认当前范围，写 `- 状态：已确认`、`- 确认：负责人及依据`、`- 已核规格：delta.md 的完整 blob`、`- 已核票据：tasks.md 的完整 blob`。内容变更后须重核本单，不重开全局审批；单独改状态不能授权。由总包在真实基点用 `git rev-parse HEAD:路径` 更新本单；不再建 tracker。状态可用 draft/blocked/ready/done。需要已批准的公共契约写 `T1:contract`，该前置票的 result 指向 contracts 下的固定原件；需要实现写 `T1:result`，勾选完成不能代替基点上可回读的结果。派发用 `devkit spawn b --ticket T2`；同一工作树开始新票用 `--reuse`，不清理在途工作。终验先固定所有必要成果的 blob。
 
 `devkit brownfield candidate ../joint --base 完整提交 --select a=A提交 --select b=B提交 --close P1` 只有全部必要区域、结果和指定旅程一致且通过才产生父票结算记录。「未指定 --close」只代表这次选区集成，不能宣称父旅程结算。负责人另行批准后才可 promote。续派先在新基点 verify，再 design advance 指定区域；未并入提交和在途工作树不会被自动清理。
+在施工工作树的根目录或节点目录运行 `devkit brief --root .`。正式派发将票号、节点和固定提交存入该工作树专用的 Git 引用 `refs/worktree/devkit-dispatch`。启动提示和新会话从该提交读原工单，给出票号、父票、工单位置、写域、区域测试、成果路径与共同旅程。按提示执行 `git show 完整提交:工单路径` 可查原文。预览和失败的派发保留上一次成功选择。切换分支导致引用失配时应回到登记工作树核对。此引用属于本机工作树，另一个克隆须重新按工单派发。
+契约依赖在 SPEC 的“依赖”节写 `- 契约 名称 ^X.Y`，或沿用 `- requires: 名称 ^X.Y`。无依赖可写“无”。遇到 K005，按报错中的 SPEC、行号及原文改正后，再做契约检查、派发或预览回退。

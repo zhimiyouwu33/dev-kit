@@ -62,10 +62,15 @@ def parse_deps(text: str) -> list[tuple[str, int, int]]:
         m = legacy.fullmatch(ln) or (DEP_RE.fullmatch(ln) if in_sec else None)
         if m:
             out.append((m[1], int(m[2]), int(m[3])))
-        elif (in_sec and ln.startswith(("-", "*", "+")) and ln not in {"- 无", "- （无）"}) or re.match(
-            r"^[-*+]\s*(?:requi\w*\s*[：:]|契约\s|契約\s|.*\s\^\d)", ln, re.I
+        elif (
+            in_sec
+            and ln.startswith(("-", "*", "+"))
+            and ln not in {"- 无", "- （无）"}
+            or in_sec
+            and re.match(r"^(?:契[约約](?:\s|$)|requi\w*\s*[：:])", ln, re.I)
+            or re.match(r"^[-*+]\s*(?:requi\w*\s*[：:]|契[约約]\s|.*\s\^\d)", ln, re.I)
         ):
-            raise ValueError(f"E K005 第 {i} 行依赖不可识别；使用「## 依赖」下的「- 契约 名称 ^X.Y」")
+            raise ValueError(f"E K005 第 {i} 行依赖不可识别「{ln}」；使用「## 依赖」下的「- 契约 名称 ^X.Y」")
     return out
 
 

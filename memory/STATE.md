@@ -1,6 +1,8 @@
 # Codex 线路接手状态
 
-- 更新：2026-11-26
+- 更新：2026-11-27
+
+当前独立修复分支为 fix/r2-delivery，起点 061a4db。四项验收的合成项目、固定工单和独立复查入口见 [修复工单](../docs/requirements/changes/fix-delivery/tasks.md)。
 
 实验线为 `feat/codex-phase6`，正式版本仍为 `v0.1.0`。P6 接回、K5、F7 与绘图试点结果见项目进度和归档工作包。
 

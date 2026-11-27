@@ -137,13 +137,32 @@ def start(root, revision, plan, node, ticket):
         authority = ownership.feature_base(root, "main", revision)
         if books(root, authority, plan) != books(root, revision, plan):
             raise ValueError("施工工作区不能改写原始工单再自行授权")
-    tickets, _ = records(root, revision, plan)
+    tickets, parents = records(root, revision, plan)
     owned = {k for k, t in tickets.items() if t["node"] == node}
     if not owned and not ticket:
         return
     if ticket not in owned or tickets[ticket]["state"] != "ready":
         raise ValueError("请选择属于本节点且 ready 的票据 --ticket")
-    prerequisites(tickets, ticket, inventory(root, revision), check=lambda t: confirmed(root, revision, t))
+    authority_paths = set()
+    required_results = {}
+
+    def check(item):
+        if item["id"] != ticket:
+            required_results[item["result"]] = item["blob"]
+        confirmed(root, revision, item)
+        folder = item["book"].rsplit("/", 1)[0]
+        authority_paths.update(f"{folder}/{part}.md" for part in ("proposal", "delta", "tasks"))
+
+    prerequisites(tickets, ticket, inventory(root, revision), check=check)
+
+    parent, journey = next((p, j) for p, (j, children) in parents.items() if ticket in children)
+    return {
+        **tickets[ticket],
+        "parent": parent,
+        "journey": journey,
+        "authority_paths": sorted(authority_paths),
+        "required_results": required_results,
+    }
 
 
 def candidate(root, base, revision, plan, selected, close):

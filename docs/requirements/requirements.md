@@ -184,3 +184,5 @@ Codex 文档维护员需要比对版本、索引和验收记录。该角色使�
 - 业界已有规范层项目可复用思路，见 `docs/research/industry-landscape.md`
 
 WK-DESIGN-01 的 D01–D18 及 T01–T22 见[工程设计变更](changes/add-design/delta.md)。
+
+R2 固定基点上的四项修复见[区域交付验收](changes/fix-delivery/delta.md)。

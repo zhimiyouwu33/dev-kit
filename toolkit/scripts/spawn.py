@@ -4,52 +4,25 @@
 from __future__ import annotations
 
 import argparse
-import re
 import subprocess
 import sys
 from pathlib import Path
 
 try:
-    from . import contracts_check, design_gate, ownership, ticket_gate, treelib
+    from . import contracts_check, design_gate, dispatch_context, ownership, ticket_gate, treelib
     from .git_assist_lib import ref_exists, worktrees
+    from .spawn_contracts import git, related_contracts
     from .spawn_prompt import build_prompt, codex_launch
 except ImportError:
     import contracts_check
     import design_gate
+    import dispatch_context
     import ownership
     import ticket_gate
     import treelib
     from git_assist_lib import ref_exists, worktrees
+    from spawn_contracts import git, related_contracts
     from spawn_prompt import build_prompt, codex_launch
-
-
-def git(*args: str, cwd: Path, check: bool = True) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=cwd, text=True, capture_output=True, check=check)
-
-
-def related_contracts(top: Path, revision: str, node, nodes, spec: str) -> tuple[list[str], list[str]]:
-    paths = git("ls-tree", "--name-only", revision + ":contracts", cwd=top, check=False).stdout.splitlines()
-    names = sorted(p for p in paths if p.endswith(".md") and not p.startswith("_"))
-    # 显式提供方优先，旧契约仅在末段名称唯一时按前缀推断。
-    by_provider: dict[str, set[str]] = {}
-    for name in names:
-        body = git("show", f"{revision}:contracts/{name}", cwd=top).stdout
-        owner = re.search(r"^- 提供方[：:][ \t]*`?([\w/-]+)", body, re.M)
-        if owner:
-            by_provider.setdefault(owner[1], set()).add(name)
-        else:
-            matches = [n.id for n in nodes if name.startswith(n.id.split("/")[-1] + "-")]
-            if len(matches) == 1:
-                by_provider.setdefault(matches[0], set()).add(name)
-    provided = by_provider.get(node.id, set())
-    explicit = {f"{name}.md" for name, _, _ in contracts_check.parse_deps(spec)}
-    if node.all_deps:
-        consumed = set(names) - provided
-    elif explicit:
-        consumed = explicit
-    else:
-        consumed = {name for dep in node.deps for name in by_provider.get(dep, ())} - provided
-    return sorted(provided), sorted(consumed)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -85,6 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     wt = top.parent / f"{top.name}-wt" / node.replace("/", "-")
     existing = ref_exists(f"refs/heads/{integ}", top)
     source = integ if existing else a.base
+    previous_dispatch = ""
     if a.reuse:
         if (
             not a.ticket
@@ -100,6 +74,11 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         if git("status", "--porcelain", cwd=wt).stdout.strip():
             print("在途工作未保存，不可开始新票", file=sys.stderr)
+            return 1
+        try:
+            previous_dispatch = dispatch_context.current(wt)
+        except (ValueError, OSError) as exc:
+            print(f"无法核对工作树派发引用：{exc}", file=sys.stderr)
             return 1
         source = feat
     resolved = git("rev-parse", "--verify", f"{source}^{{commit}}", cwd=top, check=False)
@@ -175,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
                 if not version or version[0] != major or version[1] < minor:
                     raise ValueError(f"K001 {name} 不满足 ^{major}.{minor}")
     except ValueError as exc:
-        print(f"错误：{exc}", file=sys.stderr)
+        print(f"错误：{prefix}spec/SPEC.md：{exc}", file=sys.stderr)
         return 1
     for contract in consumed:
         if not ref_exists(f"{revision}:contracts/{contract}", top):
@@ -191,10 +170,11 @@ def main(argv: list[str] | None = None) -> int:
     except (ValueError, TypeError, KeyError, AttributeError) as exc:
         print(f"错误：{revision} 的 toolkit/agents.toml 配置无效：{exc}", file=sys.stderr)
         return 1
+    assignment = None
     if not a.dry_run or a.ticket or a.reuse:
         try:
             plan_info = design_gate.require_ready(top, revision)
-            ticket_gate.start(top, revision, plan_info, node, a.ticket)
+            assignment = ticket_gate.start(top, revision, plan_info, node, a.ticket)
             if any(n.id.startswith(node + "/") for n in nodes):
                 raise ValueError("仅可派发写域互斥的叶节点")
             if plan_info["route"] == "new" and tag.returncode:
@@ -205,11 +185,11 @@ def main(argv: list[str] | None = None) -> int:
 
     plan = [] if existing else [("git", "branch", integ, revision)]
     plan.append(("git", "worktree", "add", "-b", feat, str(wt), revision))
-    print("将执行：")
-    for p in plan:
-        print("  " + " ".join(p))
     if a.reuse:
         plan = []
+    print("复用已登记的区域工作树" if a.reuse else "将执行：")
+    for p in plan:
+        print("  " + " ".join(p))
     if not a.dry_run:
         wt.parent.mkdir(parents=True, exist_ok=True)
         for p in plan:
@@ -219,12 +199,21 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
 
     prompt = build_prompt(wt, byid[node], feat, revision, provided, consumed, parents, tests, allowed)
+    if assignment:
+        prompt = dispatch_context.describe(revision, assignment, allowed, tests) + "\n" + prompt
+        if not a.dry_run:
+            try:
+                dispatch_context.check_checkout(wt, assignment)
+                dispatch_context.remember(wt, revision, node, a.ticket, previous_dispatch)
+            except (ValueError, OSError) as exc:
+                print(f"派发未完成，请核对工作树后用 --reuse 重试：{exc}", file=sys.stderr)
+                return 1
     if ref_exists(f"{revision}:docs/engineering.md", top):
         prompt += f"""
 10. 工程规范：git show {revision}:docs/engineering.md。SPEC、契约和适用 ADR 也使用该基点。
 用 git ls-tree -r --name-only {revision} -- toolkit/upstream/mattpocock/ 核对项目固定技能。
 按本次任务点名独立技能；用 git show {revision}:<参考文件路径> 查原件。"""
-    state = "派发预览" if a.dry_run else "工作树已创建"
+    state = "派发预览" if a.dry_run else ("工作树已复用" if a.reuse else "工作树已创建")
     bar = "-" * 60
     print(f"""
 节点 {node}：{state}。

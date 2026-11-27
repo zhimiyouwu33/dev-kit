@@ -5,7 +5,7 @@ import hashlib
 import pytest
 from brownfield_fixture import commit, git, put
 from design_pilot import CORE
-from test_r2_iteration import CHANGE, SPEC, sample
+from test_r2_iteration import CHANGE, SPEC, sample, scope_review
 
 
 @pytest.mark.parametrize("mode", ["duplicate", "valid", "skip", "xfail"])
@@ -63,6 +63,7 @@ from rates.internal import positive
         'cases=["journey/test_parcel.py::test_public_denial_and_no_overwrite"]\n'
     )
     commit(r, "docs: designate public denial mandatory for exact local result")
+    scope_review(r)
     p.approve("synthetic scope review")
     base = git(r, "rev-parse", "HEAD")
     p.run("spawn", CORE, "--root", r)

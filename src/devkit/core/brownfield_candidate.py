@@ -52,7 +52,7 @@ def create(root: Path, destination: Path, base: str, selections: list[str], clos
         raise ValueError("没有获准的父票及共同旅程")
     if designed:
         design_gate.reconcile(destination, revision)
-        plan, _ = design_gate.require(destination, revision)
+        plan, _ = design_gate.require(destination, revision, transition_from=baseline)
         initial = candidate_identity(destination, revision, selected)
         closure = ticket_gate.candidate(destination, baseline, revision, plan, selected, close)
         if closure:
@@ -81,6 +81,8 @@ def create(root: Path, destination: Path, base: str, selections: list[str], clos
         result["design"] = initial
         result["closed"] = closure
         result["regional_tests"] = regional_tests
+        if plan.get("_scoped_evidence"):
+            result["regional_reviews"] = plan["_scoped_evidence"]
     gate.save(path, result)
     print(f"联合候选 {revision} 已通过，目录 {destination}")
 
@@ -113,7 +115,9 @@ def promote(root, revision, yes):
         design_gate.reconcile(root, sha)
         for tip in record["selected"].values():
             git(root, "merge-base", "--is-ancestor", tip, sha)
-        plan, _ = design_gate.require(root, sha)
+        plan, _ = design_gate.require(root, sha, transition_from=record["base"])
+        if "regional_reviews" in record and record["regional_reviews"] != plan.get("_scoped_evidence", {}):
+            raise ValueError("候选定点审核或私有成果不一致，需重验")
         closure = record.get("closed", {})
         expected = ticket_gate.candidate(root, record["base"], sha, plan, record["selected"], closure.get("parent"))
         if expected != {k: v for k, v in closure.items() if k != "tests"} or (expected and not closure.get("tests")):

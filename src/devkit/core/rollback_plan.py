@@ -66,7 +66,10 @@ def consumers(root: Path) -> dict[str, list[tuple[str, int, int]]]:
     for node in discover_nodes(root):
         spec = root / "modules" / node / "spec" / "SPEC.md"
         if spec.is_file():
-            out[node] = contracts_check.parse_deps(spec.read_text(encoding="utf-8"))
+            try:
+                out[node] = contracts_check.parse_deps(spec.read_text(encoding="utf-8"))
+            except ValueError as exc:
+                raise ValueError(f"{spec.relative_to(root)}：{exc}") from exc
     return out
 
 

@@ -5,10 +5,11 @@ import json
 import tomllib
 
 try:
-    from . import brownfield_gate, local_specs, ownership, run_tests, treelib
+    from . import brownfield_gate, local_reviews, local_specs, ownership, run_tests, treelib
     from .design_inputs import content, git, inventory, linked_inputs, meaningful, path_name, strings
 except ImportError:
     import brownfield_gate
+    import local_reviews
     import local_specs
     import ownership
     import run_tests
@@ -137,7 +138,7 @@ def storage(root):
     return brownfield_gate.store(root).parent / "design" / "approval.json"
 
 
-def review(root, revision, plan, fingerprint):
+def review(root, revision, plan, fingerprint, approved_at=None):
     data = tomllib.loads(content(root, revision, REVIEW))
     if inventory(root, revision).get(REVIEW, ("",))[0] not in ("100644", "100755"):
         raise ValueError("独立审核必须是普通文件")
@@ -154,16 +155,18 @@ def review(root, revision, plan, fingerprint):
     for path in sources:
         if path not in objects or objects[path][0] not in ("100644", "100755"):
             raise ValueError(f"缺少已提交的审核依据：{path}")
+    if approved_at and plan.get("local_specs"):
+        objects[REVIEW] = local_reviews.public_review_object(root, revision, approved_at, REVIEW, plan, data, objects)
     return hashlib.sha256(json.dumps([(p, objects[p][1]) for p in sources]).encode()).hexdigest()
 
 
-def require(root, revision):
+def require(root, revision, *, transition_from=None):
     plan, _, fp = snapshot(root, revision)
-    evidence = review(root, revision, plan, fp)
     try:
         approval = json.loads(storage(root).read_text())
     except FileNotFoundError as exc:
         raise ValueError("缺少设计批准，请先执行 devkit design approve") from exc
+    evidence = review(root, revision, plan, fp, approval["revision"])
     if (approval.get("fingerprint"), approval.get("review")) != (fp, evidence):
         raise ValueError("批准的设计输入或独立审核已变化")
     git(root, "merge-base", "--is-ancestor", approval["revision"], revision)
@@ -171,7 +174,9 @@ def require(root, revision):
         recorded = json.loads((brownfield_gate.store(root) / "approval.json").read_text())
         if recorded != approval["baseline"]:
             raise ValueError("行为基线批准与设计批准不匹配")
-    plan["_case_ids"] = local_specs.authorized_changes(root, revision, approval["revision"], plan, REVIEW)
+    plan["_case_ids"] = local_reviews.authorized_changes(
+        root, revision, approval["revision"], plan, REVIEW, transition_from
+    )
     return plan, approval
 
 

@@ -4,10 +4,18 @@ import sys
 
 import pytest
 from brownfield_fixture import commit, git, put
-from design_pilot import CORE, PORT, Pilot
+from design_pilot import CORE, PORT, REVIEW, Pilot
 
 SPEC = f"modules/{CORE}/spec/SPEC.md"
 CHANGE = f"modules/{CORE}/changes/fix-label"
+
+
+def scope_review(root, folder=CHANGE):
+    source = git(root, "rev-parse", "HEAD")
+    review = root / REVIEW
+    with review.open("a") as out:
+        out.write(f'\n[[local_spec_review]]\nnode="{CORE}"\nfolder="{folder}"\nsource="{source}"\n')
+    return commit(root, "docs: independently classify exact regional increment")
 
 
 def sample(tmp_path, *, local=True):
@@ -35,6 +43,8 @@ def sample(tmp_path, *, local=True):
     put(root, CHANGE + "/tasks.md", "# 完成证据\n运行 journey/test_parcel.py。\n")
     commit(root, "docs: approve isolated fixture boundaries")
     p.synthetic_review()
+    if local:
+        scope_review(root)
     p.approve("controlled fixture decision R2")
     return p
 
@@ -61,6 +71,7 @@ def test_private_iteration_and_fresh_clone(tmp_path):
     for part in ("proposal", "tasks", "delta"):
         put(r, CHANGE + "-2/" + part + ".md", (r / (CHANGE + "/" + part + ".md")).read_text() + "\n第二次。\n")
     point = commit(r, "docs: confirm second local increment")
+    scope_review(r, CHANGE + "-2")
     add_private(p, point, CHANGE + "-2")
     p.run("design", "verify", "--root", r)
     assert p.inspect()["fingerprint"] == old
@@ -161,6 +172,7 @@ def test_area_candidate_replays_private_implementation_and_preserves_unknown_sou
         f'cases=["journey/test_parcel.py::{case}"]\n'
     )
     commit(root, "docs: independently review normalization and name public boundary test")
+    scope_review(root)
     p.approve("fixture: internal normalization only")
     base = git(root, "rev-parse", "HEAD")
     p.run("spawn", CORE, "--root", root)

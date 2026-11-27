@@ -86,42 +86,6 @@ def project(root, revision, node):
     return hashlib.sha256(public.encode()).hexdigest()
 
 
-def authorized_changes(root, revision, approval_revision, plan, review):
-    named = set()
-    if not plan.get("local_specs"):
-        return named
-    before, after = inventory(root, approval_revision), inventory(root, revision)
-    reviewer = tomllib.loads(content(root, revision, review))
-    for node, meta in plan["local_specs"].items():
-        _, revisions = documents(root, revision, node)
-        outcomes = {}
-        for anchor, folder in revisions:
-            # A writing branch cannot invent the approval for its own candidate changes.
-            git(root, "merge-base", "--is-ancestor", anchor, "refs/heads/main")
-            tasks = content(root, anchor, folder + "/tasks.md")
-            for path, blob in re.findall(rf"^- 已核私有成果：([^\s]+) ({HASH})$", tasks, re.M):
-                outcomes[path_name(path)] = blob
-        for path in meta.get("private_sources", []):
-            approvals = reviewer.get("implementation_review", [])
-            matches = [
-                row
-                for row in approvals
-                if isinstance(row, dict)
-                and (row.get("node"), row.get("path"), row.get("after")) == (node, path, after[path][1])
-            ]
-            if before.get(path) != after.get(path) or matches:
-                if after[path] != (before[path][0], outcomes.get(path)):
-                    raise ValueError(f"私有成果 {path} 未在已确认增量中固定；需区域复核")
-                if len(matches) != 1:
-                    raise ValueError(f"源码可能影响公共行为；需对 {path} 的准确新旧成果定点独审")
-                for case in strings(matches[0].get("cases"), "独审指定的必跑边界用例"):
-                    file, _, name = case.partition("::")
-                    if file not in meta["checks"] or not re.fullmatch(r"test_[A-Za-z0-9_]+", name):
-                        raise ValueError("局部实现独审须引用已固定检查文件中的具名测试")
-                    named.add(case)
-    return named
-
-
 def identity(root, rev, plan, nodes=None):
     files = inventory(root, rev)
     return {
@@ -160,15 +124,18 @@ def pin_implementations(root, revision, files, areas, review, fixed):
     for area, meta in areas.items():
         for path in meta.get("private_sources", []):
             actual = files[path][1]
-            matches = [
-                row
-                for row in data.get("implementation_review", [])
-                if isinstance(row, dict)
-                and (row.get("node"), row.get("path"), row.get("after")) == (area, path, actual)
-            ]
-            if len(matches) > 1 or (matches and not re.fullmatch(HASH, str(matches[0].get("before", "")))):
-                raise ValueError("实现独审的原成果或范围不唯一")
-            fixed.setdefault(path, [files[path][0], matches[0]["before"] if matches else actual])
+            # Trace accepted revisions back through the ordered, append-only record.
+            # Unapplied future decisions leave the currently integrated blob untouched.
+            for row in reversed(data.get("implementation_review", [])):
+                if isinstance(row, dict) and (row.get("node"), row.get("path"), row.get("after")) == (
+                    area,
+                    path,
+                    actual,
+                ):
+                    actual = row.get("before")
+                    if not re.fullmatch(HASH, str(actual)):
+                        raise ValueError("实现独审的原成果无效")
+            fixed.setdefault(path, [files[path][0], actual])
 
 
 def proof(root, revision, approval, plan):

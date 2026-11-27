@@ -91,7 +91,12 @@ def test_commit_and_receive_legacy_paths(repo):
     wt = repo.parent / "proj-wt/domains-billing"
     assert f"Codex：在 {wt} 启动" in result.stdout
     assert "run_tests.py -- modules/domains/billing tests/billing" in result.stdout
-    write(wt, "tests/billing/marker", "test fixture")
+    write(
+        wt,
+        "tests/billing/test_rate.py",
+        "from pathlib import Path\n\ndef test_rate():\n"
+        "    assert (Path(__file__).resolve().parents[2] / 'legacy/mod/rate').read_text().strip() == '3'\n",
+    )
     git(wt, "mv", "legacy/mod/rate", "legacy/mod2/item")
     assert ga(repo, "checkpoint", NODE, "-m", "fix: rename rate")[0] == 1
     assert (wt / "legacy/mod2/item").is_file()

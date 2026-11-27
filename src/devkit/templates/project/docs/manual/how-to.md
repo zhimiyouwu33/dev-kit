@@ -16,6 +16,8 @@
 
 从受影响的真实用例开始，用 `devkit test -- <测试路径>` 看摘要。核对所选用例实际执行，记录计数、跳过和日志位置。全量门禁用无参 `devkit test`。按[工程规范](../engineering.md)决定何时扩面。
 
+Python 选一个用例可用 `devkit test -- tests/test_api.py::test_create`，也可在测试文件后加 `-k`。显式筛选未命中时查看真实退出码、日志和 JUnit；空项目、全部跳过和实际通过各自报告。项目启用了 pytest-testmon 时，模板、配置、其他进程或共享资源的变化可能漏选。把实际消费者作为路径传入，例如 `devkit test -- tests/test_template.py --testmon-noselect`，或使用该插件的 `--no-testmon` 禁用加速后运行所选范围。插件无需装入 Kit。
+
 ## 故障处理
 
 ## 记录或上报反馈

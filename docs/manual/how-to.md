@@ -4,9 +4,7 @@
 - 更新：2026-11-27
 - 负责：devkit
 
-按任务查步骤。每个任务只写命令和判断点；参数全集见 [reference.md](reference.md)。
-
-有在途任务或多个项目共用安装时，先核对[共享 CLI 使用边界](update.md#多个项目共用-cli)，再从独立控制环境预览。区域移交见[协作指南](continuity.md)。
+参数全集见 [reference.md](reference.md)。有在途任务或多个项目共用安装时，先核对[共享 CLI 使用边界](update.md#多个项目共用-cli)，再从独立控制环境预览。区域移交见[协作指南](continuity.md)。
 
 资料投递与历史恢复见[收件手册](curation.md)。
 ## 升级 CLI 与项目模板
@@ -120,6 +118,7 @@ uv run ruff format --check src tests
 | init 提示目标非空 | 确认是正确的已有项目和版本，先提交或备份现有工作，再用 `devkit adopt`。检查 `.devkit/proposed/` 中的建议。 |
 | 再次接入已经有清单的项目 | 核对清单中的项目名、语言和标识。解决待合并项用 `devkit adopt --done <路径>`，更新模板先看 `devkit upgrade --dry-run`。 |
 | 嵌套节点派发失败 | 核对提示中的集成分支、提交和缺失的节点文件。审查并同步该分支后重试。若确实要沿用旧版本，使用 `devkit spawn <节点> --base <集成分支的提交号>`；该提交必须已有节点、入口与声明的契约。 |
+| 只测相关 Python 用例，或项目已启用 testmon | Python 选一个用例可用 `devkit test -- tests/test_api.py::test_create`，也可在测试文件后加 `-k`。显式筛选未命中时查看真实退出码、日志和 JUnit；空项目、全部跳过和实际通过各自报告。项目启用了 pytest-testmon 时，模板、配置、其他进程或共享资源的变化可能漏选。把实际消费者作为路径传入，例如 `devkit test -- tests/test_template.py --testmon-noselect`，或使用该插件的 `--no-testmon` 禁用加速后运行所选范围。插件无需装入 Kit。 |
 | 节点测试通过，发布仍被拒绝 | 从同一候选提交运行 `devkit test -- modules/integration/tests`。检查缺失、失败、全部跳过的用例和摘要里的原始日志，修复后再看发布计划。 |
 
 验收要记录受测提交、共同用例范围和计数。骨架标签记载骨架检查的历史提交；项目发布还需要当前结果和用户确认。旧项目接入后保留源码布局，逐项登记区域与现有路径，并按原项目的命令验证构建和测试。

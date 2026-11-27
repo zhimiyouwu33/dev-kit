@@ -17,6 +17,7 @@ from git_fixtures import (  # noqa: F401  含 pytest 夹具，需导入到本模
     rev,
     run_script,
     write,
+    write_tested_module,
 )
 
 # ---------- integrate ----------
@@ -24,7 +25,7 @@ from git_fixtures import (  # noqa: F401  含 pytest 夹具，需导入到本模
 
 def test_integrate_into_integ_and_main(ctx, capsys):
     repo, wt = ctx
-    write(wt, f"modules/{NODE}/src/a.py", "x = 1\n")
+    write_tested_module(wt, "a", "x", 1)
     commit_all(wt, "feat(domains/billing): add a")
     rc, cap = ga(repo, "integrate", NODE, capsys=capsys)
     assert rc == 0, cap.err
@@ -35,6 +36,16 @@ def test_integrate_into_integ_and_main(ctx, capsys):
     assert git(repo, "merge-base", "--is-ancestor", INTEG, "main", check=False).returncode == 0
     assert (repo / "modules" / NODE / "src" / "a.py").exists()
     assert git(repo, "worktree", "list").stdout.count("\n") == 2, "临时 worktree 应已移除"
+
+
+def test_integrate_reverts_when_node_has_no_tests(ctx, capsys):
+    repo, wt = ctx
+    write(wt, f"modules/{NODE}/src/a.py", "x = 1\n")
+    commit_all(wt, "feat(domains/billing): untested change")
+    before = rev(repo, INTEG)
+    rc, cap = ga(repo, "integrate", NODE, capsys=capsys)
+    assert rc == 1 and "撤销" in cap.err
+    assert rev(repo, INTEG) == before
 
 
 def test_integrate_conflict_leaves_integ_unchanged(ctx, capsys):
@@ -72,7 +83,7 @@ def test_pending_acceptance_tests_do_not_block_node_merge(ctx, capsys):
     write(integration, "modules/integration/tests/test_acceptance.py", "def test_later():\n    assert False\n")
     commit_all(integration, "test(integration): reserve failing acceptance")
     git(repo, "worktree", "remove", str(integration))
-    write(wt, f"modules/{NODE}/src/b.py", "y = 2\n")
+    write_tested_module(wt, "b", "y", 2)
     commit_all(wt, "feat(domains/billing): add b")
     rc, cap = ga(repo, "integrate", NODE, capsys=capsys)
     assert rc == 0, cap.err

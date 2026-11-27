@@ -37,6 +37,19 @@ def write(wt: Path, rel: str, text: str) -> None:
     p.write_text(text, encoding="utf-8")
 
 
+def write_tested_module(wt: Path, module: str, key: str, value: int) -> None:
+    """给成功合并场景提供实际被测的节点代码。"""
+    write(wt, f"modules/{NODE}/src/{module}.py", f"{key} = {value}\n")
+    write(
+        wt,
+        f"modules/{NODE}/tests/test_{module}.py",
+        "from pathlib import Path\nfrom runpy import run_path\n\n"
+        f"def test_{module}():\n"
+        f"    source = Path(__file__).resolve().parents[1] / 'src' / '{module}.py'\n"
+        f"    assert run_path(str(source))['{key}'] == {value}\n",
+    )
+
+
 def commit_all(wt: Path, msg: str) -> None:
     git(wt, "add", "-A")
     git(wt, "commit", "-q", "-m", msg)

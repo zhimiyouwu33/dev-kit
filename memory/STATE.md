@@ -2,7 +2,7 @@
 
 - 更新：2026-11-27
 
-当前独立修复分支为 fix/r2-delivery，起点 061a4db。四项验收的合成项目、固定工单和独立复查入口见 [修复工单](../docs/requirements/changes/fix-delivery/tasks.md)。
+当前 R2 实验版为 `v0.2.0a4`，发布分支为 `feat/wk-design-01`，受验修复提交为 `778030fda2640ce656b59da215a3073f07323017`。四项验收的合成项目、固定工单和独立复查入口见 [修复工单](../docs/requirements/changes/fix-delivery/tasks.md)。
 
 实验线为 `feat/codex-phase6`，正式版本仍为 `v0.1.0`。P6 接回、K5、F7 与绘图试点结果见项目进度和归档工作包。
 

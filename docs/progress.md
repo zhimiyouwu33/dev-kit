@@ -6,7 +6,7 @@
 
 ## 当前阶段
 
-WK-ARCH-QUALITY-01 R2 为未发布施工候选。局部规格、固定版本验证、空闲区域续派与父票据使用同一开发入口，见[操作手册](manual/how-to.md#局部规格与联合工单)。以候选的测试与独审记录决定是否接回；外部技能未新增，Claude 和真实 NLY/JBL 未获资格。
+WK-ARCH-QUALITY-01 R2 的区域派发与接回修复随实验版 `v0.2.0a4` 交付。局部规格、固定版本验证、空闲区域续派与父票据使用同一开发入口，见[操作手册](manual/how-to.md#局部规格与联合工单)。本次签收覆盖合成项目中的四项修复。专业架构方法、技能增益和真实业务宿主仍待验证。
 
 Phase 0 到 5 已完成。`devkit v0.1.0` 已发布到 GitHub 私有仓库。轮子、远端 Git 提交和单文件程序均在干净环境完成版本、建项目和检查验收。见[发布验收](design/phase5-plan.md#私有发布验收)。
 
@@ -67,4 +67,4 @@ WK-DESIGN-01 本地候选 `690392c` 已完成新旧联合施工、跨入口反�
 
 ## R2 派发与接回修复候选
 
-从 061a4db 建立独立施工区。四项修复及合成项目复验入口见[工单](requirements/changes/fix-delivery/tasks.md)。主线合并、发布、架构设计与技能验证另行裁决。
+从 design.2 的 061a4db 建立独立施工区，受验提交为 778030f。509 项全量和 12 项定向回归通过，四项修复已独立复核。实验线为 `feat/wk-design-01`。见[复验工单](requirements/changes/fix-delivery/tasks.md)和[实验版下载](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a4)。

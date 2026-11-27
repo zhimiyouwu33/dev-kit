@@ -68,7 +68,7 @@ def _skill(d: Path, sc: dict, tier: dict, out: dict[Path, bytes], errors: list[s
     manual = sc.get("invoke", "auto") == "manual"
     name = doc.out_name(d.name, sc)
 
-    c = tier["claude"]
+    c = tier.get("claude", {})
     cl = ["---", f"name: {name}", f"description: {q(desc)}"]
     if c.get("model"):
         cl.append(f"model: {c['model']}")
@@ -117,7 +117,7 @@ def _subagents(toolkit: Path, cfg: dict, out: dict[Path, bytes], errors: list[st
         if tier is None:
             errors.append(f"子 Agent {name} 的档位未定义")
             continue
-        c = tier["claude"]
+        c = tier.get("claude", {})
         text = src.read_text(encoding="utf-8")
         full = doc.out_name(name, sa)
         fm = ["---", f"name: {full}", f"description: {q(sa['description'])}"]
@@ -170,6 +170,7 @@ def build(cfg: dict, toolkit: Path) -> tuple[dict[Path, bytes], list[str]]:
                 errors.append(f"上游技能 {name}：{exc}")
         elif not (toolkit / "skills" / name / "SKILL.md").exists():
             errors.append(f"agents.toml 配置了技能 {name}，但 toolkit/skills/{name}/SKILL.md 不存在")
+    delegates = {doc.out_name(k, v): v for k, v in cfg.get("subagents", {}).items()}
     for d in skill_dirs:
         sc = skills_cfg.get(d.name)
         if sc is None or upstream_skills.is_upstream(sc) or not (d / "SKILL.md").exists() or not doc.is_enabled(sc):
@@ -178,7 +179,19 @@ def build(cfg: dict, toolkit: Path) -> tuple[dict[Path, bytes], list[str]]:
         if tier is None:
             errors.append(f"技能 {d.name} 的档位 {sc.get('tier')} 未定义")
             continue
-        _skill(d, sc, tier, out, errors)
+        delegate = sc.get("codex_delegate")
+        if delegate and delegate not in delegates:
+            errors.append(f"技能 {d.name} 引用了未登记的 Codex 角色 {delegate}")
+            continue
+        if delegate and not doc.is_enabled(delegates[delegate]):
+            # Preserve independent-role boundaries when a project intentionally disables its recipient.
+            sc = {**sc, "codex_delegate": None}
+            _skill(d, sc, tier, out, errors)
+            path = Path(".agents/skills") / doc.out_name(d.name, sc) / "SKILL.md"
+            if path in out:
+                out[path] += f"\n项目已停用原委派角色 {delegate}。需要独立执行的步骤应报告延期。\n".encode()
+        else:
+            _skill(d, sc, tier, out, errors)
 
     _subagents(toolkit, cfg, out, errors)
     for t, v in tiers.items():

@@ -1,6 +1,18 @@
 # devkit
 
-[下载实验版 v0.2.0a4](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a4) · [用户更新说明与升级影响](CHANGELOG.md)
+当前可安装的实验版是 [`v0.2.0a4`](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a4)；稳定版是 `v0.1.0`。本仓库的 `feat/wk-design-01` 是实验施工线，`v0.2.0a3+design.1` 和 `v0.2.0a3+design.2` 是中间 Git 标签，没有对应的 GitHub 发布包。历史更新按版本保留在[更新说明](CHANGELOG.md)。
+
+安装或升级实验版 CLI（需要私有仓库访问权限）：
+
+```sh
+download_dir=$(mktemp -d) &&
+  gh release download v0.2.0a4 --repo zhimiyouwu33/workflow-kit --dir "$download_dir" &&
+  (cd "$download_dir" && shasum -a 256 -c SHA256SUMS) &&
+  uv tool install --reinstall "$download_dir/devkit-0.2.0a4-py3-none-any.whl" &&
+  devkit --version
+```
+
+CLI 升级不会自动更新已有项目模板；进入项目后先运行 `devkit upgrade --dry-run` 审阅差异，再决定是否应用。完整安装步骤见[快速开始](docs/manual/quickstart.md)，模板更新与回退见[操作指南](docs/manual/how-to.md#升级-cli-与项目模板)。
 
 
 devkit 是供 Claude Code 和 Codex 共用的项目开发工具包。安装发布包后可用 `devkit init` 创建项目。维护工具包本身时，从这个仓库工作。
@@ -11,10 +23,10 @@ devkit 是供 Claude Code 和 Codex 共用的项目开发工具包。安装发�
 
 ## 第一个项目
 
-需要 Python 3.12 或以上、Git 和 uv。在已取得私有仓库访问权限的机器上，下面的命令安装 Codex 实验线；已经位于该分支的干净检出时，可从第三行开始。要复现其中一次实验，可在安装前切换到对应提交。安装 P5 的用户可用 `uv tool install --reinstall .` 切换当前工具到实验线。
+需要 Python 3.12 或以上、Git 和 uv。下面的克隆命令用于开发 Kit 的实验施工线，不是用户安装入口；要安装已发布版本，请使用上面的发布包命令。已经在该分支的干净检出时，可从第三行开始。要复现实验，可在安装前切换到对应提交。开发者在 Kit 仓库可用 `uv tool install --reinstall .` 安装当前检出。
 
 ```sh
-git clone --branch feat/codex-phase6 --single-branch https://github.com/zhimiyouwu33/workflow-kit.git workflow-kit-codex
+git clone --branch feat/wk-design-01 --single-branch https://github.com/zhimiyouwu33/workflow-kit.git workflow-kit-codex
 cd workflow-kit-codex
 uv tool install .
 devkit --version
@@ -27,9 +39,9 @@ devkit test
 
 `devkit` 命令位于 uv 的工具目录，Shell 找不到时用 `uv tool update-shell` 并重新打开终端。新项目会有 `.devkit/manifest.json`，文档检查应通过，首次测试可以显示零项。随后和 Agent 讨论目标，确认后写入 `docs/architecture/00-overview.md`，再决定是否拆分。已有项目从[接入指南](docs/manual/quickstart.md#接入已有项目)开始。
 
-## 安装 P5 发布包
+## 安装稳定版 v0.1.0
 
-从仓库的 GitHub 私有发布页下载同一版本的四个文件，在下载目录执行 `shasum -a 256 -c SHA256SUMS`。校验通过后运行 `uv tool install ./devkit-0.1.0-py3-none-any.whl`，再用 `devkit --version` 检查版本。单文件入口为 `python3 devkit.pyz --help`。安装和创建项目的完整步骤见[快速开始](docs/manual/quickstart.md)。
+需要稳定版时，从 [v0.1.0 私有发布页](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.1.0)下载同版四个文件，在下载目录运行 `shasum -a 256 -c SHA256SUMS`。校验通过后运行 `uv tool install --reinstall ./devkit-0.1.0-py3-none-any.whl`，再用 `devkit --version` 检查版本。单文件入口为 `python3 devkit.pyz --help`。安装和创建项目的完整步骤见[快速开始](docs/manual/quickstart.md)。
 
 ## 历史接手包的启动方式
 

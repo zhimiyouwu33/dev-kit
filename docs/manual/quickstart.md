@@ -1,24 +1,24 @@
 # 快速开始
 
 - 状态：有效
-- 更新：2026-11-26
+- 更新：2026-11-27
 - 负责：devkit
 
 本教程带你装好 devkit，新建或接入项目，并检查本机环境。
 
 ## 安装
 
-拿到发布包后，用 Python 3.12 或更高版本运行。下面固定到 Codex 实验版 `v0.2.0a2`。稳定版仍可按标签 `v0.1.0` 下载。访问私有仓库和下载附件需要仓库访问权限。
+拿到发布包后，用 Python 3.12 或更高版本运行。当前可安装的实验版是 `v0.2.0a4`，稳定版是 `v0.1.0`；访问私有仓库和下载附件需要仓库访问权限。下面固定安装当前实验版。
 
 ```sh
 download_dir=$(mktemp -d) &&
-  gh release download v0.2.0a2 --repo zhimiyouwu33/workflow-kit --dir "$download_dir" &&
+  gh release download v0.2.0a4 --repo zhimiyouwu33/workflow-kit --dir "$download_dir" &&
   (cd "$download_dir" && shasum -a 256 -c SHA256SUMS) &&
-  uv tool install --reinstall "$download_dir/devkit-0.2.0a2-py3-none-any.whl" &&
+  uv tool install --reinstall "$download_dir/devkit-0.2.0a4-py3-none-any.whl" &&
   devkit --version
 ```
 
-四个附件下载齐全、三件制品校验通过后再安装。也可直接用 `python3 "$download_dir/devkit.pyz" --version` 运行单文件，或用 `pipx install git+https://github.com/zhimiyouwu33/workflow-kit.git@v0.2.0a2` 安装该标签的代码。
+四个附件下载齐全、三件制品校验通过后再安装。已有安装可用同一命令加 `--reinstall` 更新 CLI。也可直接用 `python3 "$download_dir/devkit.pyz" --version` 运行单文件，或用 `pipx install git+https://github.com/zhimiyouwu33/workflow-kit.git@v0.2.0a4` 安装该标签的代码。中间设计标签不是发布版本，应从 GitHub 发布页选已发布版本。
 
 在 devkit 仓库里开发时，同步依赖并用 `uv run devkit` 调用：
 
@@ -61,7 +61,7 @@ uv run devkit adopt --done docs/STYLE.md --root ../existing
 
 安装一次 Kit 命令即可在不同项目中使用。从原项目旁边运行 `devkit brownfield start /路径/旧项目 /路径/接管目录 --revision HEAD`。目标目录须尚不存在。进入 `接管目录/project`，在这里运行 `devkit adopt . --name 项目名`，核对待合并文件，再从这个副本启动 Codex，输入 `$devkit-brownfield`。新建项目仍用 `devkit init`。
 
-开发当前实验线从 Kit 仓库运行 `uv sync --frozen` 和 `uv run devkit --version`。要让当前检出可从各项目直接调用，在 Kit 仓库执行 `uv tool install --reinstall .`。需要固定本机尚未推送的提交时，用 `uv tool install --reinstall "git+file:///Kit仓库的绝对路径@完整提交号"`。从远端装指定提交或标签可用 `uv tool install --reinstall 'git+https://github.com/zhimiyouwu33/workflow-kit.git@完整提交号或标签'`。从标签 `v0.2.0a2` 安装后，`devkit --version` 显示 `devkit 0.2.0a2`。可用 `devkit brownfield --help` 检查接管入口。更新已接入的项目，先在项目内运行 `devkit upgrade --dry-run` 查看模板差异。更新本机 CLI 和更新项目模板是两步。
+开发实验施工线从 Kit 仓库运行 `uv sync --frozen` 和 `uv run devkit --version`。当前发布的实验线是 `feat/wk-design-01`；要让当前检出可从各项目直接调用，在 Kit 仓库执行 `uv tool install --reinstall .`。需要固定本机尚未推送的提交时，用 `uv tool install --reinstall "git+file:///Kit仓库的绝对路径@完整提交号"`。从远端装指定提交或标签可用 `uv tool install --reinstall 'git+https://github.com/zhimiyouwu33/workflow-kit.git@完整提交号或标签'`。从标签 `v0.2.0a4` 安装后，`devkit --version` 显示 `devkit 0.2.0a4`。可用 `devkit brownfield --help` 检查接管入口。更新已接入的项目，先在项目内运行 `devkit upgrade --dry-run` 查看模板差异。更新本机 CLI 和更新项目模板是两步。
 
 ## 自检
 

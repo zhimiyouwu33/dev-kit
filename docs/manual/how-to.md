@@ -1,23 +1,21 @@
 # 操作指南
 
 - 状态：有效
-- 更新：2026-11-26
+- 更新：2026-11-27
 - 负责：devkit
 
 按任务查步骤。每个任务只写命令和判断点；参数全集见 [reference.md](reference.md)。
 
-## 升级项目
+## 升级 CLI 与项目模板
 
-升级不会覆盖你改过的文件。先看计划，再执行：
+当前可安装的实验版是 `v0.2.0a4`，稳定版是 `v0.1.0`。在[快速开始](quickstart.md#安装)按版本下载、校验并安装对应 wheel；确认 `devkit --version` 输出目标版本。Git 标签本身不代表有可下载发布包，中间设计标签不是安装入口。CLI 与项目模板分开升级。安装新 CLI 后，在目标项目先审阅模板差异，再按需应用：
 
+```sh
+devkit upgrade --dry-run
+devkit upgrade
 ```
-uv run devkit upgrade --dry-run
-uv run devkit upgrade
-```
 
-执行前先确认当前提交，保留已入库的清单、锁文件和本地改动。核对计划中列出的覆盖、合并和保留项。
-
-有冲突的文件会生成 `.new` 或 `.merge` 文件，处理后再运行 `devkit doctor` 确认。分类规则见 [ADR 0017](../decisions/0017-define-file-classes-and-upgrade.md)。
+执行前确认项目当前提交，并保留已入库的清单、锁文件和本地改动。核对计划中的覆盖、合并和保留项。升级不会覆盖你改过的文件。有冲突的文件会生成 `.new` 或 `.merge` 文件，处理后再运行 `devkit doctor` 确认。回退 CLI 时重新安装目标版本的 wheel；已应用的项目模板按项目自己的 Git 记录审阅和恢复。发布、业务回退与制品回退分别按对应操作处理。分类规则见 [ADR 0017](../decisions/0017-define-file-classes-and-upgrade.md)。
 
 ## 在节点创建变更单
 
@@ -161,7 +159,7 @@ uv run devkit docs --check
 
 ## 更新说明
 
-对文档助手说「整理已验收修复的更新说明」，或在 Codex 调用 `$devkit-release-notes`。在[根更新说明](../../CHANGELOG.md)查看用户影响。「未发布」可包括已进入实验线的多项修复。发布前将选定范围整理成已确认版本章节，发布页与该章节使用同一正文。
+对文档助手说「整理已验收修复的更新说明」，或在 Codex 调用 `$devkit-release-notes`。在[根更新说明](../../CHANGELOG.md)查看按版本保留的用户影响。`notes.py draft --base <上一个用户发布标签> --candidate <候选提交>` 从提交范围生成草稿；中间 Git 标签只有在 GitHub 有实际发布记录和附件时才算用户版本。核对已回退、部分接回和遗漏项后，发布章节与发布页使用同一正文。打标签和发布仍由负责人确认。
 
 ## NLY 隔离试点操作单
 
@@ -294,7 +292,6 @@ needs = ["T1:result"]
 ```
 
 `blob = ""` 是待实施状态，不是成果。在同目录的 proposal.md 由负责人确认当前范围，写 `- 状态：已确认`、`- 确认：负责人及依据`、`- 已核规格：delta.md 的完整 blob`、`- 已核票据：tasks.md 的完整 blob`。内容变更后须重核本单，不重开全局审批；单独改状态不能授权。由总包在真实基点用 `git rev-parse HEAD:路径` 更新本单；不再建 tracker。状态可用 draft/blocked/ready/done。需要已批准的公共契约写 `T1:contract`，该前置票的 result 指向 contracts 下的固定原件；需要实现写 `T1:result`，勾选完成不能代替基点上可回读的结果。派发用 `devkit spawn b --ticket T2`；同一工作树开始新票用 `--reuse`，不清理在途工作。终验先固定所有必要成果的 blob。
-
 `devkit brownfield candidate ../joint --base 完整提交 --select a=A提交 --select b=B提交 --close P1` 只有全部必要区域、结果和指定旅程一致且通过才产生父票结算记录。「未指定 --close」只代表这次选区集成，不能宣称父旅程结算。负责人另行批准后才可 promote。续派先在新基点 verify，再 design advance 指定区域；未并入提交和在途工作树不会被自动清理。
 在施工工作树的根目录或节点目录运行 `devkit brief --root .`。正式派发将票号、节点和固定提交存入该工作树专用的 Git 引用 `refs/worktree/devkit-dispatch`。启动提示和新会话从该提交读原工单，给出票号、父票、工单位置、写域、区域测试、成果路径与共同旅程。按提示执行 `git show 完整提交:工单路径` 可查原文。预览和失败的派发保留上一次成功选择。切换分支导致引用失配时应回到登记工作树核对。此引用属于本机工作树，另一个克隆须重新按工单派发。
 契约依赖在 SPEC 的“依赖”节写 `- 契约 名称 ^X.Y`，或沿用 `- requires: 名称 ^X.Y`。无依赖可写“无”。遇到 K005，按报错中的 SPEC、行号及原文改正后，再做契约检查、派发或预览回退。

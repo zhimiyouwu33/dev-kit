@@ -96,28 +96,16 @@ def test_bulk(tmp_path):
             '["rates/record.py", "labels/client.py", "labels/tests"]', '["rates/price.py", "labels/receipt.py"]'
         )
     )
-    base = commit(r, "docs: plan bulk pricing and dependent lookup")
+    commit(r, "docs: plan bulk pricing and dependent lookup")
     p.synthetic_review()
     p.approve("synthetic settlement case")
+    base = git(r, "rev-parse", "HEAD")
     assert "实现前置尚未完成" in spawn(PORT, "T3", expected=1).stderr
     spawn(CORE, "T1")
     spawn(PORT, "T2")
     a, b = p.worktree(CORE), p.worktree(PORT)
-    price = (
-        (a / PRICE)
-        .read_text()
-        .replace("    return weight * 3", "    if weight == 11:\n        return bulk_rate()\n    return weight * 3")
-    )
-    put(a, PRICE, price + "\ndef bulk_rate():\n    return 40\n")
-    receipt = (
-        (b / RECEIPT)
-        .read_text()
-        .replace(
-            '    return f"fee={amount}"',
-            f'    if amount == {label_amount}:\n        return f"bulk={{amount}}"\n    return f"fee={{amount}}"',
-        )
-    )
-    put(b, RECEIPT, receipt)
+    (a / PRICE).write_bytes(price_bytes)
+    (b / RECEIPT).write_bytes(receipt_bytes)
     first_a = commit(a, "feat: calculate bulk rate")
     first_b = commit(b, "feat: format bulk receipts")
     a_blob = git(a, "rev-parse", f"{first_a}:{PRICE}")
@@ -130,7 +118,7 @@ def test_bulk(tmp_path):
     assert git(r, "merge-base", *tips.values()) == base and len(set(tips.values())) == 2
     assert [git(r, "diff", "--name-only", base, tip) for tip in tips.values()] == [PRICE, RECEIPT]
     p.run("design", "verify", "--root", b)
-    assert "固定基点读不到必要成果 T1" in spawn(PORT, "T3", "--base", tips[PORT], "--reuse", expected=1).stderr
+    assert "实现前置尚未完成" in spawn(PORT, "T3", "--base", tips[PORT], "--reuse", expected=1).stderr
 
     def candidate(name, selected, expected=0):
         args = [arg for node in selected for arg in ("--select", f"{node}={tips[node]}")]

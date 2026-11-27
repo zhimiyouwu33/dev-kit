@@ -170,7 +170,7 @@ def test_tidy_keeps_dirty_worktree(ctx, capsys):
 def test_tidy_keeps_clean_active_worktree(ctx, capsys):
     repo, wt = ctx
     rc, cap = ga(repo, "tidy", capsys=capsys)
-    assert rc == 0 and wt.exists() and "尚未并入 integ/domains" in cap.out
+    assert rc == 0 and wt.exists() and "缺少已验证的直接集成或候选接回凭证" in cap.out
 
 
 def test_tidy_does_not_accept_manual_merge_without_receipt(ctx, tmp_path, capsys):

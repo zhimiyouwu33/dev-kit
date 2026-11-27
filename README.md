@@ -1,20 +1,20 @@
 # devkit
 
-当前可安装的实验版是 [`v0.2.0a4`](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a4)；稳定版是 `v0.1.0`。本仓库的 `feat/wk-design-01` 是实验施工线，`v0.2.0a3+design.1` 和 `v0.2.0a3+design.2` 是中间 Git 标签，没有对应的 GitHub 发布包。历史更新按版本保留在[更新说明](CHANGELOG.md)。
+当前可安装的实验版是 [`v0.2.0a5`](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a5)；稳定版是 `v0.1.0`。本仓库的 `feat/wk-design-01` 是实验施工线，`v0.2.0a3+design.1` 和 `v0.2.0a3+design.2` 是中间 Git 标签，没有对应的 GitHub 发布包。历史更新按版本保留在[更新说明](CHANGELOG.md)。
 
-安装或升级实验版 CLI（需要私有仓库访问权限）：
+首次安装实验版，或在没有在途任务时更新 CLI，需要私有仓库访问权限。
 
 ```sh
 download_dir=$(mktemp -d) &&
-  gh release download v0.2.0a4 --repo zhimiyouwu33/workflow-kit --dir "$download_dir" &&
+  gh release download v0.2.0a5 --repo zhimiyouwu33/workflow-kit --dir "$download_dir" &&
   (cd "$download_dir" && shasum -a 256 -c SHA256SUMS) &&
-  uv tool install --reinstall "$download_dir/devkit-0.2.0a4-py3-none-any.whl" &&
+  uv tool install --reinstall "$download_dir/devkit-0.2.0a5-py3-none-any.whl" &&
   devkit --version
 ```
 
 CLI 升级不会自动更新已有项目模板；进入项目后先运行 `devkit upgrade --dry-run` 审阅差异，再决定是否应用。完整安装步骤见[快速开始](docs/manual/quickstart.md)，模板更新与回退见[操作指南](docs/manual/how-to.md#升级-cli-与项目模板)。
 
-本地候选 `0.2.0a4+followup.1` 提供统一更新与有界双票。安装与恢复见[候选升级指南](docs/manual/update.md)，协作步骤见[持续协作指南](docs/manual/continuity.md)。
+a5 提供统一更新与同区双票。在途任务依赖旧 CLI 时，先按[统一升级指南](docs/manual/update.md)用独立控制环境预览更新。协作步骤见[持续协作指南](docs/manual/continuity.md)。
 
 devkit 是供 Claude Code 和 Codex 共用的项目开发工具包。安装发布包后可用 `devkit init` 创建项目。维护工具包本身时，从这个仓库工作。
 

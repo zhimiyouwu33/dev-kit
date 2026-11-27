@@ -2,9 +2,13 @@
 
 ## 当前发布状态
 
-当前可下载的实验版为 GitHub 预发布 `v0.2.0a4`；最新稳定版为 `v0.1.0`。本版从 a2 基线沿 WK-DESIGN-01 工程线演进。普通 Git 标签 `v0.2.0a3` 指向另一工程线提交 `7f366e3`，不是本版祖先，也没有对应发布；`v0.2.0a3+design.1` 和 `.2` 是本工程线的中间标签，同样没有 GitHub 发布或制品。它们均不是用户安装版本；历史用户说明按实际发布版本保留。
+当前可下载的实验版为 GitHub 预发布 `v0.2.0a5`；最新稳定版为 `v0.1.0`。a5 接续 a4，施工线为 `feat/wk-design-01`。普通 Git 标签 `v0.2.0a3` 指向另一工程线提交 `7f366e3`，不是本版祖先，也没有对应发布；`v0.2.0a3+design.1` 和 `.2` 是本工程线的中间标签，同样没有 GitHub 发布或制品。它们均不是用户安装版本；历史用户说明按实际发布版本保留。
 
 ## 未发布
+
+## [0.2.0a5] - 2026-11-27
+
+a5 在 a4 的票据恢复与区域接回基础上加入统一升级、同区域有界双票，以及按当前宿主选择施工与审核角色。
 
 - 双票接回后，清理会释放 Kit 创建且身份未变的空目录，保留用户目录与文件，方便同区继续派发普通票。普通节点通过正式集成并验证后可清理工作树。更新 CLI 和项目模板可获得这项修复。 <!-- followup-worktree-cleanup@0e31196bd8149bba0e56e222b587e826883a0167 -->
 
@@ -12,7 +16,25 @@
 
 - 新会话按固定工单只读接手。具名票支持显式停工移交，同区两票在独立分支和工作树施工，接回须核实写权并通过父旅程。 <!-- followup-continuity@11fca1008adc648dfbe667891071e8ea62ae46e6 -->
 
-- 本地候选的 devkit update 保存用户选择的来源，对照实际提交和制品更新 uv 安装与项目。遇到在途任务或人工合并时说明延期范围，日志支持重试及模板、CLI 恢复。 <!-- followup-update@1d3185e38c6fe69af29ff550cfa83bc6b13773a9 -->
+- `devkit update` 保存用户选择的来源，对照实际提交和制品更新 uv 安装与项目。遇到在途任务或人工合并时说明延期范围，日志支持重试及模板、CLI 恢复。 <!-- followup-update@1d3185e38c6fe69af29ff550cfa83bc6b13773a9 -->
+
+### 安装或升级
+
+需要 Python 3.12 或以上、uv 及私有仓库访问权限。有在途任务时，先按[统一更新指南](https://github.com/zhimiyouwu33/workflow-kit/blob/v0.2.0a5/docs/manual/update.md)从独立控制环境预览。首次安装或没有在途任务时，可执行：
+
+```sh
+download_dir=$(mktemp -d) &&
+  gh release download v0.2.0a5 --repo github.com/zhimiyouwu33/workflow-kit --dir "$download_dir" &&
+  (cd "$download_dir" && shasum -a 256 -c SHA256SUMS) &&
+  uv tool install --reinstall "$download_dir/devkit-0.2.0a5-py3-none-any.whl" &&
+  devkit --version
+```
+
+已有项目可先用 `devkit upgrade --dry-run` 查看模板差异。使用统一更新时，首次选择稳定版、实验分支或固定来源，后续沿用该选择。需要延期时按提示保留旧任务，错误恢复按日志固定目标重试。
+
+### 验证范围
+
+功能候选 `ec72adf` 在 Linux 上通过全量 532 项及 R2 专项 12 项。Codex 已实跑在途升级、冷接手及同档替代。Claude 端本轮受周额度限制，真实业务项目试点仍待验证。
 
 ## [0.2.0a4] - 2026-11-27
 

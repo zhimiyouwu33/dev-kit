@@ -3,17 +3,24 @@
 - 状态：有效
 - 更新：2026-11-27
 
-本地后续候选提供 `devkit update`；已发布的 a4 使用 `devkit upgrade` 更新项目模板。先核对实际执行的 `command -v devkit` 与 `devkit --version`。统一更新面向 uv 管理的安装。本机程序、项目模板、宿主配置及区域分别显示更新结果。
+从 v0.2.0a5 起可用 `devkit update` 统一更新。a4 已有的 `devkit upgrade` 用于项目模板。先核对实际执行的 `command -v devkit` 与 `devkit --version`。统一更新面向 uv 管理的安装。本机程序、项目模板、宿主配置及区域分别显示更新结果。
 
 ## 首次使用
 
-旧 CLI 没有 update 入口时，可以将经过校验的候选 wheel 装到单独的控制环境。保留原 PATH 和 uv 的工具目录，使控制程序能找到真正要更新的旧安装。示例中的 wheel、仓库及完整提交取自本次交付。
+旧 CLI 没有 update 入口，或在途任务需保留旧程序时，先把经校验的发布 wheel 安装到独立控制环境。保留现有 PATH 和 uv 工具目录。下面从私有发布页获取 a5，并预览固定版本升级。
 
 ```sh
-control_dir=$(mktemp -d)
-uv venv --python 3.12 "$control_dir/venv"
-uv pip install --python "$control_dir/venv/bin/python" /绝对路径/候选.whl
-"$control_dir/venv/bin/devkit" update --channel fixed --git-url file:///绝对路径/Kit仓库 --commit <完整提交>
+control_dir=$(mktemp -d) &&
+  gh release download v0.2.0a5 --repo github.com/zhimiyouwu33/workflow-kit --dir "$control_dir" &&
+  (cd "$control_dir" && shasum -a 256 -c SHA256SUMS) &&
+  uv venv --python 3.12 "$control_dir/venv" &&
+  uv pip install --python "$control_dir/venv/bin/python" "$control_dir/devkit-0.2.0a5-py3-none-any.whl" &&
+  repo_url=https://github.com/zhimiyouwu33/workflow-kit.git &&
+  pin=$(git ls-remote --exit-code "$repo_url" 'refs/tags/v0.2.0a5^{}' | cut -f1) &&
+  test -n "$pin" &&
+  wheel_sha=$(awk '$2 == "devkit-0.2.0a5-py3-none-any.whl" {print $1}' "$control_dir/SHA256SUMS") &&
+  "$control_dir/venv/bin/devkit" update --channel fixed --git-url "$repo_url" --commit "$pin" \
+    --wheel "$control_dir/devkit-0.2.0a5-py3-none-any.whl" --sha256 "$wheel_sha"
 ```
 
 默认只预览。从项目外调用针对本机，在已接入项目的子目录或区域工作树内调用时再核总包与各区。审阅后，在同一命令加 `--apply` 进行一次确认。对已获准执行的非交互环境可使用 `--yes`。安装后从新进程再运行 `command -v devkit` 和 `devkit --version`。

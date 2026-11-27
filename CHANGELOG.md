@@ -8,6 +8,16 @@
 
 - 项目和区域可用 devkit intake scan、receive、classify、publish、resume 从私有原件生成专题索引。重大恢复现在分别固定需求独审、所有者决定和设计批准。a5 起的累计变化还包括共享 CLI 使用边界和按来源、版本逐项接手的收尾证据。隔离更新 CLI 和项目模板后可用，已有在途票按原基点处理；候选工件和实际未验证范围见 docs/handoff/curation.md。 <!-- doc-curation@e936a009ac0da72c261d47530ecbdcae43664cd0 -->
 
+## [0.2.0a6] - 2026-11-27
+
+这是开发线的 Git 标签候选，不是 GitHub 发布或可下载版本。普通下载仍为 GitHub 预发布 `v0.2.0a5`，稳定版仍为 `v0.1.0`。标签提交包含交接说明；随候选验证的 wheel 基于产品提交 `e936a009ac0da72c261d47530ecbdcae43664cd0`，不包含标签提交上的交接文档。
+
+项目和区域现在可用 `devkit intake scan` 盘点私有投递，用 `devkit intake receive` 保全原件，再用 `devkit intake classify`、`publish`、`resume` 组织和续办摘要。重大历史恢复分别固定需求独审、所有者决定和设计批准；按内容追溯来源与版本，并保留未确认资料。完整操作见[收件与恢复手册](docs/manual/curation.md)。
+
+现有项目须先在隔离环境取得并安装获准的候选 CLI，再运行 `devkit upgrade --dry-run` 审阅项目模板差异；CLI 安装不会自动修改项目模板。在途票继续按派发时的基点执行。此标签没有 GitHub 制品，不能按普通下载命令安装。
+
+Linux 独立验证通过全量 541 项、R2 发布专项 12 项和修订定向 32 项；均为零失败、错误或跳过。真实 a5 带两张在途票升级、联合接回与前进回退也已验证。共享 CLI 自动保护、NLY 与外部业务项目、Claude 冷接手及独审、远端 CI 和正式发布仍未验证或未执行；证据和限制见[候选交接](docs/handoff/curation.md)。
+
 ## [0.2.0a5] - 2026-11-27
 
 a5 在 a4 的票据恢复与区域接回基础上加入统一升级、同区域有界双票，以及按当前宿主选择施工与审核角色。

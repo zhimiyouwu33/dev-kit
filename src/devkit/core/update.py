@@ -7,6 +7,7 @@ import shutil
 import tempfile
 from contextlib import ExitStack
 from dataclasses import asdict
+from importlib.resources import files
 from pathlib import Path
 
 from devkit.core import update_preview
@@ -307,7 +308,7 @@ def execute(args):
     with tempfile.TemporaryDirectory(prefix="devkit-update-") as folder:
         tmp = Path(folder)
         worker = tmp / "upgrade_worker.py"
-        shutil.copyfile(Path(__file__).with_name("upgrade_worker.py"), worker)
+        worker.write_bytes(files("devkit.core").joinpath("upgrade_worker.py").read_bytes())
         journal = retry
         authorized = args.yes
         try:

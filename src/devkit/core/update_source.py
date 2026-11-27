@@ -155,7 +155,7 @@ def select(channel, git_url=None, commit=None, wheel=None, sha256=None, experime
             "release",
             "view",
             "--repo",
-            "zhimiyouwu33/workflow-kit",
+            "github.com/zhimiyouwu33/workflow-kit",
             "--json",
             "tagName,isDraft,isPrerelease,publishedAt",
         )

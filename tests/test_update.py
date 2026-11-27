@@ -22,7 +22,14 @@ def test_official_targets_pin_once_and_reject_substitution(monkeypatch):
     published = {"tagName": "v1.2.3", "isDraft": False, "isPrerelease": False, "publishedAt": "2026-11-27"}
     # A newer semver tag without a GitHub Release is not the stable install.
     lines += f"\n{a} refs/tags/v20.0.0"
-    monkeypatch.setattr(uv, "run", lambda *args: json.dumps(published) if args[0] == "gh" else lines)
+
+    def release_view(*args):
+        if args[0] == "gh":
+            assert args[args.index("--repo") + 1] == "github.com/zhimiyouwu33/workflow-kit"
+            return json.dumps(published)
+        return lines
+
+    monkeypatch.setattr(uv, "run", release_view)
     stable = uv.select("stable")
     assert stable.pin == b
     monkeypatch.setattr(uv, "run", lambda *_: f"{a} {uv.EXPERIMENTAL}")

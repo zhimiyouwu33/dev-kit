@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 import tempfile
+from importlib.resources import as_file, files
 from pathlib import Path
 
 from devkit.core.manifest import project_path
@@ -51,11 +52,10 @@ class Receipt:
     def preserve_controller(self):
         control = self.path.parent / "controller"
         if not control.exists():
-            import devkit
-
-            shutil.copytree(
-                Path(devkit.__file__).parent, control / "devkit", ignore=shutil.ignore_patterns("__pycache__", "*.pyc")
-            )
+            with as_file(files("devkit")) as package, tempfile.TemporaryDirectory(dir=self.path.parent) as tmp:
+                staged = Path(tmp) / "controller"
+                shutil.copytree(package, staged / "devkit", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+                os.replace(staged, control)
         recovery = self.path.parent / "recover.py"
         if not recovery.exists():
             recovery.write_text(

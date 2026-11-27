@@ -12,8 +12,8 @@
 | devkit-spawn | devkit | 只许手动 | light | /devkit-spawn | $devkit-spawn | 按拆分树为节点创建独立分支和 worktree，并生成该节点 Agent 的启动提示。 |
 | devkit-git | devkit | 只许手动 | light | /devkit-git | $devkit-git | 提交、合并、同步主线、打 tag、准备推送、清理已合并分支。 |
 | devkit-select-tech | devkit | 自动 | standard | /devkit-select-tech | $devkit-select-tech | 技术选型调研，复用优先。 |
-| devkit-change-intake | devkit | 自动 | standard | /devkit-change-intake | $devkit-change-intake | 把新需求落成文档。 |
-| devkit-report-feedback | devkit | 自动 | light | /devkit-report-feedback | $devkit-report-feedback | 用户要求记一下 Kit 使用问题、反馈建议或上报 Issue 时使用。 |
+| devkit-change-intake | devkit | 自动 | standard | /devkit-change-intake | $devkit-change-intake | 处理需要新决定的需求、公共契约或协作边界。 |
+| devkit-report-feedback | devkit | 自动 | light | /devkit-report-feedback | $devkit-report-feedback | 用户要求记反馈、上报 Issue，或明确复盘重复返工、异常成本、明显负担和审核拒绝时使用。 |
 | devkit-manual | devkit | 自动 | standard | /devkit-manual | $devkit-manual | 维护说明书。 |
 | devkit-index-keeper | devkit | 自动 | light | /devkit-index-keeper | $devkit-index-keeper | 维护文档索引。 |
 | devkit-diagram | devkit | 自动 | light | /devkit-diagram | $devkit-diagram | 生成或更新架构图和流程图。 |

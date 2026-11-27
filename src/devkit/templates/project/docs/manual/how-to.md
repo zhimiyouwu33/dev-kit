@@ -22,26 +22,43 @@ Python 选一个用例可用 `devkit test -- tests/test_api.py::test_create`，�
 
 ## 记录或上报反馈
 
-反馈随实验版 `v0.2.0a2` 提供。安装后运行 `devkit feedback --help` 检查入口。原始反馈按项目保存在本机私有目录。已有项目先用 `devkit upgrade --dry-run` 审阅模板差异。
-
+用户指定复盘，或遇到重复返工、异常成本、明显负担、审核拒绝时，可保留一条私有反馈。下例只读取获准的已结束 Codex JSONL 回执前缀。把参数换成实际绝对路径、线程 ID 和目标行号，目标是该行的 `turn.completed`。
 ```sh
-id=$(devkit feedback record --owner project --kind bug --assist "描述遇到的情况和期望结果")
-devkit feedback list
-devkit feedback show "$id"
+python3 - /absolute/path/to/events.jsonl THREAD_ID 42 <<'PYTHON'
+import json
+import sys
+from pathlib import Path
+
+try:
+    path, thread, line = Path(sys.argv[1]), sys.argv[2], int(sys.argv[3])
+    if not path.is_absolute() or not thread or line < 2:
+        raise ValueError
+    with path.open(encoding="utf-8") as receipt:
+        first = json.loads(receipt.readline())
+        if first["type"] != "thread.started" or first["thread_id"] != thread:
+            raise ValueError
+        for number in range(2, line + 1):
+            raw = receipt.readline()
+            event = json.loads(raw)
+            if event["type"] == "thread.started" or event.get("thread_id", thread) != thread:
+                raise ValueError
+    if not raw.endswith("\n") or event["type"] != "turn.completed":
+        raise ValueError
+except (OSError, ValueError, KeyError, AttributeError, TypeError, IndexError):
+    sys.exit("定位待补：文件、线程或目标行未核实")
+
+usage = event.get("usage")
+observed = {}
+for key in ("input_tokens", "cached_input_tokens", "output_tokens", "reasoning_output_tokens"):
+    value = usage.get(key) if isinstance(usage, dict) else None
+    observed[key] = value if type(value) is int and value >= 0 else "未知"
+print(thread, line, event["type"], observed)
+PYTHON
 ```
 
-不加 `--assist` 时，原文仅保存在本机；加上后，该条用户指定原文会发送给 Codex 模型，在独立会话整理建议。记录、模型整理和 GitHub 发布是分别触发的步骤。检查 `show` 的原文和建议后，明确指定仓库、归属与可共享标题和正文；`--suggestion` 只用于选取建议作为待审阅内容。发送前核对完整预览及指纹：
+从项目内用 `devkit feedback record --owner unknown --kind bug "现象与已核定位，或明确写定位待补"` 保存，用 `devkit feedback show <编号>` 复核。记录可见用量及口径，缺项写未知；按需记可能原因、预期收益、风险和验证，之后可精简、按需、交程序、保留或暂缓。宿主或模型原因留私有正文。
 
-```sh
-repo=owner/repo
-devkit feedback prepare "$id" --repo "$repo" --owner project --suggestion
-devkit feedback preview "$id"
-devkit feedback send "$id" --approve '粘贴预览显示的完整指纹'
-devkit feedback export "$id"
-```
-
-也可在 `devkit feedback prepare "$id" --repo "$repo" --owner project` 中显式提供 `--title "标题" --body "可共享摘要"`。`export` 只输出可共享 Markdown。自动发送须先用 `devkit feedback policy allow --repo "$repo" --kind bug` 开启，再对明确可共享的短摘要使用 `prepare ... --shareable`；用 `devkit feedback policy off` 关闭。`$devkit-report-feedback` 是技能入口；`devkit-feedback` 是用户级 Codex 角色。更新 CLI 后先预览模板升级，再运行 `devkit gen --install-user` 查看角色安装计划，确认后加 `--yes`。
-
+整理和上报另行授权。指定记录用 `feedback assist <编号>` 整理；`prepare` 选归属及仓库并提供可共享标题和正文，或用 `--suggestion` 选已获准草稿。核对 `preview` 的完整内容及指纹后，以 `send <编号> --approve <指纹>` 逐单发送。自动发送和关闭方式见项目的 `devkit-report-feedback` 技能及 `devkit feedback policy --help`。
 
 ## 从总蓝图到联合候选
 

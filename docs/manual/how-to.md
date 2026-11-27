@@ -44,22 +44,20 @@ devkit 自带的技能只能停用，不能删除。
 
 ## 记录或上报反馈
 
-反馈随实验版 `v0.2.0a2` 提供。安装后运行 `devkit feedback --help` 检查入口。原始反馈按项目保存在本机私有目录。已有项目先用 `devkit upgrade --dry-run` 审阅模板差异。
+用户主动记录，或遇到重复返工、异常成本、明显负担或审核拒绝时，可用以下命令保存一条私有反馈，并从当前项目读回。按[安装手册示例](../../src/devkit/templates/project/docs/manual/how-to.md#记录或上报反馈)核对获准的回执，记录已核位置及用量。资料缺失时标未知，原文按需读取。
 
 ```sh
-id=$(uv run devkit feedback record --owner kit --kind idea --assist "描述遇到的情况和期望结果")
-uv run devkit feedback list
+id=$(uv run devkit feedback record --owner unknown --kind bug "描述已发生的情况，附已核证据或写明待补")
 uv run devkit feedback show "$id"
 ```
 
-不加 `--assist` 时，原文仅保存在本机；加上后，该条用户指定的原文会发送给 Codex 模型，在独立会话整理建议。记录、模型整理和 GitHub 发布是分别触发的步骤。检查 `show` 的原文和建议后，明确指定仓库、归属与可共享标题和正文；`--suggestion` 只用于选取建议作为待审阅内容。发送前核对预览的标题、正文和指纹，再将完整指纹传给 `send --approve`。
+用户授权模型整理后，可用 `uv run devkit feedback assist "$id"` 处理指定记录。获准上报时，可按下例选取整理建议作为待审阅内容，或明确提供可共享标题和正文；先核对完整预览和指纹。
 
 ```sh
 repo=zhimiyouwu33/workflow-kit
 uv run devkit feedback prepare "$id" --repo "$repo" --owner kit --suggestion
 uv run devkit feedback preview "$id"
 uv run devkit feedback send "$id" --approve '粘贴预览显示的完整指纹'
-uv run devkit feedback export "$id"
 ```
 
 也可跳过助手，显式提供可共享字段：`devkit feedback prepare "$id" --repo "$repo" --owner kit --title "标题" --body "摘要正文"`。`export` 只输出可共享 Markdown。发送前需由用户逐单批准；自动发送须先运行 `devkit feedback policy allow --repo "$repo" --kind idea` 明确开启，再仅对经确认可公开的短摘要使用 `prepare ... --shareable`。用 `devkit feedback policy off` 关闭该项目策略。`$devkit-report-feedback` 是技能入口；`devkit-feedback` 是用户级 Codex 角色。使用已更新 CLI 后，先预览模板升级，再运行 `devkit gen --install-user` 查看角色安装计划，确认后加 `--yes`。

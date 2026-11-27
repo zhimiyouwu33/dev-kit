@@ -2,27 +2,25 @@
 
 {{一句话目标。写清楚做什么，不写怎么做}}
 
-## 先读什么（按需，不要全读）
-1. `docs/INDEX.md`：文档地图。先读索引，再按「何时读」只打开需要的文档
-2. `docs/architecture/tree.md`：拆分树，确认你负责哪个节点
-3. 进入 `modules/<节点>/` 后，以该节点的 `AGENTS.md` 为准（离文件最近的优先）
+## 工作入口
 
-设计、施工和评审以仓库根的 `docs/engineering.md` 为工程规范，详细设计参考按需读取。
+路径和写域已知时直接查目标与适用约束。需查找资料时用 `docs/INDEX.md`；需定位负责节点时查 `docs/architecture/tree.md`，进节点后读最近的 `AGENTS.md`。
 
-自然语言小修沿用当前工作或原票，用一句话说明安排和验证。拆票、派发、换写者或决定测试范围时，读 `docs/engineering.md` 的「执行建议」与「定向验证与诊断」。
+已授权、同一写域且预期由现有契约覆盖的小修沿用当前工作或原票，记录目标、实际改动和定向验证。新需求、公共契约或授权变化沿 `devkit-change-intake` 交责任人确认。复杂任务、拆票和移交按派发基点查 `docs/engineering.md` 的适用条目。
+
+按任务选用 TDD。现有 SPEC 或工单明确的接口和验收可直接作为测试边界，未知或变化时确认。
 
 ## 命令
 - 安装：`uv sync`
 - 测试：`devkit test -- <受影响的测试路径>`。全量门禁用 `devkit test`
 - 构建：`uv build`
 - 检查：`uv run ruff check . && uv run ruff format --check .`
-- 文档检查：`python3 toolkit/scripts/docs_lint.py`（提交前必须通过）
+- 文档检查：`python3 toolkit/scripts/docs_lint.py --strict`（提交前必须通过）
 
 ## 规则
 - 只修改派发给本节点的写域。`contracts/` 只有总包能改，需要变更就写 `PROPOSAL.md`
 - 新建任何目录或文件前，先查 `docs/NAMING.md`；常规资料按主题和本区既有索引自主组织，跨区与公共目录交责任人确认
-- 写文档和汇报前，先看 `docs/STYLE.md`。汇报只写三段：结果、位置、需要用户决定的事，总共不超过 10 行
-- 出现会改变行为的新需求：先在 `changes/<需求>/` 建 proposal 并告知用户，再改代码。typo 和不改行为的重构除外
+- 起草文档或调整结构、风格时参照 `docs/STYLE.md`。汇报简述结果、位置和待决定事项，最多 10 行。
 - 需要引入新的库、框架或自研一项通用能力之前，先查 `docs/tech-stack.md`；没有登记的，用 `select-tech` 技能调研，复用优先，经用户确认后再动手
 - 不读 `research/raw/` 与 `research/extracted/`，只读 `research/notes/`；要看原文时按 `SOURCE.md` 指路
 - 新增、移动、删除文档，必须同步更新所在目录的 `INDEX.md`

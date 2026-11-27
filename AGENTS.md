@@ -4,20 +4,17 @@
 
 你是接手开发的 Agent。当前阶段见 `docs/progress.md`。
 
-## 先读什么（按顺序，之后按需）
-1. `docs/INDEX.md`：文档地图，按「何时读」按需打开
-2. `docs/requirements/requirements.md`：要做什么，每条需求有编号和验收
-3. `docs/design/solution-overview.md`、`docs/design/product-architecture.md`：方案与目标产品
-4. `docs/roadmap.md`、`docs/progress.md`：阶段与进度
-5. `docs/design/seed-status.md`：种子已经有什么、哪些没验证
+## 工作入口
 
-设计、施工和评审以仓库根的 `docs/engineering.md` 为工程规范，详细设计参考按需读取。
+路径和写域已知时直接查目标与适用约束。需查找资料时用 `docs/INDEX.md`。接手阶段工作时从 `docs/progress.md` 和固定派发记录定位需求、方案和前置成果。
 
-自然语言小修沿用当前工作或原票，用一句话说明安排和验证。拆票、派发、换写者或决定测试范围时，读 `docs/engineering.md` 的「执行建议」与「定向验证与诊断」。
+已授权、同一写域且预期由现有契约覆盖的小修沿用当前工作或原票，记录目标、实际改动和定向验证。新需求、公共契约或授权变化交责任人确认。复杂任务、拆票和移交按派发基点查 `docs/engineering.md` 的适用条目。
+
+按任务选用 TDD。现有 SPEC 或工单明确的接口和验收可直接作为测试边界，未知或变化时确认。
 
 ## 命令
 - 检查接手包与种子：`bash scripts/check.sh`
-- 文档检查：`python3 toolkit/scripts/docs_lint.py`
+- 文档检查：`python3 toolkit/scripts/docs_lint.py --strict`
 - 重新生成适配文件：`python3 toolkit/scripts/gen_adapters.py`
 - 开发环境：`uv sync`
 - 测试：直接运行 `python3 toolkit/scripts/run_tests.py` 生成 JUnit 和摘要。需要独立判断时，把固定提交、命令、失败用例和日志位置交给测试员。不要直接运行 `pytest` 把原始输出读进主会话
@@ -32,15 +29,15 @@
 - 新代码放 `src/`（Phase 1 建立），测试放 `tests/`。`tests/` 测试的是种子副本与 `toolkit/scripts/`
 
 ## 规则
-- 开工前先把 `docs/requirements/open-questions.md` 里的问题用选择题问用户；没回答的按默认值推进并记录
+- 接手阶段工作若有未决问题，查 `docs/requirements/open-questions.md` 和 `docs/progress.md`，只确认仍影响本次范围或验收的决定
 - 每个阶段达到 `docs/roadmap.md` 的退出标准后，向用户汇报并等确认，再进入下一阶段
-- 需求有变化：先改 `docs/requirements/requirements.md` 并告知用户，再改代码
-- 新建任何目录或文件前查 `docs/NAMING.md`；写文档和汇报前看 `docs/STYLE.md`。汇报只写：结果、位置、需要用户决定的事，不超过 10 行
+- 新需求按项目约定落档，确认后更新 `docs/requirements/requirements.md`，再按批准范围改代码
+- 新建目录或文件前查 `docs/NAMING.md`。起草文档或调整结构、风格时参照 `docs/STYLE.md`。汇报简述结果、位置和待决定事项，最多 10 行。
 - 改依赖的顺序：`devkit-select-tech` 调研、用户确认、登记 `docs/tech-stack.md`，最后才改清单；未登记的依赖会被提交前检查拦截
 - 引入任何库、框架或工具前，先用 `devkit-select-tech` 技能调研，经用户确认后写 ADR 并登记 `docs/tech-stack.md`。`product-architecture.md` 里的技术倾向没有调研过，不能直接照用
 - Claude Code 与 Codex 的行为不要凭记忆写进文档。先实测，结果记入 `docs/design/compatibility.md`
 - 新增、移动、删除文档，同步更新所在目录的 `INDEX.md`
-- 每次结束前更新 `docs/progress.md`，提交前运行 `bash scripts/check.sh`
+- 阶段状态或交付事实变化时更新 `docs/progress.md`，提交前运行 `bash scripts/check.sh`
 
 ## 协作约定（用户 2026-11-24 确认）
 - 总包负责阶段设计、公共契约、拆票、审查、提交接回和汇报。施工方在批准写域实现，独立评审和验证由其他会话承担。

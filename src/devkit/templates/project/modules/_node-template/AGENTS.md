@@ -2,10 +2,9 @@
 
 职责：{{一句话，与 spec/SPEC.md 保持一致}}
 
-## 先读什么（按需）
-1. `INDEX.md`：本节点文档索引
-2. `memory/STATE.md`：当前进度与下一步（接手时必读）
-3. `spec/SPEC.md`：职责、接口、验收标准（动手前必读）
+## 工作入口
+
+已知路径直接查目标与适用约束。查找资料时用本节点 `INDEX.md`。接手时核对 `memory/STATE.md` 和固定派发记录。涉及行为时查 `spec/SPEC.md` 的相关职责、接口和验收。
 
 ## 你可以改
 - 派发允许的路径。存量项目按 `ownership.toml` 和固定派发记录核对实际写域
@@ -19,12 +18,12 @@
 - 测试：`{{填写}}`
 - 契约测试：`{{填写}}`
 - 构建：`{{填写}}`
-- 文档检查：`python3 toolkit/scripts/docs_lint.py`
+- 文档检查：`python3 toolkit/scripts/docs_lint.py --strict`
 
 ## 工作流程
-- 新建目录或文件前查 `docs/NAMING.md`，写文档和汇报前看 `docs/STYLE.md`
-- 小修沿用当前工作或原票。改变行为的新需求用 `devkit change new <节点> <变更名>`，按 change-intake 在确认后施工，验收后归档
-- 选测试、领下一票或移交时，查仓库根 `docs/engineering.md` 的「执行建议」及「定向验证与诊断」
+- 新建目录或文件前查仓库根 `docs/NAMING.md`。起草文档或调整结构、风格时参照 `docs/STYLE.md`
+- 已授权、同一写域且由现有契约覆盖的小修沿用当前工作或原票，记录改动和定向验证。新需求或边界变化按本节点 `changes/README.md` 处理
+- 领取新票、移交或验证范围不明确时，查固定派发基点的 `docs/engineering.md` 适用条目。移交须等原写者明确停工
 - 需要引入新库或框架：先查 `docs/tech-stack.md`，没有再用 `select-tech` 技能；节点内的选型写 `decisions/NNNN-select-<能力>.md`，并在全局台账登记一行
 - 做了架构层面的选择：写 `decisions/NNNN-<动词短语>.md`
 - 收到外部资料时，从本节点按 research-digest 盘点已登记的投递，使用已安装的 `devkit intake` 保全私有原件；获准共享的专题摘要从本节点 `INDEX.md` 导航。旧资料按原 `SOURCE.md` 查阅。

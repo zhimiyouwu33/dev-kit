@@ -60,15 +60,15 @@ def main(argv: list[str] | None = None) -> int:
 
     parts = [
         "【项目简报，由 hook 自动注入】",
-        "- 先读 docs/INDEX.md，按「何时读」按需打开文档，不要通读",
-        "- 新建目录或文件前查 docs/NAMING.md；写文档和汇报前看 docs/STYLE.md（汇报只写：结果、位置、需要用户决定的事，"
-        "不超过 10 行）",
-        "- 引入新库或框架前查 docs/tech-stack.md，没有就用 devkit-select-tech 技能，复用优先",
-        "- 新需求先用 devkit-change-intake 建 changes/<动词-对象>/，不要直接改代码",
-        "- 结束前更新 memory/STATE.md；提交前运行 python3 toolkit/scripts/docs_lint.py",
+        "- 路径和写域已知时直接查目标与适用约束。查找资料时用 docs/INDEX.md。",
+        "- 已授权且契约覆盖的同区小修沿用当前工作或原票，记录改动和定向验证。",
+        "- 新建文件或目录查 docs/NAMING.md。起草文档或调整结构、风格时参照 docs/STYLE.md。",
+        "- 引入新库或框架先查 docs/tech-stack.md，未登记则用 devkit-select-tech。",
+        "- 新需求或边界变化按 devkit-change-intake 交责任人确认。",
+        "- 节点施工结束前更新 memory/STATE.md。提交前运行 python3 toolkit/scripts/docs_lint.py --strict。",
     ]
     if (root / "docs/engineering.md").is_file():
-        parts.append("- 设计、施工和评审读 docs/engineering.md；已派发任务以派发提交为准。")
+        parts.append("- 复杂任务、拆票和移交查 docs/engineering.md 的适用条目，已派发任务以固定提交为准。")
     if notice := intake_queue.hook_notice(start, root):
         parts.append(notice)
     inspect = "--inspect" in argv

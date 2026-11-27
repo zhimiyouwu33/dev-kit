@@ -446,6 +446,20 @@
 | `--yes` | 人工已确认计划，才真正执行 | 关 |
 | `--root` | 项目根目录，默认自动查找 | 无 |
 
+## devkit role
+
+用途：查询固定基点上当前宿主的角色、模型替代和预算。
+
+用法：`devkit role [-h] [--host {codex,claude}] [--root ROOT] [--base BASE] [--unavailable UNAVAILABLE] name`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `name` | node 或 agents.toml 登记的子角色名 | 必填 |
+| `--host` | 默认识别当前宿主（可选：codex, claude） | 无 |
+| `--root` |  | 无 |
+| `--base` | 派发基点 | `HEAD` |
+| `--unavailable` | 本次已失败的模型，可重复 | `[]` |
+
 ## devkit rollback
 
 用途：按节点回退：算依赖闭包、恢复、验收、合并并发新补丁版本（需 --yes）。
@@ -558,7 +572,7 @@
 
 用途：派发节点：建分支和 worktree，打印启动提示。
 
-用法：`devkit spawn [-h] [--root ROOT] [--list] [--base BASE] [--dry-run] [--ticket TICKET] [--reuse] [--force] [node]`
+用法：`devkit spawn [-h] [--root ROOT] [--list] [--base BASE] [--dry-run] [--ticket TICKET] [--host {claude,codex}] [--unavailable UNAVAILABLE] [--reuse] [--force] [node]`
 
 | 参数 | 说明 | 默认值 |
 |---|---|---|
@@ -568,6 +582,8 @@
 | `--base` | 基准分支 | `main` |
 | `--dry-run` | 只打印计划 | 关 |
 | `--ticket` | 现有 tasks.md 的唯一票号 | 无 |
+| `--host` | 当前施工宿主（会话内自动识别）（可选：claude, codex） | 无 |
+| `--unavailable` | 本次已失败的模型，仅选预授权同档替代 | `[]` |
 | `--reuse` | 在现有干净工作树开始一张新票 | 关 |
 | `--force` | 跳过「拆分树已确认」检查 | 关 |
 

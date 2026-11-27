@@ -9,20 +9,21 @@ import sys
 from pathlib import Path
 
 try:
-    from . import contracts_check, design_gate, dispatch_context, ownership, ticket_gate, treelib
+    from . import contracts_check, design_gate, dispatch_context, ownership, role_policy, ticket_gate, treelib
     from .git_assist_lib import ref_exists, worktrees
     from .spawn_contracts import git, related_contracts
-    from .spawn_prompt import build_prompt, codex_launch
+    from .spawn_prompt import build_prompt, host_launch
 except ImportError:
     import contracts_check
     import design_gate
     import dispatch_context
     import ownership
+    import role_policy
     import ticket_gate
     import treelib
     from git_assist_lib import ref_exists, worktrees
     from spawn_contracts import git, related_contracts
-    from spawn_prompt import build_prompt, codex_launch
+    from spawn_prompt import build_prompt, host_launch
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -33,6 +34,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--base", default="main")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--ticket")
+    ap.add_argument("--host", choices=("claude", "codex"))
+    ap.add_argument("--unavailable", action="append", default=[])
     ap.add_argument("--reuse", action="store_true")
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args(argv)
@@ -166,7 +169,14 @@ def main(argv: list[str] | None = None) -> int:
     config = git("show", f"{revision}:toolkit/agents.toml", cwd=top, check=False)
     codex_root = wt if allowed else wt / "modules" / node
     try:
-        launch = codex_launch(config.stdout, codex_root)
+        host = a.host or role_policy.current_host()
+        if host is None and a.unavailable:
+            raise ValueError("未识别当前宿主，请指定 --host")
+        if host is None:
+            # Shell callers historically received the Codex launch example; no host is started.
+            launch = host_launch(config.stdout, "codex", codex_root)
+        else:
+            launch = host_launch(config.stdout, host, wt if host == "claude" else codex_root, a.unavailable)
     except (ValueError, TypeError, KeyError, AttributeError) as exc:
         print(f"错误：{revision} 的 toolkit/agents.toml 配置无效：{exc}", file=sys.stderr)
         return 1

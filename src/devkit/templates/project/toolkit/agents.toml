@@ -11,6 +11,8 @@
 # enabled：缺省 true；写 false 则不生成适配文件（旧产物会被清理），源文件保留
 # fork：Claude 端在隔离的子上下文里运行，适合要读大量资料的助手，不污染主对话
 
+# 在相应 tiers.<能力>.<宿主> 的表中可设 alternatives（按优先顺序的同档模型）和 max_attempts。
+# 默认只尝试首选一次；实际失败用 --unavailable 声明，选定结果保持原角色、深度与权限。
 [dispatch]
 node_tier = "standard"
 

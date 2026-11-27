@@ -1,13 +1,12 @@
 """将固定节点、写域和宿主配置转换为派发指令。"""
 
 import shlex
-import tomllib
 from pathlib import Path
 
 try:
-    from .gen_adapters_build import CODEX_EFFORTS
+    from . import role_policy
 except ImportError:
-    from gen_adapters_build import CODEX_EFFORTS
+    import role_policy
 
 
 def build_prompt(
@@ -40,16 +39,15 @@ def build_prompt(
 9. 项目内的施工范围和接回流程以本项目规则为准；指令冲突时交给总包确认"""
 
 
-def codex_launch(config_text: str, directory: Path) -> str:
-    config = tomllib.loads(config_text)
-    tier = config.get("dispatch", {}).get("node_tier", "standard")
-    tiers = config.get("tiers", {})
-    settings = tiers[tier] if "dispatch" in config else tiers.get(tier, {})
-    settings = settings.get("codex", {})
-    model = settings.get("model", "")
-    effort = settings.get("effort", "")
-    if not isinstance(model, str) or not isinstance(effort, str) or (effort and effort not in CODEX_EFFORTS):
-        raise ValueError(f"档位 {tier} 的 Codex 模型或深度无效")
+def host_launch(config_text, host, directory, unavailable=()):
+    tier, model, effort = role_policy.select(config_text, host, unavailable=unavailable)
+    if host == "claude":
+        command = ["claude"]
+        if model:
+            command.extend(["--model", model])
+        if effort:
+            command.extend(["--effort", effort])
+        return f"Claude 施工档位 {tier}，启动命令：cd {shlex.quote(str(directory))} && {shlex.join(command)}"
     command = ["codex", "-C", str(directory)]
     if model:
         command.extend(["-m", model])

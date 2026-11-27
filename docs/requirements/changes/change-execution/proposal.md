@@ -24,6 +24,6 @@ GitHub 的 upstream/feat/wk-design-01 与原 checkout 的 HEAD 均为 `5640e43aa
 
 上轮的 a6 全量 541 项 2122.0 秒，发布专项 12 项 471.9 秒。a7 产品的定向 23 项 92.2 秒；三件制品本轮按原 SHA256SUMS 回读通过。角色核对见原包 roles/report.md。25 次成功冷会话为 7,859,687 输入、其中缓存 6,845,440、输出 50,417；总包、超时及此前对照未计入。历史结论各自保留原需求、环境和受测对象。[上轮验收](../add-curation/acceptance.md) [候选交接](../../../handoff/curation.md)
 
-GitHub 的 a7 CI run 46045553290 结论为 failure，原 annotation 表示账户付款或额度导致 job 未启动。远端矩阵与正式发布分开记录。Q1–Q14 已决。方案及施工仍待本轮独审和所有者决定。[远端运行](https://github.com/zhimiyouwu33/workflow-kit/actions/runs/46045553290)
+GitHub 的 a7 CI run 46045553290 结论为 failure，原 annotation 表示账户付款或额度导致 job 未启动。远端矩阵与正式发布分开记录。Q1–Q14 已决。方案 e7838bb 已通过[独立复核](review.md)，施工待所有者决定。[远端运行](https://github.com/zhimiyouwu33/workflow-kit/actions/runs/46045553290)
 
 变更按项目现有约定放在 docs/requirements/changes，与其他工作包共享总索引。设计、需求增量与验收各回同一变更单，当前只新增此需求目录；公开接口、安装依赖和软件区域在本阶段均沿用 a7。[需求增量](delta.md) [实施与验收](tasks.md) [方法选型](../../../decisions/0030-select-execution.md)

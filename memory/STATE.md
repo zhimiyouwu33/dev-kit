@@ -1,6 +1,7 @@
 # Codex 线路接手状态
 
 - 更新：2026-11-27
+- 本任务分支：change/toolkit/change-execution，独立于 a7 发布写域；从 docs/requirements/changes/change-execution/tasks.md 恢复，当前为施工前审查。
 - 阶段：0.2.0a7 发布前定向复核，固定制品见 docs/handoff/curation.md
 - a7 产品基点：`8c519885bd9480ee0599ad478f389cd217ced9ae`；修复 Python 3.14 命令参考，补收件写域与测试角色说明
 - a6 产品基点：`e936a009ac0da72c261d47530ecbdcae43664cd0`

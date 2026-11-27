@@ -166,6 +166,7 @@ Codex 文档维护员需要比对版本、索引和验收记录。该角色使�
 | K14 | 旧项目可在独立目录恢复有依据的蓝图和运行基线，绑定旧源码路径并进入独立施工与联合验收 | 必须 | Kit 夹具本地定向已验证 | [Kit 夹具验收](changes/archive/add-brownfield/tasks.md) |
 | K15 | 安装后可就地记录问题或建议，由独立助手区分项目和 Kit，按逐单或项目预授权提交并回查 | 必须 | 已验收 | [反馈验收条件](changes/archive/add-feedback/delta.md) |
 | WK-DOC-CURATION-01 | 总包与区域的资料归档、历史需求恢复、源码对账和专业设计审核 | 已确认 | [独审与所有者批准完成，施工中](changes/add-curation/review.md) | [D01–D16](changes/add-curation/delta.md)、[A01–A24 及原包对账](changes/add-curation/tasks.md) |
+| WK-EXECUTION-QUALITY-01 | 领域、任务、会话分别决策；拆票后推荐执行方式，依影响精准测试并核实实际成本 | 待方案批准 | 已核 a7 与真实漏测反例，产品待施工 | [E01–E12](changes/change-execution/delta.md) 与 [A01–A20](changes/change-execution/tasks.md) |
 | WK-CONTINUITY-01 | 从确认的设计和工程决定提炼有效规范，支持按需技能、冷会话接手与同区协作 | 已确认 | a5 部分完成，[逐项判定](changes/add-continuity/tasks.md#a5-逐项结论) | [C01 至 C09](changes/add-continuity/delta.md) 与 [A01 至 A18](changes/add-continuity/tasks.md) |
 | WK-UPDATE-01 | 统一更新本机 Kit、已接入项目和合格区域，保全获派任务与固定版本证据 | 已确认 | a5 单项目已实测，跨项目共享有限制，[逐项判定](changes/add-update/tasks.md#a5-逐项结论) | [U01 至 U12](changes/add-update/delta.md) 与 [A01 至 A12](changes/add-update/tasks.md) |
 

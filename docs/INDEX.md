@@ -6,7 +6,7 @@
 | 路径 | 一句话 | 何时读 | 状态 | 更新 |
 |---|---|---|---|---|
 | docs/requirements/changes/add-curation/ | 资料收件与专业恢复需求及验收 | 核对本轮范围、设计与施工授权时 | 有效 | 2026-11-27 |
-| docs/requirements/changes/add-curation/acceptance.md | 固定候选的逐项结论与原始证据入口 | 对照 D01–D16、A01–A24 及持续协作原判据时 | 有效 | 2026-11-27 |
+| docs/requirements/changes/add-curation/acceptance.md | a6 逐项验收、a7 定向复核与实测成本 | 对照 D01–D16、A01–A24 及持续协作原判据时 | 有效 | 2026-11-27 |
 | docs/requirements/changes/fix-delivery/ | 区域交付修复的范围与核验 | 派发、接回和复测时 | 有效 | 2026-11-27 |
 | docs/requirements/changes/add-continuity/ | 设计规范继承、技能导航与协作 | 讨论规范固化、技能准入和会话接手时 | 有效 | 2026-11-27 |
 | docs/requirements/changes/add-update/ | Kit 统一升级与区域同步需求 | 讨论更新入口、在途保护与验收时 | 有效 | 2026-11-27 |
@@ -46,7 +46,7 @@
 | docs/roadmap.md | 七个阶段及退出标准 | 开工前必读；每个阶段结束时 | 草稿 | 2026-11-24 |
 | docs/progress.md | 当前阶段、下一步、已确认的决定 | 每次会话开始和结束时 | 有效 | 2026-11-24 |
 | docs/handoff/acceptance.zip | a5 逐项验收与方法对照原件 | 查验收表所引命令与产物时 | 有效 | 2026-11-27 |
-| docs/handoff/curation.md | 收件与历史恢复候选交接 | 独审本地候选、验收或接回时 | 有效 | 2026-11-27 |
+| docs/handoff/curation.md | a7 固定制品、a6 历史制品与审查入口 | 独审本地候选、验收或接回时 | 有效 | 2026-11-27 |
 | docs/handoff/verification.md | a5 验收、实物证据与使用边界 | 从 a5 接手或复核两包时 | 有效 | 2026-11-27 |
 | docs/handoff/kickoff-prompt.md | 给接手 Agent 的第一条消息 | 用户启动会话时 | 有效 | 2026-11-27 |
 | docs/decisions/ | 已做决定的 ADR 与模板，含项目级公开依赖和源码检查工具 | 想知道某个选择的原因时；做新决定前 | 有效 | 2026-11-25 |

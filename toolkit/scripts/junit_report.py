@@ -86,6 +86,13 @@ def parse_junit(path: Path, root: Path | None = None, *, node: bool = False, cas
         total["errors"] = int(summary["cancelled"])
         total["skipped"] = int(summary["skipped"]) + int(summary["todo"])
         total["tests"] = sum(total[k] for k in ("passed", "failures", "errors", "skipped"))
+    if case_scope and not node:
+        total["passed_cases"] = [
+            str(Path(c.get("file")).as_posix()) + "::" + c.get("name", "")
+            for c in cases
+            if c.get("classname") == ".".join(Path(c.get("file")).with_suffix("").parts)
+            and all(c.find(tag) is None for tag in ("failure", "error", "skipped"))
+        ]
     total["failed"] = failed
     return total
 

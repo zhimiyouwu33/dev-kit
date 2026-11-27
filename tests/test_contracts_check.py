@@ -91,3 +91,14 @@ def test_no_contracts_passes(tmp_path: Path):
     assert run(tmp_path).returncode == 0
     node(tmp_path, "web", "（无）")
     assert run(tmp_path).returncode == 0
+
+
+def test_legacy_requires_never_disappears(tmp_path):
+    contract(tmp_path, "api", "1.0.0", [])
+    node(tmp_path, "consumer", "- requires：api ^1.1")
+    assert "K001" in run(tmp_path).stderr
+
+
+def test_malformed_entries(tmp_path):
+    node(tmp_path, "bad", "- 契約 api ^1.1")
+    assert "K005" in run(tmp_path).stderr

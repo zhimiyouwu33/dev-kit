@@ -1,7 +1,6 @@
 # {{节点名}} SPEC
 
 - 版本：0.1.0
-- requires：contract-kernel ^0.1
 - 状态：草稿 / 已确认
 
 ## 职责

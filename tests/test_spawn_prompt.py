@@ -26,6 +26,8 @@ def prepare(repo: Path) -> None:
     (repo / "docs/architecture/tree.md").write_text(TREE, encoding="utf-8")
     for node in ["kernel", "domains/todo"]:
         shutil.copytree(repo / "modules/_node-template", repo / "modules" / node, dirs_exist_ok=True)
+        # These prompt-only nodes intentionally consume no explicit contracts.
+        (repo / "modules" / node / "spec/SPEC.md").write_text("# SPEC\n\n## 依赖\n无\n")
     for name in ["kernel-task-store.md", "todo-service.md", "inventory-query.md"]:
         (repo / "contracts" / name).write_text("# 契约\n", encoding="utf-8")
     git(repo, "add", "-A")
@@ -89,7 +91,7 @@ def test_no_contracts_says_none(repo: Path):
 
 def test_explicit_dependency_and_provider_override_filename(repo: Path):
     prepare(repo)
-    (repo / "contracts/inventory-query.md").write_text("# 契约\n- 提供方：kernel\n")
+    (repo / "contracts/inventory-query.md").write_text("# 契约\n- 版本：1.0.0\n- 提供方：kernel\n")
     (repo / "modules/domains/todo/spec/SPEC.md").write_text("# SPEC\n## 依赖\n- 契约 inventory-query ^1.0\n")
     git(repo, "add", "-A")
     git(repo, "commit", "-qm", "docs: specify dependency")

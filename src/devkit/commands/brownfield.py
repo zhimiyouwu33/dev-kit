@@ -27,6 +27,7 @@ def register(subparsers):
         elif name == "candidate":
             sub.add_argument("destination", type=Path)
             sub.add_argument("--base", required=True)
+            sub.add_argument("--close", help="仅以完整联合候选结算指定父旅程")
             sub.add_argument("--select", action="append", required=True, metavar="NODE=REV")
         elif name == "promote":
             sub.add_argument("revision")
@@ -53,7 +54,7 @@ def run(args: argparse.Namespace):
             from devkit.core import brownfield_candidate as candidate
 
             if args.action == "candidate":
-                candidate.create(root, args.destination, args.base, args.select)
+                candidate.create(root, args.destination, args.base, args.select, args.close)
             else:
                 candidate.promote(root, args.revision, args.yes)
     except (OSError, ValueError, KeyError) as exc:

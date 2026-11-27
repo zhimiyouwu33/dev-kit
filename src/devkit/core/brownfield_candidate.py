@@ -5,11 +5,11 @@ from pathlib import Path
 
 from devkit.core.brownfield import git, pin, require_clean, verify
 from devkit.runtime import brownfield_gate as gate
-from devkit.runtime import contracts_check, design_gate, docs_lint, ownership, run_tests, tree_to_mermaid
+from devkit.runtime import contracts_check, design_gate, docs_lint, ownership, run_tests, ticket_gate, tree_to_mermaid
 from devkit.runtime import git_assist_lib as lib
 
 
-def create(root: Path, destination: Path, base: str, selections: list[str]):
+def create(root: Path, destination: Path, base: str, selections: list[str], close=None):
     baseline = pin(root, base)
     designed = (
         design_gate.storage(root).exists()
@@ -46,9 +46,18 @@ def create(root: Path, destination: Path, base: str, selections: list[str]):
     revision = pin(destination, "HEAD")
     path = gate.store(root) / "candidates" / (revision + ".json")
     gate.save(path, {"revision": revision, "base": baseline, "selected": selected, "passed": False})
+    closure = {}
+    initial = None
+    if close and not designed:
+        raise ValueError("没有获准的父票及共同旅程")
     if designed:
         design_gate.reconcile(destination, revision)
         plan, _ = design_gate.require(destination, revision)
+        initial = candidate_identity(destination, revision, selected)
+        closure = ticket_gate.candidate(destination, baseline, revision, plan, selected, close)
+        if closure:
+            closure["tests"] = design_gate.run_scopes(destination, [closure["journey"]], strict=True)
+        regional_tests = design_gate.local_checks(destination, plan)
         design_gate.run_scopes(destination, plan.get("candidate_tests", []))
     if mapped or not designed:
         verify(destination)
@@ -64,10 +73,28 @@ def create(root: Path, destination: Path, base: str, selections: list[str]):
         if docs_lint.main(flag) or contracts_check.main(flag) or tree_to_mermaid.main([*flag, "--check"]):
             raise ValueError("联合候选的文档、契约或拆分树未通过")
     require_clean(destination, revision)
-    gate.save(
-        path, {"revision": revision, "base": baseline, "selected": selected, "passed": True, "full_tests": full.lines}
-    )
+    result = {"revision": revision, "base": baseline, "selected": selected, "passed": True, "full_tests": full.lines}
+    if designed:
+        design_gate.require_ready(root, baseline)
+        if initial != candidate_identity(destination, revision, selected):
+            raise ValueError("验证期间设计授权已变化")
+        result["design"] = initial
+        result["closed"] = closure
+        result["regional_tests"] = regional_tests
+    gate.save(path, result)
     print(f"联合候选 {revision} 已通过，目录 {destination}")
+
+
+def candidate_identity(root, revision, selected):
+    plan, approval = design_gate.require(root, revision)
+    return {
+        "approval": approval,
+        "areas": {
+            node: {"tip": tip, "spec": design_gate.inventory(root, revision)[f"modules/{node}/spec/SPEC.md"][1]}
+            for node, tip in selected.items()
+        },
+        "local": design_gate.local_specs.identity(root, revision, plan, selected),
+    }
 
 
 def promote(root, revision, yes):
@@ -81,8 +108,18 @@ def promote(root, revision, yes):
         or (ownership.load(root, sha) is not None and gate.check_baseline(root, sha))
     ):
         raise ValueError("候选缺少通过的联合验收")
-    if design_gate.storage(root).exists():
+    if design_gate.storage(root).exists() or (root / design_gate.LAYOUT).exists():
+        design_gate.require_ready(root, record["base"])
         design_gate.reconcile(root, sha)
+        for tip in record["selected"].values():
+            git(root, "merge-base", "--is-ancestor", tip, sha)
+        plan, _ = design_gate.require(root, sha)
+        closure = record.get("closed", {})
+        expected = ticket_gate.candidate(root, record["base"], sha, plan, record["selected"], closure.get("parent"))
+        if expected != {k: v for k, v in closure.items() if k != "tests"} or (expected and not closure.get("tests")):
+            raise ValueError("候选父票与共同验收不一致")
+        if record.get("design") != candidate_identity(root, sha, record["selected"]):
+            raise ValueError("候选设计或区域版本不一致，需重验")
     if git(root, "symbolic-ref", "--short", "HEAD") != "main":
         raise ValueError("请在接管副本的 main 工作树推进")
     require_clean(root, record["base"])
@@ -96,13 +133,42 @@ def advance(root, node):
     require_clean(root, revision)
     if git(root, "symbolic-ref", "--short", "HEAD") != "main":
         raise ValueError("请在 main 工作树同步区域")
-    record = json.loads((gate.store(root) / "candidates" / (revision + ".json")).read_text())
-    if not record.get("passed") or record["revision"] != revision or node not in record["selected"]:
-        raise ValueError("当前 main 缺少该区域的联合候选回执")
+    directory = gate.store(root) / "candidates"
+    # Only receipts on the first-parent integration line count, not an arbitrary merged side tip.
+    record = None
+    for sha in git(root, "rev-list", "--first-parent", revision).splitlines():
+        path = directory / (sha + ".json")
+        if path.is_file():
+            rec = json.loads(path.read_text())
+            if rec.get("passed") and rec["revision"] == sha:
+                record = rec
+                break
+    if not record:
+        raise ValueError("当前 main 没有可达的联合验收候选")
     branch = ownership.region(root, node, revision)
     previous = pin(root, branch)
-    if branch in lib.worktrees(root):
-        raise ValueError("区域分支正在某个工作树检出，请先完成接回")
+    trees = lib.worktrees(root)
+    feature = lib.feat_branch(node)
+    if branch in trees:
+        raise ValueError("区域分支正在检出，请先完成接回")
+    selected = record["selected"]
+    if "design" in record and record["design"] != candidate_identity(root, record["revision"], selected):
+        raise ValueError("联合候选授权已变化")
+    if lib.ref_exists("refs/heads/" + feature, root):
+        git(root, "merge-base", "--is-ancestor", pin(root, feature), revision)
+        if feature in trees and not lib.is_clean(trees[feature]):
+            raise ValueError("当前施工工作树有未提交改动")
+    if node not in selected or record["revision"] != revision:
+        plan = design_gate.require_ready(root, revision)
+        if record.get("design") != candidate_identity(root, record["revision"], selected):
+            raise ValueError("历史候选的公共设计或依据已变化")
+        if feature in trees or lib.ref_exists("refs/heads/" + feature, root):
+            raise ValueError("区域仍有在途施工，不能自动同步")
+        if not plan or node not in {
+            n.id for n in design_gate.treelib.parse_tree_text(design_gate.content(root, revision, design_gate.TREE))[0]
+        }:
+            raise ValueError("节点未获当前批准")
+        git(root, "merge-base", "--is-ancestor", previous, record["revision"])
     git(root, "merge-base", "--is-ancestor", previous, revision)
     git(root, "update-ref", "refs/heads/" + branch, revision, previous)
     print(f"{branch} 已快进到 {revision}，可执行 devkit git tidy 清理已合并工作树")

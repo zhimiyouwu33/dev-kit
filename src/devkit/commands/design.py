@@ -41,12 +41,13 @@ def run(args):
                 brownfield.verify(root)
             else:
                 design_gate.check_journeys(root, plan)
+            design_gate.local_checks(root, plan)
             if plan["route"] == "new" and skeleton.check(root):
                 raise ValueError("新项目的 walking skeleton 尚未通过")
             brownfield.require_clean(root, revision)
             if design_gate.require(root, revision)[1] != approval:
                 raise ValueError("测试期间审批已变化")
-            brownfield_gate.save(path, approval)
+            brownfield_gate.save(path, design_gate.proof(root, revision, approval, plan))
         else:
             plan, inputs, fingerprint = design_gate.snapshot(root, revision)
             if tree_to_mermaid.main(["--root", str(root), "--check"]) or contracts_check.main(["--root", str(root)]):

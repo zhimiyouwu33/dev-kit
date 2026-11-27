@@ -30,6 +30,7 @@ def prepare(repo: Path, status: str = "已确认", *, nested: bool = False, tag:
         nodes.append("domains/billing/invoices")
     for node in nodes:
         shutil.copytree(repo / "modules/_node-template", repo / "modules" / node, dirs_exist_ok=True)
+        (repo / "modules" / node / "spec/SPEC.md").write_text("# SPEC\n\n## 依赖\n无\n")
     if nested:
         with (repo / "modules/domains/billing/INDEX.md").open("a", encoding="utf-8") as stream:
             stream.write("\n| invoices/INDEX.md | 子节点 | 拆分后 | 有效 | 2026-11-26 |\n")

@@ -167,3 +167,19 @@ def test_codex_config_preserves_unrelated_selections():
     assert config[2:] == [{"path": "/project/tdd", "enabled": True}, {"path": "/user/tdd", "enabled": False}]
     with pytest.raises(ValueError, match="尚未发现"):
         scoped_config({"tdd": "/missing"}, rows, paths)
+
+
+def test_manual_conflicting_upstream_policy_is_not_silently_enabled(installed):
+    from devkit.runtime.upstream_skills import bundle
+
+    name = "code-review"
+    root = installed / UPSTREAM
+    meta = root / name / "agents/openai.yaml"
+    before = meta.read_bytes()
+    new = before + b"\npolicy:\n  allow_implicit_invocation: true\n"
+    meta.write_bytes(new)
+    ledger = root / "SOURCE.md"
+    ledger.write_text(ledger.read_text().replace(hashlib.sha256(before).hexdigest(), hashlib.sha256(new).hexdigest()))
+    with pytest.raises(ValueError, match="冲突"):
+        bundle(installed / "toolkit", name, {"source": "upstream", "invoke": "manual"})
+    assert meta.read_bytes() == new

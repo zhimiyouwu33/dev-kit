@@ -133,6 +133,20 @@ def run(
     return RunResult(code, res, lines)
 
 
+def named_cases(root: Path, cases) -> list[dict]:
+    """Select the actual pytest item, then check its report, not another test's display name."""
+    reports = []
+    for case in sorted(cases):
+        path, _, _name = case.partition("::")
+        result = run(root, [case], case_scope=path)
+        print("\n".join(result.lines))
+        counts = result.counts or {}
+        if result.code or counts.get("passed_cases") != [case] or counts.get("tests") != 1:
+            raise ValueError(f"独审指定用例未实际通过：{case}")
+        reports.append({"nodeid": case, "counts": counts, "output": result.lines})
+    return reports
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", default=str(Path(__file__).resolve().parents[2]))

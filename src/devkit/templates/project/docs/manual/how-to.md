@@ -79,3 +79,46 @@ selection=$(devkit skill codex-config tdd codebase-design) && codex -c "$selecti
 ```
 
 参数使用已安装的 Codex CLI 读取当前生效设置。它保留无关技能的选择，项目固定技能缺失、已停用或项目副本有改动时会提示原因。不同工作树的绝对路径不同，要在实际施工树中运行。
+
+## 局部规格与联合工单
+
+仅当设计独审能列清公共错误语义、状态写者、可变的私有源码和足以区分它们的测试时，才在 `docs/architecture/layout.toml` 启用局部模式。旧项目不填，仍固定整份 SPEC。例：
+
+```toml
+ticket_books = ["modules/a/changes"] # 也可登记一份固定的 tasks.md
+[local_specs.a]
+checks = ["journey/test_receipt.py"]
+public_sources = ["app/entry.py", "app/store.py"]
+private_sources = ["app/internal_label.py"]
+```
+
+公共实现和测试按原字节固定；变动私有源码时，在正式线已确认增量的 tasks.md 记录 `- 已核私有成果：路径 完整Git-blob`，不是施工者在自己分支自批。即使区域已确认成果，也不能仅凭该标记放行代码；公共行为不能证明未变时，默认升级到独审。私有源码只允许列入已登记写域内的普通文件。未分类的区域实现按公共输入处理。普通文本编辑仍须复核。区域 SPEC 末尾的 `## 已验局部增量` 只收 `- 完整提交:modules/a/changes/fix-label/delta.md`；该可达提交必须含已确认的 proposal、delta 和 tasks。同一规格不再誊写一次。公共引用、公共语义有疑问或不能证明只影响本区时，停止并定向独审。
+
+受影响代码定点独审仍写原 `design-review.toml`，不用另一份审批台账：`[[implementation_review]]` 记 `node`、`path`、`before` 和 `after` 两个确切源码 blob、`cases = ["journey/test_receipt.py::test_denial_keeps_receipt"]`。仅支持文件中的普通顶层 pytest 函数：按完整 `相对文件.py::test_名称` 单独选择并核对报告的文件、模块归属和唯一实际通过结果；同名类方法不能抵替。其他烟测成功、跳过或缺失都不能顶替。此快捷方式不适用于未证明的其他语言宿主，用常规复核。范围无法确定时不登记。
+
+先讨论并确认 delta，区域实现后，在固定候选实跑共同旅程及 local checks。将增量引用合回 SPEC，变更单移到 archive；新 SHA 必须再次运行 `devkit design verify`。冷克隆不拷本机收据：存量项目在原 layout 声明 `source_revision` 完整源提交；在可达的原批准 SHA 按原决定重新登记，再切回交付 SHA 实跑。不能提供真实决定/可达原件就停，不能创建虚假授权。
+
+已登记 changes 目录只读取活动变更的结构化 tasks.md，归档不再派发；已结算父票仍查原候选回执。有真实跨区依赖时，在已有 tasks.md 放唯一一段 `devkit-tickets` 围栏（内容为 TOML）。示例：
+
+```devkit-tickets
+parent = "P1"
+journey = "journey/test_receipt.py"
+[[tickets]]
+id = "T1"
+node = "a"
+state = "done"
+result = "app/store.py"
+blob = "替换为已实现文件的完整 Git blob"
+needs = []
+[[tickets]]
+id = "T2"
+node = "b"
+state = "ready"
+result = "cli/receipt.py"
+blob = ""
+needs = ["T1:result"]
+```
+
+`blob = ""` 是待实施状态，不是成果。在同目录的 proposal.md 由负责人确认当前范围，写 `- 状态：已确认`、`- 确认：负责人及依据`、`- 已核规格：delta.md 的完整 blob`、`- 已核票据：tasks.md 的完整 blob`。内容变更后须重核本单，不重开全局审批；单独改状态不能授权。由总包在真实基点用 `git rev-parse HEAD:路径` 更新本单；不再建 tracker。状态可用 draft/blocked/ready/done。需要已批准的公共契约写 `T1:contract`，该前置票的 result 指向 contracts 下的固定原件；需要实现写 `T1:result`，勾选完成不能代替基点上可回读的结果。派发用 `devkit spawn b --ticket T2`；同一工作树开始新票用 `--reuse`，不清理在途工作。终验先固定所有必要成果的 blob。
+
+`devkit brownfield candidate ../joint --base 完整提交 --select a=A提交 --select b=B提交 --close P1` 只有全部必要区域、结果和指定旅程一致且通过才产生父票结算记录。「未指定 --close」只代表这次选区集成，不能宣称父旅程结算。负责人另行批准后才可 promote。续派先在新基点 verify，再 design advance 指定区域；未并入提交和在途工作树不会被自动清理。

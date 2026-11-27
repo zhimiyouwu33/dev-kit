@@ -25,7 +25,7 @@ from pathlib import Path
 
 VER_RE = re.compile(r"v?(\d+)\.(\d+)\.(\d+)")
 HEAD_RE = re.compile(r"^-\s*版本[：:]\s*v?(\d+)\.(\d+)\.(\d+)", re.M)
-DEP_RE = re.compile(r"^-\s*契约\s+(\S+)\s+\^(\d+)\.(\d+)\s*$")
+DEP_RE = re.compile(r"^-\s*契约\s+([\w.-]+)\s+\^(\d+)\.(\d+)\s*$")
 
 Version = tuple[int, int, int]
 
@@ -52,12 +52,20 @@ def parse_contract(text: str) -> tuple[Version | None, list[tuple[Version, bool]
 def parse_deps(text: str) -> list[tuple[str, int, int]]:
     out: list[tuple[str, int, int]] = []
     in_sec = False
-    for ln in text.splitlines():
+    # Legacy forms are accepted only when unambiguous; never swallow declared dependencies.
+    legacy = re.compile(r"^-\s*requires\s*[：:]\s*([\w.-]+)\s+\^(\d+)\.(\d+)\s*$", re.I)
+    for i, original in enumerate(text.splitlines(), 1):
+        ln = original.strip()
         if ln.startswith("## "):
             in_sec = ln.strip() == "## 依赖"
             continue
-        if in_sec and (m := DEP_RE.match(ln.strip())):
+        m = legacy.fullmatch(ln) or (DEP_RE.fullmatch(ln) if in_sec else None)
+        if m:
             out.append((m[1], int(m[2]), int(m[3])))
+        elif (in_sec and ln.startswith(("-", "*", "+")) and ln not in {"- 无", "- （无）"}) or re.match(
+            r"^[-*+]\s*(?:requi\w*\s*[：:]|契约\s|契約\s|.*\s\^\d)", ln, re.I
+        ):
+            raise ValueError(f"E K005 第 {i} 行依赖不可识别；使用「## 依赖」下的「- 契约 名称 ^X.Y」")
     return out
 
 
@@ -100,7 +108,12 @@ def check_deps(root: Path, versions: dict[str, Version]) -> list[str]:
     issues: list[str] = []
     for p in spec_files(root):
         rel = p.relative_to(root).as_posix()
-        for name, major, minor in parse_deps(p.read_text(encoding="utf-8")):
+        try:
+            deps = parse_deps(p.read_text(encoding="utf-8"))
+        except ValueError as exc:
+            issues.append(f"{exc}：{rel}")
+            continue
+        for name, major, minor in deps:
             if not (root / "contracts" / f"{name}.md").is_file():
                 issues.append(f"E K004 {rel}: 依赖的契约 {name} 不存在（contracts/{name}.md）")
                 continue

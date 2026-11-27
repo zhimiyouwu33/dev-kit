@@ -16,15 +16,19 @@ def register(subparsers) -> None:
     p.add_argument("--list", action="store_true", help="列出节点")
     p.add_argument("--base", default="main", help="基准分支")
     p.add_argument("--dry-run", action="store_true", help="只打印计划")
+    p.add_argument("--ticket", help="现有 tasks.md 的唯一票号")
+    p.add_argument("--reuse", action="store_true", help="在现有干净工作树开始一张新票")
     p.add_argument("--force", action="store_true", help="跳过「拆分树已确认」检查")
     p.set_defaults(func=run)
 
 
 def run(args: argparse.Namespace) -> int:
     argv = ["--root", str(args.root or find_root()), "--base", args.base]
-    for flag in ("list", "dry_run", "force"):
+    for flag in ("list", "dry_run", "force", "reuse"):
         if getattr(args, flag):
             argv.append("--" + flag.replace("_", "-"))
+    if args.ticket:
+        argv.extend(["--ticket", args.ticket])
     if args.node:
         argv.append(args.node)
     return spawn.main(argv)

@@ -5,10 +5,11 @@ import json
 import tomllib
 
 try:
-    from . import brownfield_gate, ownership, run_tests, treelib
+    from . import brownfield_gate, local_specs, ownership, run_tests, treelib
     from .design_inputs import content, git, inventory, linked_inputs, meaningful, path_name, strings
 except ImportError:
     import brownfield_gate
+    import local_specs
     import ownership
     import run_tests
     import treelib
@@ -66,11 +67,18 @@ def snapshot(root, revision):
     paths.update(path_name(p) for p in check_files)
     paths.update(path_name(p) for p in strings(plan.get("candidate_tests", []), "candidate_tests", empty=True))
     source = brownfield_gate.store(root) / "source.json"
+    declared = plan.get("source_revision")
+    if declared is not None:
+        if plan["route"] != "existing" or declared != ownership.commit(root, declared):
+            raise ValueError("source_revision 需要可达存量来源的完整提交")
+        git(root, "merge-base", "--is-ancestor", declared, revision)
     if source.exists():
         if plan["route"] != "existing":
             raise ValueError("接管副本需按 existing 路线登记现状与迁移")
         origin = json.loads(source.read_text())["revision"]
         git(root, "merge-base", "--is-ancestor", origin, revision)
+        if declared and declared != origin:
+            raise ValueError("声明的来源与接管原件不符")
         plan["source_revision"] = origin
     paths.update(path_name(plan.get(k)) for k in roles)
     scope = plan["scope"]
@@ -81,6 +89,10 @@ def snapshot(root, revision):
         paths.remove(scope)
         paths.update(children)
     paths.update(path_name(p) for p in strings(plan.get("inputs", []), "inputs", empty=True))
+    areas, pins = local_specs.policy(plan, mapping, files)
+    paths.update(pins)
+    # Direct references by any public input (including a SPEC, reviewer or test) are public.
+    explicit = paths.copy()
     paths.update(f"modules/{n.id}/spec/SPEC.md" for n in nodes if not n.all_deps and n.type != "集成")
     for name in files:
         if name.startswith(("contracts/", "toolkit/upstream/", "docs/decisions/")) and not name.startswith(
@@ -93,18 +105,30 @@ def snapshot(root, revision):
         for linked in linked_inputs(root, revision, view):
             if linked in files:
                 paths.add(linked)
+                explicit.add(linked)
             else:
                 children = {p for p in files if p.startswith(linked + "/")}
                 if not children:
                     raise ValueError(f"设计引用缺失：{view} → {linked}")
                 paths.update(children)
+                explicit.update(children)
+    if areas:
+        local_specs.public_links(root, revision, paths, files, explicit, REVIEW)
     fixed = {}
     for p in paths:
         if p == REVIEW or p not in files or files[p][0] not in ("100644", "100755"):
             raise ValueError(f"需要独立的、已提交的普通设计文件：{p}")
         fixed[p] = files[p][1]
-        if p in (OVERVIEW, TREE) or p.startswith("modules/") or p in [plan[k] for k in roles]:
+        for area in areas:
+            if p == f"modules/{area}/spec/SPEC.md" and p not in explicit:
+                fixed[p] = local_specs.project(root, revision, area)
+        if (
+            p in (OVERVIEW, TREE)
+            or (p.startswith("modules/") and (p not in pins or p.endswith("/spec/SPEC.md")))
+            or p in [plan[k] for k in roles]
+        ):
             meaningful(content(root, revision, p), p)
+    local_specs.pin_implementations(root, revision, files, areas, REVIEW, fixed)
     fingerprint = hashlib.sha256(json.dumps([fixed, plan.get("source_revision")], sort_keys=True).encode()).hexdigest()
     return plan, fixed, fingerprint
 
@@ -121,7 +145,7 @@ def review(root, revision, plan, fingerprint):
     if not isinstance(reviewer, str) or not reviewer.strip() or reviewer.strip() == plan["author"].strip():
         raise ValueError("需独立 Reviewer 对固定草案审查")
     if data.get("fingerprint") != fingerprint or any(data.get(k) != "pass" for k in ("specification", "engineering")):
-        raise ValueError("设计审查过期或规格、工程尚未双通过")
+        raise ValueError("设计审查过期或规格、工程尚未双通过；需对受影响成果独审")
     strings(data.get("evidence"), "独立审查 evidence")
     objects = inventory(root, revision)
     sources = [REVIEW, *(path_name(p) for p in strings(data.get("evidence_files"), "审核依据 evidence_files"))]
@@ -147,6 +171,7 @@ def require(root, revision):
         recorded = json.loads((brownfield_gate.store(root) / "approval.json").read_text())
         if recorded != approval["baseline"]:
             raise ValueError("行为基线批准与设计批准不匹配")
+    plan["_case_ids"] = local_specs.authorized_changes(root, revision, approval["revision"], plan, REVIEW)
     return plan, approval
 
 
@@ -181,17 +206,31 @@ def require_ready(root, revision):
         receipt = json.loads(ready_path(root, revision).read_text())
     except FileNotFoundError as exc:
         raise ValueError("该提交缺少运行回执，请执行 devkit design verify") from exc
-    if receipt != approval:
+    expected = proof(root, revision, approval, plan)
+    if receipt != expected:
         raise ValueError("运行基线与当前设计批准不一致")
     return plan
 
 
-def run_scopes(root, scopes):
+proof = local_specs.proof
+
+
+def local_checks(root, plan):
+    scopes = {scope for area in plan.get("local_specs", {}).values() for scope in area["checks"]}
+    reports = run_scopes(root, sorted(scopes), strict=True)
+    reports.extend(run_tests.named_cases(root, plan.get("_case_ids", set())))
+    return reports
+
+
+def run_scopes(root, scopes, *, strict=False):
+    reports = []
     for scope in scopes:
         result = run_tests.run(root, [scope], case_scope=scope)
         print("\n".join(result.lines))
-        if result.code or not (result.counts or {}).get("passed"):
+        if result.code or not (result.counts or {}).get("passed") or (strict and result.counts["skipped"]):
             raise ValueError(f"共同旅程或源码边界未通过：{scope}")
+        reports.append({"scope": scope, "counts": result.counts, "output": result.lines})
+    return reports
 
 
 def check_journeys(root, plan):
@@ -200,6 +239,7 @@ def check_journeys(root, plan):
 
 def check_delivery(root, revision):
     reconcile(root, revision)
-    plan = tomllib.loads(content(root, revision, LAYOUT))
+    plan, _ = require(root, revision)
+    local_checks(root, plan)
     check_journeys(root, plan)
     run_scopes(root, plan.get("candidate_tests", []))

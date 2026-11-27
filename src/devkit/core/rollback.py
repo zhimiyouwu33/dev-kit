@@ -109,7 +109,10 @@ def rollback(root: Path, node: str, target: str, with_opt: str | None, yes: bool
     if found is None:
         return lib.fail(f"拒绝：没有发布记录里 {node} 的版本是 {target}（release/v* 的 release.lock）")
     plan = Plan(node, target, found[0], found[1])
-    problems = rel.precheck(root) + closure(root, plan)
+    try:
+        problems = rel.precheck(root) + closure(root, plan)
+    except ValueError as exc:
+        return lib.fail(f"拒绝回退：{exc}")
     lock_path = root / lockfile.LOCK_NAME
     if not lock_path.is_file():
         problems.append("当前没有 release.lock，先发布过才能回退")

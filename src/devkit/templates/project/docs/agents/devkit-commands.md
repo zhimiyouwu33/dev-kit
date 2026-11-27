@@ -93,13 +93,14 @@
 
 用途：无说明。
 
-用法：`devkit brownfield candidate [-h] [--root ROOT] --base BASE --select NODE=REV destination`
+用法：`devkit brownfield candidate [-h] [--root ROOT] --base BASE [--close CLOSE] --select NODE=REV destination`
 
 | 参数 | 说明 | 默认值 |
 |---|---|---|
 | `--root` |  | `.` |
 | `destination` |  | 必填 |
 | `--base` |  | 必填 |
+| `--close` | 仅以完整联合候选结算指定父旅程 | 无 |
 | `--select` |  | 必填 |
 
 ### devkit brownfield promote
@@ -557,7 +558,7 @@
 
 用途：派发节点：建分支和 worktree，打印启动提示。
 
-用法：`devkit spawn [-h] [--root ROOT] [--list] [--base BASE] [--dry-run] [--force] [node]`
+用法：`devkit spawn [-h] [--root ROOT] [--list] [--base BASE] [--dry-run] [--ticket TICKET] [--reuse] [--force] [node]`
 
 | 参数 | 说明 | 默认值 |
 |---|---|---|
@@ -566,6 +567,8 @@
 | `--list` | 列出节点 | 关 |
 | `--base` | 基准分支 | `main` |
 | `--dry-run` | 只打印计划 | 关 |
+| `--ticket` | 现有 tasks.md 的唯一票号 | 无 |
+| `--reuse` | 在现有干净工作树开始一张新票 | 关 |
 | `--force` | 跳过「拆分树已确认」检查 | 关 |
 
 ## devkit test

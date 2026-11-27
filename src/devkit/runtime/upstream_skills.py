@@ -64,6 +64,22 @@ def bundle(toolkit: Path, name: str, entry: dict) -> dict[Path, bytes]:
     if {p: _sha(data) for p, data in files.items()} != listed:
         raise ValueError(f"上游技能 {name} 的原件、许可证或配套资料与 SOURCE.md 不符")
 
+    if entry.get("invoke") == "manual":
+        # Refuse ambiguous or contrary upstream policy, never rewrite the original.
+        claude = [line for line in header[1].splitlines() if "disable-model-invocation:" in line]
+        codex = [line for line in files[meta].decode().splitlines() if "allow_implicit_invocation:" in line]
+        if (
+            (claude and claude != ["disable-model-invocation: true"])
+            or (
+                codex
+                and (
+                    codex != ["  allow_implicit_invocation: false"]
+                    or "\npolicy:\n  allow_implicit_invocation: false\n" not in "\n" + files[meta].decode() + "\n"
+                )
+            )
+            or (not codex and re.search(rb"^policy\s*:", files[meta], re.M))
+        ):
+            raise ValueError(f"上游 {name} 触发策略与 manual 冲突；保留原件，不启用")
     out = {}
     for host in HOST_SKILLS:
         contents = files.copy()

@@ -10,15 +10,16 @@ import sys
 from pathlib import Path
 
 try:
-    from . import contracts_check, design_gate, ownership, treelib
-    from .git_assist_lib import ref_exists
+    from . import contracts_check, design_gate, ownership, ticket_gate, treelib
+    from .git_assist_lib import ref_exists, worktrees
     from .spawn_prompt import build_prompt, codex_launch
 except ImportError:
     import contracts_check
     import design_gate
     import ownership
+    import ticket_gate
     import treelib
-    from git_assist_lib import ref_exists
+    from git_assist_lib import ref_exists, worktrees
     from spawn_prompt import build_prompt, codex_launch
 
 
@@ -58,6 +59,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--base", default="main")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--ticket")
+    ap.add_argument("--reuse", action="store_true")
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args(argv)
     top = Path(git("rev-parse", "--show-toplevel", cwd=Path(a.root).resolve()).stdout.strip())
@@ -82,11 +85,31 @@ def main(argv: list[str] | None = None) -> int:
     wt = top.parent / f"{top.name}-wt" / node.replace("/", "-")
     existing = ref_exists(f"refs/heads/{integ}", top)
     source = integ if existing else a.base
+    if a.reuse:
+        if (
+            not a.ticket
+            or not wt.is_dir()
+            or worktrees(top).get(feat) != wt
+            or git("symbolic-ref", "--short", "HEAD", cwd=wt, check=False).stdout.strip() != feat
+        ):
+            print("复用需要已派发的正确区域工作树和 --ticket", file=sys.stderr)
+            return 1
+        common = ("rev-parse", "--path-format=absolute", "--git-common-dir")
+        if git(*common, cwd=wt).stdout != git(*common, cwd=top).stdout:
+            print("区域工作树并非本仓登记的工作树", file=sys.stderr)
+            return 1
+        if git("status", "--porcelain", cwd=wt).stdout.strip():
+            print("在途工作未保存，不可开始新票", file=sys.stderr)
+            return 1
+        source = feat
     resolved = git("rev-parse", "--verify", f"{source}^{{commit}}", cwd=top, check=False)
     if resolved.returncode != 0:
         print(f"错误：{source} 不是可检出的提交。", file=sys.stderr)
         return 1
     revision = resolved.stdout.strip()
+    if a.reuse and git("rev-parse", "HEAD", cwd=wt).stdout.strip() != revision:
+        print("区域工作树提交与实际派发不一致", file=sys.stderr)
+        return 1
     ancestor = git("merge-base", "--is-ancestor", a.base, revision, cwd=top, check=False)
     if ancestor.returncode or (
         existing
@@ -134,15 +157,26 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(f"错误：{source} 上还没有骨架通过记录，请先运行 devkit skeleton check。", file=sys.stderr)
         return 1
-    if ref_exists(feat, top):
+    if not a.reuse and ref_exists(feat, top):
         print(f"错误：分支 {feat} 已存在，说明该节点已派发过。", file=sys.stderr)
         return 1
-    if wt.exists():
+    if not a.reuse and wt.exists():
         print(f"错误：目录 {wt} 已存在。", file=sys.stderr)
         return 1
 
     spec = git("show", f"{revision}:{prefix}spec/SPEC.md", cwd=top).stdout
-    provided, consumed = related_contracts(top, revision, byid[node], nodes, spec)
+    try:
+        provided, consumed = related_contracts(top, revision, byid[node], nodes, spec)
+        for name, major, minor in contracts_check.parse_deps(spec):
+            path = f"{revision}:contracts/{name}.md"
+            obj = git("show", path, cwd=top, check=False)
+            if not obj.returncode:
+                version, _ = contracts_check.parse_contract(obj.stdout)
+                if not version or version[0] != major or version[1] < minor:
+                    raise ValueError(f"K001 {name} 不满足 ^{major}.{minor}")
+    except ValueError as exc:
+        print(f"错误：{exc}", file=sys.stderr)
+        return 1
     for contract in consumed:
         if not ref_exists(f"{revision}:contracts/{contract}", top):
             print(
@@ -157,9 +191,10 @@ def main(argv: list[str] | None = None) -> int:
     except (ValueError, TypeError, KeyError, AttributeError) as exc:
         print(f"错误：{revision} 的 toolkit/agents.toml 配置无效：{exc}", file=sys.stderr)
         return 1
-    if not a.dry_run:
+    if not a.dry_run or a.ticket or a.reuse:
         try:
             plan_info = design_gate.require_ready(top, revision)
+            ticket_gate.start(top, revision, plan_info, node, a.ticket)
             if any(n.id.startswith(node + "/") for n in nodes):
                 raise ValueError("仅可派发写域互斥的叶节点")
             if plan_info["route"] == "new" and tag.returncode:
@@ -173,6 +208,8 @@ def main(argv: list[str] | None = None) -> int:
     print("将执行：")
     for p in plan:
         print("  " + " ".join(p))
+    if a.reuse:
+        plan = []
     if not a.dry_run:
         wt.parent.mkdir(parents=True, exist_ok=True)
         for p in plan:

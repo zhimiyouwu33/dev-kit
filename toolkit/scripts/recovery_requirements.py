@@ -14,6 +14,8 @@ OID = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
 
 def was_enabled(root, revision):
     # Search reachable changes only. Reused tickets are checked against their own revision.
+    if git(root, "rev-parse", "--is-shallow-repository").strip() == b"true":
+        raise ValueError("浅克隆无法核实历史重大恢复依据，请提供完整可达历史")
     matches = git(root, "log", "--full-history", "-m", "-G", "recovery_change", "--format=%H", revision, "--", LAYOUT)
     for commit in dict.fromkeys(matches.decode().splitlines()):
         if LAYOUT in inventory(root, commit):
@@ -59,6 +61,8 @@ def checked_paths(root, revision, plan, files):
     review, proposal = (directory + "/" + p for p in ("review.md", "proposal.md"))
     approval = block(root, revision, proposal, "devkit-requirements-decision")
     text_value(approval, "owner")
+    if approval.get("status") != "approved":
+        raise ValueError("重大需求决定须明确为 approved")
     text_value(approval, "decision")
     review_rev = approval.get("review_revision")
     earlier(root, review_rev, revision)

@@ -28,13 +28,15 @@ FORBIDDEN = {
 }
 PUB_KEYS = ("source", "summary", "topic_index", "index")
 CLASS_KEYS = {"status", "topics", "types", "areas", "uses", "unread", "questions"}
-INDEX_HEAD = "| 路径 | 内容 | 何时读 | 状态 | 负责 |\n|---|---|---|---|---|"
-SECTION = "## 资料收件"
 
 
 def validate_document(value, context, source):
-    if not isinstance(value, dict) or set(value) != {"topic", "title", "summary", "expected"}:
-        raise ValueError("发布计划只接受 topic、title、summary、expected")
+    if (
+        not isinstance(value, dict)
+        or set(value) - {"share"} != {"topic", "title", "summary", "expected"}
+        or ("share" in value and value["share"] is not True)
+    ):
+        raise ValueError("发布计划需要 topic、title、summary、expected，可用 share=true 明确批准共享")
     topic, title, text, expected = (value[k] for k in ("topic", "title", "summary", "expected"))
     valid_topic(topic)
     if not isinstance(title, str) or not title.strip() or len(title) > 120 or re.search(r"[\x00-\x1f|<>]", title):
@@ -81,21 +83,17 @@ def target_paths(ctx, ident, topic):
 
 
 def index_with_rows(text, rows):
-    marker = SECTION + "\n\n" + INDEX_HEAD
-    if marker not in text:
-        return text.rstrip() + "\n\n" + marker + "\n" + "\n".join(rows) + "\n"
-    prefix, remainder = text.split(marker, 1)
-    tail = remainder.splitlines(keepends=True)
-    count = 1
-    while count < len(tail) and tail[count].startswith("|"):
-        count += 1
-    existing = {line.split("|", 2)[1].strip(): line.strip() for line in tail[1:count]}
-    existing.update({line.split("|", 2)[1].strip(): line for line in rows})
-    return prefix + marker + "\n" + "\n".join(sorted(existing.values())) + "\n" + "".join(tail[count:])
+    section = store.index_section(text)
+    if section is None:
+        return text.rstrip() + "\n\n" + store.INTAKE_SECTION + "\n" + "\n".join(rows) + "\n"
+    prefix, original, suffix = section
+    existing = {store.index_row_key(line): line for line in original}
+    existing.update({store.index_row_key(line): line for line in rows})
+    return prefix + store.INTAKE_SECTION + "\n" + "\n".join(sorted(existing.values())) + "\n" + suffix
 
 
-def index_row(path, title, purpose, owner):
-    return f"| `{path}` | {title} | {purpose} | 有效 | {owner} |"
+def index_row(path, title, purpose, owner, status="有效"):
+    return f"| `{path}` | {title} | {purpose} | {status} | {owner} |"
 
 
 def path_digest(path):
@@ -110,15 +108,13 @@ def journal_path(ctx, ident, topic):
     return store.scope_path(ctx, "publications", store.token(ident), valid_topic(topic) + ".json")
 
 
-def classified_path(ctx, ident):
-    return store.scope_path(ctx, "classifications", store.token(ident) + ".json")
-
-
 def classify(ctx, ident, value, owner):
     if (
         not isinstance(value, dict)
-        or set(value) - {"members"} != CLASS_KEYS
+        or set(value) - {"members", "ownership", "sharing"} != CLASS_KEYS
         or value["status"] not in {"pending", "classified"}
+        or ("ownership" in value and value["ownership"] not in {"pending", "assigned"})
+        or ("sharing" in value and value["sharing"] not in {"private", "awaiting_permission"})
         or any(not isinstance(value[key], list) for key in CLASS_KEYS - {"status"})
         or any(
             not isinstance(entry, str) or not entry.strip()
@@ -167,7 +163,7 @@ def classify(ctx, ident, value, owner):
             raise ValueError("待裁决项需要 question、recommendation 和 impact")
         if not set(map(store.canonical, row["analysis"]["unread"])) <= set(map(store.canonical, value["unread"])):
             raise ValueError("分类应保留程序已登记的未读边界")
-        path = classified_path(active, ident)
+        path = store.classification_path(active, ident)
         store.directory(path.parent)
         store.write(path, value)
         return {"id": ident, "classification": value}
@@ -175,11 +171,17 @@ def classify(ctx, ident, value, owner):
 
 def describe(ctx, row):
     ident = row["id"]
-    classified = classified_path(ctx, ident)
+    heads = store.current_receipts(list(store.receipts(ctx)))
+    journals = {p.stem: store.read(p) for p in store.publication_paths(ctx, ident)}
+    target = store.worktree_target(ctx) if journals else None
     return {
         **row,
-        "classification": store.read(classified) if classified.is_file() else None,
-        "publications": {p.stem: store.read(p)["status"] for p in store.publication_paths(ctx, ident)},
+        "current": heads[row["origin"]]["id"] == ident,
+        "classification": store.classification(ctx, ident),
+        "publications": {topic: store.publication_status(ctx, journal, target) for topic, journal in journals.items()},
+        "publication_targets": {
+            topic: (journal.get("target") or {}).get("root") for topic, journal in journals.items()
+        },
         "member_locations": [
             {**member, "ref": store.fingerprint([ident, member["path"]])} for member in row["members"]
         ],
@@ -197,6 +199,8 @@ def prepare(ctx, ident, value, paths, base, topic_dir, source_dir, classificatio
     )
     index_text = paths["index"].read_text(encoding="utf-8")
     owner = ctx.node or "总包"
+    status, assigned, _ = store.classification_policy(classification)
+    doc_status = "草稿" if status == "pending" or assigned == "pending" else "有效"
     relative = source_dir.relative_to(topic_dir)
     member_refs = [
         store.fingerprint([ident, member["path"]])
@@ -206,36 +210,38 @@ def prepare(ctx, ident, value, paths, base, topic_dir, source_dir, classificatio
     reference_line = "- 成员定位号：" + "、".join(f"`{ref}`" for ref in member_refs) + "\n" if member_refs else ""
     source_text = (
         f"# {title} 来源\n\n"
-        "- 状态：有效\n"
+        f"- 状态：{doc_status}\n"
         f"- 来源号：`{ident}`\n"
         f"- 原件摘要：`{store.source_record(ctx, ident)['object']}`\n"
         f"- 分类状态：{classification['status']}\n"
+        f"- 归属状态：{'待定' if assigned == 'pending' else '已登记'}\n"
         f"{reference_line}"
         "- 阅读条件：共有摘要可直接读取，原件由当前资料权限域按来源号核验。\n\n"
         "[共享摘要](summary.md)\n"
     )
+    rows = {
+        "topic_index": [
+            index_row((relative / "SOURCE.md").as_posix(), f"{title} 来源", "追溯原件时", owner, doc_status),
+            index_row((relative / "summary.md").as_posix(), title, "按需阅读", owner, doc_status),
+        ],
+        "index": [
+            index_row(
+                paths["topic_index"].relative_to(base).as_posix(),
+                f"{value['topic']} 资料",
+                "查询专题资料时",
+                owner,
+            )
+        ],
+    }
     return {
         "source": source_text,
-        "summary": f"# {title}\n\n- 状态：有效\n\n{summary}\n\n[资料来源](SOURCE.md)\n",
-        "topic_index": index_with_rows(
-            topic_text,
-            [
-                index_row((relative / "SOURCE.md").as_posix(), f"{title} 来源", "追溯原件时", owner),
-                index_row((relative / "summary.md").as_posix(), title, "按需阅读", owner),
-            ],
-        ),
-        "index": index_with_rows(
-            index_text,
-            [
-                index_row(
-                    paths["topic_index"].relative_to(base).as_posix(), f"{value['topic']} 资料", "查询专题资料时", owner
-                ),
-            ],
-        ),
-    }
+        "summary": f"# {title}\n\n- 状态：{doc_status}\n\n{summary}\n\n[资料来源](SOURCE.md)\n",
+        "topic_index": index_with_rows(topic_text, rows["topic_index"]),
+        "index": index_with_rows(index_text, rows["index"]),
+    }, rows
 
 
-def apply(ctx, path, record, paths):
+def apply(path, record, paths):
     for key in PUB_KEYS:
         raw = record["files"][key]
         new = digest_text(raw)
@@ -255,11 +261,15 @@ def apply(ctx, path, record, paths):
             raise ValueError(f"发布未通过文件回读，索引待修：{key}")
     record.update(status="published")
     store.write(path, record)
+    return publication_result(record)
+
+
+def publication_result(record):
     return {
         "id": record["id"],
         "topic": record["topic"],
         "status": record["status"],
-        "paths": {key: target.relative_to(ctx.root).as_posix() for key, target in paths.items()},
+        "paths": record["paths"],
     }
 
 
@@ -288,26 +298,24 @@ def publish_topic(ctx, ident, topic, value):
     plan = store.fingerprint(value) if value is not None else None
     if record and (record["id"] != ident or record["topic"] != topic):
         raise ValueError("发布回执与来源号或专题不符")
+    target = store.worktree_target(ctx)
+    relative = {key: destination.relative_to(ctx.root).as_posix() for key, destination in paths.items()}
+    if record and (record.get("target") != target or record.get("paths") != relative):
+        raise ValueError("回执绑定另一实际工作树或旧版未绑定，请在原工作树核对")
     if record and (plan is None or record["plan"] == plan):
         if record["status"] == "published":
-            return {
-                "id": ident,
-                "topic": topic,
-                "status": "published",
-                "paths": {key: target.relative_to(ctx.root).as_posix() for key, target in paths.items()},
-            }
-        return apply(ctx, path, record, paths)
+            if store.publication_status(ctx, record, target) != "published":
+                raise ValueError("发布内容或本次索引行已变化，请核对现场后提供新的发布计划")
+            return publication_result(record)
+        require_sharing(ctx, ident, topic, record.get("share") is True)
+        return apply(path, record, paths)
     if value is None:
         raise ValueError("没有待续的发布回执")
     if record and record["status"] != "published":
         raise ValueError("已有待续的不同计划，请保留计划并核对冲突")
-    classification_path = classified_path(ctx, ident)
-    if not classification_path.is_file():
-        raise ValueError("发布前请先运行 devkit intake classify")
-    classification = store.read(classification_path)
-    if classification["status"] != "classified" or topic not in classification["topics"]:
-        raise ValueError("发布前需要将资料分类，并登记拟发布专题")
-    files = prepare(ctx, ident, value, paths, base, topic_dir, source_dir, classification)
+    share = value.get("share") is True
+    classification = require_sharing(ctx, ident, topic, share)
+    files, rows = prepare(ctx, ident, value, paths, base, topic_dir, source_dir, classification)
     if record:
         history = path.parent / "history"
         store.directory(history)
@@ -319,8 +327,25 @@ def publish_topic(ctx, ident, topic, value):
         "expected": value["expected"],
         "files": files,
         "status": "pending",
+        "share": share,
+        "target": target,
+        "paths": relative,
+        "digests": {key: digest_text(files[key]) for key in ("source", "summary")},
+        "rows": rows,
     }
     store.directory(path.parent.parent)
     store.directory(path.parent)
     store.write(path, record)
-    return apply(ctx, path, record, paths)
+    return apply(path, record, paths)
+
+
+def require_sharing(ctx, ident, topic, share):
+    value = store.classification(ctx, ident)
+    if not value or topic not in value["topics"]:
+        raise ValueError("发布前请先运行 devkit intake classify 并登记专题")
+    status, ownership, sharing = store.classification_policy(value)
+    if sharing == "private":
+        raise ValueError("来源已登记为仅私存")
+    if not share and (status == "pending" or ownership == "pending" or sharing == "awaiting_permission"):
+        raise ValueError("待定资料需要在单独发布计划中明确 share=true")
+    return value

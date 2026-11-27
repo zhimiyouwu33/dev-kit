@@ -6,7 +6,7 @@
 
 1. 在项目根、区域目录或派发工作树执行 `devkit intake scan`。派发区使用现有票据和会话身份。无票项目由负责人在已提交的 layout.toml 指定 `intake_owner`，也可在本项目用 `git config --local devkit.intakeOwner 负责人会话身份` 登记。Kit 读取现有宿主身份或明确配置的 DEVKIT_SESSION_ID，写权来自项目负责人或当前固定票。仅有同一系统账户时，Kit 的核验属于流程约束。
 2. 执行 `devkit intake receive "/私有资料/设计包.zip"`，用 `devkit intake show 来源号` 查成员、清单和未读项。默认私有状态在仓外的 XDG_STATE_HOME 下。仓内约定位置须在固定 layout.toml 的 intake_inboxes 表登记（总包键 root，区域键用完整节点名），受 Git 忽略且没有受跟踪的成员。外部复制在下一次盘点发现。原件核验用 `devkit intake verify 来源号`，导出加 `--output 尚不存在的私有路径`。a5 私有 ZIP 的 archive/SHA 目录用 `devkit intake verify --legacy 目录`。
-3. 根据内容准备私有分类文件。以下示例用于可读的单成员 ZIP。把 show 已列出的未读项完整填回；有实质疑问时，在 questions 逐项填 question、recommendation 和 impact。未定归属用 pending 并先保全资料。
+3. 根据内容准备私有分类文件。以下示例用于可读的单成员 ZIP。把 show 已列出的未读项完整填回；有实质疑问时，在 questions 逐项填 question、recommendation 和 impact。归属未定可填 ownership 为 pending。sharing 为 private 表示仅私存，awaiting_permission 表示等待共享许可。获准公开待归属摘要时，在发布计划单独设置 share 为 true；不确定时保留在私有区。
 
 ```json
 {"status":"classified","topics":["design-review"],"types":["候选设计"],"areas":[],"uses":["审核参考"],"unread":[],"questions":[],"members":[{"path":"design.md","topics":["design-review"],"types":["候选设计"],"areas":[],"uses":["审核参考"]}]}
@@ -18,7 +18,7 @@
 {"topic":"design-review","title":"发票候选设计","summary":"候选提出退款例外。业务负责人尚未确认。适用于发票区域的设计审核。","expected":{"index":"替换为上级索引当前的64位摘要","topic_index":null,"source":null,"summary":null}}
 ```
 
-5. 执行 `devkit intake publish 来源号 --file 发布计划.json`。读者按上级 INDEX → 专题 INDEX → summary.md 和 SOURCE.md 定位。尚未完成时，用 `devkit intake resume 来源号 --topic design-review` 续做；旧摘要发生冲突时，先保留双方并由当前写者核实，必要时恢复预期输入再续做。旧票停工后由新写者接回。替换或移动后运行 devkit lint，检查链接及成员定位。未获确认的资料继续作为参考。
+5. 执行 `devkit intake publish 来源号 --file 发布计划.json`。读者按上级 INDEX → 专题 INDEX → summary.md 和 SOURCE.md 定位。盘点结果 followup 按来源号列出待分类、缺许可和待续的专题。遇 open_target 时，从 show 的 publication_targets 找原工作树。尚未完成时，用 `devkit intake resume 来源号 --topic design-review` 续做；旧摘要发生冲突时，先保留双方并由当前写者核实，必要时恢复预期输入再续做。旧票停工后由新写者接回。替换或移动后运行 devkit lint，检查链接及成员定位。未获确认的资料继续作为参考。
 
 ## 重大恢复的两次决定
 
@@ -42,6 +42,7 @@ coverage = "填写已读边界、已修正项、例外、残余和复核依据"
 
 ```devkit-requirements-decision
 owner = "实际负责人"
+status = "approved"
 decision = "记录确认的范围、例外及决定出处"
 review_revision = "含完整独审记录的提交"
 ```

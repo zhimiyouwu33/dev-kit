@@ -5,6 +5,7 @@ import sys
 import zipfile
 from pathlib import Path
 
+import pytest
 from conftest import git
 from design_pilot import PORT
 from test_r2_tickets import prepare
@@ -67,6 +68,16 @@ def test_same_bytes_are_shared_but_source_and_versions_remain_distinct(repo, tmp
     new = output(cli(repo, "receive", sources[0]))
     assert new["object"] != first["object"] and new["previous"] == first["id"]
     assert new["analysis"]["segments_computed"] == 1
+    sources[0].write_text("Same paragraph.\n\nChanged later.\n")
+    reverted = output(cli(repo, "receive", sources[0]))
+    assert reverted["object"] == first["object"]
+    assert reverted["id"] != first["id"] and reverted["previous"] == new["id"]
+    assert reverted["analysis"]["files_computed"] == 0
+    assert output(cli(repo, "receive", sources[0]))["id"] == reverted["id"]
+    sources[0].write_text("A third edition.")
+    third = output(cli(repo, "receive", sources[0]))
+    assert third["previous"] == reverted["id"] and third["current"]
+    assert not output(cli(repo, "show", reverted["id"]))["current"]
 
 
 def test_mixed_zip_and_publication_replay(repo, tmp_path, monkeypatch):
@@ -167,11 +178,91 @@ def test_mixed_zip_and_publication_replay(repo, tmp_path, monkeypatch):
         "design-review": "published",
         "evidence": "published",
     }
+    linked = tmp_path / "other-edition"
+    git(repo, "worktree", "add", "-b", "other-edition", str(linked))
+    assert cli(linked, "resume", row["id"], "--topic", "design-review").returncode == 1
+    assert not (linked / published["paths"]["source"]).exists()
+    alternate = output(cli(linked, "show", row["id"]))
+    assert alternate["publications"]["design-review"] == "open_target"
+    assert alternate["publication_targets"]["design-review"] == str(repo)
+    own = repo / published["paths"]["topic_index"]
+    intact = own.read_text()
+    own.write_text("\n".join(line for line in intact.splitlines() if "summary.md" not in line) + "\n")
+    assert cli(repo, "resume", row["id"], "--topic", "design-review").returncode == 1
+    assert output(cli(repo, "scan"))["followup"][0]["drifted_topics"] == ["design-review"]
+    own.write_text(intact)
     lint = [sys.executable, str(repo / "toolkit/scripts/docs_lint.py"), "--root", str(repo)]
     assert subprocess.run(lint, capture_output=True).returncode == 0
     (repo / evidence["paths"]["summary"]).rename(repo / "moved.md")
+    assert cli(repo, "resume", row["id"], "--topic", "evidence").returncode == 1
     check = subprocess.run(lint, capture_output=True, text=True)
     assert check.returncode == 1 and "I005" in check.stdout
+
+
+@pytest.mark.parametrize("initial_status", ["classified", "pending"])
+def test_scan_guides_classification_permission_and_remaining_topics(repo, tmp_path, monkeypatch, initial_status):
+    authorized(repo, tmp_path, monkeypatch)
+    raw = tmp_path / "candidate.txt"
+    raw.write_text("One unassigned design proposal.")
+    ident = output(cli(repo, "receive", raw))["id"]
+
+    def followup():
+        scan = output(cli(repo, "scan"))
+        assert scan["models"] == 0 and scan["pending"] == []
+        (entry,) = scan["followup"]
+        assert entry["id"] == ident
+        return entry
+
+    assert followup()["next"] == "classify"
+    brief = subprocess.run(
+        [sys.executable, repo / "toolkit/scripts/session_brief.py", "--root", repo],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    notice = json.loads(brief.stdout)["hookSpecificOutput"]["additionalContext"]
+    assert "待处理 1 件" in notice and raw.name not in notice and ident not in notice
+    category = {
+        "status": initial_status,
+        "ownership": "pending",
+        "topics": ["build", "workflow"],
+        "types": ["design"],
+        "areas": [],
+        "uses": ["reference"],
+        "unread": [],
+        "questions": [],
+    }
+    plan = tmp_path / "plan.json"
+    shared = {
+        "topic": "build",
+        "title": "Review candidate",
+        "summary": "Scope remains open.",
+        "expected": {
+            "index": hashlib.sha256((repo / "docs/INDEX.md").read_bytes()).hexdigest(),
+            "topic_index": None,
+            "source": None,
+            "summary": None,
+        },
+    }
+    plan.write_text(json.dumps({**category, "sharing": "private"}))
+    output(cli(repo, "classify", ident, "--file", plan))
+    assert followup()["next"] == "private_only"
+    plan.write_text(json.dumps({**shared, "share": True}))
+    assert cli(repo, "publish", ident, "--file", plan).returncode == 1
+    plan.write_text(json.dumps({**category, "sharing": "awaiting_permission"}))
+    output(cli(repo, "classify", ident, "--file", plan))
+    assert followup()["next"] == "await_permission"
+    plan.write_text(json.dumps(shared))
+    assert cli(repo, "publish", ident, "--file", plan).returncode == 1
+    plan.write_text(json.dumps({**shared, "share": True}))
+    partial = output(cli(repo, "publish", ident, "--file", plan))
+    assert "- 状态：草稿" in (repo / partial["paths"]["source"]).read_text()
+    assert "| 草稿 |" in (repo / partial["paths"]["topic_index"]).read_text()
+    assert followup()["published_topics"] == ["build"]
+    assert followup()["pending_topics"] == ["workflow"]
+    plan.write_text(json.dumps({**category, "status": "classified", "ownership": "assigned"}))
+    output(cli(repo, "classify", ident, "--file", plan))
+    assert followup()["next"] == "publish"
 
 
 def test_linked_root_and_nested_regions_use_private_independent_domains(repo, tmp_path, monkeypatch):

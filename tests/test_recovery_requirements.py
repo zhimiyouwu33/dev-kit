@@ -50,12 +50,17 @@ coverage = "All three fixture inputs checked including retry."
 
 ```devkit-requirements-decision
 owner = "fixture-owner"
+status = "deferred"
 decision = "Accept these requirements including retry."
 review_revision = "{reviewed}"
 ```
 """,
     )
     commit(root, "docs: fix separate owner decision fixture")
+    pilot.run("design", "approve", "--root", root, "--decision", "design only", expected=1)
+    proposal = root / CASE / "proposal.md"
+    proposal.write_text(proposal.read_text().replace('status = "deferred"', 'status = "approved"'))
+    commit(root, "docs: record positive requirement decision")
     assert set(names) <= pilot.inspect()["inputs"].keys()
     pilot.synthetic_review()
     pilot.approve("fixture design approval")
@@ -72,6 +77,9 @@ review_revision = "{reviewed}"
     clone = tmp_path / "reader"
     git(root, "clone", "-q", str(root), str(clone))
     assert "重大恢复" in pilot.run("design", "inspect", "--root", clone, expected=1).stderr
+    shallow = tmp_path / "shallow"
+    git(root, "clone", "--depth=1", "-q", root.as_uri(), str(shallow))
+    assert "浅克隆" in pilot.run("design", "inspect", "--root", shallow, expected=1).stderr
     assert design_gate.require_ready(root, good)["recovery_change"] == CASE
     git(root, "config", "core.hooksPath", "/dev/null")  # Model an externally created incomplete revision.
     layout.unlink()

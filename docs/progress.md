@@ -4,7 +4,7 @@
 - 更新：2026-11-27
 - 维护：接手 Agent 每次会话结束前覆盖更新，保持在 60 行以内；历史细节写进 git 提交信息
 
-本地 0.2.0a8 施工线已按所有者批准的 e7838bb 实现拆票后的执行建议、固定成果冷接和精准测试。本轮区域实际承担测试执行器的维护。验收范围和输入见[执行工单](requirements/changes/change-execution/tasks.md)，a7 发布维护继续使用原线。
+本地 0.2.0a8 施工线已按所有者批准的 e7838bb 实现拆票后的执行建议、固定成果冷接和精准测试。产品 57a6292 已通过独审、573 项全量用例及 12 项 R2 专项，另有 3 项可选用例在插件环境通过。已验证隔离 a7 → a8 更新，详见[验收与余项](requirements/changes/change-execution/acceptance.md)。验收范围和输入见[执行工单](requirements/changes/change-execution/tasks.md)，a7 发布维护继续使用原线。
 
 a6 收口复核已定位 Python 3.14 的命令用法差异。后继候选为 0.2.0a7，原始验收与定向复核见[逐项结果](requirements/changes/add-curation/acceptance.md)。
 

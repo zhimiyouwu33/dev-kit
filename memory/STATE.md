@@ -1,7 +1,7 @@
 # Codex 线路接手状态
 
 - 更新：2026-11-27
-- 本任务分支：change/toolkit/change-execution，独立于 a7 发布写域；从 docs/requirements/changes/change-execution/tasks.md 恢复，方案 e7838bb 已通过独审并获准本地施工。区域 EX1、EX2 和 EX3 已实跑，独立审查提出的测试选择反例已登记，同一工单接回。审查和原始证据入口见同目录 review.md。
+- 本任务分支：change/toolkit/change-execution，独立于 a7 发布写域；从 docs/requirements/changes/change-execution/tasks.md 恢复，方案 e7838bb 已通过独审并获准本地施工。区域 EX0 已关闭，产品 57a6292 通过本地全量、发布专项和独审。复核 A01–A20、实际成本、剩余远端矩阵与推送授权见同目录 acceptance.md。审查和原始证据入口见同目录 review.md。
 - 阶段：0.2.0a7 发布前定向复核，固定制品见 docs/handoff/curation.md
 - a7 产品基点：`8c519885bd9480ee0599ad478f389cd217ced9ae`；修复 Python 3.14 命令参考，补收件写域与测试角色说明
 - a6 产品基点：`e936a009ac0da72c261d47530ecbdcae43664cd0`

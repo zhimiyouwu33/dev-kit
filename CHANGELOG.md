@@ -10,6 +10,8 @@
 
 - 在新拆分区域整理资料时，用户可直接给路径，也可把资料放入本区投递位置。已获准的 Agent 使用项目安装的 CLI 保全原件，并通过区域和专题索引发布摘要。修复了 Codex 给节点目录挂载空只读 .git 时误拒绝发布的问题；真实嵌套 Git 项目继续受保护。更新 CLI 并预览模板升级可取得新指引。 <!-- regional-intake-host@8c519885bd9480ee0599ad478f389cd217ced9ae -->
 
+- 使用 `devkit test` 显式筛选没有命中时会报告未命中。Python 项目启用 pytest-testmon 时，可用指定消费者路径配合 `--testmon-noselect` 复验模板、配置和跨进程影响。已有项目先升级隔离 CLI，再预览并应用模板更新，以取得相同的脚本、角色和指引。[测试用法](docs/manual/how-to.md) <!-- change-execution-selection@57a629229522e2c62168f5f7229425c1d0b8b0a7 -->
+
 - Python 3.12 与 3.14 下 intake verify 的命令帮助保持一致，收件按指定路径及当前写权处理。此候选需分别更新 CLI 和项目模板；模板变更先用 devkit upgrade --dry-run 审阅。定向验收、JUnit 和测试会话实际角色见[收件验收记录](docs/requirements/changes/add-curation/acceptance.md)；按实际子任务开始事件与测试命令复核，旧全量测试由 Luna/high 启动；原报告误读了随子会话复制的 Astra/high 父历史。正式发布仍待负责人确认。 <!-- fix-intake-cli-help@8bfcf59eba4aba33ffbe3429ff24f2117e9c8669 -->
 
 - 项目和区域可用 devkit intake scan、receive、classify、publish、resume 从私有原件生成专题索引。重大恢复现在分别固定需求独审、所有者决定和设计批准。a5 起的累计变化还包括共享 CLI 使用边界和按来源、版本逐项接手的收尾证据。隔离更新 CLI 和项目模板后可用，已有在途票按原基点处理；候选工件和实际未验证范围见 docs/handoff/curation.md。 <!-- doc-curation@e936a009ac0da72c261d47530ecbdcae43664cd0 -->

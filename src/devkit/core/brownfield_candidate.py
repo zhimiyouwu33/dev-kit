@@ -3,10 +3,12 @@
 import json
 from pathlib import Path
 
+from devkit.core import ticket_selection
 from devkit.core.brownfield import git, pin, require_clean, verify
 from devkit.runtime import brownfield_gate as gate
 from devkit.runtime import contracts_check, design_gate, docs_lint, ownership, run_tests, ticket_gate, tree_to_mermaid
 from devkit.runtime import git_assist_lib as lib
+from devkit.runtime.region_lock import region_lock
 
 
 def create(root: Path, destination: Path, base: str, selections: list[str], close=None):
@@ -22,12 +24,8 @@ def create(root: Path, destination: Path, base: str, selections: list[str], clos
     problem = gate.check_baseline(root, baseline) if mapped or not designed else None
     if problem:
         raise ValueError(problem)
-    selected = {}
-    for item in selections:
-        node, sep, ref = item.partition("=")
-        if not sep or node in selected:
-            raise ValueError("按 节点=提交 指定各项，一个节点只能选择一次")
-        tip = pin(root, ref)
+    selected, lanes = ticket_selection.selections(root, baseline, selections, close)
+    for node, tip in selected.items():
         git(root, "merge-base", "--is-ancestor", baseline, tip)
         if mapped or not designed:
             ownership.check_delta(root, baseline, tip, node)
@@ -36,7 +34,6 @@ def create(root: Path, destination: Path, base: str, selections: list[str], clos
             if not any(n.id == node for n in nodes) or any(n.id.startswith(node + "/") for n in nodes):
                 raise ValueError(f"未批准的叶节点：{node}")
             ownership.check_tree(root, baseline, tip, [f"modules/{node}"])
-        selected[node] = tip
     destination = destination.resolve()
     if destination.exists() or destination.is_relative_to(root):
         raise ValueError("指定仓库外尚不存在的候选目录")
@@ -83,6 +80,9 @@ def create(root: Path, destination: Path, base: str, selections: list[str], clos
         result["regional_tests"] = regional_tests
         if plan.get("_scoped_evidence"):
             result["regional_reviews"] = plan["_scoped_evidence"]
+    if lanes:
+        ticket_selection.recheck(root, baseline, lanes)
+        result["lanes"] = lanes
     gate.save(path, result)
     print(f"联合候选 {revision} 已通过，目录 {destination}")
 
@@ -100,6 +100,11 @@ def candidate_identity(root, revision, selected):
 
 
 def promote(root, revision, yes):
+    with region_lock(root):
+        return _promote(root, revision, yes)
+
+
+def _promote(root, revision, yes):
     if not yes:
         raise ValueError("批准推进正式线后加 --yes")
     sha = pin(root, revision)
@@ -110,6 +115,7 @@ def promote(root, revision, yes):
         or (ownership.load(root, sha) is not None and gate.check_baseline(root, sha))
     ):
         raise ValueError("候选缺少通过的联合验收")
+    ticket_selection.recheck(root, record["base"], record.get("lanes", {}))
     if design_gate.storage(root).exists() or (root / design_gate.LAYOUT).exists():
         design_gate.require_ready(root, record["base"])
         design_gate.reconcile(root, sha)

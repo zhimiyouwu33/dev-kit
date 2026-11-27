@@ -139,7 +139,8 @@ def integrate(top: Path, node: str, to_main: bool, base: str = "main") -> int:
             plan, _ = design_gate.require(top, ownership.commit(top, base))
             tickets, parents = ticket_gate.records(top, base, plan)
             groups = [{tickets[t]["node"] for t in children} for _, children in parents.values()]
-            if any(len(group) > 1 and node in group for group in groups):
+            bounded = any(t.get("lane") and t["node"] == node for t in tickets.values())
+            if bounded or any(len(group) > 1 and node in group for group in groups):
                 return lib.fail("有父票的交付须用联合候选核验全部子项；请使用 brownfield candidate --close")
         if to_main and ownership.load(top, base) is not None:
             return lib.fail("存量项目请使用 brownfield candidate 创建联合验收候选")

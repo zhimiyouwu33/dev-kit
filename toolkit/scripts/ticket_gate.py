@@ -67,7 +67,7 @@ def records(root, revision, plan):
             raise ValueError("父旅程不属于获准的共同验收")
         parents[parent] = (journey, [])
         for item in data["tickets"]:
-            if not isinstance(item, dict) or set(item) != {"id", "node", "state", "result", "blob", "needs"}:
+            if not isinstance(item, dict) or set(item) - {"lane"} != {"id", "node", "state", "result", "blob", "needs"}:
                 raise ValueError("票据字段不完整或有未知字段")
             key = ident(item["id"])
             if key in tickets or item["state"] not in {"draft", "ready", "done", "blocked"}:

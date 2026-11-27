@@ -1,0 +1,112 @@
+"""Exercise two bounded tasks through dispatch, explicit transfer and joint receipt."""
+
+import hashlib
+import json
+
+import pytest
+from brownfield_fixture import commit, git
+from design_pilot import PORT
+from test_r2_tickets import BOOK, confirm_book, prepare
+
+from devkit.runtime import ticket_lanes
+
+
+def declared(key, peer, path):
+    return {
+        "peer": peer,
+        "writer": "session-" + key,
+        "receiver": "lead",
+        "paths": [path],
+        "interfaces": [],
+        "states": [],
+        "resources": [],
+        "behaviors": [key],
+    }
+
+
+@pytest.mark.parametrize("field", ["paths", *ticket_lanes.DIMENSIONS])
+def test_conflicts_require_serial_dispatch(tmp_path, field):
+    one = declared("A", "B", "labels/a.py")
+    two = declared("B", "A", "labels/b.py")
+    if field == "paths":
+        one["paths"] = ["labels"]
+    else:
+        one[field] = two[field] = ["same"]
+    from unittest.mock import patch
+
+    items = {
+        key: dict(id=key, node=PORT, book=BOOK, result=p, lane=lane)
+        for key, p, lane in (("A", "labels/a.py", one), ("B", "labels/b.py", two))
+    }
+    with (
+        patch.object(ticket_lanes.ticket_gate, "records", return_value=(items, {})),
+        patch.object(ticket_lanes.ownership, "load", return_value={PORT: ["labels"]}),
+    ):
+        with pytest.raises(ValueError, match="串行"):
+            ticket_lanes.pair(tmp_path, "base", {}, items["A"])
+
+
+def test_two_writers_and_joint_delivery(tmp_path, monkeypatch):
+    p = prepare(tmp_path)
+    r = p.root
+    book = '# 双票\n```devkit-tickets\nparent="P1"\njourney="journey/test_parcel.py"\n'
+    names = {}
+    for key, peer in (("A", "B"), ("B", "A")):
+        name = f"labels/{key.lower()}.py"
+        data = f"VALUE = '{key}'\n".encode()
+        names[key] = (name, data)
+        (r / name).write_text("VALUE = None\n")
+        blob = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+        book += f'[[tickets]]\nid="{key}"\nnode="{PORT}"\nstate="ready"\nresult="{name}"\nblob="{blob}"\nneeds=[]\n'
+        book += "[tickets.lane]\n" + "".join(f"{k}={json.dumps(v)}\n" for k, v in declared(key, peer, name).items())
+    (r / BOOK).write_text(book + "```\n")
+    journey = r / "journey/test_parcel.py"
+    with journey.open("a") as stream:
+        stream.write("""
+def test_combined_label_version():
+    import runpy
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    values = tuple(runpy.run_path(str(root / "labels" / (k + ".py")))["VALUE"] for k in ("a", "b"))
+    assert values in ((None, None), ("A", "B"))
+""")
+    confirm_book(r)
+    commit(r, "docs: define separate label results")
+    p.synthetic_review()
+    base = git(r, "rev-parse", "HEAD")
+    p.approve("fixture: approved disjoint behaviors and one receiver")
+    dirs = {}
+    for key in ("A", "B"):
+        monkeypatch.setenv("DEVKIT_SESSION_ID", "lead")
+        p.run("spawn", PORT, "--ticket", key, "--side", "--root", r)
+        wt = p.worktree(PORT) / key
+        dirs[key] = wt
+        monkeypatch.setenv("DEVKIT_SESSION_ID", "observer")
+        p.run("spawn", "--check-writer", "--root", wt, expected=1)
+        assert key in p.run("brief", "--inspect", "--root", wt).stdout
+        p.run("spawn", "--transfer", "replacement", "--decision", "request", "--root", wt, expected=1)
+        monkeypatch.setenv("DEVKIT_SESSION_ID", "session-" + key)
+        p.run("spawn", "--check-writer", "--root", wt)
+        if key == "A":
+            p.run("spawn", "--stop-writer", "--decision", "finished shift", "--root", wt)
+            monkeypatch.setenv("DEVKIT_SESSION_ID", "lead")
+            p.run("spawn", "--transfer", "replacement", "--decision", "shift accepted", "--root", wt)
+            monkeypatch.setenv("DEVKIT_SESSION_ID", "session-A")
+            p.run("spawn", "--check-writer", "--root", wt, expected=1)
+            monkeypatch.setenv("DEVKIT_SESSION_ID", "replacement")
+            p.run("spawn", "--check-writer", "--root", wt)
+        name, data = names[key]
+        (wt / name).write_bytes(data)
+        commit(wt, "feat: deliver label result")
+        p.run("spawn", "--stop-writer", "--decision", "deliver this tip", "--root", wt)
+    monkeypatch.setenv("DEVKIT_SESSION_ID", "lead")
+    dest = tmp_path / "joint"
+    args = ["brownfield", "candidate", dest, "--base", base, "--root", r, "--close", "P1"]
+    selects = [f"{PORT}={ticket_lanes.branch(PORT, k)}" for k in ("A", "B")]
+    p.run(*args, "--select", selects[0], expected=1)
+    p.run(*args, "--select", selects[0], "--select", selects[1])
+    tip = git(dest, "rev-parse", "HEAD")
+    for name, data in names.values():
+        assert (dest / name).read_bytes() == data
+    p.run("brownfield", "promote", tip, "--root", r, "--yes")
+    assert git(r, "rev-parse", "HEAD") == tip

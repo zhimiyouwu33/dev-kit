@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -67,6 +68,17 @@ def main(argv: list[str] | None = None) -> int:
     ]
     if (root / "docs/engineering.md").is_file():
         parts.append("- 设计、施工和评审读 docs/engineering.md；已派发任务以派发提交为准。")
+    inspect = "--inspect" in argv
+    if inspect and (root / ".git").exists():
+
+        def observed(*args):
+            result = subprocess.run(["git", "--no-optional-locks", *args], cwd=root, capture_output=True, text=True)
+            return result.stdout.strip() if not result.returncode else "未知"
+
+        branch = observed("branch", "--show-current") or "游离"
+        parts.append(f"现场工作树 {root}，分支 {branch}，HEAD {observed('rev-parse', 'HEAD')}。")
+        parts.append("未提交路径：" + (observed("status", "--porcelain") or "无")[:500])
+        parts.append("外部会话状态未知。项目目标查 README，当前进度查 docs/progress.md 或 memory/STATE.md。")
     node = find_node(start, root)
     assigned_node, brief = dispatch_context.recover(root)
     if assigned_node:

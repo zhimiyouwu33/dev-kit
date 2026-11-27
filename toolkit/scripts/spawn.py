@@ -9,8 +9,18 @@ import sys
 from pathlib import Path
 
 try:
-    from . import contracts_check, design_gate, dispatch_context, ownership, role_policy, ticket_gate, treelib
+    from . import (
+        contracts_check,
+        design_gate,
+        dispatch_context,
+        ownership,
+        role_policy,
+        ticket_gate,
+        ticket_lanes,
+        treelib,
+    )
     from .git_assist_lib import ref_exists, worktrees
+    from .region_lock import region_lock
     from .spawn_contracts import git, related_contracts
     from .spawn_prompt import build_prompt, host_launch
 except ImportError:
@@ -20,8 +30,10 @@ except ImportError:
     import ownership
     import role_policy
     import ticket_gate
+    import ticket_lanes
     import treelib
     from git_assist_lib import ref_exists, worktrees
+    from region_lock import region_lock
     from spawn_contracts import git, related_contracts
     from spawn_prompt import build_prompt, host_launch
 
@@ -38,8 +50,31 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--unavailable", action="append", default=[])
     ap.add_argument("--reuse", action="store_true")
     ap.add_argument("--force", action="store_true")
+    controls = ap.add_mutually_exclusive_group()
+    controls.add_argument("--check-writer", action="store_true")
+    controls.add_argument("--stop-writer", action="store_true")
+    controls.add_argument("--transfer", metavar="NEW_SESSION")
+    ap.add_argument("--side", action="store_true")
+    ap.add_argument("--writer")
+    ap.add_argument("--receiver")
+    ap.add_argument("--decision", default="")
     a = ap.parse_args(argv)
     top = Path(git("rev-parse", "--show-toplevel", cwd=Path(a.root).resolve()).stdout.strip())
+    try:
+        if a.list or a.dry_run:
+            return dispatch(a, top)
+        with region_lock(top):
+            if a.check_writer or a.stop_writer or a.transfer:
+                action = "check" if a.check_writer else ("transfer" if a.transfer else "stop")
+                ticket_lanes.change_writer(top, action, a.transfer, a.decision)
+                return 0
+            return dispatch(a, top)
+    except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as exc:
+        print(f"派发受阻：{exc}", file=sys.stderr)
+        return 1
+
+
+def dispatch(a, top):
     if a.list:
         nodes, status = treelib.parse_tree(top / "docs/architecture/tree.md")
         print(f"拆分树状态：{status or '未知'}")
@@ -47,7 +82,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {n.id:<24} {n.type:<4} {n.desc}")
         return 0
     if not a.node:
-        ap.error("需要节点路径，或使用 --list")
+        raise ValueError("需要节点路径，或使用 --list")
     node = a.node.strip("/")
     if git("status", "--porcelain", cwd=top).stdout.strip() and not a.dry_run:
         print("错误：工作区有未提交的改动，请先提交，再派发。", file=sys.stderr)
@@ -59,6 +94,17 @@ def main(argv: list[str] | None = None) -> int:
     integ = ownership.region(top, node, a.base)
     feat = "feat/" + node.replace("/", "-")
     wt = top.parent / f"{top.name}-wt" / node.replace("/", "-")
+    if a.side:
+        if not a.ticket or a.reuse or a.writer or a.receiver:
+            raise ValueError("双票使用固定工单中的写者与接回人，需 --ticket 并使用独立工作树")
+        if ref_exists("refs/heads/" + feat, top):
+            raise ValueError("区域仍有普通施工分支，先完成接回")
+        feat = ticket_lanes.branch(node, a.ticket)
+        wt = wt / a.ticket
+    elif ticket_lanes.branches(top, node):
+        raise ValueError("同区仍有双票支线，先由接回人核对并接回")
+    if bool(a.writer) != bool(a.receiver) or (a.writer and not a.ticket):
+        raise ValueError("具名派发需要票据、写者及接回人")
     existing = ref_exists(f"refs/heads/{integ}", top)
     source = integ if existing else a.base
     previous_dispatch = ""
@@ -80,6 +126,10 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         try:
             previous_dispatch = dispatch_context.current(wt)
+            if previous_dispatch:
+                _, old = ticket_lanes.read_pointer(wt)
+                if old.get("writer") and (not old.get("stopped") or ticket_lanes.actor() != old["receiver"]):
+                    raise ValueError("原写者须显式停工，并由接回人复核")
         except (ValueError, OSError) as exc:
             print(f"无法核对工作树派发引用：{exc}", file=sys.stderr)
             return 1
@@ -181,10 +231,28 @@ def main(argv: list[str] | None = None) -> int:
         print(f"错误：{revision} 的 toolkit/agents.toml 配置无效：{exc}", file=sys.stderr)
         return 1
     assignment = None
+    authority = {}
+    if a.writer:
+        authority = dict(writer=ticket_gate.ident(a.writer), receiver=ticket_gate.ident(a.receiver), generation=1)
+        if ticket_lanes.actor() != a.receiver:
+            raise ValueError("由登记接回人执行具名派发")
     if not a.dry_run or a.ticket or a.reuse:
         try:
             plan_info = design_gate.require_ready(top, revision)
             assignment = ticket_gate.start(top, revision, plan_info, node, a.ticket)
+            if assignment and assignment.get("lane") and not a.side:
+                raise ValueError("固定工单声明了有界双票，请使用 --side 或先改为批准的串行工单")
+            if a.side:
+                lane = ticket_lanes.pair(top, revision, plan_info, assignment)
+                if ticket_lanes.actor() != lane["receiver"]:
+                    raise ValueError("双票须由已登记接回人派发")
+                peer_branch = ticket_lanes.branch(node, lane["peer"])
+                for existing_branch in ticket_lanes.branches(top, node):
+                    if existing_branch != peer_branch or existing_branch not in worktrees(top):
+                        raise ValueError("同区有其他支线，无法核对写权")
+                    ticket_lanes.lease(worktrees(top)[peer_branch], revision, node, lane["peer"])
+                allowed = lane["paths"]
+                authority = dict(side=True, writer=lane["writer"], receiver=lane["receiver"], generation=1)
             if any(n.id.startswith(node + "/") for n in nodes):
                 raise ValueError("仅可派发写域互斥的叶节点")
             if plan_info["route"] == "new" and tag.returncode:
@@ -214,7 +282,7 @@ def main(argv: list[str] | None = None) -> int:
         if not a.dry_run:
             try:
                 dispatch_context.check_checkout(wt, assignment)
-                dispatch_context.remember(wt, revision, node, a.ticket, previous_dispatch)
+                dispatch_context.remember(wt, revision, node, a.ticket, previous_dispatch, **authority)
             except (ValueError, OSError) as exc:
                 print(f"派发未完成，请核对工作树后用 --reuse 重试：{exc}", file=sys.stderr)
                 return 1

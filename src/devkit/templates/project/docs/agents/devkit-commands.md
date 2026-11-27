@@ -21,11 +21,12 @@
 
 用途：输出会话开始简报（SessionStart hook）。
 
-用法：`devkit brief [-h] [--root ROOT]`
+用法：`devkit brief [-h] [--root ROOT] [--inspect]`
 
 | 参数 | 说明 | 默认值 |
 |---|---|---|
 | `--root` | 从这个目录向上查找项目根；不给时按 hook 传入的 cwd | 无 |
+| `--inspect` | 冷接手时附上实际工作树、分支与未提交路径 | 关 |
 
 ## devkit brownfield
 
@@ -572,7 +573,7 @@
 
 用途：派发节点：建分支和 worktree，打印启动提示。
 
-用法：`devkit spawn [-h] [--root ROOT] [--list] [--base BASE] [--dry-run] [--ticket TICKET] [--host {claude,codex}] [--unavailable UNAVAILABLE] [--reuse] [--force] [node]`
+用法：`devkit spawn [-h] [--root ROOT] [--list] [--base BASE] [--dry-run] [--ticket TICKET] [--host {claude,codex}] [--unavailable UNAVAILABLE] [--reuse] [--force] [--side] [--writer WRITER] [--receiver RECEIVER] [--check-writer | --stop-writer | --transfer NEW_SESSION] [--decision DECISION] [node]`
 
 | 参数 | 说明 | 默认值 |
 |---|---|---|
@@ -586,6 +587,13 @@
 | `--unavailable` | 本次已失败的模型，仅选预授权同档替代 | `[]` |
 | `--reuse` | 在现有干净工作树开始一张新票 | 关 |
 | `--force` | 跳过「拆分树已确认」检查 | 关 |
+| `--side` | 按已确认互斥路径与资源派发同区支线 | 关 |
+| `--writer` | 普通票的具名施工会话 | 无 |
+| `--receiver` | 普通票的接回人 | 无 |
+| `--check-writer` | 在施工工作树核实本会话写权 | 关 |
+| `--stop-writer` | 原写者显式确认停工 | 关 |
+| `--transfer` | 原写者停工后由登记接回人移交 | 无 |
+| `--decision` | 停工或移交的决定依据 | `` |
 
 ## devkit test
 

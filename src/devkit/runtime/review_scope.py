@@ -6,16 +6,21 @@ from __future__ import annotations
 import argparse
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 if __name__ == "__main__":
     sys.dont_write_bytecode = True
 
 try:
-    from . import git_assist_lib, ownership, treelib
+    from . import design_gate, dispatch_context, git_assist_lib, ownership, ticket_gate, ticket_lanes, treelib
 except ImportError:
+    import design_gate
+    import dispatch_context
     import git_assist_lib
     import ownership
+    import ticket_gate
+    import ticket_lanes
     import treelib
 
 
@@ -44,6 +49,17 @@ def main(argv: list[str] | None = None) -> int:
         if args.node not in {node.id for node in nodes}:
             raise ValueError(f"节点 {args.node} 没有登记在基点 {base} 的拆分树")
         allowed = ownership.roots(ownership.load(root, base), args.node)
+        branch = git_assist_lib.git("symbolic-ref", "--short", "HEAD", cwd=root).stdout.strip()
+        if branch in ticket_lanes.branches(root, args.node):
+            _, record = ticket_lanes.read_pointer(root)
+            if record["base"] != base or record["node"] != args.node or not record.get("side"):
+                raise ValueError("支线派发身份与评审基点不符")
+            node, reason = dispatch_context.recover(root)
+            if node != args.node:
+                raise ValueError(reason)
+            plan = tomllib.loads(design_gate.content(root, base, design_gate.LAYOUT))
+            item = ticket_gate.start(root, base, plan, node, record["ticket"])
+            allowed = ticket_lanes.bounds(item, allowed)["paths"]
         # 分别检查提交差异和工作树状态，保留各层互相抵消的变动。
         paths = set(ownership.diff_paths(root, base, head)) | set(git_assist_lib.changed_paths(root))
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:

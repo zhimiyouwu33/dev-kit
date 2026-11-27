@@ -21,18 +21,29 @@ def register(subparsers) -> None:
     p.add_argument("--unavailable", action="append", default=[], help="本次已失败的模型，仅选预授权同档替代")
     p.add_argument("--reuse", action="store_true", help="在现有干净工作树开始一张新票")
     p.add_argument("--force", action="store_true", help="跳过「拆分树已确认」检查")
+    p.add_argument("--side", action="store_true", help="按已确认互斥路径与资源派发同区支线")
+    p.add_argument("--writer", help="普通票的具名施工会话")
+    p.add_argument("--receiver", help="普通票的接回人")
+    controls = p.add_mutually_exclusive_group()
+    controls.add_argument("--check-writer", action="store_true", help="在施工工作树核实本会话写权")
+    controls.add_argument("--stop-writer", action="store_true", help="原写者显式确认停工")
+    controls.add_argument("--transfer", metavar="NEW_SESSION", help="原写者停工后由登记接回人移交")
+    p.add_argument("--decision", default="", help="停工或移交的决定依据")
     p.set_defaults(func=run)
 
 
 def run(args: argparse.Namespace) -> int:
     argv = ["--root", str(args.root or find_root()), "--base", args.base]
-    for flag in ("list", "dry_run", "force", "reuse"):
+    for flag in ("list", "dry_run", "force", "reuse", "side", "check_writer", "stop_writer"):
         if getattr(args, flag):
             argv.append("--" + flag.replace("_", "-"))
     if args.host:
         argv.extend(["--host", args.host])
     for model in args.unavailable:
         argv.extend(["--unavailable", model])
+    for field in ("writer", "receiver", "decision", "transfer"):
+        if getattr(args, field):
+            argv.extend(["--" + field, getattr(args, field)])
     if args.ticket:
         argv.extend(["--ticket", args.ticket])
     if args.node:

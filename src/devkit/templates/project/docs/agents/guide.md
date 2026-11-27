@@ -95,3 +95,5 @@ Codex 中可点名 `devkit-diagrammer`，或输入 `$devkit-diagram` 并说明�
 点名专业技能时指定当前任务、项目内路径和固定提交，核对加载的 SKILL.md 位于项目技能目录。code-review 的规格参数传当前节点 spec/SPEC.md 或已批准的本地变更单。无 issue 编号时直接提供文件。domain-modeling 使用项目已有的权威术语表及 docs/decisions；建模前读蓝图指向的术语来源。已有术语表、ADR 路径不同则说明映射。grill-with-docs 读取相同依据，只有无法在项目内核实的实质取舍才提交负责人。上游默认的远端发单、并行数量、外部网络与报告落点仍受本任务授权和宿主预算约束。
 
 Codex 若同时装有同名用户技能，先在当前工作树执行 `selection=$(devkit skill codex-config tdd) && codex -c "$selection"`。在新会话点名 `$tdd`。只选本次需要的技能，宿主全局设置照旧。
+
+冷接手、具名票和双票移交见[协作指南](../manual/continuity.md)。

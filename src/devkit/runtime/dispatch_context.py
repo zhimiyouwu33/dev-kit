@@ -3,7 +3,9 @@
 import json
 import re
 import subprocess
+import sys
 import tomllib
+from pathlib import Path
 
 try:
     from . import ownership, ticket_gate
@@ -27,14 +29,21 @@ def current(root):
     return result.stdout.strip()
 
 
-def remember(root, base, node, ticket, previous):
-    pointer = json.dumps({"base": base, "node": node, "ticket": ticket}).encode()
+def remember(root, base, node, ticket, previous, **authority):
+    if ownership.commit(root, "HEAD") != base:
+        raise ValueError("派发期间工作树基点已变化")
+    entry = Path(sys.argv[0])
+    if entry.name == "devkit" and entry.is_file():
+        authority["program"] = {"entry": str(entry.absolute()), "resolved": str(entry.resolve())}
+    save_pointer(root, {"base": base, "node": node, "ticket": ticket, **authority}, previous)
+
+
+def save_pointer(root, record, previous):
+    pointer = json.dumps(record).encode()
     obj = subprocess.run(["git", "hash-object", "-w", "--stdin"], cwd=root, input=pointer, capture_output=True)
     if obj.returncode:
         raise ValueError(obj.stderr.decode().strip())
     oid = obj.stdout.decode().strip()
-    if ownership.commit(root, "HEAD") != base:
-        raise ValueError("派发期间工作树基点已变化")
     result = subprocess.run(
         ["git", "update-ref", REF, oid, previous or "0" * len(oid)], cwd=root, capture_output=True, text=True
     )
@@ -77,12 +86,16 @@ def describe(base, item, allowed, tests):
 
 def missing_pointer(root):
     branch = subprocess.run(["git", "symbolic-ref", "-q", "--short", "HEAD"], cwd=root, capture_output=True, text=True)
-    if not branch.stdout.startswith("feat/") or not (root / LAYOUT).is_file():
+    if not branch.stdout.startswith(("feat/", "change/")) or not (root / LAYOUT).is_file():
         return ""
     plan = tomllib.loads(content(root, "HEAD", LAYOUT))
     if plan.get("ticket_books"):
         tickets, _ = ticket_gate.records(root, "HEAD", plan)
-        if any("feat/" + t["node"].replace("/", "-") == branch.stdout.strip() for t in tickets.values()):
+        if any(
+            branch.stdout.strip()
+            in ("feat/" + t["node"].replace("/", "-"), f"change/{t['node'].replace('/', '-')}/{t['id']}")
+            for t in tickets.values()
+        ):
             return "本工作树缺少派发引用，请停止施工，由派发方核对原工单，用 --ticket 和 --reuse 重新派发。"
     return ""
 
@@ -99,7 +112,10 @@ def recover(root):
         if not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", base):
             raise ValueError("固定提交身份无效")
         branch = git(root, "symbolic-ref", "--short", "HEAD").decode().strip()
-        if branch != "feat/" + node.replace("/", "-") or ownership.feature_base(root, base, "HEAD") != base:
+        expected = "feat/" + node.replace("/", "-")
+        if pointer.get("side"):
+            expected = f"change/{node.replace('/', '-')}/{ticket_gate.ident(ticket)}"
+        if branch != expected or ownership.feature_base(root, base, "HEAD") != base:
             raise ValueError("分支或基点与派发记录不符")
         plan = tomllib.loads(content(root, base, LAYOUT))
         item = ticket_gate.start(root, base, plan, node, ticket)
@@ -112,6 +128,15 @@ def recover(root):
         mapping = ownership.load(root, base)
         allowed = ownership.roots(mapping, node)
         tests = ownership.test_scopes(root, base, mapping, node) if mapping is not None else allowed
-        return node, describe(base, item, allowed, tests) + f"\n工作树当前提交：{head}"
+        status = ""
+        if pointer.get("side"):
+            allowed = item["lane"]["paths"]
+        if pointer.get("writer"):
+            status = f"\n登记写者 {pointer['writer']}，接回人 {pointer['receiver']}，授权代次 {pointer['generation']}。"
+            status += "原写者已明确停工。" if pointer.get("stopped") else "外部会话是否运行未知。"
+            status += "新会话默认只读，施工前用 devkit spawn --check-writer 核实。"
+        if program := pointer.get("program"):
+            status += f"\n固定 CLI 入口：{program['entry']}"
+        return node, describe(base, item, allowed, tests) + f"\n工作树当前提交：{head}" + status
     except (KeyError, TypeError, AttributeError, ValueError, OSError) as exc:
         return None, f"派发记录无法确认，请停止施工并核对派发：{exc}"

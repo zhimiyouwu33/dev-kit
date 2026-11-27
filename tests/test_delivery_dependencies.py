@@ -55,10 +55,14 @@ def test_formal_dispatch(repo, line):
     node = "domains/billing"
     spec = f"modules/{node}/spec/SPEC.md"
     put(repo, "contracts/todo-service.md", "# Contract\n- 版本：1.0.0\n- 提供方：kernel\n")
-    put(repo, spec, "# Billing\n- 状态：已确认\n检查固定契约并保留本区写域。\n\n## 依赖\n" + line + "\n")
-    commit(repo, "docs: pin the consumer declaration")
+    heading = "# Billing\n- 状态：已确认\n检查固定契约并保留本区写域。\n\n## 依赖\n"
     bad = line.startswith("契约")
-    approve_dispatch(repo, verify=not bad)
+    put(repo, spec, heading + ("无" if bad else line) + "\n")
+    commit(repo, "docs: pin the consumer declaration")
+    approve_dispatch(repo)
+    if bad:
+        put(repo, spec, heading + line + "\n")
+        commit(repo, "docs: introduce malformed version requirement")
     proc = subprocess.run(
         [sys.executable, "-m", "devkit", "spawn", node, "--root", str(repo)], capture_output=True, text=True
     )

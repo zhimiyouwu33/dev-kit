@@ -75,13 +75,25 @@ def describe(base, item, allowed, tests):
     )
 
 
+def missing_pointer(root):
+    branch = subprocess.run(["git", "symbolic-ref", "-q", "--short", "HEAD"], cwd=root, capture_output=True, text=True)
+    if not branch.stdout.startswith("feat/") or not (root / LAYOUT).is_file():
+        return ""
+    plan = tomllib.loads(content(root, "HEAD", LAYOUT))
+    if plan.get("ticket_books"):
+        tickets, _ = ticket_gate.records(root, "HEAD", plan)
+        if any("feat/" + t["node"].replace("/", "-") == branch.stdout.strip() for t in tickets.values()):
+            return "本工作树缺少派发引用，请停止施工，由派发方核对原工单，用 --ticket 和 --reuse 重新派发。"
+    return ""
+
+
 def recover(root):
     if not (root / ".git").exists():
         return None, ""
     try:
         oid = current(root)
         if not oid:
-            return None, ""
+            return None, missing_pointer(root)
         pointer = json.loads(git(root, "cat-file", "blob", oid))
         base, node, ticket = (pointer[k] for k in ("base", "node", "ticket"))
         if not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", base):

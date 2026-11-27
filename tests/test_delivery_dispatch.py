@@ -70,3 +70,6 @@ def test_cold_and_reused_ticket(tmp_path):
     git(tree, "checkout", "--detach", "HEAD")
     stopped = brief(p, tree)
     assert "请停止施工" in stopped and "本次派发票：" not in stopped
+    git(tree, "switch", "feat/" + PORT.replace("/", "-"))
+    git(tree, "update-ref", "-d", "refs/worktree/devkit-dispatch")
+    assert "缺少派发引用" in brief(p, tree)

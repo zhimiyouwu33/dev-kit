@@ -28,5 +28,5 @@
 - 做了架构层面的选择：写 `decisions/NNNN-<动词短语>.md`
 - 收到外部资料：原包放 `research/raw/`，解压到 `research/extracted/<来源>-<主题>/` 并写 `SOURCE.md`，摘要写到 `research/notes/`；后续只读 notes
 - 新增、移动、删除文档：同步更新 `INDEX.md`
-- 每次结束前：更新 `memory/STATE.md`，并在 `memory/journal/` 追加当天一条
+- 普通资料收件以获准的本区回执、摘要和索引结束。施工任务结束时在写域内更新 `memory/STATE.md` 和当天的 `memory/journal/`
 - 节点完成：写 `HANDOFF.md`、更新 `CHANGELOG.md`，然后停止，不要自行合并

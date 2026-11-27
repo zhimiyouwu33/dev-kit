@@ -24,7 +24,7 @@
 - 需要引入新的库、框架或自研一项通用能力之前，先查 `docs/tech-stack.md`；没有登记的，用 `select-tech` 技能调研，复用优先，经用户确认后再动手
 - 不读 `research/raw/` 与 `research/extracted/`，只读 `research/notes/`；要看原文时按 `SOURCE.md` 指路
 - 新增、移动、删除文档，必须同步更新所在目录的 `INDEX.md`
-- 结束前更新 `memory/STATE.md`；节点完成时写 `HANDOFF.md`
+- 普通资料收件以获准的本区回执、摘要和索引结束。施工任务结束前在写域内更新 `memory/STATE.md`；节点交付时写 `HANDOFF.md`
 - 不要自行合并到上级分支，交给总包
 
 角色、能力档位与同宿主替代在 `toolkit/agents.toml`。从固定派发提交读取适用规范，按任务风险、上下文、成本及独立性决定是否委派。第二个会话默认只读，原写者确认停工后再显式移交。

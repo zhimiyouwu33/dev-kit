@@ -407,7 +407,7 @@
 
 | 参数 | 说明 | 默认值 |
 |---|---|---|
-| `--root` | 项目中的实际位置，默认当前目录 | `/home/apollo/orca/workspaces/work-kit/wk-a5-closeout` |
+| `--root` | 项目中的实际位置，默认当前目录 | `.` |
 
 ### devkit intake scan
 

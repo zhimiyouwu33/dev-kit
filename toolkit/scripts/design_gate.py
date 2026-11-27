@@ -5,7 +5,8 @@ import json
 import tomllib
 
 try:
-    from . import brownfield_gate, local_reviews, local_specs, ownership, recovery_requirements, run_tests, treelib
+    from . import brownfield_gate, local_reviews, local_specs, ownership, recovery_requirements, treelib
+    from .design_checks import check_journeys, local_checks, run_scopes
     from .design_inputs import content, git, inventory, linked_inputs, meaningful, path_name, strings
 except ImportError:
     import brownfield_gate
@@ -13,8 +14,8 @@ except ImportError:
     import local_specs
     import ownership
     import recovery_requirements
-    import run_tests
     import treelib
+    from design_checks import check_journeys, local_checks, run_scopes
     from design_inputs import content, git, inventory, linked_inputs, meaningful, path_name, strings
 
 LAYOUT = "docs/architecture/layout.toml"
@@ -228,28 +229,6 @@ def require_ready(root, revision):
 
 
 proof = local_specs.proof
-
-
-def local_checks(root, plan):
-    scopes = {scope for area in plan.get("local_specs", {}).values() for scope in area["checks"]}
-    reports = run_scopes(root, sorted(scopes), strict=True)
-    reports.extend(run_tests.named_cases(root, plan.get("_case_ids", set())))
-    return reports
-
-
-def run_scopes(root, scopes, *, strict=False):
-    reports = []
-    for scope in scopes:
-        result = run_tests.run(root, [scope], case_scope=scope)
-        print("\n".join(result.lines))
-        if result.code or not (result.counts or {}).get("passed") or (strict and result.counts["skipped"]):
-            raise ValueError(f"共同旅程或源码边界未通过：{scope}")
-        reports.append({"scope": scope, "counts": result.counts, "output": result.lines})
-    return reports
-
-
-def check_journeys(root, plan):
-    run_scopes(root, [*plan.get("boundary_tests", []), plan["scope"]])
 
 
 def check_delivery(root, revision):

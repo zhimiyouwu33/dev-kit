@@ -15,11 +15,11 @@ import sys
 from pathlib import Path
 
 try:
-    from . import dispatch_context, envcheck, intake_store
+    from . import dispatch_context, envcheck, intake_queue
 except ImportError:
     import dispatch_context
     import envcheck  # type: ignore[no-redef]
-    import intake_store
+    import intake_queue
 
 MAX_CHARS = 3000
 STATE_LINES = 30
@@ -69,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     ]
     if (root / "docs/engineering.md").is_file():
         parts.append("- 设计、施工和评审读 docs/engineering.md；已派发任务以派发提交为准。")
-    if notice := intake_store.hook_notice(start, root):
+    if notice := intake_queue.hook_notice(start, root):
         parts.append(notice)
     inspect = "--inspect" in argv
     if inspect and (root / ".git").exists():

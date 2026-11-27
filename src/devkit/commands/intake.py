@@ -7,12 +7,12 @@ import zipfile
 from pathlib import Path
 
 from devkit.core import intake_publication
-from devkit.runtime import intake_context, intake_store, receive_zip
+from devkit.runtime import intake_context, intake_queue, intake_records, intake_store, receive_zip
 
 
 def register(subparsers):
     parser = subparsers.add_parser("intake", help="盘点投递、保全原件、分类和发布摘要")
-    parser.add_argument("--root", type=Path, default=Path.cwd(), help="项目中的实际位置，默认当前目录")
+    parser.add_argument("--root", type=Path, default=Path("."), help="项目中的实际位置，默认当前目录")
     parser.set_defaults(func=run)
     actions = parser.add_subparsers(dest="action", required=True)
     scan = actions.add_parser("scan", help="只读盘点当前区域投递与待修索引")
@@ -51,20 +51,20 @@ def dispatch(args):
         return {**receipt, "verified": True}
     context = intake_context.worktree_context(args.root)
     if args.action == "scan":
-        return intake_store.scan(context, args.path)
+        return intake_queue.scan(context, args.path)
     if args.action == "receive":
         return intake_store.receive(context, args.path, args.owner)
     if args.action == "show":
-        return intake_publication.describe(context, intake_store.source_record(context, args.source))
+        return intake_publication.describe(context, intake_records.source_record(context, args.source))
     if args.action == "verify":
         if args.output:
-            with intake_store.lock_context(context, args.owner) as active:
+            with intake_records.lock_context(context, args.owner) as active:
                 return intake_store.verify(active, args.source, args.output)
         return intake_store.verify(context, args.source, args.output)
     if args.action == "resume":
         return intake_publication.publish(context, args.source, None, args.owner, topic=args.topic)
     context.authority(args.owner)
-    plan = intake_store.read(intake_context.absolute(args.file))
+    plan = intake_records.read(intake_context.absolute(args.file))
     if args.action == "publish":
         return intake_publication.publish(context, args.source, plan, args.owner)
     return intake_publication.classify(context, args.source, plan, args.owner)

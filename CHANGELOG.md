@@ -4,6 +4,8 @@
 
 当前可下载的实验版为 GitHub 预发布 `v0.2.0a5`；最新稳定版为 `v0.1.0`。a5 接续 a4，施工线为 `feat/wk-design-01`。普通 Git 标签 `v0.2.0a3` 指向另一工程线提交 `7f366e3`，不是本版祖先，也没有对应发布；`v0.2.0a3+design.1` 和 `.2` 是本工程线的中间标签，同样没有 GitHub 发布或制品。它们均不是用户安装版本；历史用户说明按实际发布版本保留。
 
+远端注释标签 `v0.2.0a8` 解引用到产品提交 `57a629229522e2c62168f5f7229425c1d0b8b0a7`；[草稿 PR #3](https://github.com/zhimiyouwu33/workflow-kit/pull/3) 的[产品 CI](https://github.com/zhimiyouwu33/workflow-kit/actions/runs/46073208997) 因账户付款或支出上限未启动，五个 job 均为 0 step（check-run `140754793454`）。a8 当前不是 GitHub Release 或可下载版本，故 CI 未形成产品测试结论。
+
 ## 未发布
 
 - 拆票后，Kit 会按实际依赖和写域推荐连续施工、换人、专业调查或独立审核。负责人可在同一区域接续多项工作；换人时从已有工单、固定提交和验证记录恢复。小修可直接运行相关检查。[日常协作](docs/manual/continuity.md) <!-- change-execution-guidance@a269f1b2932d46fe9867d34622be1df1f0d1a05c -->

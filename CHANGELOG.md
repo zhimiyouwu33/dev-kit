@@ -6,7 +6,7 @@
 
 ## 未发布
 
-- 项目和区域可用 devkit intake scan、receive、classify、publish、resume 从私有原件生成专题索引。重大恢复现在分别固定需求独审、所有者决定和设计批准。a5 起的累计变化还包括共享 CLI 使用边界和按来源、版本逐项接手的收尾证据。隔离更新 CLI 和项目模板后可用，已有在途票按原基点处理；候选工件和实际未验证范围见 docs/handoff/curation.md。 <!-- doc-curation@2a680655034b41b1c289689c6f869154518fd83f -->
+- 项目和区域可用 devkit intake scan、receive、classify、publish、resume 从私有原件生成专题索引。重大恢复现在分别固定需求独审、所有者决定和设计批准。a5 起的累计变化还包括共享 CLI 使用边界和按来源、版本逐项接手的收尾证据。隔离更新 CLI 和项目模板后可用，已有在途票按原基点处理；候选工件和实际未验证范围见 docs/handoff/curation.md。 <!-- doc-curation@e936a009ac0da72c261d47530ecbdcae43664cd0 -->
 
 ## [0.2.0a5] - 2026-11-27
 

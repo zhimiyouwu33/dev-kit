@@ -6,6 +6,7 @@
 | 路径 | 一句话 | 何时读 | 状态 | 更新 |
 |---|---|---|---|---|
 | docs/requirements/changes/add-curation/ | 资料收件与专业恢复需求及验收 | 核对本轮范围、设计与施工授权时 | 有效 | 2026-11-27 |
+| docs/requirements/changes/add-curation/acceptance.md | 固定候选的逐项结论与原始证据入口 | 对照 D01–D16、A01–A24 及持续协作原判据时 | 有效 | 2026-11-27 |
 | docs/requirements/changes/fix-delivery/ | 区域交付修复的范围与核验 | 派发、接回和复测时 | 有效 | 2026-11-27 |
 | docs/requirements/changes/add-continuity/ | 设计规范继承、技能导航与协作 | 讨论规范固化、技能准入和会话接手时 | 有效 | 2026-11-27 |
 | docs/requirements/changes/add-update/ | Kit 统一升级与区域同步需求 | 讨论更新入口、在途保护与验收时 | 有效 | 2026-11-27 |

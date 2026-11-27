@@ -4,7 +4,9 @@
 - 更新：2026-11-27
 - 维护：接手 Agent 每次会话结束前覆盖更新，保持在 60 行以内；历史细节写进 git 提交信息
 
-资料收件和重大恢复的本地 0.2.0a6 候选已构建，产品提交 `2a680655034b41b1c289689c6f869154518fd83f`。安装用户从已发布 a5 开始；审核者从[固定候选](handoff/curation.md)进入。
+资料收件和重大恢复的本地 0.2.0a6 候选已构建，产品提交 `e936a009ac0da72c261d47530ecbdcae43664cd0`。安装用户从已发布 a5 开始；审核者从[固定候选](handoff/curation.md)进入。
+
+本地 Linux 全量 541 项通过，最终 wheel 已从已发布的 a5 实跑带票升级、联合接回与兼容版本前进回退。
 
 ## 当前交付
 
@@ -40,6 +42,6 @@ a5 的功能基点为 `ec72adf`。该候选在 Linux 隔离环境通过全量 53
 
 ## 未完成事项
 
-- 负责人于 2026-11-27 选定 Kit 发布交接为 A18 实例：入口先列当前可安装版本和 CLI 升级动作，历史说明按版本保留，施工线及中间标签单列。依据见[持续协作增量](requirements/changes/add-continuity/delta.md)。发布入口已交付，独立读者已使用。A18 的同一设计局部变更、规范演进与正式接回仍缺连续证据；所有者本人试用及外部项目升级亦待反馈。
-- 两包 51 项逐项判定见[统一升级](requirements/changes/add-update/tasks.md#a5-逐项结论)与[持续协作](requirements/changes/add-continuity/tasks.md#a5-逐项结论)。a5 跨项目共享 CLI 需人工阻断。多实例设计提炼、跨场景继承、技能导航、口语指导和技能准入尚有缺项；NLY 试点、E6 插件注册亦待安排。
+- 负责人于 2026-11-27 选定 Kit 发布交接为 A18 实例：入口先列当前可安装版本和 CLI 升级动作，历史说明按版本保留，施工线及中间标签单列。依据见[持续协作增量](requirements/changes/add-continuity/delta.md)。发布入口已交付，独立读者已使用。本轮已获准将普通安装入口与独审入口分开。正式派票已固定同一份交接文档，经独审和父旅程验收接回；两代派票、跨会话复用与范围见[候选验收](requirements/changes/add-curation/acceptance.md)。所有者本人试用及外部项目升级待反馈。
+- 两包 51 项逐项判定见[统一升级](requirements/changes/add-update/tasks.md#a5-逐项结论)与[持续协作](requirements/changes/add-continuity/tasks.md#a5-逐项结论)。a5 跨项目共享 CLI 需人工阻断。新候选已在 Kit 项目验证三类对象、技能导航、口语指导及定向准入。双宿主继承、长期收益、NLY 试点和 E6 插件注册仍待验证。
 - 反馈、存量接管、版本说明、绘图及 P6 的既有验收见 `requirements/changes/archive/` 对应工作包；范围限于各工作包记载的夹具与环境。

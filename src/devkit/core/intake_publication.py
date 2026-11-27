@@ -302,7 +302,11 @@ def publish_topic(ctx, ident, topic, value):
     relative = {key: destination.relative_to(ctx.root).as_posix() for key, destination in paths.items()}
     if record and (record.get("target") != target or record.get("paths") != relative):
         raise ValueError("回执绑定另一实际工作树或旧版未绑定，请在原工作树核对")
-    if record and (plan is None or record["plan"] == plan):
+    basis = store.publication_basis(store.classification(ctx, ident), topic)
+    outdated = record is not None and record.get("classification_basis") != basis
+    if outdated and value is None:
+        raise ValueError("分类或共享许可已变化，请核实当前文件并提供新的发布计划")
+    if record and not outdated and (plan is None or record["plan"] == plan):
         if record["status"] == "published":
             if store.publication_status(ctx, record, target) != "published":
                 raise ValueError("发布内容或本次索引行已变化，请核对现场后提供新的发布计划")
@@ -311,7 +315,7 @@ def publish_topic(ctx, ident, topic, value):
         return apply(path, record, paths)
     if value is None:
         raise ValueError("没有待续的发布回执")
-    if record and record["status"] != "published":
+    if record and record["status"] != "published" and not outdated:
         raise ValueError("已有待续的不同计划，请保留计划并核对冲突")
     share = value.get("share") is True
     classification = require_sharing(ctx, ident, topic, share)
@@ -319,7 +323,7 @@ def publish_topic(ctx, ident, topic, value):
     if record:
         history = path.parent / "history"
         store.directory(history)
-        store.write(history / (record["plan"] + ".json"), record)
+        store.write(history / (store.fingerprint(record) + ".json"), record)
     record = {
         "id": ident,
         "topic": topic,
@@ -328,6 +332,7 @@ def publish_topic(ctx, ident, topic, value):
         "files": files,
         "status": "pending",
         "share": share,
+        "classification_basis": basis,
         "target": target,
         "paths": relative,
         "digests": {key: digest_text(files[key]) for key in ("source", "summary")},

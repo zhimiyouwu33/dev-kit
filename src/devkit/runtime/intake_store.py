@@ -559,9 +559,18 @@ def index_row_key(line):
     return line.split("|", 2)[1].strip()
 
 
+def publication_basis(value, topic):
+    if not value or topic not in value["topics"]:
+        return None
+    members = sorted(member["path"] for member in value.get("members", []) if topic in member["topics"])
+    return fingerprint([classification_policy(value), members])
+
+
 def publication_status(ctx, record, target):
     if record.get("target") != target:
         return "open_target"
+    if record.get("classification_basis") != publication_basis(classification(ctx, record["id"]), record["topic"]):
+        return "drifted"
     if record["status"] != "published":
         return record["status"]
     try:
@@ -607,7 +616,7 @@ def followup(ctx, heads, rows, target):
         other = sorted(topic for topic, status in statuses.items() if status == "open_target")
         remaining = sorted(set(topics) - set(published))
         available = set(remaining) - set(other)
-        if sharing == "private":
+        if sharing == "private" and not drifted:
             next_step = "private_only"
         elif drifted:
             next_step = "review_publication"

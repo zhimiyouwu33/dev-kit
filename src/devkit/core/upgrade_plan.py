@@ -114,7 +114,7 @@ def build_actions(plan: Plan) -> list[Action]:
         register_docs = [a.rel for a in actions if a.rel == "docs/engineering.md" and a.kind == "create"]
         register_docs += [
             name
-            for name in ("docs/manual/update.md", "docs/manual/continuity.md")
+            for name in ("docs/manual/update.md", "docs/manual/continuity.md", "docs/manual/curation.md")
             if name in expected and name not in files and not (root / name).exists()
         ]
         for rel in sorted(set(expected) | set(files)):

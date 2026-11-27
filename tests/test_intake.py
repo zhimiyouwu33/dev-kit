@@ -262,6 +262,14 @@ def test_scan_guides_classification_permission_and_remaining_topics(repo, tmp_pa
     assert followup()["pending_topics"] == ["workflow"]
     plan.write_text(json.dumps({**category, "status": "classified", "ownership": "assigned"}))
     output(cli(repo, "classify", ident, "--file", plan))
+    assert followup()["next"] == "review_publication"
+    assert cli(repo, "resume", ident, "--topic", "build").returncode == 1
+    shared["expected"] = {
+        key: hashlib.sha256((repo / loc).read_bytes()).hexdigest() for key, loc in partial["paths"].items()
+    }
+    plan.write_text(json.dumps(shared))
+    output(cli(repo, "publish", ident, "--file", plan))
+    assert "- 状态：有效" in (repo / partial["paths"]["source"]).read_text()
     assert followup()["next"] == "publish"
 
 

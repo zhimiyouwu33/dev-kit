@@ -7,11 +7,13 @@
 2. `docs/architecture/tree.md`：拆分树，确认你负责哪个节点
 3. 进入 `modules/<节点>/` 后，以该节点的 `AGENTS.md` 为准（离文件最近的优先）
 
-设计、施工和评审以仓库根的 `docs/engineering.md` 为工程规范；详细设计参考按需读取。
+设计、施工和评审以仓库根的 `docs/engineering.md` 为工程规范，详细设计参考按需读取。
+
+自然语言小修沿用当前工作或原票，用一句话说明安排和验证。拆票、派发、换写者或决定测试范围时，读 `docs/engineering.md` 的「执行建议」与「定向验证与诊断」。
 
 ## 命令
 - 安装：`npm install`
-- 测试：`python3 toolkit/scripts/run_tests.py`（单节点加 `-- modules/<节点>`）
+- 测试：`devkit test -- <受影响的测试路径>`。全量门禁用 `devkit test`
 - 构建：无（Node 直接运行 .ts）
 - 检查：`npm run typecheck && npm run lint`
 - 文档检查：`python3 toolkit/scripts/docs_lint.py`（提交前必须通过）

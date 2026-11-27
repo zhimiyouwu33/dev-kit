@@ -8,6 +8,8 @@
 
 ## Codex 节点派发
 
+小修在当前写域和原票处理。拆票、派发、移交和验证按 [工程规范](../engineering.md) 给执行建议。在受验提交或差异上选真实入口与消费者，沿用项目门禁。
+
 运行 `devkit spawn <节点>` 后，使用输出的 Codex 启动命令进入节点目录，再粘贴任务提示。默认节点使用 standard 档，主线使用 deep 档。角色配置由 `devkit gen` 生成，用户确认安装计划后用 `devkit gen --install-user --yes` 更新。
 
 ## 常用命令
@@ -16,12 +18,12 @@
 |---|---|
 | 在负责节点创建变更草稿 | `devkit change new <节点路径> <变更名>` |
 | 文档检查（提交前必须通过） | `python3 toolkit/scripts/docs_lint.py --strict` |
-| 测试（只输出摘要） | `devkit test` |
+| 定向测试（只输出摘要） | `devkit test -- <测试路径>` |
 | 重新生成适配文件 | `devkit gen` |
 | 环境自检 | `devkit doctor` |
 | 升级 devkit 管理的文件 | `devkit upgrade --dry-run`，确认后 `devkit upgrade` |
 
-固定提交、测试命令、环境和输入一致时复用结果。程序直接执行测试、解析 JUnit 并输出摘要。需要判断失败原因或独立复核时，只交付相关用例、提交和日志位置。派发前用 `devkit role tester --base <提交>` 查期望的模型和深度；启动器支持时显式传入，并从执行者的宿主元数据核对实际值。宿主未暴露的参数记为未知。
+主会话可直接运行简短的定向检查。需独立复核或独立记录时，给 tester 受测工作树、固定输入、已选命令、通过及停工条件和日志路径。用 `devkit role tester --base <提交>` 查配置，并核对规格、生成角色、实际用户配置、派发参数及执行子轮的宿主元数据。超出授权的偏差停止，未暴露的字段记未知。
 
 ## 反馈记录与上报
 

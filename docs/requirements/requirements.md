@@ -57,7 +57,7 @@ Codex 文档维护员需要比对版本、索引和验收记录。该角色使�
 
 | 编号 | 需求 | 优先级 | 现状 | 验收 |
 |---|---|---|---|---|
-| B1 | 全局设计讨论定稿后，由 Agent 分析并拆成多个区域，每个区域由独立 Agent 设计和施工，隔离上下文，防止项目漂移 | 必须 | 部分（`split` 技能有，未在真实 Agent 里试） | 对一个示例项目跑 `split`，产出合规的 tree.md、契约草案、各节点骨架 |
+| B1 | 全局设计定稿后按长期职责、数据所有权与独立交付价值决定区域；单一区域可保留。区域内按任务依赖、写域和验收选择连续施工或分阶段交接 | 必须 | 部分（`split` 技能有，未在真实 Agent 里试） | 对一个示例项目跑 `split`，产出合规的 tree.md、契约草案、各节点骨架 |
 | B2 | 拆分时机：先粗拆第一层（3 到 7 个节点），再做能跑通的骨架，之后按需细拆；小项目先判断值不值得拆 | 必须 | 已有（`devkit skeleton check` 与 `spawn` 门禁） | 技能文本包含这三步和判断；骨架通过前 `spawn` 拒绝派发 |
 | B3 | 拆分逻辑按变化原因和稳定程度，不按技术层。节点类型：内核、领域、外壳、横切、集成 | 必须 | 已有 | `tree_to_mermaid.py --check` 能拦截领域互相依赖、外壳被依赖、成环 |
 | B4 | 支持 CLI、交互式控制台等多种外壳，业务逻辑无界面，可持续增加领域 | 必须 | 已有（`devkit node add`） | `devkit node add` 能新增领域而不改其他节点 |
@@ -68,7 +68,7 @@ Codex 文档维护员需要比对版本、索引和验收记录。该角色使�
 
 | 编号 | 需求 | 优先级 | 现状 | 验收 |
 |---|---|---|---|---|
-| C1 | 每个节点一个独立 git 分支和 worktree，一个 Agent | 必须 | 已有（`spawn.py`，沙箱验证） | 父子节点分支可共存，重复派发被拒绝 |
+| C1 | 节点按派发使用独立 Git 分支与工作树；默认单写者，可连续承接多票或显式停工后交接，获准双票按独立写域隔离 | 必须 | 已有（`spawn.py`，沙箱验证） | 父子节点分支可共存，重复派发被拒绝 |
 | C2 | 分支树：`main` ← `integ/<区域>` ← `feat/<节点>`，自下而上合并 | 必须 | 已有（git integrate 与 Phase 3 试点） | 有合并与门禁的命令或技能 |
 | C3 | 每个节点能独立测试：契约测试加 fake，最终接入集成节点验收 | 必须 | 已有（Phase 3 试点含独立节点和共同用例） | 示例项目里有可运行的契约测试样例 |
 | C4 | 节点独立版本、可选择与其他区域合并的版本，可回退到某个版本 | 必须 | 已有（`devkit release`、`devkit rollback`，全流程验收中回退结果与目标发布逐字节一致） | `devkit release`、`devkit rollback` 能改清单并验证 |
@@ -166,6 +166,7 @@ Codex 文档维护员需要比对版本、索引和验收记录。该角色使�
 | K14 | 旧项目可在独立目录恢复有依据的蓝图和运行基线，绑定旧源码路径并进入独立施工与联合验收 | 必须 | Kit 夹具本地定向已验证 | [Kit 夹具验收](changes/archive/add-brownfield/tasks.md) |
 | K15 | 安装后可就地记录问题或建议，由独立助手区分项目和 Kit，按逐单或项目预授权提交并回查 | 必须 | 已验收 | [反馈验收条件](changes/archive/add-feedback/delta.md) |
 | WK-DOC-CURATION-01 | 总包与区域的资料归档、历史需求恢复、源码对账和专业设计审核 | 已确认 | [独审与所有者批准完成，施工中](changes/add-curation/review.md) | [D01–D16](changes/add-curation/delta.md)、[A01–A24 及原包对账](changes/add-curation/tasks.md) |
+| WK-EXECUTION-QUALITY-01 | 领域、任务、会话分别决策；拆票后推荐执行方式，依影响精准测试并核实实际成本 | 已确认 | e7838bb 已获准，实施中 | [E01–E12](changes/change-execution/delta.md) 与 [A01–A20](changes/change-execution/tasks.md) |
 | WK-CONTINUITY-01 | 从确认的设计和工程决定提炼有效规范，支持按需技能、冷会话接手与同区协作 | 已确认 | a5 部分完成，[逐项判定](changes/add-continuity/tasks.md#a5-逐项结论) | [C01 至 C09](changes/add-continuity/delta.md) 与 [A01 至 A18](changes/add-continuity/tasks.md) |
 | WK-UPDATE-01 | 统一更新本机 Kit、已接入项目和合格区域，保全获派任务与固定版本证据 | 已确认 | a5 单项目已实测，跨项目共享有限制，[逐项判定](changes/add-update/tasks.md#a5-逐项结论) | [U01 至 U12](changes/add-update/delta.md) 与 [A01 至 A12](changes/add-update/tasks.md) |
 

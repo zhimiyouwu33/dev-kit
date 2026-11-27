@@ -33,9 +33,10 @@ def build_prompt(
 3. 相关契约（只读，不得修改）：本节点提供：{fmt(provided)}；本节点消费：{fmt(consumed)}
 4. 只修改 {scope} 范围内的内容；不得修改 contracts/，需要变更就写 PROPOSAL.md
 5. 新建目录或文件前查 docs/NAMING.md；汇报按 docs/STYLE.md 的三段格式，不超过 10 行
-6. 测试命令（在仓库根运行）：python3 toolkit/scripts/run_tests.py -- {shlex.join(tests)}
+6. 在仓库根按本票影响选最小验证范围。区域验证参考：python3 toolkit/scripts/run_tests.py -- {shlex.join(tests)}
+同时查受影响的消费者、夹具和契约，记录实际执行；验收和原有门禁按项目约定运行。
 7. 完成后写 modules/{nid}/HANDOFF.md，更新 modules/{nid}/CHANGELOG.md，运行 python3 toolkit/scripts/docs_lint.py
-8. 不要 git commit，完成后停止，由总包评审后提交；不要自行合并
+8. 不要 git commit，完成后停止，由总包评审后提交。阶段换人先固定成果与验证记录；具名票按项目规则登记停工后再移交。
 9. 项目内的施工范围和接回流程以本项目规则为准；指令冲突时交给总包确认"""
 
 
@@ -59,7 +60,8 @@ def host_launch(config_text, host, directory, unavailable=()):
 def print_launch(a, node, source, revision, feat, wt, codex_root, launch, prompt, engineering):
     if engineering:
         prompt += f"""
-10. 工程规范：git show {revision}:docs/engineering.md。SPEC、契约和适用 ADR 也使用该基点。
+10. 工程规范：git show {revision}:docs/engineering.md。按其中「执行建议」「定向验证与诊断」工作。
+SPEC、契约和适用 ADR 也使用该基点；有派发票时从该基点读取原工单。
 用 git ls-tree -r --name-only {revision} -- toolkit/upstream/mattpocock/ 核对项目固定技能。
 按本次任务点名独立技能；用 git show {revision}:<参考文件路径> 查原件。"""
     state = "派发预览" if a.dry_run else ("工作树已复用" if a.reuse else "工作树已创建")

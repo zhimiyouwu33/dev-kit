@@ -16,7 +16,7 @@ NEXT_STEPS = (
     "  1. 先和 Agent 讨论这个项目",
     "  2. 写 docs/architecture/00-overview.md",
     "  3. 需要时再运行 Agent 自带的初始化，把结论写进 AGENTS.md（CLAUDE.md 只保留 @AGENTS.md 一行，检查会拦截）",
-    "  4. 最后用 devkit-split 拆分模块",
+    "  4. 按长期职责判断区域边界；单一区域也可以连续处理多张工单",
 )
 
 

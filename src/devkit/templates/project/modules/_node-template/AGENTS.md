@@ -8,7 +8,7 @@
 3. `spec/SPEC.md`：职责、接口、验收标准（动手前必读）
 
 ## 你可以改
-- 本节点目录下的所有内容
+- 派发允许的路径。存量项目按 `ownership.toml` 和固定派发记录核对实际写域
 
 ## 你不能改
 - `contracts/`：需要变更时写 `PROPOSAL.md`，等总包裁决
@@ -23,7 +23,8 @@
 
 ## 工作流程
 - 新建目录或文件前查 `docs/NAMING.md`，写文档和汇报前看 `docs/STYLE.md`
-- 新需求（改变行为）：在 `changes/<动词-对象>/` 复制 `_template` 建 proposal，告知用户后再改代码；完成后整个目录移到 `changes/archive/`
+- 小修沿用当前工作或原票。改变行为的新需求用 `devkit change new <节点> <变更名>`，按 change-intake 在确认后施工，验收后归档
+- 选测试、领下一票或移交时，查仓库根 `docs/engineering.md` 的「执行建议」及「定向验证与诊断」
 - 需要引入新库或框架：先查 `docs/tech-stack.md`，没有再用 `select-tech` 技能；节点内的选型写 `decisions/NNNN-select-<能力>.md`，并在全局台账登记一行
 - 做了架构层面的选择：写 `decisions/NNNN-<动词短语>.md`
 - 收到外部资料时，从本节点按 research-digest 盘点已登记的投递，使用已安装的 `devkit intake` 保全私有原件；获准共享的专题摘要从本节点 `INDEX.md` 导航。旧资料按原 `SOURCE.md` 查阅。

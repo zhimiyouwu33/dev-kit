@@ -11,7 +11,9 @@
 4. `docs/roadmap.md`、`docs/progress.md`：阶段与进度
 5. `docs/design/seed-status.md`：种子已经有什么、哪些没验证
 
-设计、施工和评审以仓库根的 `docs/engineering.md` 为工程规范；详细设计参考按需读取。
+设计、施工和评审以仓库根的 `docs/engineering.md` 为工程规范，详细设计参考按需读取。
+
+自然语言小修沿用当前工作或原票，用一句话说明安排和验证。拆票、派发、换写者或决定测试范围时，读 `docs/engineering.md` 的「执行建议」与「定向验证与诊断」。
 
 ## 命令
 - 检查接手包与种子：`bash scripts/check.sh`

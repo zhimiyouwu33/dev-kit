@@ -22,6 +22,7 @@ from git_fixtures import (  # noqa: F401  含 pytest 夹具，需导入到本模
     rev,
     run_script,
     write,
+    write_tested_module,
 )
 
 from devkit.runtime.dispatch_context import create_owned_directory, directory_identity, remove_owned_empty_directory
@@ -100,7 +101,7 @@ def remote(ctx, tmp_path: Path):
     subprocess.run(["git", "init", "-q", "--bare", str(bare)], check=True)
     git(repo, "remote", "add", "origin", str(bare))
     git(repo, "push", "-q", "origin", "main", INTEG)
-    write(wt, f"modules/{NODE}/src/a.py", "x = 1\n")
+    write_tested_module(wt, "a", "x", 1)
     commit_all(wt, "feat(domains/billing): add a")
     assert ga(repo, "integrate", NODE, "--to-main")[0] == 0
     assert ga(repo, "tag", "release/v0.1.0")[0] == 0
@@ -147,7 +148,7 @@ def test_tidy_removes_merged_keeps_unmerged(ctx, capsys):
     repo, wt = ctx
     assert run_script(repo, "spawn.py", "kernel").returncode == 0
     kernel_wt = repo.parent / "proj-wt" / "kernel"
-    write(wt, f"modules/{NODE}/src/a.py", "x = 1\n")
+    write_tested_module(wt, "a", "x", 1)
     commit_all(wt, "feat(domains/billing): add a")
     assert ga(repo, "integrate", NODE)[0] == 0
     write(kernel_wt, "modules/kernel/src/k.py", "k = 1\n")

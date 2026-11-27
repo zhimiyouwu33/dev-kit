@@ -4,9 +4,15 @@
 
 当前可下载的实验版为 GitHub 预发布 `v0.2.0a5`；最新稳定版为 `v0.1.0`。a5 接续 a4，施工线为 `feat/wk-design-01`。普通 Git 标签 `v0.2.0a3` 指向另一工程线提交 `7f366e3`，不是本版祖先，也没有对应发布；`v0.2.0a3+design.1` 和 `.2` 是本工程线的中间标签，同样没有 GitHub 发布或制品。它们均不是用户安装版本；历史用户说明按实际发布版本保留。
 
+远端注释标签 `v0.2.0a8` 解引用到产品提交 `57a629229522e2c62168f5f7229425c1d0b8b0a7`；[草稿 PR #3](https://github.com/zhimiyouwu33/workflow-kit/pull/3) 的[产品 CI](https://github.com/zhimiyouwu33/workflow-kit/actions/runs/46073208997) 因账户付款或支出上限未启动，五个 job 均为 0 step（check-run `140754793454`）。a8 当前不是 GitHub Release 或可下载版本，故 CI 未形成产品测试结论。
+
 ## 未发布
 
+- 拆票后，Kit 会按实际依赖和写域推荐连续施工、换人、专业调查或独立审核。负责人可在同一区域接续多项工作；换人时从已有工单、固定提交和验证记录恢复。小修可直接运行相关检查。[日常协作](docs/manual/continuity.md) <!-- change-execution-guidance@a269f1b2932d46fe9867d34622be1df1f0d1a05c -->
+
 - 在新拆分区域整理资料时，用户可直接给路径，也可把资料放入本区投递位置。已获准的 Agent 使用项目安装的 CLI 保全原件，并通过区域和专题索引发布摘要。修复了 Codex 给节点目录挂载空只读 .git 时误拒绝发布的问题；真实嵌套 Git 项目继续受保护。更新 CLI 并预览模板升级可取得新指引。 <!-- regional-intake-host@8c519885bd9480ee0599ad478f389cd217ced9ae -->
+
+- 使用 `devkit test` 显式筛选没有命中时会报告未命中。Python 项目启用 pytest-testmon 时，可用指定消费者路径配合 `--testmon-noselect` 复验模板、配置和跨进程影响。已有项目先升级隔离 CLI，再预览并应用模板更新，以取得相同的脚本、角色和指引。[测试用法](docs/manual/how-to.md) <!-- change-execution-selection@57a629229522e2c62168f5f7229425c1d0b8b0a7 -->
 
 - Python 3.12 与 3.14 下 intake verify 的命令帮助保持一致，收件按指定路径及当前写权处理。此候选需分别更新 CLI 和项目模板；模板变更先用 devkit upgrade --dry-run 审阅。定向验收、JUnit 和测试会话实际角色见[收件验收记录](docs/requirements/changes/add-curation/acceptance.md)；按实际子任务开始事件与测试命令复核，旧全量测试由 Luna/high 启动；原报告误读了随子会话复制的 Astra/high 父历史。正式发布仍待负责人确认。 <!-- fix-intake-cli-help@8bfcf59eba4aba33ffbe3429ff24f2117e9c8669 -->
 

@@ -156,7 +156,8 @@ def test_bulk(tmp_path):
     missing = spawn(PORT, "T3", "--reuse", "--base", sha, expected=1)
     assert "实际工作树缺少固定前置成果" in missing.stderr and PRICE in missing.stderr
     git(b, "sparse-checkout", "disable")
-    spawn(PORT, "T3", "--reuse", "--base", sha)
+    ready = spawn(PORT, "T3", "--reuse", "--base", sha)
+    assert f"前置成果 T1：{PRICE} @ {a_blob}（工单 {FIRST}/tasks.md）" in ready.stdout
     git(b, "sparse-checkout", "set", "--cone", "labels", "docs", "modules")
     assert "实际工作树缺少固定前置成果" in p.run("brief", "--root", b).stdout
     git(b, "sparse-checkout", "disable")

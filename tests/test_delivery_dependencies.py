@@ -45,7 +45,8 @@ def test_dependency_matrix(project):  # noqa: F811
         if rollback_consumer is None:
             assert rc == 1 and all(key in output for key in ("K005", spec, declaration)), output
         else:
-            assert rc == int(rollback_consumer) and ("shells/cli" in output) == rollback_consumer, output
+            assert rc == 1 and ("shells/cli" in output) == rollback_consumer, output
+            assert ("依赖闭包还包含" if rollback_consumer else "未加 --yes，只打印计划") in output
 
 
 @pytest.mark.parametrize("line", ["契约 todo-service ^9.0", "- requires: todo-service ^1.0", "无"])

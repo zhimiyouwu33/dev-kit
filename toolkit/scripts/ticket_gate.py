@@ -148,7 +148,7 @@ def start(root, revision, plan, node, ticket):
 
     def check(item):
         if item["id"] != ticket:
-            required_results[item["result"]] = item["blob"]
+            required_results[item["id"]] = (item["book"], item["result"], item["blob"])
         confirmed(root, revision, item)
         folder = item["book"].rsplit("/", 1)[0]
         authority_paths.update(f"{folder}/{part}.md" for part in ("proposal", "delta", "tasks"))

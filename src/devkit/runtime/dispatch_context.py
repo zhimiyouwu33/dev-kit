@@ -43,7 +43,7 @@ def remember(root, base, node, ticket, previous):
 
 
 def check_checkout(root, item):
-    for name, expected in item["required_results"].items():
+    for _, name, expected in item["required_results"].values():
         path = root / name
         if path.resolve() == root.resolve() / name and path.is_file():
             # Clean filters, including autocrlf, use this exact tracked path's Git attributes.
@@ -65,6 +65,10 @@ def describe(base, item, allowed, tests):
             f"确认与验收规格：同一基点的 {folder}/proposal.md、{folder}/delta.md",
             "写域：" + "、".join(allowed or [f"modules/{node}"]),
             f"成果：{item['result']}；前置：" + ("、".join(item["needs"]) or "无"),
+            *(
+                f"前置成果 {key}：{path} @ {oid}（工单 {book}）"
+                for key, (book, path, oid) in item["required_results"].items()
+            ),
             "区域验收：" + "、".join(tests),
             f"父票共同验收：{item['journey']}",
         ]

@@ -74,7 +74,8 @@ def _merge_in(
         return False, [f"合并 {source} -> {target} 失败，已中止：", *lib.tail(r, 1)]
     after = lib.head(wt)
     if after == before:
-        return True, [f"{target} 已包含 {source}，无需合并"]
+        ok, lines = _verify(wt, target, source, before, checks, test_args, f"{target} 已包含 {source}，无需合并")
+        return ok, lines
     return _verify(wt, target, source, before, checks, test_args, f"已合并 {source} -> {target} ({after[:7]})")
 
 
@@ -167,16 +168,47 @@ def integrate(top: Path, node: str, to_main: bool, base: str = "main") -> int:
     except ValueError as exc:
         return lib.fail(f"拒绝：{exc}")
     ok, lines = merge_branch(top, integ, feat, checks=True, test_args=tests, pins=pins)
-    if not ok or not to_main:
-        if not ok:
-            return lib.fail(*lines)
-        lib.emit(lines)
-        return 0
-    ok2, lines2 = merge_branch(top, base, integ, checks=True, test_args=["--ignore=modules/integration"])
-    if not ok2:
-        return lib.fail(*lines, *lines2)
-    lib.emit([*lines, *lines2])
+    if not ok:
+        return lib.fail(*lines)
+    if to_main:
+        ok2, lines2 = merge_branch(top, base, integ, checks=True, test_args=["--ignore=modules/integration"])
+        if not ok2:
+            return lib.fail(*lines, *lines2)
+        lines.extend(lines2)
+    if not _record_direct_integration(top, tree, node, feat, tip, integ):
+        return lib.fail(*lines, "合入已完成，但无法保存接回凭证；工作树保留，请人工核实")
+    lib.emit(lines)
     return 0
+
+
+def _record_direct_integration(top: Path, tree: Path | None, node: str, branch: str, tip: str, target: str) -> bool:
+    """Persist proof that the checked Kit integrate action accepted this exact tip."""
+    if tree is None:
+        return True
+    target_sha = ownership.commit(top, target)
+    saved = dispatch_context.direct_integration(tree)
+    if saved:
+        old = saved[1]
+        if (
+            (old.get("node"), old.get("branch"), old.get("feature_tip"), old.get("target"))
+            == (
+                node,
+                branch,
+                tip,
+                target,
+            )
+            and old.get("target_sha")
+            and lib.is_ancestor(old["target_sha"], target_sha, top)
+        ):
+            return True
+    try:
+        dispatch_context.save_direct_integration(
+            tree,
+            {"node": node, "branch": branch, "feature_tip": tip, "target": target, "target_sha": target_sha},
+        )
+    except (OSError, ValueError):
+        return False
+    return True
 
 
 def sync(top: Path, node: str | None, base: str = "main") -> int:

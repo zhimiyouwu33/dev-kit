@@ -1,5 +1,6 @@
 """Real branch tips, content-pinned settlement and a subsequent consumer in its own worktree."""
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -35,7 +36,7 @@ def confirm(root, folder, parent, journey, rows, delta):
 
 
 @pytest.mark.parametrize("label_amount", [39, 40], ids=["journey-fails", "settles"])
-def test_joint_tips_and_dependent_consumer(tmp_path, label_amount):
+def test_joint_tips_and_dependent_consumer(tmp_path, label_amount, monkeypatch):
     p = Pilot(tmp_path / "pilot", "existing", [sys.executable, "-B", "-m", "devkit"])
     p.setup()
     p.draft()
@@ -62,7 +63,24 @@ def test_bulk(tmp_path):
     assert out.read_text() == "bulk=40"
 """,
     )
-    first()
+    price = (
+        (r / PRICE)
+        .read_text()
+        .replace("    return weight * 3", "    if weight == 11:\n        return bulk_rate()\n    return weight * 3")
+    )
+    price_bytes = (price + "\ndef bulk_rate():\n    return 40\n").encode()
+    receipt = (
+        (r / RECEIPT)
+        .read_text()
+        .replace(
+            '    return f"fee={amount}"',
+            f'    if amount == {label_amount}:\n        return f"bulk={{amount}}"\n    return f"fee={{amount}}"',
+        )
+    )
+    receipt_bytes = receipt.encode()
+    expected_a_blob = hashlib.sha1(b"blob " + str(len(price_bytes)).encode() + b"\0" + price_bytes).hexdigest()
+    expected_b_blob = hashlib.sha1(b"blob " + str(len(receipt_bytes)).encode() + b"\0" + receipt_bytes).hexdigest()
+    first(expected_a_blob, expected_b_blob, "ready")
     confirm(
         r,
         NEXT,
@@ -78,7 +96,7 @@ def test_bulk(tmp_path):
             '["rates/record.py", "labels/client.py", "labels/tests"]', '["rates/price.py", "labels/receipt.py"]'
         )
     )
-    commit(r, "docs: plan bulk pricing and dependent lookup")
+    base = commit(r, "docs: plan bulk pricing and dependent lookup")
     p.synthetic_review()
     p.approve("synthetic settlement case")
     assert "实现前置尚未完成" in spawn(PORT, "T3", expected=1).stderr
@@ -105,11 +123,9 @@ def test_bulk(tmp_path):
     a_blob = git(a, "rev-parse", f"{first_a}:{PRICE}")
     b_blob = git(b, "rev-parse", f"{first_b}:{RECEIPT}")
     assert a_blob != git(r, "rev-parse", f"HEAD:{PRICE}") and b_blob != git(r, "rev-parse", f"HEAD:{RECEIPT}")
-    first(a_blob, b_blob, "done")
-    base = commit(r, "docs: pin inspected delivery blobs")
+    assert a_blob == expected_a_blob == git(a, "rev-parse", f"{first_a}:{PRICE}")
+    assert b_blob == expected_b_blob == git(b, "rev-parse", f"{first_b}:{RECEIPT}")
     p.run("design", "verify", "--root", r)
-    for tree in (a, b):
-        git(tree, "merge", "--no-edit", base)
     tips = {CORE: git(a, "rev-parse", "HEAD"), PORT: git(b, "rev-parse", "HEAD")}
     assert git(r, "merge-base", *tips.values()) == base and len(set(tips.values())) == 2
     assert [git(r, "diff", "--name-only", base, tip) for tip in tips.values()] == [PRICE, RECEIPT]
@@ -151,12 +167,19 @@ def test_bulk(tmp_path):
     p.run("design", "verify", "--root", r)
     p.run("design", "advance", PORT, "--root", r)
     git(b, "merge", "--ff-only", sha)
+    monkeypatch.setenv("DEVKIT_SESSION_ID", "session-T2")
+    p.run("spawn", "--stop-writer", "--receiver", "lead", "--decision", "T2 delivery handed back", "--root", b)
+    monkeypatch.setenv("DEVKIT_SESSION_ID", "lead")
+    first(a_blob, b_blob, "done")
+    settled = commit(r, "docs: record completed bulk tasks")
+    p.run("design", "verify", "--root", r)
+    git(b, "merge", "--ff-only", settled)
     git(b, "sparse-checkout", "set", "--cone", "labels", "docs", "modules")
     assert not (b / PRICE).exists() and git(b, "status", "--porcelain") == ""
-    missing = spawn(PORT, "T3", "--reuse", "--base", sha, expected=1)
+    missing = spawn(PORT, "T3", "--reuse", "--base", settled, expected=1)
     assert "实际工作树缺少固定前置成果" in missing.stderr and PRICE in missing.stderr
     git(b, "sparse-checkout", "disable")
-    ready = spawn(PORT, "T3", "--reuse", "--base", sha)
+    ready = spawn(PORT, "T3", "--reuse", "--base", settled)
     assert f"前置成果 T1：{PRICE} @ {a_blob}（工单 {FIRST}/tasks.md）" in ready.stdout
     git(b, "sparse-checkout", "set", "--cone", "labels", "docs", "modules")
     assert "实际工作树缺少固定前置成果" in p.run("brief", "--root", b).stdout
@@ -172,4 +195,4 @@ def test_bulk(tmp_path):
     answer = subprocess.check_output(
         [sys.executable, "-B", "-c", "from labels.receipt import bulk_lookup; print(bulk_lookup())"], cwd=b, text=True
     )
-    assert answer.strip() == "bulk=40" and git(r, "rev-parse", "HEAD") == sha
+    assert answer.strip() == "bulk=40" and git(r, "rev-parse", "HEAD") == settled

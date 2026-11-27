@@ -20,6 +20,49 @@ except ImportError:
 
 # Git keeps refs/worktree private to each linked worktree and updates them atomically.
 REF = "refs/worktree/devkit-dispatch"
+INTEGRATION_REF = "refs/worktree/devkit-integration"
+
+
+def directory_identity(path):
+    """Return an identity only for a real, canonical directory, never a symlink."""
+    try:
+        if path.is_symlink() or not path.is_dir():
+            return None
+        absolute = path.absolute()
+        if path.resolve() != absolute:
+            return None
+        info = path.stat()
+        return {"path": str(absolute), "device": info.st_dev, "inode": info.st_ino}
+    except OSError:
+        return None
+
+
+def matches_directory_identity(path, identity):
+    return isinstance(identity, dict) and directory_identity(path) == identity
+
+
+def remove_owned_empty_directory(path, identity):
+    if not matches_directory_identity(path, identity):
+        return False
+    try:
+        path.rmdir()
+        return True
+    except OSError:
+        return False
+
+
+def create_owned_directory(path):
+    """Create and identify a missing directory; leave all existing paths alone."""
+    if path.exists() or path.is_symlink():
+        return None
+    for parent in reversed(path.parents):
+        if parent.is_symlink() or (parent.exists() and parent.resolve() != parent.absolute()):
+            return None
+    try:
+        path.mkdir(parents=True, exist_ok=False)
+    except FileExistsError:
+        return None
+    return directory_identity(path)
 
 
 def current(root):
@@ -29,12 +72,54 @@ def current(root):
     return result.stdout.strip()
 
 
+def direct_integration(root):
+    result = subprocess.run(
+        ["git", "rev-parse", "--verify", "--quiet", INTEGRATION_REF], cwd=root, capture_output=True, text=True
+    )
+    if result.returncode not in (0, 1):
+        raise ValueError(result.stderr.strip())
+    oid = result.stdout.strip()
+    if not oid:
+        return None
+    return oid, json.loads(git(root, "cat-file", "blob", oid))
+
+
+def save_direct_integration(root, record):
+    previous = direct_integration(root)
+    payload = json.dumps(record, ensure_ascii=False, sort_keys=True).encode()
+    blob = subprocess.run(["git", "hash-object", "-w", "--stdin"], cwd=root, input=payload, capture_output=True)
+    if blob.returncode:
+        raise ValueError(blob.stderr.decode().strip())
+    oid = blob.stdout.decode().strip()
+    result = subprocess.run(
+        ["git", "update-ref", INTEGRATION_REF, oid, previous[0] if previous else "0" * len(oid)],
+        cwd=root,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode:
+        raise ValueError("直接集成凭证更新失败：" + result.stderr.strip())
+    return oid
+
+
+def forget_direct_integration(root):
+    previous = direct_integration(root)
+    if not previous:
+        return
+    result = subprocess.run(
+        ["git", "update-ref", "-d", INTEGRATION_REF, previous[0]], cwd=root, capture_output=True, text=True
+    )
+    if result.returncode:
+        raise ValueError("旧直接集成凭证失效失败：" + result.stderr.strip())
+
+
 def remember(root, base, node, ticket, previous, **authority):
     if ownership.commit(root, "HEAD") != base:
         raise ValueError("派发期间工作树基点已变化")
     entry = Path(sys.argv[0])
     if entry.name == "devkit" and entry.is_file():
         authority["program"] = {"entry": str(entry.absolute()), "resolved": str(entry.resolve())}
+    forget_direct_integration(root)
     save_pointer(root, {"base": base, "node": node, "ticket": ticket, **authority}, previous)
 
 

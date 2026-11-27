@@ -9,7 +9,7 @@ from design_pilot import PORT
 from test_r2_tickets import BOOK, confirm_book, prepare
 
 from devkit.core import update_regions
-from devkit.runtime import ticket_lanes
+from devkit.runtime import dispatch_context, ticket_lanes
 
 
 def declared(key, peer, path):
@@ -61,6 +61,26 @@ def test_two_writers_and_joint_delivery(tmp_path, monkeypatch):
         book += f'[[tickets]]\nid="{key}"\nnode="{PORT}"\nstate="ready"\nresult="{name}"\nblob="{blob}"\nneeds=[]\n'
         book += "[tickets.lane]\n" + "".join(f"{k}={json.dumps(v)}\n" for k, v in declared(key, peer, name).items())
     (r / BOOK).write_text(book + "```\n")
+    next_change = f"modules/{PORT}/changes/add-next-label"
+    next_book = next_change + "/tasks.md"
+    next_result = "labels/c.py"
+    (r / next_result).write_text("VALUE = None\n")
+    (r / next_change).mkdir(parents=True, exist_ok=True)
+    next_delta = next_change + "/delta.md"
+    (r / next_delta).write_text("# 下一张普通票\n增加一个独立标签结果。\n")
+    (r / next_book).write_text(
+        f'# 下一张普通票\n```devkit-tickets\nparent="P2"\njourney="journey/test_parcel.py"\n'
+        f'[[tickets]]\nid="C"\nnode="{PORT}"\nstate="ready"\nresult="{next_result}"\n'
+        f'blob="{git(r, "hash-object", next_result)}"\nneeds=[]\n```\n'
+    )
+    (r / f"{next_change}/proposal.md").write_text(
+        f"# 确认下一张普通票\n- 状态：已确认\n- 确认：受控夹具负责人\n"
+        f"- 已核规格：{git(r, 'hash-object', next_delta)}\n- 已核票据：{git(r, 'hash-object', next_book)}\n"
+    )
+    layout = r / "docs/architecture/layout.toml"
+    layout.write_text(
+        layout.read_text().replace(f'ticket_books = ["{BOOK}"]', f'ticket_books = ["{BOOK}", "{next_book}"]')
+    )
     journey = r / "journey/test_parcel.py"
     with journey.open("a") as stream:
         stream.write("""
@@ -77,11 +97,20 @@ def test_combined_label_version():
     base = git(r, "rev-parse", "HEAD")
     p.approve("fixture: approved disjoint behaviors and one receiver")
     dirs = {}
+    container_identity = None
     for key in ("A", "B"):
         monkeypatch.setenv("DEVKIT_SESSION_ID", "lead")
         p.run("spawn", PORT, "--ticket", key, "--side", "--root", r)
         wt = p.worktree(PORT) / key
         dirs[key] = wt
+        current_identity = dispatch_context.directory_identity(wt.parent)
+        assert current_identity
+        _, dispatch = ticket_lanes.read_pointer(wt)
+        assert dispatch["container_identity"] == current_identity
+        if container_identity is None:
+            container_identity = current_identity
+        else:
+            assert current_identity == container_identity
         p.run("git", "tidy", "--root", r)
         assert wt.is_dir()
         monkeypatch.setenv("DEVKIT_SESSION_ID", "observer")
@@ -124,8 +153,13 @@ def test_combined_label_version():
     p.run("brownfield", "promote", tip, "--root", r, "--yes")
     assert git(r, "rev-parse", "HEAD") == tip
     p.run("design", "advance", PORT, "--root", r)
+    p.run("design", "verify", "--root", r)
+    container = p.worktree(PORT)
     p.run("git", "tidy", "--root", r)
     assert not any(wt.exists() for wt in dirs.values())
+    assert not container.exists()
+    p.run("spawn", PORT, "--ticket", "C", "--root", r)
+    assert p.worktree(PORT).is_dir()
 
 
 def test_legacy_writer_handoff_on_new_infrastructure(tmp_path, monkeypatch):

@@ -238,6 +238,7 @@ def dispatch(a, top):
         return 1
     assignment = None
     authority = {}
+    container_identity = None
     if a.writer:
         authority = dict(writer=ticket_gate.ident(a.writer), receiver=ticket_gate.ident(a.receiver), generation=1)
         if ticket_lanes.actor() != a.receiver:
@@ -254,13 +255,22 @@ def dispatch(a, top):
                 lane = ticket_lanes.pair(top, revision, plan_info, assignment)
                 if ticket_lanes.actor() != lane["receiver"]:
                     raise ValueError("双票须由已登记接回人派发")
+                if (wt.parent.exists() or wt.parent.is_symlink()) and dispatch_context.directory_identity(
+                    wt.parent
+                ) is None:
+                    raise ValueError("双票工作树容器或其上级路径含符号链接，无法确认目录身份")
                 peer_branch = ticket_lanes.branch(node, lane["peer"])
                 for existing_branch in ticket_lanes.branches(top, node):
                     if existing_branch != peer_branch or existing_branch not in worktrees(top):
                         raise ValueError("同区有其他支线，无法核对写权")
-                    ticket_lanes.lease(worktrees(top)[peer_branch], revision, node, lane["peer"])
+                    _, peer_record = ticket_lanes.lease(worktrees(top)[peer_branch], revision, node, lane["peer"])
+                    candidate_identity = peer_record.get("container_identity")
+                    if dispatch_context.matches_directory_identity(wt.parent, candidate_identity):
+                        container_identity = candidate_identity
                 allowed = lane["paths"]
                 authority = dict(side=True, writer=lane["writer"], receiver=lane["receiver"], generation=1)
+                if container_identity:
+                    authority["container_identity"] = container_identity
             if any(n.id.startswith(node + "/") for n in nodes):
                 raise ValueError("仅可派发写域互斥的叶节点")
             if plan_info["route"] == "new" and tag.returncode:
@@ -276,11 +286,21 @@ def dispatch(a, top):
     print("复用已登记的区域工作树" if a.reuse else "将执行：")
     for p in plan:
         print("  " + " ".join(p))
+    created_container_identity = None
     if not a.dry_run:
-        wt.parent.mkdir(parents=True, exist_ok=True)
+        if a.side and not wt.parent.exists() and not wt.parent.is_symlink():
+            created_container_identity = dispatch_context.create_owned_directory(wt.parent)
+            if created_container_identity is None:
+                raise ValueError("无法安全创建双票工作树容器")
+            if created_container_identity:
+                authority["container_identity"] = created_container_identity
+        else:
+            wt.parent.mkdir(parents=True, exist_ok=True)
         for p in plan:
             r = subprocess.run(list(p), cwd=top, text=True, capture_output=True)
             if r.returncode != 0:
+                if created_container_identity:
+                    dispatch_context.remove_owned_empty_directory(wt.parent, created_container_identity)
                 print(f"失败：{' '.join(p)}\n{r.stderr}", file=sys.stderr)
                 return 1
 

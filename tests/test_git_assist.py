@@ -24,6 +24,9 @@ from git_fixtures import (  # noqa: F401  含 pytest 夹具，需导入到本模
     write,
 )
 
+from devkit.runtime.dispatch_context import create_owned_directory, directory_identity, remove_owned_empty_directory
+from devkit.runtime.git_assist_remote import _remove_empty_ticket_container
+
 # ---------- checkpoint ----------
 
 
@@ -162,3 +165,78 @@ def test_tidy_keeps_dirty_worktree(ctx, capsys):
     write(wt, "scratch.txt", "dirty\n")
     rc, cap = ga(repo, "tidy", capsys=capsys)
     assert rc == 0 and wt.exists() and "未提交" in cap.out
+
+
+def test_tidy_keeps_clean_active_worktree(ctx, capsys):
+    repo, wt = ctx
+    rc, cap = ga(repo, "tidy", capsys=capsys)
+    assert rc == 0 and wt.exists() and "尚未并入 integ/domains" in cap.out
+
+
+def test_tidy_does_not_accept_manual_merge_without_receipt(ctx, tmp_path, capsys):
+    repo, wt = ctx
+    integ_wt = tmp_path / "manual-integ"
+    assert git(repo, "worktree", "add", str(integ_wt), "integ/domains").returncode == 0
+    assert git(integ_wt, "merge", "--no-ff", "-m", "manual merge", "feat/domains-billing").returncode == 0
+    assert git(repo, "worktree", "remove", str(integ_wt)).returncode == 0
+    rc, cap = ga(repo, "tidy", capsys=capsys)
+    assert rc == 0 and wt.exists() and "缺少已验证的直接集成或候选接回凭证" in cap.out
+
+
+def test_tidy_removes_only_empty_ticket_container(tmp_path):
+    main_wt = tmp_path / "project"
+    main_wt.mkdir()
+    worktree_root = tmp_path / "project-wt"
+    container = worktree_root / "shells-clients"
+    container.mkdir(parents=True)
+    identity = directory_identity(container)
+    assert identity
+    user_file = container / "notes.txt"
+    user_file.write_text("keep me\n")
+
+    assert not _remove_empty_ticket_container(main_wt, "shells/clients", container, identity)
+    assert user_file.read_text() == "keep me\n"
+    user_file.unlink()
+    moved = tmp_path / "moved" / "shells-clients"
+    moved.mkdir(parents=True)
+    assert not _remove_empty_ticket_container(main_wt, "shells/clients", moved, identity)
+    assert moved.is_dir()
+    moved.rmdir()
+    old = tmp_path / "held-container"
+    container.rename(old)
+    container.mkdir()
+    assert not _remove_empty_ticket_container(main_wt, "shells/clients", container, identity)
+    container.rmdir()
+    old.rename(container)
+    assert _remove_empty_ticket_container(main_wt, "shells/clients", container, identity)
+    assert not container.exists()
+
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    link = worktree_root / "shells-clients"
+    link.symlink_to(outside, target_is_directory=True)
+    assert not _remove_empty_ticket_container(main_wt, "shells/clients", link, identity)
+    assert outside.is_dir()
+
+    preexisting = worktree_root / "user-owned"
+    preexisting.mkdir()
+    before = preexisting.stat().st_ino
+    assert create_owned_directory(preexisting) is None
+    assert preexisting.stat().st_ino == before
+    user_main_wt = tmp_path / "user-project"
+    user_main_wt.mkdir()
+    user_container = tmp_path / "user-project-wt" / "shells-clients"
+    user_container.mkdir(parents=True)
+    user_inode = user_container.stat().st_ino
+    assert not _remove_empty_ticket_container(user_main_wt, "shells/clients", user_container, None)
+    assert user_container.stat().st_ino == user_inode
+    created = worktree_root / "kit-owned"
+    created_identity = create_owned_directory(created)
+    assert created_identity and created_identity == directory_identity(created)
+    assert remove_owned_empty_directory(created, created_identity)
+    failed_add = worktree_root / "failed-add"
+    failed_identity = create_owned_directory(failed_add)
+    assert failed_identity
+    (failed_add / "preserve.txt").write_text("partial add evidence\n")
+    assert not remove_owned_empty_directory(failed_add, failed_identity)
+    assert (failed_add / "preserve.txt").is_file()

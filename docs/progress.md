@@ -12,7 +12,7 @@ a4 从 a2 基线累计 WK-DESIGN-01 的设计规范和派发写域双轴审核�
 
 Phase 0 至 5 已完成，`v0.1.0` 的构建、安装和下载验收见[发布计划](design/phase5-plan.md#私有发布验收)。Codex P6 是历史实验线。专业技能增益、Claude 宿主与真实业务项目仍待验证。
 
-本地候选 `0.2.0a4+followup.1` 在 `change/toolkit/a4-candidate`。统一升级、协作及回退见[升级手册](manual/update.md)和[区域交付](manual/continuity.md)。Codex 冷接手和同档替代已实跑，Claude 本轮受周额度限制。
+本地候选 `0.2.0a4+followup.1` 在 `change/toolkit/a4-candidate`。统一升级、协作及回退见[升级手册](manual/update.md)和[区域交付](manual/continuity.md)。Codex 冷接手和同档替代已实跑，Claude 本轮受周额度限制。a4 已从正式发布下载并试装；同一在途 Codex 对话跨实际工具更新继续完成，并由新的冷会话复核。 本地候选补入双票 tidy 空容器释放、实例身份保护和下一张普通票回归；本轮修订后的定向复验待跑，计数以固定提交验收报告为准。
 
 ## 恢复工作
 

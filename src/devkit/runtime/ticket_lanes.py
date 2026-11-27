@@ -45,7 +45,7 @@ def bounds(item, allowed):
         raise ValueError("公共规格、共享进度与工单由区域负责人统一维护")
     for field in DIMENSIONS:
         for value in strings(data[field], field, empty=True):
-            if value.strip().casefold() in {"unknown", "?", "未知", "待定"}:
+            if value.strip().casefold() in {"unknown", "not_assessed", "?", "*", "未知", "待确认", "待定"}:
                 raise ValueError(f"{field} 未定，改为串行")
     return data
 
@@ -62,9 +62,10 @@ def pair(root, base, plan, item):
         raise ValueError("双票须互指、使用不同写者和统一接回人")
     if any(ownership.under(a, b) or ownership.under(b, a) for a in lane["paths"] for b in peer["paths"]):
         raise ValueError("双票文件写域相交，改为串行")
-    for field in DIMENSIONS:
-        if {x.strip().casefold() for x in lane[field]} & {x.strip().casefold() for x in peer[field]}:
-            raise ValueError(f"双票 {field} 冲突，改为串行")
+    used = {key.strip().casefold() for field in DIMENSIONS for key in lane[field]}
+    shared = used.intersection(key.strip().casefold() for field in DIMENSIONS for key in peer[field])
+    if shared:
+        raise ValueError("双票影响同一接口、状态、资源或行为，改为串行：" + "、".join(sorted(shared)))
     return lane
 
 

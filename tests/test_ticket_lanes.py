@@ -104,6 +104,7 @@ def test_combined_label_version():
     args = ["brownfield", "candidate", dest, "--base", base, "--root", r, "--close", "P1"]
     selects = [f"{PORT}={ticket_lanes.branch(PORT, k)}" for k in ("A", "B")]
     p.run(*args, "--select", selects[0], expected=1)
+    p.run(*args[:-2], "--select", selects[0], "--select", selects[1], expected=1)
     p.run(*args, "--select", selects[0], "--select", selects[1])
     tip = git(dest, "rev-parse", "HEAD")
     for name, data in names.values():

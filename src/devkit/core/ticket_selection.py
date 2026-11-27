@@ -44,6 +44,8 @@ def selections(root, base, requested, close):
             raise ValueError("同区双票须一起选择两个已派发支线并复核写权")
         first, second = (names[r] for r in refs)
         scoped = ticket_gate.start(root, base, plan, node, first["id"])
+        if close != scoped["parent"]:
+            raise ValueError("同区双票须通过 --close 运行其已批准父旅程")
         lane = ticket_lanes.pair(root, base, plan, scoped)
         if lane["peer"] != second["id"]:
             raise ValueError("所选双票与批准的配对不符")

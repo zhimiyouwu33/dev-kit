@@ -5,8 +5,8 @@
 
 | 路径 | 一句话 | 何时读 | 状态 | 更新 |
 |---|---|---|---|---|
-| docs/requirements/changes/change-execution/ | 执行建议、定向测试与会话交接工作包 | 核对 E01–E12、A01–A20 和施工决定时 | 草稿 | 2026-11-27 |
-| docs/decisions/0030-select-execution.md | 执行方法比较与真实漏测反例 | 决定如何选测试与复用诊断技能时 | 草稿 | 2026-11-27 |
+| docs/requirements/changes/change-execution/ | 执行建议、定向测试与会话交接工作包 | 核对 E01–E12、A01–A20 和施工决定时 | 有效 | 2026-11-27 |
+| docs/decisions/0030-select-execution.md | 执行方法比较与真实漏测反例 | 决定如何选测试与复用诊断技能时 | 有效 | 2026-11-27 |
 | docs/requirements/changes/add-curation/ | 资料收件与专业恢复需求及验收 | 核对本轮范围、设计与施工授权时 | 有效 | 2026-11-27 |
 | docs/requirements/changes/add-curation/acceptance.md | a6 逐项验收、a7 定向复核与实测成本 | 对照 D01–D16、A01–A24 及持续协作原判据时 | 有效 | 2026-11-27 |
 | docs/requirements/changes/fix-delivery/ | 区域交付修复的范围与核验 | 派发、接回和复测时 | 有效 | 2026-11-27 |

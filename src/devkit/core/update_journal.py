@@ -1,0 +1,124 @@
+"""Persist a recoverable update receipt outside the project, before each mutation."""
+
+import json
+import os
+import shutil
+import tempfile
+from pathlib import Path
+
+from devkit.core.manifest import project_path
+from devkit.core.update_source import digest
+from devkit.runtime.brownfield_gate import save
+
+
+def state_dir():
+    return Path(os.environ.get("XDG_STATE_HOME", str(Path.home() / ".local/state"))) / "devkit/update"
+
+
+def configuration():
+    return Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))) / "devkit/update.json"
+
+
+class Receipt:
+    def __init__(self, path, data):
+        self.path, self.data = path, data
+
+    @classmethod
+    def create(cls, **data):
+        state = state_dir()
+        state.mkdir(parents=True, exist_ok=True, mode=0o700)
+        folder = Path(tempfile.mkdtemp(prefix="run-", dir=state))
+        receipt = cls(folder / "update.json", {**data, "stages": []})
+        receipt.stage("开始")
+        print(f"更新日志 {receipt.path}", flush=True)
+        return receipt
+
+    @classmethod
+    def load(cls, file):
+        path = Path(file).resolve(strict=True)
+        if (
+            path.name != "update.json"
+            or path.parent.parent != state_dir().resolve()
+            or path.stat().st_uid != os.getuid()
+        ):
+            raise ValueError("仅接受本用户更新日志目录下的原始回执")
+        return cls(path, json.loads(path.read_text()))
+
+    def stage(self, name, **data):
+        self.data["stages"].append({"stage": name, **data})
+        save(self.path, self.data)
+
+    def preserve_controller(self):
+        control = self.path.parent / "controller"
+        if not control.exists():
+            import devkit
+
+            shutil.copytree(
+                Path(devkit.__file__).parent, control / "devkit", ignore=shutil.ignore_patterns("__pycache__", "*.pyc")
+            )
+        recovery = self.path.parent / "recover.py"
+        if not recovery.exists():
+            recovery.write_text(
+                "import sys\nfrom pathlib import Path\nroot = Path(__file__).resolve().parent\n"
+                "sys.path.insert(0, str(root / 'controller'))\nfrom devkit.cli import main\n"
+                "raise SystemExit(main(['update','--restore-cli',str(root/'update.json'),*sys.argv[1:]]))\n"
+            )
+        print(f"独立 CLI 恢复：python3 -IB {recovery} --apply")
+        self.stage("独立恢复入口", path=str(recovery))
+
+    def backup(self, root, paths):
+        folder = Path(tempfile.mkdtemp(prefix="template-", dir=self.path.parent))
+        files = {}
+        for rel in sorted(set(paths)):
+            path = project_path(root, rel)
+            files[rel] = {"before": digest(path) if path.is_file() else None}
+            if path.is_file():
+                dest = folder / rel
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(path, dest)
+        self.stage("模板备份", directory=str(folder), files=files)
+        return files
+
+    def after(self, root, files):
+        for rel, item in files.items():
+            path = project_path(root, rel)
+            item["after"] = digest(path) if path.is_file() else None
+        save(self.path, self.data)
+
+    def restore(self, root, yes):
+        backups = [s for s in self.data["stages"] if s["stage"] == "模板备份"]
+        if not backups:
+            raise ValueError("日志中没有模板备份")
+        if any(s["stage"] in {"公共提交", "区域已快进"} for s in self.data["stages"]):
+            raise ValueError("公共提交已建立，请用 git revert 撤销指定基础设施提交，并重新验证、快进区域")
+        histories = {}
+        for stage in backups:
+            for rel, item in stage["files"].items():
+                histories.setdefault(rel, []).append((stage["directory"], item))
+        actions = []
+        for rel, history in histories.items():
+            folder, item = history[0]
+            latest = history[-1][1]
+            path = project_path(root, rel)
+            current = digest(path) if path.is_file() else None
+            if current == item["before"]:
+                continue
+            continuous = all(
+                prev.get("after") == later["before"] and "after" in prev
+                for (_, prev), (_, later) in zip(history, history[1:], strict=False)
+            )
+            if not continuous or "after" not in latest or current != latest["after"]:
+                raise ValueError(f"{rel} 状态已变，请对照 {folder} 人工恢复")
+            src = Path(folder) / rel if item["before"] else None
+            if src and digest(src) != item["before"]:
+                raise ValueError("备份校验失败")
+            actions.append((path, src))
+        print(f"恢复模板 {len(actions)} 项，首次备份 {backups[0]['directory']}")
+        if yes and actions:
+            for path, src in actions:
+                if src:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(src, path)
+                else:
+                    path.unlink()
+            self.stage("已恢复模板")

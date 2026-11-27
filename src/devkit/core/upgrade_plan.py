@@ -59,6 +59,7 @@ class Plan:
     migrations: list[Migration] = field(default_factory=list)
     actions: list[Action] = field(default_factory=list)
     lang_root: object = None  # 测试用，默认 LANG_ROOT
+    runtime_dir: Path | None = None
 
     @property
     def manual(self) -> bool:
@@ -119,8 +120,15 @@ def _effective(a: Action, cur: bytes | None) -> bytes | None:
     return None if a.kind in ("delete", "gone") else cur
 
 
-def _generate(exp: Path) -> None:
-    vendor.vendor(exp)
+def _generate(exp: Path, runtime_dir=None) -> None:
+    if runtime_dir is None:
+        vendor.vendor(exp)
+    else:
+        dest = exp / "toolkit/scripts"
+        dest.mkdir(parents=True, exist_ok=True)
+        for source in runtime_dir.glob("*.py"):
+            if source.name != "__init__.py":
+                (dest / source.name).write_bytes(source.read_bytes())
     out, err = io.StringIO(), io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         rc = gen_adapters.main(["--root", str(exp)])
@@ -158,18 +166,25 @@ def build_actions(plan: Plan) -> list[Action]:
             else:
                 (exp / rel).parent.mkdir(parents=True, exist_ok=True)
                 (exp / rel).write_bytes(eff)
-        _generate(exp)
+        _generate(exp, plan.runtime_dir)
         expected = manifest.tree_bytes(exp)
-        register_rule = any(a.rel == "docs/engineering.md" and a.kind == "create" for a in actions)
+        register_docs = [a.rel for a in actions if a.rel == "docs/engineering.md" and a.kind == "create"]
+        register_docs += [
+            name
+            for name in ("docs/manual/update.md", "docs/manual/continuity.md")
+            if name in expected and name not in files and not (root / name).exists()
+        ]
         for rel in sorted(set(expected) | set(files)):
             cls = manifest.classify(rel)
             if cls == "merge":
                 continue
             rec = files.get(rel, {}).get("sha256")
             cur = _read(root, rel)
-            if rel == "docs/INDEX.md" and cur is not None and rel in expected and register_rule:
+            if rel == "docs/INDEX.md" and cur is not None and rel in expected and register_docs:
                 try:
-                    updated = registered_index(cur, expected[rel])
+                    updated = cur
+                    for name in register_docs:
+                        updated = registered_index(updated, expected[rel], name)
                 except UnicodeDecodeError:
                     actions.append(Action(rel, "new", expected[rel]))
                 else:
@@ -208,6 +223,7 @@ def plan_upgrade(
     new_version: str | None = None,
     migrations: list[Migration] | None = None,
     lang_root: object = None,
+    runtime_dir: Path | None = None,
 ) -> Plan:
     """读清单、渲染新版模板、得到每个文件的动作；不写项目。"""
     root = root.resolve()
@@ -230,6 +246,7 @@ def plan_upgrade(
         created=data["created"],
         files=data.get("files", {}),
         lang_root=lang_root,
+        runtime_dir=runtime_dir,
         migrations=selected,
     )
     plan.actions = build_actions(plan)

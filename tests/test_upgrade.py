@@ -256,3 +256,33 @@ def test_engineering_rule_upgrade_preserves_project_conflict(proj, tpl):
     assert apply_upgrade(planned).manual
     assert (proj / rule).read_bytes() == current
     assert "由 ENG-4 替代" in (proj / (rule + ".merge")).read_text()
+
+
+@pytest.mark.parametrize("parent", [False, True])
+def test_register_new_manuals_without_replacing_index(proj, tpl, parent):
+    index = proj / "docs/INDEX.md"
+    names = ("docs/manual/update.md", "docs/manual/continuity.md")
+    # Exercise a pre-followup manifest even after the new manuals are part of the shipping baseline.
+    m = manifest(proj)
+    for name in names:
+        (proj / name).unlink(missing_ok=True)
+        m["files"].pop(name, None)
+    (proj / ".devkit/manifest.json").write_text(json.dumps(m))
+    index.write_text(
+        "".join(row for row in index.read_text().splitlines(keepends=True) if not any(n in row for n in names))
+    )
+    extra = "| docs/manual/ | 项目自管手册 | 查手册 | 有效 | 2026-11-27 |\n" if parent else ""
+    original = index.read_text() + "\n项目自定义导航。\n" + extra
+    index.write_text(original)
+    for name in names:
+        (tpl / name).write_text("# 说明\n\n固定来源与接手。\n")
+        if name not in (tpl / "docs/INDEX.md").read_text():
+            edit(tpl, "docs/INDEX.md", lambda t, n=name: t + f"\n| {n} | 专项说明 | 查用 | 有效 | 2026-11-27 |\n")
+    plan = plan_upgrade(proj, template_dir=tpl)
+    result = apply_upgrade(plan)
+    assert result.checks_ok and not result.manual
+    text = index.read_text()
+    assert "项目自定义导航。" in text
+    assert all(text.count(name) == (0 if parent else 1) for name in names)
+    if parent:
+        assert text == original

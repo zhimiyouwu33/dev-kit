@@ -31,7 +31,7 @@ Phase 0 至 5 已完成，`v0.1.0` 的构建、安装和下载验收见[发布�
 | S1 | 采用 hatchling、zipapp、uv、ruff、argparse、GitHub Actions；阶段末批量推送并先询问 |
 | N1 | Git 操作分为脚本、低档提交信息、对外操作审批；节点不提交；说明书分用户与 Agent，参考自动生成 |
 | Q13 | `adopt` 不改既有 `CLAUDE.md`、`AGENTS.md`，只生成建议并提示合并 |
-| C1 | Opus 负责设计、审查、提交与合并；Sonnet 按清楚任务包施工；推送按阶段处理 |
+| C1 | 总包负责设计、审查、提交与合并，施工角色由当前宿主与 [ADR 0028](decisions/0028-bind-role-authority.md) 选择 |
 | L4 | Python 单根包；Node 用 npm workspaces、node:test、TypeScript、Biome，最低 Node 24；并行子 Agent 一次一个 |
 
 ## 未完成事项

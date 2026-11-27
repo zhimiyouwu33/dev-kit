@@ -14,6 +14,7 @@ download_dir=$(mktemp -d) &&
 
 CLI 升级不会自动更新已有项目模板；进入项目后先运行 `devkit upgrade --dry-run` 审阅差异，再决定是否应用。完整安装步骤见[快速开始](docs/manual/quickstart.md)，模板更新与回退见[操作指南](docs/manual/how-to.md#升级-cli-与项目模板)。
 
+本地候选 `0.2.0a4+followup.1` 提供统一更新与有界双票。安装与恢复见[候选升级指南](docs/manual/update.md)，协作步骤见[持续协作指南](docs/manual/continuity.md)。
 
 devkit 是供 Claude Code 和 Codex 共用的项目开发工具包。安装发布包后可用 `devkit init` 创建项目。维护工具包本身时，从这个仓库工作。
 
@@ -47,7 +48,7 @@ devkit test
 
 1. 解压到本地一个空目录，进入该目录，运行 `git init`，再运行 `git add -A && git commit -m "chore: import handoff package"`
 2. 运行 `git config core.hooksPath githooks`，再运行 `bash scripts/check.sh`，应显示「全部通过」
-3. 在该目录启动 Claude Code，把 `docs/handoff/kickoff-prompt.md` 里的「提示正文」发给 Opus
+3. 在该目录启动当前宿主，把 `docs/handoff/kickoff-prompt.md` 里的「提示正文」交给总包
 
 ## 环境要求
 

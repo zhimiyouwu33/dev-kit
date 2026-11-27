@@ -97,3 +97,5 @@ Codex 中可点名 `devkit-diagrammer`，或输入 `$devkit-diagram` 并说明�
 Codex 若同时装有同名用户技能，先在当前工作树执行 `selection=$(devkit skill codex-config tdd) && codex -c "$selection"`。在新会话点名 `$tdd`。只选本次需要的技能，宿主全局设置照旧。
 
 冷接手、具名票和双票移交见[协作指南](../manual/continuity.md)。
+
+CLI、宿主与区域的升级及恢复见[统一更新](../manual/update.md)。

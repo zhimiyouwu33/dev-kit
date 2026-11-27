@@ -113,3 +113,5 @@ Codex 若同时装有同名用户技能，先在当前工作树执行 `selection
 从当前目录执行 `devkit brief --inspect`，先核工作树、票及基点，再按简报到固定提交读工程规范、SPEC、权威票据与必要资产。工作树干净只说明没有未提交改动。要继续具名票，先运行 `devkit spawn --check-writer --root <施工工作树>`。
 
 当前宿主的角色配置来自获派提交。用 `devkit role reviewer --base <派发提交>` 查询评审角色。项目可在现有 `[tiers.standard.codex]` 或对应宿主的档位表中设 `alternatives = ["已核实的同档模型"]`、`max_attempts = 2`。同一任务中遇到实际额度或可用性错误，携带已失败模型调用 `devkit role node --unavailable <模型>` 或 `devkit spawn --unavailable <模型>`。预算按本任务不同模型的尝试数计；新会话按显示的模型与深度启动并核实实际身份，超预算的请求交回负责人。手动只读查询不发起模型调用。
+
+CLI、宿主与区域的升级及恢复见[统一更新](../manual/update.md)。

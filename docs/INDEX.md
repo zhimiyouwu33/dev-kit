@@ -44,6 +44,7 @@
 | docs/progress.md | 当前阶段、下一步、已确认的决定 | 每次会话开始和结束时 | 有效 | 2026-11-24 |
 | docs/handoff/kickoff-prompt.md | 给接手 Agent 的第一条消息 | 用户启动会话时 | 有效 | 2026-11-24 |
 | docs/decisions/ | 已做决定的 ADR 与模板，含项目级公开依赖和源码检查工具 | 想知道某个选择的原因时；做新决定前 | 有效 | 2026-11-25 |
+| docs/manual/update.md | 固定来源更新与恢复 | 从旧 CLI 更新项目与区域时 | 有效 | 2026-11-27 |
 | docs/manual/continuity.md | 冷接手、角色预算与双票接回 | 区域移交或同区两票协作时 | 有效 | 2026-11-27 |
 | docs/manual/quickstart.md | 用户手册·教程：安装、语言模板、init、adopt、doctor | 第一次使用 devkit 时 | 有效 | 2026-11-25 |
 | docs/manual/how-to.md | 用户手册·操作指南：升级、技能管理、测试、构建与发布 | 要完成某个具体任务时 | 有效 | 2026-11-26 |

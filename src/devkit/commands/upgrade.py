@@ -39,4 +39,6 @@ def run(args: argparse.Namespace) -> int:
         print(line)
     if res.manual:
         print("需要人工处理：对比 .new / .merge 文件，处理后删除（提交前检查会拦截）", file=sys.stderr)
-    return 1 if res.manual else 0
+    if not res.checks_ok:
+        print("检查未通过。修复后重新运行 upgrade，区域同步须等待检查通过。", file=sys.stderr)
+    return int(res.manual or not res.checks_ok)

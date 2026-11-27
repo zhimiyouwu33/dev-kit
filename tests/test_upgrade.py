@@ -59,6 +59,16 @@ def up(proj, tpl, **kw):
     return plan, apply_upgrade(plan)
 
 
+def test_failed_post_upgrade_check_reaches_cli(proj, capsys):
+    index = proj / "docs/INDEX.md"
+    original = index.read_bytes()
+    index.write_bytes(original + b"\n| docs/missing-document.md | missing | review | current | 2026-11-27 |\n")
+    assert main(["upgrade", "--root", str(proj)]) == 1
+    assert "docs_lint" in capsys.readouterr().out
+    index.write_bytes(original)
+    assert main(["upgrade", "--root", str(proj)]) == 0
+
+
 def test_merge3():
     out, n = merge3(b"a\nb\nc\nX\n", b"a\nb\nc\n", b"Z\na\nb\nc\n")
     assert n == 0 and out == b"Z\na\nb\nc\nX\n"

@@ -5,13 +5,14 @@ import json
 import tomllib
 
 try:
-    from . import brownfield_gate, local_reviews, local_specs, ownership, run_tests, treelib
+    from . import brownfield_gate, local_reviews, local_specs, ownership, recovery_requirements, run_tests, treelib
     from .design_inputs import content, git, inventory, linked_inputs, meaningful, path_name, strings
 except ImportError:
     import brownfield_gate
     import local_reviews
     import local_specs
     import ownership
+    import recovery_requirements
     import run_tests
     import treelib
     from design_inputs import content, git, inventory, linked_inputs, meaningful, path_name, strings
@@ -93,6 +94,7 @@ def snapshot(root, revision):
     areas, pins = local_specs.policy(plan, mapping, files)
     paths.update(pins)
     # Direct references by any public input (including a SPEC, reviewer or test) are public.
+    paths.update(recovery_requirements.checked_paths(root, revision, plan, files))
     explicit = paths.copy()
     paths.update(f"modules/{n.id}/spec/SPEC.md" for n in nodes if not n.all_deps and n.type != "集成")
     for name in files:
@@ -132,6 +134,14 @@ def snapshot(root, revision):
     local_specs.pin_implementations(root, revision, files, areas, REVIEW, fixed)
     fingerprint = hashlib.sha256(json.dumps([fixed, plan.get("source_revision")], sort_keys=True).encode()).hexdigest()
     return plan, fixed, fingerprint
+
+
+def applies(root, revision):
+    return (
+        storage(root).exists()
+        or LAYOUT in inventory(root, revision)
+        or recovery_requirements.was_enabled(root, revision)
+    )
 
 
 def storage(root):

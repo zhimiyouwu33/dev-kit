@@ -399,6 +399,96 @@
 | `--lang` | 语言叠加层（可用语言见错误提示；不给则只用底座） | 无 |
 | `--slug` | 项目标识（小写字母、数字、短横线；带 --lang 时默认由目录名推出） | 无 |
 
+## devkit intake
+
+用途：盘点投递、保全原件、分类和发布摘要。
+
+用法：`devkit intake [-h] [--root ROOT] {scan,receive,show,verify,classify,publish,resume} ...`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` | 项目中的实际位置，默认当前目录 | `/home/apollo/orca/workspaces/work-kit/wk-a5-closeout` |
+
+### devkit intake scan
+
+用途：只读盘点当前区域投递与待修索引。
+
+用法：`devkit intake scan [-h] [path]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `path` |  | 无 |
+
+### devkit intake receive
+
+用途：按当前写权私有归档一个来源。
+
+用法：`devkit intake receive [-h] [--owner OWNER] path`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `path` |  | 必填 |
+| `--owner` | 额外交叉核验当前会话身份 | 无 |
+
+### devkit intake show
+
+用途：查看当前权限域里的原件、分类与发布回执。
+
+用法：`devkit intake show [-h] source`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `source` |  | 必填 |
+
+### devkit intake verify
+
+用途：核验原件和清单，或导出到新位置。
+
+用法：`devkit intake verify [-h] [--legacy ARCHIVE/SHA] [--output OUTPUT] [--owner OWNER] [source]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `source` |  | 无 |
+| `--legacy` |  | 无 |
+| `--output` |  | 无 |
+| `--owner` | 额外交叉核验当前会话身份 | 无 |
+
+### devkit intake classify
+
+用途：私有登记当前来源的分类和未读范围。
+
+用法：`devkit intake classify [-h] --file FILE [--owner OWNER] source`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `source` |  | 必填 |
+| `--file` | 私有 JSON 计划文件 | 必填 |
+| `--owner` | 额外交叉核验当前会话身份 | 无 |
+
+### devkit intake publish
+
+用途：按明确计划发布当前区域的共享摘要。
+
+用法：`devkit intake publish [-h] --file FILE [--owner OWNER] source`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `source` |  | 必填 |
+| `--file` | 私有 JSON 计划文件 | 必填 |
+| `--owner` | 额外交叉核验当前会话身份 | 无 |
+
+### devkit intake resume
+
+用途：复核写权后续做当前区域的未完成发布。
+
+用法：`devkit intake resume [-h] [--topic TOPIC] [--owner OWNER] source`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `source` |  | 必填 |
+| `--topic` | 指定要续做的专题，省略时续做当前来源的全部专题 | 无 |
+| `--owner` | 额外交叉核验当前会话身份 | 无 |
+
 ## devkit lint
 
 用途：文档与命名检查。

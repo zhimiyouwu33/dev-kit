@@ -21,12 +21,14 @@ from collections.abc import Sequence
 from pathlib import Path
 
 try:
+    from . import intake_store
     from .lint_files import FileChecks
     from .lint_index import IndexChecks
     from .lint_nodes import NodeChecks
     from .lint_rules import Issue
     from .lint_walk import WalkMixin
 except ImportError:
+    import intake_store
     from lint_files import FileChecks
     from lint_index import IndexChecks
     from lint_nodes import NodeChecks
@@ -67,21 +69,35 @@ def main(argv: Sequence[str] | None = None) -> int:
     warns = [i for i in issues if i.level == "W"]
 
     if a.hook:
+        try:
+            event = json.load(sys.stdin) if not sys.stdin.isatty() else None
+        except (ValueError, OSError):
+            event = None
+        event = event if isinstance(event, dict) else {}
+        tool = event.get("tool_name")
+        shell = isinstance(tool, str) and tool in {"Bash", "exec_command", "functions.exec_command"}
+        notice = ""
+        if shell or tool in ("apply_patch", "Write", "Edit", "MultiEdit"):
+            root = Path(a.root).resolve()
+            cwd = event.get("cwd")
+            notice = intake_store.hook_notice(Path(cwd).resolve() if isinstance(cwd, str) else root, root)
         if errors:
             lines = ["文档检查未通过（见 docs/NAMING.md、docs/STYLE.md）：", *(f"  {i}" for i in errors[:20])]
             if len(errors) > 20:
                 lines.append(f"  ……还有 {len(errors) - 20} 条")
             message = "\n".join(lines)
-            try:
-                event = json.load(sys.stdin) if not sys.stdin.isatty() else None
-            except (ValueError, OSError):
-                event = None
-            if isinstance(event, dict) and event.get("tool_name") in {"Bash", "exec_command", "functions.exec_command"}:
-                context = {"hookEventName": "PostToolUse", "additionalContext": message}
+            if shell:
+                context = {
+                    "hookEventName": "PostToolUse",
+                    "additionalContext": "\n".join(filter(None, (message, notice))),
+                }
                 print(json.dumps({"hookSpecificOutput": context}, ensure_ascii=False))
                 return 0
             print(message, file=sys.stderr)
             return 2
+        if notice:
+            context = {"hookEventName": "PostToolUse", "additionalContext": notice}
+            print(json.dumps({"hookSpecificOutput": context}, ensure_ascii=False))
         return 0
 
     for i in issues:

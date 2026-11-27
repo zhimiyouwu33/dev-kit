@@ -76,6 +76,10 @@ def approve(root, blueprint, scope, decision):
         raise ValueError("受验文件必须位于接管仓库内")
     if not decision.strip():
         raise ValueError("需要负责人的批准记录")
+    from devkit.runtime import design_gate
+
+    if design_gate.recovery_requirements.was_enabled(root, revision):
+        design_gate.snapshot(root, revision)
     record = {
         "revision": revision,
         "blueprint": source_path(root, revision, blueprint),
@@ -126,7 +130,7 @@ def verify(root):
     path.unlink(missing_ok=True)
     from devkit.runtime import design_gate
 
-    if design_gate.storage(root).exists():
+    if design_gate.storage(root).exists() or design_gate.recovery_requirements.was_enabled(root, revision):
         plan, _ = design_gate.require(root, revision)
         for check in plan.get("boundary_tests", []):
             result = run_tests.run(root, [check], case_scope=check)

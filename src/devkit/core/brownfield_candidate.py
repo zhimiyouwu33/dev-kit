@@ -14,11 +14,7 @@ from devkit.runtime.region_lock import region_lock
 
 def create(root: Path, destination: Path, base: str, selections: list[str], close=None):
     baseline = pin(root, base)
-    designed = (
-        design_gate.storage(root).exists()
-        or (root / design_gate.LAYOUT).exists()
-        or (root / ".devkit/manifest.json").exists()
-    )
+    designed = design_gate.applies(root, baseline) or (root / ".devkit/manifest.json").exists()
     if designed:
         design_gate.require_ready(root, baseline)
     mapped = ownership.load(root, baseline) is not None
@@ -117,7 +113,7 @@ def _promote(root, revision, yes):
     ):
         raise ValueError("候选缺少通过的联合验收")
     ticket_selection.recheck(root, record["base"], record.get("lanes", {}))
-    if design_gate.storage(root).exists() or (root / design_gate.LAYOUT).exists():
+    if design_gate.applies(root, sha):
         design_gate.require_ready(root, record["base"])
         design_gate.reconcile(root, sha)
         for tip in record["selected"].values():

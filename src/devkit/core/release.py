@@ -70,7 +70,7 @@ def gate(root: Path, restored_ownership: str | None = None) -> tuple[list[str], 
         ("拆分树检查", tree_to_mermaid.main, [*r, "--check"]),
     ]
     problems: list[str] = []
-    if design_gate.storage(root).exists() or (root / design_gate.LAYOUT).is_file():
+    if design_gate.applies(root, revision):
         try:
             design_gate.check_delivery(root, revision)
         except (ValueError, KeyError, OSError) as exc:

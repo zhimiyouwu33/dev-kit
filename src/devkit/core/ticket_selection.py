@@ -55,7 +55,7 @@ def selections(root, base, requested, close):
     records = {}
     children = ()
     plan = {}
-    if (root / design_gate.LAYOUT).exists():
+    if design_gate.applies(root, base):
         plan = design_gate.require_ready(root, base)
         records, parents = ticket_gate.records(root, base, plan)
         children = parents.get(close, (None, ()))[1]

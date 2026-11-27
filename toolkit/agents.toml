@@ -166,7 +166,7 @@ invoke = "manual"
 source = "devkit"
 tier = "deep"
 tools = ["Read", "Grep", "Glob", "Bash"]
-description = "评审节点交付物：对照 SPEC 的验收标准、契约和命名风格规范检查。节点写完 HANDOFF.md 后，或用户要求评审时使用。只读，不修改文件。"
+description = "独立审核固定需求、专业方案或节点交付。按风险回查原始来源、真实入口、写者、验收和工程约束，只读并报告修订范围。"
 
 [subagents.doc-keeper]
 codex_effort = "high"

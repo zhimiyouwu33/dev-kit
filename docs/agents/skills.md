@@ -17,7 +17,7 @@
 | devkit-manual | devkit | 自动 | standard | /devkit-manual | $devkit-manual | 维护说明书。 |
 | devkit-index-keeper | devkit | 自动 | light | /devkit-index-keeper | $devkit-index-keeper | 维护文档索引。 |
 | devkit-diagram | devkit | 自动 | light | /devkit-diagram | $devkit-diagram | 生成或更新架构图和流程图。 |
-| devkit-research-digest | devkit | 自动 | light | /devkit-research-digest | $devkit-research-digest | 整理外部调研资料。 |
+| devkit-research-digest | devkit | 自动 | light | /devkit-research-digest | $devkit-research-digest | 收到文件、资料目录或压缩包，或用户要求整理收件时使用。 |
 | devkit-brownfield | devkit | 只许手动 | standard | /devkit-brownfield | $devkit-brownfield | 从指定存量项目恢复可信施工蓝图。 |
 | devkit-kickoff | devkit | 自动 | standard | /devkit-kickoff | $devkit-kickoff | 启动一个新项目：先与用户讨论全局设计，写成 docs/architecture/00-overview.md，再把 Agent 入口规则写进 AGENTS.md，最后交给 devkit-split 拆分。 |
 | devkit-add-node | devkit | 自动 | standard | /devkit-add-node | $devkit-add-node | 项目已有拆分树后新增一个节点（领域、外壳、横切等）：运行 devkit node add，补 SPEC 与契约草案，把拆分树状态改回待确认并请用户确认。 |
@@ -39,7 +39,7 @@
 
 | 名字 | 来源 | 档位 | 说明 |
 |---|---|---|---|
-| devkit-reviewer | devkit | deep | 评审节点交付物：对照 SPEC 的验收标准、契约和命名风格规范检查。节点写完 HANDOFF.md 后，或用户要求评审时使用。只读，不修改文件。 |
+| devkit-reviewer | devkit | deep | 独立审核固定需求、专业方案或节点交付。按风险回查原始来源、真实入口、写者、验收和工程约束，只读并报告修订范围。 |
 | devkit-doc-keeper | devkit | light | 文档维护员：更新 INDEX.md、memory/STATE.md、memory/journal，运行文档检查并修复命名和索引问题。一轮工作结束前，或批量新增文档后使用。 |
 | devkit-tester | devkit | light | 测试员：运行测试并只回报摘要（不超过 15 行），失败时只读失败位置并分类为代码、测试、环境或偶发。需要跑测试时使用，主会话不要直接运行测试。只读，不修改文件，不修复。 |
 | devkit-diagrammer | devkit | standard | Codex 专职绘图助手。按用户或已授权工作包的要求，根据固定的源码或设计生成、更新和核查 Mermaid 或离线 Archify HTML，回传图源、证据和未知项。 |

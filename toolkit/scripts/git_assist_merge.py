@@ -82,11 +82,7 @@ def _merge_in(
 def _verify(wt, target, source, before, checks, test_args, done) -> tuple[bool, list[str]]:
     if checks:
         problem = lib.check_all(wt, test_args)
-        if (
-            not problem
-            and target == "main"
-            and (design_gate.storage(wt).exists() or (wt / design_gate.LAYOUT).exists())
-        ):
+        if not problem and target == "main" and design_gate.applies(wt, lib.head(wt)):
             try:
                 design_gate.check_delivery(wt, lib.head(wt))
             except (ValueError, OSError, KeyError) as exc:
@@ -142,7 +138,7 @@ def integrate(top: Path, node: str, to_main: bool, base: str = "main") -> int:
         if tree:
             if dispatch_context.current(tree) and ticket_lanes.read_pointer(tree)[1].get("writer"):
                 return lib.fail("具名票需由登记接回人通过联合候选核对停工与实际成果")
-        if to_main and (design_gate.storage(top).exists() or lib.ref_exists(f"{base}:{design_gate.LAYOUT}", top)):
+        if to_main and design_gate.applies(top, base):
             plan, _ = design_gate.require(top, ownership.commit(top, base))
             tickets, parents = ticket_gate.records(top, base, plan)
             groups = [{tickets[t]["node"] for t in children} for _, children in parents.values()]

@@ -7,24 +7,12 @@ import json
 import os
 import re
 import subprocess
-import tempfile
 import uuid
 from pathlib import Path
 
 from devkit import __version__
 from devkit.core.project import find_root
-
-
-def atomic(path, text):
-    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as stream:
-        try:
-            stream.write(text)
-            stream.flush()
-            os.fsync(stream.fileno())
-        except BaseException:
-            Path(stream.name).unlink(missing_ok=True)
-            raise
-    os.replace(stream.name, path)
+from devkit.runtime.atomic_files import atomic as atomic
 
 
 class Store:

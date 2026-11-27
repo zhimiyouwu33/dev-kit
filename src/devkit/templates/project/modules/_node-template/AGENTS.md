@@ -26,7 +26,7 @@
 - 新需求（改变行为）：在 `changes/<动词-对象>/` 复制 `_template` 建 proposal，告知用户后再改代码；完成后整个目录移到 `changes/archive/`
 - 需要引入新库或框架：先查 `docs/tech-stack.md`，没有再用 `select-tech` 技能；节点内的选型写 `decisions/NNNN-select-<能力>.md`，并在全局台账登记一行
 - 做了架构层面的选择：写 `decisions/NNNN-<动词短语>.md`
-- 收到外部资料：原包放 `research/raw/`，解压到 `research/extracted/<来源>-<主题>/` 并写 `SOURCE.md`，摘要写到 `research/notes/`；后续只读 notes
+- 收到外部资料时，从本节点按 research-digest 盘点已登记的投递，使用已安装的 `devkit intake` 保全私有原件；获准共享的专题摘要从本节点 `INDEX.md` 导航。旧资料按原 `SOURCE.md` 查阅。
 - 新增、移动、删除文档：同步更新 `INDEX.md`
 - 普通资料收件以获准的本区回执、摘要和索引结束。施工任务结束时在写域内更新 `memory/STATE.md` 和当天的 `memory/journal/`
 - 节点完成：写 `HANDOFF.md`、更新 `CHANGELOG.md`，然后停止，不要自行合并

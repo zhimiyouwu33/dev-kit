@@ -18,7 +18,7 @@ uv pip install --python "$control_dir/venv/bin/python" /绝对路径/候选.whl
 
 默认只预览。从项目外调用针对本机，在已接入项目的子目录或区域工作树内调用时再核总包与各区。审阅后，在同一命令加 `--apply` 进行一次确认。对已获准执行的非交互环境可使用 `--yes`。安装后从新进程再运行 `command -v devkit` 和 `devkit --version`。
 
-首次选择 `stable`、`experimental` 或 `fixed`。稳定线路从官方正式版本解析，实验线路默认跟随 `feat/wk-design-01`，也可用 `--channel experimental --experimental-ref refs/heads/分支名` 明确选择并保存官方分支，固定来源绑定完整 Git 提交或经校验的 wheel。以后直接运行 `devkit update` 查看已选线路。切换来源需明确确认。固定 wheel 应同时提供 `--wheel`、`--sha256`、`--git-url` 和 `--commit`。执行前逐文件比对源码与包，只有摘要时可预览。
+首次选择 `stable`、`experimental` 或 `fixed`。稳定线路通过已登录的 GitHub CLI 读取官方最新正式 Release，再把发布标签解析为完整提交，实验线路默认跟随 `feat/wk-design-01`，也可用 `--channel experimental --experimental-ref refs/heads/分支名` 明确选择并保存官方分支，固定来源绑定完整 Git 提交或经校验的 wheel。以后直接运行 `devkit update` 查看已选线路。切换来源需明确确认。固定 wheel 应同时提供 `--wheel`、`--sha256`、`--git-url` 和 `--commit`。执行前逐文件比对源码与包，只有摘要时可预览。
 
 ## 在途保护与恢复
 

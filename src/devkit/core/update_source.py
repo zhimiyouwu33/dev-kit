@@ -149,13 +149,32 @@ def select(channel, git_url=None, commit=None, wheel=None, sha256=None, experime
         if len(matches) != 1:
             raise ValueError("无法确定官方实验提交")
         return Source("git", OFFICIAL, matches[0])
-    tags = dict(reversed(line.split()) for line in run("git", "ls-remote", "--tags", OFFICIAL, "v*").splitlines())
-    versions = {
-        tuple(map(int, m.groups())): k for k in tags if (m := re.fullmatch(r"refs/tags/v(\d+)\.(\d+)\.(\d+)", k))
-    }
-    if not versions:
-        raise ValueError("找不到官方正式版本标签")
-    tag = versions[max(versions)]
+    release = json.loads(
+        run(
+            "gh",
+            "release",
+            "view",
+            "--repo",
+            "zhimiyouwu33/workflow-kit",
+            "--json",
+            "tagName,isDraft,isPrerelease,publishedAt",
+        )
+    )
+    name = release.get("tagName", "")
+    if (
+        not re.fullmatch(r"v\d+\.\d+\.\d+", name)
+        or not release.get("publishedAt")
+        or release.get("isDraft") is not False
+        or release.get("isPrerelease") is not False
+    ):
+        raise ValueError("官方发布页没有标记为已发布的最新稳定版")
+    tag = "refs/tags/" + name
+    tags = dict(
+        reversed(line.split())
+        for line in run("git", "ls-remote", "--exit-code", "--tags", OFFICIAL, tag, tag + "^{}").splitlines()
+    )
+    if tag not in tags:
+        raise ValueError("官方正式发布缺少对应 Git 标签")
     return Source("git", OFFICIAL, tags.get(tag + "^{}", tags[tag]))
 
 

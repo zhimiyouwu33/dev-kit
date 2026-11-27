@@ -19,7 +19,10 @@ from devkit.runtime.region_lock import region_lock
 def test_official_targets_pin_once_and_reject_substitution(monkeypatch):
     a, b = "a" * 40, "b" * 40
     lines = f"{a} refs/tags/v1.2.3\n{b} refs/tags/v1.2.3^{{}}\n{a} refs/tags/v10.0.0a1"
-    monkeypatch.setattr(uv, "run", lambda *_: lines)
+    published = {"tagName": "v1.2.3", "isDraft": False, "isPrerelease": False, "publishedAt": "2026-11-27"}
+    # A newer semver tag without a GitHub Release is not the stable install.
+    lines += f"\n{a} refs/tags/v20.0.0"
+    monkeypatch.setattr(uv, "run", lambda *args: json.dumps(published) if args[0] == "gh" else lines)
     stable = uv.select("stable")
     assert stable.pin == b
     monkeypatch.setattr(uv, "run", lambda *_: f"{a} {uv.EXPERIMENTAL}")

@@ -22,7 +22,8 @@ try:
     from .git_assist_lib import ref_exists, worktrees
     from .region_lock import region_lock
     from .spawn_contracts import git, related_contracts
-    from .spawn_prompt import build_prompt, host_launch
+    from .spawn_prompt import build_prompt, host_launch, print_launch
+    from .spawn_workspace import prepare_workspace, resolve_workspace
 except ImportError:
     import contracts_check
     import design_gate
@@ -35,7 +36,8 @@ except ImportError:
     from git_assist_lib import ref_exists, worktrees
     from region_lock import region_lock
     from spawn_contracts import git, related_contracts
-    from spawn_prompt import build_prompt, host_launch
+    from spawn_prompt import build_prompt, host_launch, print_launch
+    from spawn_workspace import prepare_workspace, resolve_workspace
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -91,75 +93,11 @@ def dispatch(a, top):
         print(f"错误：基准分支 {a.base} 不存在。", file=sys.stderr)
         return 1
 
-    integ = ownership.region(top, node, a.base)
-    feat = "feat/" + node.replace("/", "-")
-    wt = top.parent / f"{top.name}-wt" / node.replace("/", "-")
-    if a.side:
-        if not a.ticket or a.reuse or a.writer or a.receiver:
-            raise ValueError("双票使用固定工单中的写者与接回人，需 --ticket 并使用独立工作树")
-        if ref_exists("refs/heads/" + feat, top):
-            raise ValueError("区域仍有普通施工分支，先完成接回")
-        feat = ticket_lanes.branch(node, a.ticket)
-        wt = wt / a.ticket
-    elif ticket_lanes.branches(top, node):
-        raise ValueError("同区仍有双票支线，先由接回人核对并接回")
-    if bool(a.writer) != bool(a.receiver) or (a.writer and not a.ticket):
-        raise ValueError("具名派发需要票据、写者及接回人")
-    existing = ref_exists(f"refs/heads/{integ}", top)
-    source = integ if existing else a.base
-    previous_dispatch = ""
-    same_legacy_ticket = False
-    unconfirmed_reuse = False
-    if a.reuse:
-        if (
-            not a.ticket
-            or not wt.is_dir()
-            or worktrees(top).get(feat) != wt
-            or git("symbolic-ref", "--short", "HEAD", cwd=wt, check=False).stdout.strip() != feat
-        ):
-            print("复用需要已派发的正确区域工作树和 --ticket", file=sys.stderr)
-            return 1
-        common = ("rev-parse", "--path-format=absolute", "--git-common-dir")
-        if git(*common, cwd=wt).stdout != git(*common, cwd=top).stdout:
-            print("区域工作树并非本仓登记的工作树", file=sys.stderr)
-            return 1
-        if git("status", "--porcelain", cwd=wt).stdout.strip():
-            print("在途工作未保存，不可开始新票", file=sys.stderr)
-            return 1
-        try:
-            previous_dispatch = dispatch_context.current(wt)
-            if previous_dispatch:
-                _, old = ticket_lanes.read_pointer(wt)
-                same_legacy_ticket = not old.get("writer") and old["ticket"] == a.ticket and not a.writer
-                unconfirmed_reuse = not old.get("writer") and not same_legacy_ticket and not a.dry_run
-                if old.get("writer") and old["ticket"] == a.ticket:
-                    raise ValueError("同票接替使用 --transfer，不能重派以改变身份")
-                if old.get("writer") and (not old.get("stopped") or ticket_lanes.actor() != old["receiver"]):
-                    raise ValueError("原写者须显式停工，并由接回人复核")
-        except (ValueError, OSError) as exc:
-            print(f"无法核对工作树派发引用：{exc}", file=sys.stderr)
-            return 1
-        source = feat
-    resolved = git("rev-parse", "--verify", f"{source}^{{commit}}", cwd=top, check=False)
-    if resolved.returncode != 0:
-        print(f"错误：{source} 不是可检出的提交。", file=sys.stderr)
+    target = resolve_workspace(a, top, node)
+    if target is None:
         return 1
-    revision = resolved.stdout.strip()
-    if a.reuse and git("rev-parse", "HEAD", cwd=wt).stdout.strip() != revision:
-        print("区域工作树提交与实际派发不一致", file=sys.stderr)
-        return 1
-    ancestor = git("merge-base", "--is-ancestor", a.base, revision, cwd=top, check=False)
-    if ancestor.returncode or (
-        existing
-        and not ref_exists(f"refs/heads/{a.base}", top)
-        and git("rev-parse", f"{a.base}^{{commit}}", cwd=top).stdout.strip() != revision
-    ):
-        print(
-            f"错误：{integ} 的实际提交 {revision} 与基线 {a.base} 不符。请先同步集成分支；"
-            f"若要沿用该提交，指定 --base {revision}。",
-            file=sys.stderr,
-        )
-        return 1
+    wt, feat = target.path, target.branch
+    source, revision = target.source, target.revision
     tree = git("show", f"{revision}:docs/architecture/tree.md", cwd=top, check=False)
     nodes, status = treelib.parse_tree_text(tree.stdout)
     byid = {n.id: n for n in nodes}
@@ -247,7 +185,7 @@ def dispatch(a, top):
         try:
             plan_info = design_gate.require_ready(top, revision)
             assignment = ticket_gate.start(top, revision, plan_info, node, a.ticket)
-            if unconfirmed_reuse:
+            if target.unconfirmed_reuse:
                 raise ValueError("旧票换派需要原写者显式停工，并由接回人确认")
             if assignment and assignment.get("lane") and not a.side:
                 raise ValueError("固定工单声明了有界双票，请使用 --side 或先改为批准的串行工单")
@@ -279,30 +217,8 @@ def dispatch(a, top):
             print(f"设计门禁：{exc}", file=sys.stderr)
             return 1
 
-    plan = [] if existing else [("git", "branch", integ, revision)]
-    plan.append(("git", "worktree", "add", "-b", feat, str(wt), revision))
-    if a.reuse:
-        plan = []
-    print("复用已登记的区域工作树" if a.reuse else "将执行：")
-    for p in plan:
-        print("  " + " ".join(p))
-    created_container_identity = None
-    if not a.dry_run:
-        if a.side and not wt.parent.exists() and not wt.parent.is_symlink():
-            created_container_identity = dispatch_context.create_owned_directory(wt.parent)
-            if created_container_identity is None:
-                raise ValueError("无法安全创建双票工作树容器")
-            if created_container_identity:
-                authority["container_identity"] = created_container_identity
-        else:
-            wt.parent.mkdir(parents=True, exist_ok=True)
-        for p in plan:
-            r = subprocess.run(list(p), cwd=top, text=True, capture_output=True)
-            if r.returncode != 0:
-                if created_container_identity:
-                    dispatch_context.remove_owned_empty_directory(wt.parent, created_container_identity)
-                print(f"失败：{' '.join(p)}\n{r.stderr}", file=sys.stderr)
-                return 1
+    if not prepare_workspace(a, top, target, authority):
+        return 1
 
     prompt = build_prompt(wt, byid[node], feat, revision, provided, consumed, parents, tests, allowed)
     if assignment:
@@ -310,33 +226,15 @@ def dispatch(a, top):
         if not a.dry_run:
             try:
                 dispatch_context.check_checkout(wt, assignment)
-                if same_legacy_ticket:
+                if target.same_legacy_ticket:
                     ticket_lanes.lease(wt, revision, node, a.ticket)
                 else:
-                    dispatch_context.remember(wt, revision, node, a.ticket, previous_dispatch, **authority)
+                    dispatch_context.remember(wt, revision, node, a.ticket, target.previous_dispatch, **authority)
             except (ValueError, OSError) as exc:
                 print(f"派发未完成，请核对工作树后用 --reuse 重试：{exc}", file=sys.stderr)
                 return 1
-    if ref_exists(f"{revision}:docs/engineering.md", top):
-        prompt += f"""
-10. 工程规范：git show {revision}:docs/engineering.md。SPEC、契约和适用 ADR 也使用该基点。
-用 git ls-tree -r --name-only {revision} -- toolkit/upstream/mattpocock/ 核对项目固定技能。
-按本次任务点名独立技能；用 git show {revision}:<参考文件路径> 查原件。"""
-    state = "派发预览" if a.dry_run else ("工作树已复用" if a.reuse else "工作树已创建")
-    bar = "-" * 60
-    print(f"""
-节点 {node}：{state}。
-  派发基线：{source} @ {revision}
-  分支：{feat}
-  目录：{wt}
-
-按所用工具在对应目录开一个独立会话，把下面这段作为第一条消息（两家加载节点规则的方式不同，见 compatibility.md）：
-  Claude Code：在仓库根 {wt} 启动；读到节点文件时会加载节点规则，且能读写仓库根的契约与运行测试
-  Codex：在 {codex_root} 启动；按提示读取节点 AGENTS.md
-  {launch}
-{bar}
-{prompt}
-{bar}""")
+    engineering = ref_exists(f"{revision}:docs/engineering.md", top)
+    print_launch(a, node, source, revision, feat, wt, codex_root, launch, prompt, engineering)
     return 0
 
 

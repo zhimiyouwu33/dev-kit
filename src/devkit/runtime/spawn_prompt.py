@@ -54,3 +54,26 @@ def host_launch(config_text, host, directory, unavailable=()):
     if effort:
         command.extend(["-c", f"model_reasoning_effort={effort}"])
     return f"Codex 施工档位 {tier}，启动命令：{shlex.join(command)}"
+
+
+def print_launch(a, node, source, revision, feat, wt, codex_root, launch, prompt, engineering):
+    if engineering:
+        prompt += f"""
+10. 工程规范：git show {revision}:docs/engineering.md。SPEC、契约和适用 ADR 也使用该基点。
+用 git ls-tree -r --name-only {revision} -- toolkit/upstream/mattpocock/ 核对项目固定技能。
+按本次任务点名独立技能；用 git show {revision}:<参考文件路径> 查原件。"""
+    state = "派发预览" if a.dry_run else ("工作树已复用" if a.reuse else "工作树已创建")
+    bar = "-" * 60
+    print(f"""
+节点 {node}：{state}。
+  派发基线：{source} @ {revision}
+  分支：{feat}
+  目录：{wt}
+
+按所用工具在对应目录开一个独立会话，把下面这段作为第一条消息（两家加载节点规则的方式不同，见 compatibility.md）：
+  Claude Code：在仓库根 {wt} 启动；读到节点文件时会加载节点规则，且能读写仓库根的契约与运行测试
+  Codex：在 {codex_root} 启动；按提示读取节点 AGENTS.md
+  {launch}
+{bar}
+{prompt}
+{bar}""")

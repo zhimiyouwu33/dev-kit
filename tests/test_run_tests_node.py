@@ -12,19 +12,17 @@ from pathlib import Path
 import pytest
 from conftest import REPO
 
+from devkit.runtime import langinfo, run_tests
+
 RUNTIME = REPO / "src" / "devkit" / "runtime"
 SCRIPT = RUNTIME / "run_tests.py"
-sys.path.insert(0, str(RUNTIME))
-
-import langinfo  # noqa: E402
-import run_tests  # noqa: E402
 
 
 def _node_major() -> int:
     node = shutil.which("node")
     if not node:
         return 0
-    out = subprocess.run([node, "--version"], text=True, capture_output=True).stdout
+    out = subprocess.run([node, "--version"], text=True, capture_output=True, check=False).stdout
     m = re.match(r"v(\d+)", out)
     return int(m.group(1)) if m else 0
 
@@ -53,7 +51,9 @@ def node_project(tmp_path: Path) -> Path:
 
 
 def digest(root: Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(SCRIPT), "--root", str(root), *args], text=True, capture_output=True)
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), "--root", str(root), *args], text=True, capture_output=True, check=False
+    )
 
 
 def test_lang_from_manifest_and_files(tmp_path: Path):
@@ -136,3 +136,83 @@ def test_parse_junit_node_without_testsuite(tmp_path: Path):
     assert (res["tests"], res["passed"], res["failures"], res["skipped"]) == (3, 1, 1, 1)
     assert res["failed"] == [("test::bad", "failure", "boom", "a.test.ts")]
     assert res["time"] == pytest.approx(0.75)
+
+
+@needs_node
+def test_explicit_empty_node_directory_and_file_are_unmatched(tmp_path: Path):
+    root = node_project(tmp_path)
+    (root / "modules/empty").mkdir()
+    write(root, "modules/blank.test.mjs", "")
+    for target in ("modules/empty", "modules/blank.test.mjs"):
+        result = digest(root, "--", target)
+        assert result.returncode == 5 and "选择未命中" in result.stdout
+
+
+@needs_node
+def test_node_does_not_fall_back_for_a_missing_path(tmp_path: Path):
+    result = digest(node_project(tmp_path), "--", "missing.test.mjs")
+    assert result.returncode == 1
+    assert "Could not find" in result.stdout and "missing.test.mjs" in result.stdout
+
+
+@needs_node
+def test_node_name_patterns_distinguish_no_match_from_a_true_skip(tmp_path: Path):
+    root = node_project(tmp_path)
+    write(root, "modules/a/x.test.ts", PASS + "test.skip('later', () => {});\n")
+    for extra in (("--test-name-pattern=missing",), ("--test-name-pattern", "modules/a/sub")):
+        result = digest(root, "--", *extra)
+        assert result.returncode == 5 and "选择未命中" in result.stdout
+    result = digest(root, "--", "--test-name-pattern", "later")
+    assert result.returncode == 0
+    assert "全部跳过" in result.stdout and "跳过 1" in result.stdout
+    result = digest(root, "--", "--test-name-pattern=ok")
+    assert result.returncode == 0 and "通过 2" in result.stdout
+
+
+@needs_node
+def test_node_preserves_invalid_pattern_and_flag_errors(tmp_path: Path):
+    root = node_project(tmp_path)
+    (root / "modules/empty").mkdir()
+    for args, code in ((("--test-name-pattern=[",), 1), (("--devkit-unknown-node-flag",), 9)):
+        result = digest(root, "--", "modules/empty", *args)
+        assert result.returncode == code and "选择未命中" not in result.stdout
+
+
+def test_node_exclusion_only_can_remove_all_tests(tmp_path: Path):
+    result = digest(node_project(tmp_path), "--", "--ignore=modules/a")
+    assert result.returncode == 0 and "无需执行（没有测试）" in result.stdout
+
+
+@needs_node
+def test_real_node_test_may_be_named_for_its_source_file(tmp_path: Path):
+    root = node_project(tmp_path)
+    target = "modules/a/filename.test.mjs"
+    write(root, target, "import {test} from 'node:test'; test(import.meta.filename, () => {});")
+    result = digest(root, "--", target)
+    assert result.returncode == 0 and "通过 1" in result.stdout, result.stdout
+    assert "JUnit：" in result.stdout
+
+
+@needs_node
+@pytest.mark.parametrize(
+    "option",
+    [
+        ("--title", "quality-check"),
+        ("--loader", "data:text/javascript,export%20{}"),
+    ],
+)
+def test_node_preserves_native_option_values_before_test_paths(tmp_path: Path, option: tuple[str, ...]):
+    result = digest(node_project(tmp_path), "--", *option, "modules/a/x.test.ts")
+    assert result.returncode == 0 and "通过 1" in result.stdout, result.stdout
+
+
+@needs_node
+@pytest.mark.parametrize("pattern", [("--test-name-pattern=missing",), ("--test-name-pattern", "missing")])
+def test_kit_name_filters_can_follow_path(tmp_path: Path, pattern: tuple[str, ...]):
+    root = node_project(tmp_path)
+    result = digest(root, "--", "--title", "quality-check", "modules/a/x.test.ts", *pattern)
+    assert result.returncode == 5 and "选择未命中" in result.stdout, result.stdout
+    literal = "--test-name-pattern=missing"
+    write(root, literal, PASS.replace("import { test } from 'node:test';", "const { test } = require('node:test');"))
+    result = digest(root, "--", "--", literal)
+    assert result.returncode == 0 and "通过 1" in result.stdout, result.stdout

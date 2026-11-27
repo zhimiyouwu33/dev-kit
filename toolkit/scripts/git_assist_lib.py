@@ -11,7 +11,7 @@ MAX_LINES = 5
 
 
 def git(*args: str, cwd: Path) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=cwd, text=True, capture_output=True)
+    return subprocess.run(["git", *args], cwd=cwd, text=True, capture_output=True, check=False)
 
 
 def emit(lines: list[str], err: bool = False) -> None:
@@ -98,6 +98,7 @@ def run_script(wt: Path, script: str, *args: str) -> subprocess.CompletedProcess
         cwd=wt,
         text=True,
         capture_output=True,
+        check=False,
     )
 
 
@@ -118,8 +119,12 @@ def check_all(wt: Path, test_args: list[str] | None = None) -> list[str] | None:
     范围按合并层级选：节点并入集成分支只跑本节点测试，集成分支并入 main 跑除验收测试外的全部测试。
     派发前写好的验收测试（modules/integration）在所有节点合入前必然失败，由验收与发布两步把关。
     """
-    r = run_script(wt, "run_tests.py", *(["--", *test_args] if test_args else []))
-    if r.returncode not in (0, 5):  # pytest 的 5 表示该范围没有测试，不阻塞合并
+    scope_args = []
+    for arg in test_args or []:
+        if not arg.startswith("-"):
+            scope_args.extend(["--require-passed-in", arg])
+    r = run_script(wt, "run_tests.py", *scope_args, *(["--", *test_args] if test_args else []))
+    if r.returncode != 0:  # runner 已将合法空项目和排除范围转换为 0
         return ["测试未通过：", *tail(r)]
     problem = check_docs(wt)
     if problem:

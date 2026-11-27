@@ -15,24 +15,56 @@ from __future__ import annotations
 
 import argparse
 import shlex
-import shutil
 import subprocess
 import sys
 import tempfile
 import time
 import xml.etree.ElementTree as ET
+from collections.abc import Sequence
 from pathlib import Path
 from typing import NamedTuple
 
 try:
     from . import envcheck, langinfo
-    from .junit_report import parse_junit, report
+    from .junit_report import node_summary_reporter, parse_junit, report
+    from .pytest_policy import COLLECT_ONLY, EMPTY_DEFAULT, default_cmd, with_policy_file
 except ImportError:
     import envcheck  # type: ignore[no-redef]
     import langinfo  # type: ignore[no-redef]
-    from junit_report import parse_junit, report  # type: ignore[no-redef]
+    from junit_report import node_summary_reporter, parse_junit, report  # type: ignore[no-redef]
+    from pytest_policy import COLLECT_ONLY, EMPTY_DEFAULT, default_cmd, with_policy_file  # type: ignore[no-redef]
 
-NO_TESTS = 5  # pytest 的退出码：没有收集到测试
+NO_TESTS = 5  # 显式选择没有命中。pytest 原生也使用此码。
+NODE_SELECTION_OPTIONS = {"--test-name-pattern", "--test-skip-pattern", "--test-only", "--test-shard"}
+NODE_VALUE_OPTIONS = {
+    "--test-name-pattern",
+    "--test-skip-pattern",
+    "--test-shard",
+    "--test-concurrency",
+    "--test-timeout",
+    "--test-isolation",
+    "--experimental-test-isolation",
+    "--test-reporter",
+    "--test-reporter-destination",
+    "--test-global-setup",
+    "--test-random-seed",
+    "--test-rerun-failures",
+    "--test-coverage-branches",
+    "--test-coverage-exclude",
+    "--test-coverage-functions",
+    "--test-coverage-include",
+    "--test-coverage-lines",
+    "--import",
+    "--require",
+    "-r",
+    "--env-file",
+    "--env-file-if-exists",
+    "--conditions",
+    "-C",
+    "--title",
+    "--loader",
+    "--experimental-loader",
+}
 INTEGRATION_SCOPE = "modules/integration/tests"
 
 
@@ -42,44 +74,60 @@ class RunResult(NamedTuple):
     lines: list[str]
 
 
-def default_cmd(root: Path) -> list[str]:
-    """默认 pytest 命令：有 .venv 用它；没有但是 uv 项目就用 uv run；否则用当前解释器。"""
-    venv_py = root / ".venv" / "bin" / "python"
-    if venv_py.exists():
-        return [str(venv_py), "-m", "pytest"]
-    uv = shutil.which("uv")
-    if (root / "pyproject.toml").is_file() and uv:
-        return [uv, "run", "--frozen", "pytest"]
-    return [sys.executable, "-m", "pytest"]
-
-
-def node_cmd(root: Path, extra: list[str], junit: Path) -> list[str] | None:
-    """node:test 命令；没有任何测试文件返回 None。目录参数换成其下的测试文件，文件原样传入。"""
-    flags, files, has_path = [], [], False
-    ignored: list[Path] = []
-    for arg in extra:
-        if arg.startswith("--ignore="):
+def node_cmd(root: Path, extra: list[str], junit: Path) -> tuple[list[str] | None, bool]:
+    """展开项目测试目录，保留 Node 原生文件与选项，记录是否显式筛选。"""
+    ordered, ignored, relocated = [], [], []
+    has_path = names_selected = positional = after_flag = False
+    args = iter(extra)
+    for arg in args:
+        if not positional and arg == "--":
+            ordered.append((arg, False))
+            positional = True
+        elif not positional and arg.startswith("--ignore="):
             ignored.append((root / arg.removeprefix("--ignore=")).resolve())
-            continue
-        target = root / arg
-        if not arg.startswith("-") and target.is_dir():
-            has_path = True
-            files += langinfo.node_test_files(root, [arg])
-        elif not arg.startswith("-") and target.is_file():
-            has_path = True
-            files.append(arg)
+        elif not positional and arg.startswith("-"):
+            selection_option = arg.partition("=")[0] in NODE_SELECTION_OPTIONS
+            names_selected |= selection_option
+            # Kit accepts filters after a path, while Node requires them before its first file.
+            options = relocated if has_path and selection_option else ordered
+            options.append((arg, False))
+            after_flag = "=" not in arg
+            if arg in NODE_VALUE_OPTIONS and (value := next(args, None)) is not None:
+                options.append((value, False))
+                after_flag = False
         else:
-            flags.append(arg)
+            if positional and arg.startswith("-"):
+                arg = str((root / arg).resolve())
+            target = root / arg
+            is_path = positional or not after_flag or target.exists() or arg.endswith(langinfo.TEST_SUFFIXES)
+            has_path |= is_path
+            candidates = langinfo.node_test_files(root, [arg]) if is_path and target.is_dir() else [arg]
+            ordered.extend((item, is_path) for item in candidates)
+            after_flag = False
     if not has_path:
         files = langinfo.node_test_files(root, [*langinfo.node_workspaces(root), INTEGRATION_SCOPE])
-    if ignored:
-        files = [f for f in files if not any((root / f).resolve().is_relative_to(p) for p in ignored)]
-    if not files:
-        return None
-    files = list(dict.fromkeys(files))
+        ordered.extend((item, True) for item in files)
+    kept = [
+        (arg, is_path)
+        for arg, is_path in ordered
+        if not is_path or not any((root / arg).resolve().is_relative_to(path) for path in ignored)
+    ]
+    insertion = next((i for i, (arg, is_path) in enumerate(kept) if is_path or arg == "--"), len(kept))
+    kept[insertion:insertion] = relocated
+    arguments = [arg for arg, _ in kept]
+    selected = has_path or names_selected
+    if not any(is_path for _, is_path in kept):
+        if not arguments or arguments == ["--"]:
+            return None, selected
+        # 给 Node 一个空文件验证原生参数，防止它改用默认全量发现。
+        empty = junit.with_name("empty.mjs")
+        empty.touch()
+        if not positional:
+            arguments.append("--")
+        arguments.append(str(empty))
     reporters = ["--test-reporter=spec", "--test-reporter-destination=stdout"]
     reporters += ["--test-reporter=junit", f"--test-reporter-destination={junit}"]
-    return ["node", "--test", *reporters, *flags, *files]
+    return ["node", "--test", *reporters, *node_summary_reporter(junit), *arguments], selected
 
 
 def run(
@@ -88,46 +136,70 @@ def run(
     *,
     command: str | None = None,
     junit_path: str | None = None,
-    case_scope: str | None = None,
+    case_scope: str | Sequence[str] | None = None,
 ) -> RunResult:
     parent = Path(tempfile.gettempdir()) / "devkit-tests" / root.name
     parent.mkdir(parents=True, exist_ok=True)
     run_dir = Path(tempfile.mkdtemp(prefix=time.strftime("%Y%m%d-%H%M%S-"), dir=parent))
     log = run_dir / "output.log"
     node = command is None and langinfo.project_lang(root) == "node"
+    node_selected = False
     if command:
         cmd = shlex.split(command) + extra
         junit = (root / junit_path) if junit_path else run_dir / "junit.xml"
     elif node:
         junit = run_dir / "junit.xml"
-        cmd = node_cmd(root, extra, junit)
+        cmd, node_selected = node_cmd(root, extra, junit)
         if cmd is None:
             log.write_text("没有找到 node:test 测试文件\n", encoding="utf-8")
-            return RunResult(0, None, ["测试：通过（没有测试）", f"完整日志：{log}"])
+            code = NO_TESTS if node_selected else 0
+            status = "选择未命中" if node_selected else "无需执行（没有测试）"
+            return RunResult(code, None, [f"测试：{status}", f"完整日志：{log}"])
     else:
         junit = run_dir / "junit.xml"
         reporting = [f"--rootdir={root}", "-o", "junit_family=xunit1"] if case_scope else []
-        cmd = default_cmd(root) + [f"--junitxml={junit}", *reporting, *extra]
+        cmd = with_policy_file(default_cmd(root), run_dir) + [f"--junitxml={junit}", *reporting, *extra]
 
     drift = envcheck.env_status(root)[0] == "drift"
     start = time.monotonic()
     try:
-        p = subprocess.run(cmd, cwd=root, text=True, capture_output=True)
+        p = subprocess.run(cmd, cwd=root, text=True, capture_output=True, check=False)
         code, out = p.returncode, p.stdout + p.stderr
     except FileNotFoundError as e:
         code, out = 127, f"找不到测试命令：{e}"
     elapsed = time.monotonic() - start
     log.write_text(f"$ {shlex.join(cmd)}\n{out}", encoding="utf-8")
-    if not command and not node and code == NO_TESTS:  # pytest 退出码 5：没有收集到测试，新项目还没有节点时属正常
-        return RunResult(0, None, ["测试：通过（没有测试）", f"完整日志：{log}"])
+    default_pytest = not command and not node
+    empty_default = default_pytest and code == EMPTY_DEFAULT
+    collected_only = default_pytest and code == COLLECT_ONLY
+    if empty_default or collected_only:
+        code = 0
+    status = "选择未命中" if default_pytest and code == NO_TESTS else None
 
     res = None
     if junit.exists():
         try:
-            res = parse_junit(junit, root, node=node, case_scope=case_scope)
-        except (ET.ParseError, KeyError, ValueError):
+            res = parse_junit(
+                junit,
+                root,
+                node=node,
+                case_scope=case_scope,
+                node_summary=junit.with_suffix(".jsonl") if node else None,
+            )
+        except (ET.ParseError, KeyError, ValueError, OSError, StopIteration):
             res = None
-    lines = report(code, res, log, junit, elapsed, out)
+    if node and code == 0 and res is not None and res["tests"] == 0:
+        if node_selected:
+            code, status = NO_TESTS, "选择未命中"
+        else:
+            empty_default = True
+    if empty_default or collected_only:
+        label = "仅收集（未执行测试）" if collected_only else "无需执行（没有测试）"
+        lines = [f"测试：{label}", f"完整日志：{log}"]
+        if res is not None:
+            lines.append(f"JUnit：{junit}")
+    else:
+        lines = report(code, res, log, junit, elapsed, out, status=status)
     if drift:
         lines.insert(0, "环境：与锁文件不一致，先运行 uv sync")
     return RunResult(code, res, lines)
@@ -152,12 +224,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--root", default=str(Path(__file__).resolve().parents[2]))
     ap.add_argument("--cmd", help="测试命令；不给则用 pytest，并自动加 --junitxml")
     ap.add_argument("--junit", help="测试命令自己写出的 JUnit XML 路径（配合 --cmd）")
+    ap.add_argument("--require-passed-in", action="append", help=argparse.SUPPRESS)
     ap.add_argument("rest", nargs=argparse.REMAINDER, help="`--` 之后的参数原样传给测试命令")
     a = ap.parse_args(argv)
 
     root = Path(a.root).resolve()
     extra = a.rest[1:] if a.rest[:1] == ["--"] else a.rest
-    result = run(root, extra, command=a.cmd, junit_path=a.junit)
+    result = run(root, extra, command=a.cmd, junit_path=a.junit, case_scope=a.require_passed_in)
+    if not result.code and a.require_passed_in and not (result.counts or {}).get("passed"):
+        print("测试：指定范围没有实际通过的用例")
+        print("\n".join(result.lines[1:]))
+        return NO_TESTS
     print("\n".join(result.lines))
     return result.code
 

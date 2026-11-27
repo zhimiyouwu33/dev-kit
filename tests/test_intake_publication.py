@@ -12,6 +12,43 @@ from devkit.cli import main
 from devkit.core import intake_publication
 
 
+def test_region_host_git_placeholder_and_nested_repositories(tmp_path):
+    from types import SimpleNamespace
+
+    from devkit.core.intake_plan import target_paths
+
+    node = "domains/sensor"
+    base = tmp_path / "modules" / node
+    notes = base / "research/notes"
+    notes.mkdir(parents=True)
+    ctx = SimpleNamespace(root=tmp_path, node=node, allowed=(f"modules/{node}",), inbox=tmp_path / "inbox")
+    marker = base / ".git"
+    marker.mkdir(mode=0o555)
+    paths, *_ = target_paths(ctx, "receipt", "readings")
+    assert paths["index"] == base / "INDEX.md"
+    (notes / ".git").mkdir(mode=0o555)
+    with pytest.raises(ValueError, match="嵌套 Git"):
+        target_paths(ctx, "receipt", "readings")
+    (notes / ".git").rmdir()
+    marker.chmod(0o755)
+    with pytest.raises(ValueError, match="嵌套 Git"):
+        target_paths(ctx, "receipt", "readings")
+    (marker / "HEAD").write_text("ref: refs/heads/main\n")
+    marker.chmod(0o555)
+    with pytest.raises(ValueError, match="嵌套 Git"):
+        target_paths(ctx, "receipt", "readings")
+    marker.chmod(0o755)
+    (marker / "HEAD").unlink()
+    marker.rmdir()
+    marker.write_text("gitdir: elsewhere")
+    with pytest.raises(ValueError, match="嵌套 Git"):
+        target_paths(ctx, "receipt", "readings")
+    marker.unlink()
+    marker.symlink_to(tmp_path / "missing")
+    with pytest.raises(ValueError, match="嵌套 Git"):
+        target_paths(ctx, "receipt", "readings")
+
+
 def test_mixed_zip_and_publication_replay(repo, tmp_path, monkeypatch):
     authorized(repo, tmp_path, monkeypatch)
     source = tmp_path / "package.zip"

@@ -1,6 +1,7 @@
 """Validate shared summary plans and render content for an authorized topic."""
 
 import re
+import stat
 
 from devkit.runtime import intake_context, intake_queue, intake_records, ownership, receive_zip
 
@@ -56,6 +57,19 @@ def valid_topic(topic):
     return topic
 
 
+def nested_git(path, region):
+    marker = path / ".git"
+    try:
+        mode = marker.lstat().st_mode
+    except FileNotFoundError:
+        return False
+    # Some hosts mount an empty read-only .git in the working directory.
+    # Only the registered node itself can have this inert placeholder.
+    if path == region and stat.S_ISDIR(mode) and not mode & 0o222:
+        return next(marker.iterdir(), None) is not None
+    return True
+
+
 def target_paths(ctx, ident, topic):
     root = ctx.root
     base = root / "modules" / ctx.node if ctx.node else root
@@ -74,7 +88,7 @@ def target_paths(ctx, ident, topic):
     for path in path_map.values():
         intake_context.absolute(path)
         if path.is_relative_to(ctx.inbox) or any(
-            (p / ".git").exists() for p in path.parents if p != root and p.is_relative_to(root)
+            nested_git(p, base) for p in path.parents if p != root and p.is_relative_to(root)
         ):
             raise ValueError("发布路径进入私有投递目录或嵌套 Git 项目")
     return path_map, base, topic_dir, source_dir

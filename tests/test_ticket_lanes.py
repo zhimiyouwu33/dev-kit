@@ -123,6 +123,61 @@ def test_combined_label_version():
         assert (dest / name).read_bytes() == data
     p.run("brownfield", "promote", tip, "--root", r, "--yes")
     assert git(r, "rev-parse", "HEAD") == tip
-    p.run("brownfield", "advance", PORT, "--root", r)
+    p.run("design", "advance", PORT, "--root", r)
     p.run("git", "tidy", "--root", r)
     assert not any(wt.exists() for wt in dirs.values())
+
+
+def test_legacy_writer_handoff_on_new_infrastructure(tmp_path, monkeypatch):
+    p = prepare(tmp_path)
+    r = p.root
+    base = git(r, "rev-parse", "HEAD")
+    p.approve("fixture: retain old a4 dispatch")
+    p.run("spawn", PORT, "--ticket", "T2", "--root", r)
+    wt = p.worktree(PORT)
+    from devkit.runtime import dispatch_context
+
+    old = dispatch_context.current(wt)
+    dispatch_context.save_pointer(wt, {"base": base, "node": PORT, "ticket": "T2"}, old)
+    memo = wt / "modules" / PORT / "memory/STATE.md"
+    memo.write_text(memo.read_text() + "\nOld writer handoff.\n")
+    original_tip = commit(wt, "docs: hand off old task")
+    manifest = r / ".devkit/manifest.json"
+    target = {"kind": "git", "url": "file:///fixture", "pin": "c" * 40}
+    meta = {**json.loads(manifest.read_text()), "update_source": target}
+    manifest.write_text(json.dumps(meta))
+    latest = commit(r, "chore: record infrastructure receipt")
+    update_regions.record_infrastructure(r, base, latest, [".devkit/manifest.json"], target)
+    p.run("design", "verify", "--root", r)
+    args = [
+        "brownfield",
+        "candidate",
+        tmp_path / "received",
+        "--root",
+        r,
+        "--base",
+        latest,
+        "--select",
+        f"{PORT}={original_tip}",
+    ]
+    assert "--stop-writer" in p.run(*args, expected=1).stderr
+    monkeypatch.setenv("DEVKIT_SESSION_ID", "a4-writer")
+    p.run("spawn", "--root", wt, "--stop-writer", "--receiver", "lead", "--decision", "old writer stopped")
+    monkeypatch.setenv("DEVKIT_SESSION_ID", "lead")
+    p.run("spawn", "--root", wt, "--transfer", "successor", "--decision", "checked original writer")
+    memo.write_text(memo.read_text() + "\nSuccessor's pending change.\n")
+    monkeypatch.setenv("DEVKIT_SESSION_ID", "a4-writer")
+    p.run("git", "checkpoint", PORT, "-m", "docs: stale author", "--root", r, expected=1)
+    assert git(wt, "rev-parse", "HEAD") == original_tip and git(wt, "diff", "--cached", "--name-only") == ""
+    monkeypatch.setenv("DEVKIT_SESSION_ID", "successor")
+    p.run("git", "checkpoint", PORT, "-m", "docs: successor handoff", "--root", r)
+    tip = git(wt, "rev-parse", "HEAD")
+    p.run("spawn", "--root", wt, "--stop-writer", "--decision", "ready for acceptance")
+    p.run("git", "sync", PORT, "--root", r, expected=1)
+    assert git(wt, "rev-parse", "HEAD") == tip
+    monkeypatch.setenv("DEVKIT_SESSION_ID", "lead")
+    args[-1] = f"{PORT}={tip}"
+    p.run(*args)
+    received = git(tmp_path / "received", "rev-parse", "HEAD")
+    p.run("brownfield", "promote", received, "--root", r, "--yes")
+    assert (r / memo.relative_to(wt)).read_bytes() == memo.read_bytes()

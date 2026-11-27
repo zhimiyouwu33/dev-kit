@@ -7,13 +7,15 @@ import tempfile
 from pathlib import Path
 
 try:
-    from . import design_gate, ownership, ticket_gate
+    from . import design_gate, dispatch_context, ownership, ticket_gate, ticket_lanes
     from . import git_assist_lib as lib
 except ImportError:
     import design_gate
+    import dispatch_context
     import git_assist_lib as lib
     import ownership
     import ticket_gate
+    import ticket_lanes
 
 
 def merge_branch(
@@ -137,11 +139,6 @@ def integrate(top: Path, node: str, to_main: bool, base: str = "main") -> int:
     try:
         tree = lib.worktrees(top).get(feat)
         if tree:
-            try:
-                from . import dispatch_context, ticket_lanes
-            except ImportError:
-                import dispatch_context
-                import ticket_lanes
             if dispatch_context.current(tree) and ticket_lanes.read_pointer(tree)[1].get("writer"):
                 return lib.fail("具名票需由登记接回人通过联合候选核对停工与实际成果")
         if to_main and (design_gate.storage(top).exists() or lib.ref_exists(f"{base}:{design_gate.LAYOUT}", top)):
@@ -196,6 +193,9 @@ def sync(top: Path, node: str | None, base: str = "main") -> int:
         wt = trees.get(feat)
         if wt is None:
             results.append(f"{feat}：未检出，跳过")
+            bad = True
+        elif dispatch_context.current(wt) or dispatch_context.missing_pointer(wt):
+            results.append(f"{feat}：保留固定派发基点，完成当前票后续派")
             bad = True
         elif not lib.is_clean(wt):
             results.append(f"{feat}：工作区有未提交改动，跳过")

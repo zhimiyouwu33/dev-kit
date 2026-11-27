@@ -23,11 +23,13 @@ try:
     from . import git_assist_merge as merge
     from . import git_assist_ops as ops
     from . import git_assist_remote as remote
+    from .region_lock import region_lock
 except ImportError:
     import git_assist_lib as lib
     import git_assist_merge as merge
     import git_assist_ops as ops
     import git_assist_remote as remote
+    from region_lock import region_lock
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -61,12 +63,16 @@ def main(argv: list[str] | None = None) -> int:
     if r.returncode != 0:
         return lib.fail(f"错误：{here} 不在 git 仓库内")
     top = Path(r.stdout.strip())
-    if a.action == "checkpoint":
-        return ops.checkpoint(top, a.node, a.message)
-    if a.action == "integrate":
-        return merge.integrate(top, a.node, a.to_main)
-    if a.action == "sync":
-        return merge.sync(top, a.node)
+    if a.action in {"checkpoint", "integrate", "sync"}:
+        try:
+            with region_lock(top):
+                if a.action == "checkpoint":
+                    return ops.checkpoint(top, a.node, a.message)
+                if a.action == "integrate":
+                    return merge.integrate(top, a.node, a.to_main)
+                return merge.sync(top, a.node)
+        except (ValueError, OSError) as exc:
+            return lib.fail(f"区域操作受阻：{exc}")
     if a.action == "tag":
         return ops.tag(top, a.name, a.message)
     if a.action == "push-plan":

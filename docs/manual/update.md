@@ -27,3 +27,5 @@ uv pip install --python "$control_dir/venv/bin/python" /绝对路径/候选.whl
 人工合并、验证失败或用户定制需要处理时，按中文诊断查看阶段日志。修复后运行 `devkit update --resume <日志> --apply`，按日志内同一个目标重试。需还原时分别预览 `devkit update --restore-template <日志>` 与 `devkit update --restore-cli <日志>`，核准后加 `--apply` 或 `--yes`。已经形成提交的模板变更按 Git 历史审阅。启动器损坏时用独立 Python 运行同一日志目录下的 `python3 recover.py --apply`。产品功能回退沿用项目原有流程。
 
 共享角色与 hook 的变化会影响新会话。保留当前任务现场，完成接回后再按需要启动新会话核实规范、技能、模型与权限。区域接手和双票步骤见[协作指南](continuity.md)。
+
+Codex 0.172.0 的隔离实测中，首次安装的两个 hook 先显示待审阅。进入当前宿主的 hook 审阅页，核对命令和路径，再信任选定项。重新启动会话后，开头可见“项目简报，由 hook 自动注入”。信任由宿主和用户管理。

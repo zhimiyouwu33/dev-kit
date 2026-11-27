@@ -6,12 +6,14 @@ import re
 from pathlib import Path
 
 try:
-    from . import commitmsg_check, ownership
+    from . import commitmsg_check, dispatch_context, ownership, ticket_lanes
     from . import git_assist_lib as lib
 except ImportError:
     import commitmsg_check
+    import dispatch_context
     import git_assist_lib as lib
     import ownership
+    import ticket_lanes
 
 SEG = r"[a-z0-9][a-z0-9_-]*"
 TAG_RES = (
@@ -26,6 +28,10 @@ def checkpoint(top: Path, node: str, message: str) -> int:
     wt = lib.worktrees(top).get(feat)
     if wt is None:
         return lib.fail(f"拒绝：分支 {feat} 没有被检出，请先 devkit spawn {node} 或切到该分支。")
+    if dispatch_context.current(wt):
+        ticket_lanes.change_writer(wt, "check", None, "")
+    elif dispatch_context.missing_pointer(wt):
+        return lib.fail("缺少固定派发依据，不能代表该票提交")
     reason = commitmsg_check.check_message(message)
     if reason:
         return lib.fail(f"拒绝：提交信息不合格：{reason}", "示例：feat(domains/billing): add csv export")

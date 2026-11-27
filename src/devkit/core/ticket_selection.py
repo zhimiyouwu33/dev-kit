@@ -3,7 +3,7 @@
 from devkit.core.brownfield import git, pin
 from devkit.core.update_regions import proves_infrastructure
 from devkit.runtime import design_gate, ownership, ticket_gate, ticket_lanes
-from devkit.runtime.git_assist_lib import worktrees
+from devkit.runtime.git_assist_lib import is_ancestor, worktrees
 
 
 def receive(root, base, node, item, trees, *, side):
@@ -73,6 +73,8 @@ def selections(root, base, requested, close):
             normal = "feat/" + node.replace("/", "-")
             if normal in trees and ticket_lanes.dispatch_context.current(trees[normal]):
                 _, pointer = ticket_lanes.read_pointer(trees[normal])
+                if not pointer.get("writer") and not is_ancestor(base, result[node], root):
+                    raise ValueError("旧票须由原写者 --stop-writer --receiver 指定接回人，再从当前基点接回")
                 if pointer.get("writer"):
                     item = ticket_gate.start(root, base, plan, node, pointer["ticket"])
                     receipt = receive(root, base, node, item, trees, side=False)

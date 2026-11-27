@@ -66,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
         with region_lock(top):
             if a.check_writer or a.stop_writer or a.transfer:
                 action = "check" if a.check_writer else ("transfer" if a.transfer else "stop")
-                ticket_lanes.change_writer(top, action, a.transfer, a.decision)
+                ticket_lanes.change_writer(top, action, a.transfer, a.decision, a.receiver)
                 return 0
             return dispatch(a, top)
     except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as exc:
@@ -108,6 +108,8 @@ def dispatch(a, top):
     existing = ref_exists(f"refs/heads/{integ}", top)
     source = integ if existing else a.base
     previous_dispatch = ""
+    same_legacy_ticket = False
+    unconfirmed_reuse = False
     if a.reuse:
         if (
             not a.ticket
@@ -128,6 +130,10 @@ def dispatch(a, top):
             previous_dispatch = dispatch_context.current(wt)
             if previous_dispatch:
                 _, old = ticket_lanes.read_pointer(wt)
+                same_legacy_ticket = not old.get("writer") and old["ticket"] == a.ticket and not a.writer
+                unconfirmed_reuse = not old.get("writer") and not same_legacy_ticket and not a.dry_run
+                if old.get("writer") and old["ticket"] == a.ticket:
+                    raise ValueError("同票接替使用 --transfer，不能重派以改变身份")
                 if old.get("writer") and (not old.get("stopped") or ticket_lanes.actor() != old["receiver"]):
                     raise ValueError("原写者须显式停工，并由接回人复核")
         except (ValueError, OSError) as exc:
@@ -240,6 +246,8 @@ def dispatch(a, top):
         try:
             plan_info = design_gate.require_ready(top, revision)
             assignment = ticket_gate.start(top, revision, plan_info, node, a.ticket)
+            if unconfirmed_reuse:
+                raise ValueError("旧票换派需要原写者显式停工，并由接回人确认")
             if assignment and assignment.get("lane") and not a.side:
                 raise ValueError("固定工单声明了有界双票，请使用 --side 或先改为批准的串行工单")
             if a.side:
@@ -282,7 +290,10 @@ def dispatch(a, top):
         if not a.dry_run:
             try:
                 dispatch_context.check_checkout(wt, assignment)
-                dispatch_context.remember(wt, revision, node, a.ticket, previous_dispatch, **authority)
+                if same_legacy_ticket:
+                    ticket_lanes.lease(wt, revision, node, a.ticket)
+                else:
+                    dispatch_context.remember(wt, revision, node, a.ticket, previous_dispatch, **authority)
             except (ValueError, OSError) as exc:
                 print(f"派发未完成，请核对工作树后用 --reuse 重试：{exc}", file=sys.stderr)
                 return 1

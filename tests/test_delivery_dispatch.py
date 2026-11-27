@@ -14,7 +14,7 @@ def brief(p, root):
     return json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"]
 
 
-def test_cold_and_reused_ticket(tmp_path):
+def test_cold_and_reused_ticket(tmp_path, monkeypatch):
     p = prepare(tmp_path)
     root = p.root
     path = root / BOOK
@@ -31,6 +31,11 @@ def test_cold_and_reused_ticket(tmp_path):
         return p.run("spawn", PORT, "--ticket", ticket, "--root", root, *options, expected=expected)
 
     for ticket, options in (("T2", []), ("T3", ["--reuse"])):
+        if options:
+            dispatch(ticket, *options, expected=1)
+            monkeypatch.setenv("DEVKIT_SESSION_ID", "old-writer")
+            p.run("spawn", "--root", tree, "--stop-writer", "--receiver", "lead", "--decision", "old writer stopped")
+            monkeypatch.setenv("DEVKIT_SESSION_ID", "lead")
         launch = dispatch(ticket, *options)
         hook = subprocess.run(
             [sys.executable, tree / "toolkit/scripts/session_brief.py"],

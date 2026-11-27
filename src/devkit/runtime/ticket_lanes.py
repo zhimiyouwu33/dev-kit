@@ -104,12 +104,18 @@ def stopped_changes(root):
     return h.hexdigest()
 
 
-def change_writer(root, action, successor, decision):
+def change_writer(root, action, successor, decision, receiver=None):
     oid, record = read_pointer(root)
     node, brief = dispatch_context.recover(root)
-    if node != record["node"] or not record.get("writer"):
-        raise ValueError("需要有效的具名派发：" + brief)
+    if node != record["node"]:
+        raise ValueError("需要有效的原始派发：" + brief)
     identity = actor()
+    if not record.get("writer"):
+        if action != "stop" or not identity or not receiver or identity == receiver or not decision.strip():
+            raise ValueError("旧票缺少写者身份；由原写者 --stop-writer --receiver 指定独立接回人并记录停工依据")
+        record.update(writer=ticket_gate.ident(identity), receiver=ticket_gate.ident(receiver), generation=1)
+    elif receiver and receiver != record["receiver"]:
+        raise ValueError("不能借停工改变已登记接回人")
     if action == "transfer":
         if not record.get("stopped") or identity != record["receiver"] or not decision.strip():
             raise ValueError("接替需要原写者显式停工及登记接回人的移交决定")

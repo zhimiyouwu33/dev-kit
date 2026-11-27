@@ -1,5 +1,6 @@
 """Bounded sibling tickets share the approved node and the existing dispatch pointer."""
 
+import hashlib
 import json
 import os
 
@@ -84,6 +85,23 @@ def lease(root, base, node, ticket):
     return oid, pointer
 
 
+def stopped_changes(root):
+    """Confirm the same index, tracked edits and untracked files at transfer time."""
+    h = hashlib.sha256()
+    for flags in (["--cached"], []):
+        h.update(git(root, "diff", "--no-ext-diff", "--binary", *flags))
+    for raw in git(root, "ls-files", "--others", "--exclude-standard", "-z").split(b"\0"):
+        if not raw:
+            continue
+        p = root / os.fsdecode(raw)
+        if p.is_symlink():
+            raise ValueError("移交前请核实未跟踪的符号链接")
+        h.update(raw + b"\0")
+        with p.open("rb") as stream:
+            h.update(hashlib.file_digest(stream, "sha256").digest())
+    return h.hexdigest()
+
+
 def change_writer(root, action, successor, decision):
     oid, record = read_pointer(root)
     node, brief = dispatch_context.recover(root)
@@ -93,11 +111,22 @@ def change_writer(root, action, successor, decision):
     if action == "transfer":
         if not record.get("stopped") or identity != record["receiver"] or not decision.strip():
             raise ValueError("接替需要原写者显式停工及登记接回人的移交决定")
+        if record["stopped_head"] != ownership.commit(root, "HEAD") or record["changes"] != stopped_changes(root):
+            raise ValueError("原写者确认后工作树已变化，请重新核对现场")
+        if successor == record["writer"]:
+            raise ValueError("接替会话须不同于原写者")
+        if record.get("side"):
+            for name in branches(root, node):
+                wt = git_assist_lib.worktrees(root).get(name)
+                if wt is None:
+                    raise ValueError("无法核实同区写者")
+                if wt != root and read_pointer(wt)[1].get("writer") == successor:
+                    raise ValueError("两张票需保持独立写者")
         record.update(
             writer=ticket_gate.ident(successor), stopped="", transfer=decision, generation=record["generation"] + 1
         )
     else:
-        if not identity or identity != record["writer"] or record.get("stopped"):
+        if not identity or identity != record["writer"] or (record.get("stopped") and action != "stop"):
             raise ValueError("本会话只读，当前没有这张票的写权")
         if action == "check":
             print(f"当前写者 {identity}，票 {record['ticket']}，代次 {record['generation']}")
@@ -105,13 +134,13 @@ def change_writer(root, action, successor, decision):
         if not decision.strip():
             raise ValueError("请给出本会话确认停止施工的依据")
         # A clean tree alone never transfers authority; stopping preserves uncommitted work.
-        record.update(stopped=decision, stopped_head=ownership.commit(root, "HEAD"))
+        record.update(stopped=decision, stopped_head=ownership.commit(root, "HEAD"), changes=stopped_changes(root))
     dispatch_context.save_pointer(root, record, oid)
     print(f"写权已更新，票 {record['ticket']}，写者 {record['writer']}，代次 {record['generation']}")
 
 
-def receive(root, base, node, item, trees):
-    name = branch(node, item["id"])
+def receive(root, base, node, item, trees, *, side=True):
+    name = branch(node, item["id"]) if side else git_assist_lib.feat_branch(node)
     wt = trees.get(name)
     if not wt or not wt.is_dir():
         raise ValueError(f"接回需要实际的获派工作树 {name}")
@@ -121,5 +150,6 @@ def receive(root, base, node, item, trees):
         raise ValueError("接回人、原写者停工记录或实际 tip 不符")
     if git_assist_lib.changed_paths(wt) or ownership.commit(root, name) != tip:
         raise ValueError("工作树含未提交成果或票据引用变化")
-    ownership.check_tree(root, base, tip, item["lane"]["paths"])
+    allowed = item["lane"]["paths"] if side else ownership.roots(ownership.load(root, base), node)
+    ownership.check_tree(root, base, tip, allowed)
     return {"branch": name, "tip": tip, "pointer": oid}

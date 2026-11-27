@@ -135,6 +135,15 @@ def integrate(top: Path, node: str, to_main: bool, base: str = "main") -> int:
     pins = None
     tests = [f"modules/{node}"]
     try:
+        tree = lib.worktrees(top).get(feat)
+        if tree:
+            try:
+                from . import dispatch_context, ticket_lanes
+            except ImportError:
+                import dispatch_context
+                import ticket_lanes
+            if dispatch_context.current(tree) and ticket_lanes.read_pointer(tree)[1].get("writer"):
+                return lib.fail("具名票需由登记接回人通过联合候选核对停工与实际成果")
         if to_main and (design_gate.storage(top).exists() or lib.ref_exists(f"{base}:{design_gate.LAYOUT}", top)):
             plan, _ = design_gate.require(top, ownership.commit(top, base))
             tickets, parents = ticket_gate.records(top, base, plan)

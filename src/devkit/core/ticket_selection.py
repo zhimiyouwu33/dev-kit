@@ -20,6 +20,7 @@ def selections(root, base, requested, close):
         records, parents = ticket_gate.records(root, base, plan)
         children = parents.get(close, (None, ()))[1]
     result, receipts = {}, {}
+    trees = worktrees(root)
     for node, refs in groups.items():
         needed = [t for t in records.values() if t["node"] == node and t.get("lane") and t["state"] != "draft"]
         names = {ticket_lanes.branch(node, t["id"]): t for t in needed}
@@ -29,6 +30,15 @@ def selections(root, base, requested, close):
             if len(refs) != 1:
                 raise ValueError("一个节点只能选择一次，双票须从其已派发支线接回")
             result[node] = pin(root, refs[0])
+            normal = "feat/" + node.replace("/", "-")
+            if normal in trees and ticket_lanes.dispatch_context.current(trees[normal]):
+                _, pointer = ticket_lanes.read_pointer(trees[normal])
+                if pointer.get("writer"):
+                    item = ticket_gate.start(root, base, plan, node, pointer["ticket"])
+                    receipt = ticket_lanes.receive(root, base, node, item, trees, side=False)
+                    if receipt["tip"] != result[node]:
+                        raise ValueError("具名票实际 tip 不一致")
+                    receipts[normal] = {"node": node, "ticket": item["id"], **receipt}
             continue
         if len(refs) != 2 or len(set(refs)) != 2 or live != set(refs) or live - names.keys():
             raise ValueError("同区双票须一起选择两个已派发支线并复核写权")
@@ -37,7 +47,6 @@ def selections(root, base, requested, close):
         lane = ticket_lanes.pair(root, base, plan, scoped)
         if lane["peer"] != second["id"]:
             raise ValueError("所选双票与批准的配对不符")
-        trees = worktrees(root)
         tips = []
         for ref in refs:
             item = ticket_gate.start(root, base, plan, node, names[ref]["id"])
@@ -60,6 +69,6 @@ def recheck(root, base, receipts):
     trees = worktrees(root)
     for ref, record in receipts.items():
         item = ticket_gate.start(root, base, plan, record["node"], record["ticket"])
-        fresh = ticket_lanes.receive(root, base, record["node"], item, trees)
+        fresh = ticket_lanes.receive(root, base, record["node"], item, trees, side=ref.startswith("change/"))
         if any(fresh[k] != record[k] for k in fresh):
             raise ValueError(f"双票接回依据变化，需重验：{ref}")

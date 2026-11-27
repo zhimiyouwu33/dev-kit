@@ -4,7 +4,7 @@
 - 更新：2026-11-27
 - 维护：接手 Agent 每次会话结束前覆盖更新，保持在 60 行以内；历史细节写进 git 提交信息
 
-WK-DOC-CURATION-01 已从 a5 收尾 44d9b07 冷接手，独立需求、选型与施工方案见[本轮入口](requirements/changes/add-curation/proposal.md)。固定方案 f7f1dc5 已通过[独立复核](requirements/changes/add-curation/review.md)，所有者已确认需求、Kit 历史试点和本地串行施工。
+资料收件和重大恢复的本地 0.2.0a6 候选已构建，产品提交 `2a680655034b41b1c289689c6f869154518fd83f`。安装用户从已发布 a5 开始；审核者从[固定候选](handoff/curation.md)进入。
 
 ## 当前交付
 

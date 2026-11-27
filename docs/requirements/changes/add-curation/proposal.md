@@ -12,7 +12,7 @@
 
 本轮复用 wk-a5-closeout。收尾 `44d9b079ab62ba8169fa8305f4e72c929381f80f` 是发布 `c065bddff9a4604b67654bd7c855f7f045844f46` 的直接子提交，发布的直接父提交为 `ec72adf506cef6b0bce29f8f717a0eda7483e99c`。开工前工作树干净。Orca 按路径管理此工作区，登记一个本任务 Codex 和一个空闲 shell。所属 Git 公共目录在相邻 wk-design-release-3/.git，Orca 展示的空分支不足以定位 Git 身份。本次委托指定本会话为主线总包；未登记的外部写者状态未知。
 
-只读核对同级 13 个 Git 目录。wk-design-01 属于 orca/projects/work-kit/.git，HEAD 为 `6ab8e66a01d103a256fa015798000edd10b03965`，有 progress、STATE 和未跟踪的 R2 原件。wk-a4-followup、wk-update-01、codex-phase6 也有未提交路径。此目录的 origin 指向本机 wk-r2-repair；官方远端同日查询的实验开发分支及 a5 解引用标签均指向上述发布提交。没有向任一历史检出写入。本轮在原目录建 change/toolkit/add-curation，以固定提交核对将来的接回目标。
+只读核对同级 13 个 Git 目录。wk-design-01 属于 orca/projects/work-kit/.git，HEAD 为 `6ab8e66a01d103a256fa015798000edd10b03965`，有 progress、STATE 和未跟踪的 R2 原件。wk-a4-followup、wk-update-01、codex-phase6 也有未提交路径。旧 wk-design-01 的未跟踪 R2 与离线包 baseline 原件字节相同，其本地开发 HEAD 比同日官方实验线少 26 个祖先提交。此目录的 origin 指向本机 wk-r2-repair；官方远端同日查询的实验开发分支及 a5 解引用标签均指向上述发布提交。没有向任一历史检出写入。本轮在原目录建 change/toolkit/add-curation，以固定提交核对将来的接回目标。
 
 跨机 a5 bundle 通过 git bundle verify，含收尾分支和 a4/a5 两标签的完整历史。[a5 原件包](../../../handoff/acceptance.zip)整包及 179/179 个清单摘要相符。[收尾入口](../../../handoff/verification.md)保留两份原始逐条判定。24 项实际完成和 27 项部分完成仅属于那两张表。
 

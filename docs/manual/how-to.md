@@ -6,7 +6,7 @@
 
 按任务查步骤。每个任务只写命令和判断点；参数全集见 [reference.md](reference.md)。
 
-有在途任务依赖现有 CLI 时，先用独立控制环境预览升级，见[统一更新](update.md#首次使用)。区域移交见[协作指南](continuity.md)。
+有在途任务或多个项目共用安装时，先核对[共享 CLI 使用边界](update.md#多个项目共用-cli)，再从独立控制环境预览。区域移交见[协作指南](continuity.md)。
 
 ## 升级 CLI 与项目模板
 
@@ -17,7 +17,7 @@ devkit upgrade --dry-run
 devkit upgrade
 ```
 
-执行前确认项目当前提交，并保留已入库的清单、锁文件和本地改动。核对计划中的覆盖、合并和保留项。升级不会覆盖你改过的文件。有冲突的文件会生成 `.new` 或 `.merge` 文件，处理后再运行 `devkit doctor` 确认。回退 CLI 时重新安装目标版本的 wheel；已应用的项目模板按项目自己的 Git 记录审阅和恢复。发布、业务回退与制品回退分别按对应操作处理。分类规则见 [ADR 0017](../decisions/0017-define-file-classes-and-upgrade.md)。
+执行前确认项目当前提交，并保留已入库的清单、锁文件和本地改动。核对计划中的覆盖、合并和保留项。升级不会覆盖你改过的文件。有冲突的文件会生成 `.new` 或 `.merge` 文件，处理后再运行 `devkit doctor` 确认。多个项目共用 CLI 时，先按[共享 CLI 使用边界](update.md#多个项目共用-cli)核查所有使用方，再决定是否恢复旧 wheel；已应用的项目模板按项目自己的 Git 记录审阅和恢复。发布、业务回退与制品回退分别按对应操作处理。分类规则见 [ADR 0017](../decisions/0017-define-file-classes-and-upgrade.md)。
 
 ## 在节点创建变更单
 

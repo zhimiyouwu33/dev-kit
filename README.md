@@ -2,7 +2,7 @@
 
 当前可安装的实验版是 [`v0.2.0a5`](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a5)；稳定版是 `v0.1.0`。本仓库的 `feat/wk-design-01` 是实验施工线，`v0.2.0a3+design.1` 和 `v0.2.0a3+design.2` 是中间 Git 标签，没有对应的 GitHub 发布包。历史更新按版本保留在[更新说明](CHANGELOG.md)。
 
-首次安装实验版，或在没有在途任务时更新 CLI，需要私有仓库访问权限。
+首次安装实验版，或确认使用同一 CLI 的所有项目均可切换版本后，按以下步骤安装。多个项目共用安装时先查[共享 CLI 使用边界](docs/manual/update.md#多个项目共用-cli)。下载需要私有仓库访问权限。
 
 ```sh
 download_dir=$(mktemp -d) &&

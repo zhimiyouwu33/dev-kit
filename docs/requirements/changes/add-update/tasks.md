@@ -51,3 +51,37 @@ A02、A05 和 A09 加验用户选定线路保持、固定版本不自动推进�
 统一升级入口负责确认、加锁与重试。`core/update_source.py` 核验选定来源，`update_install.py` 核验 uv 工具、安装槽位与恢复入口，`update_project.py` 负责模板和区域基线；原 `upgrade_plan.py` 使用 `upgrade_actions.py` 判定单个文件如何合并。各模块共同沿用原清单和回执，便于分别复验 CLI 与项目状态。
 
 派发的工作树解析与创建归 `runtime/spawn_workspace.py`，沿用原 Git 分支和逐工作树派发记录。`spawn.py` 负责约束、授予写权与正式入口；启动提示由已有 `spawn_prompt.py` 输出。库调用、项目内脚本及安装制品均需核验。Python 与 Node 模板的写权约定来自同一底座。
+
+## a5 逐项结论
+
+产品固定在 `c065bdd`。下表采用[交接证据包与判定口径](../../../handoff/verification.md)，文件名是包内相对路径。`final/` 为功能候选 `ec72adf` 的运行原件，`release/` 与 `shared/` 为 a5。编号在本单内有效。验收场景与功能分别判定，单项目用例通过不能覆盖多项目共享的风险。
+
+| 需求 | 状态 | 已观察的行为、边界 | 原件 |
+|---|---|---|---|
+| U01 | 实际完成 | 项目外更新 uv 工具，项目内一次确认处理总包和合格区域；a2 实装有独立控制入口。 | `final/legacy.log`、`release/idle-upgrade.log`、`final/journey-mixed.log` |
+| U02 | 实际完成 | 正式 Release、指定开发分支、固定来源分别解析；同号异提交、确认中分支移头、旧清单未知和重复预览都有记录。 | `final/official.log`、`final/experimental.log`、`release/idle-upgrade.log` |
+| U03 | 实际完成 | Git、wheel 和安装回执可对照，新 PATH 进程再报身份；验证覆盖 uv 管理的普通单工具安装。 | `final/packages.log`、`final/faults.log`、`release/download-install.log`、[安装核查](../../../../src/devkit/core/update_install.py) |
+| U04 | 实际完成 | 从区域定位总包，保留用户改写；人工合并与仅验证失败两类都保留总包和集成引用。 | `final/template-errors.log`、`final/journey-mixed.log`、[区域定位回归](../../../../tests/test_update.py) |
+| U05 | 实际完成 | **当前项目内**盘点票、worktree、脏文件和未合并提交；合法未派发与状态未知分列，多个原因可共存。 | `final/journey-mixed.log`、`release/pilot-update.log`、[盘点回归](../../../../tests/test_update.py) |
+| U06 | 实际完成 | 有公共运行依据的区域逐个快进；引用锁故障解除后重试只推进剩余区域，确认后受检状态变化会拒绝。 | `final/faults.log`、`final/journey-next.log`、[状态变化回归](../../../../tests/test_update.py) |
+| U07 | 部分完成 | 同项目能延期共享 CLI，也能用已绑定的独立旧程序完成旧票。跨项目共用槽位的另一项目未纳入升级或恢复盘点；该场景执行限制见升级手册。 | `final/retention.log`、`final/journey-next.log`、`shared/ticket/b-dispatch-record.json`、`shared/forward/after-restore.txt` |
+| U08 | 实际完成 | 普通工具变化、局部规格和公开契约走各自门禁；直接业务提交缺推广依据时被拒。结论限 Kit 既有设计与验证规则。 | `final/regional.log`、`r2/junit.xml`、`rule-history/commands.log`、[验证回归](../../../../tests/test_update.py) |
+| U09 | 部分完成 | 已保存用户定制、删除的 hook、非本项目助手，新 Codex 会话读取安装内容。跨项目仍在使用的共享宿主资源缺少全机在途盘点。 | `final/experimental.log`、`cold/live-new.md`、[用户配置回归](../../../../tests/test_update_recovery.py) |
+| U10 | 部分完成 | 单项目可按日志固定目标重试、恢复模板或 CLI，安装器故障和部分区域失败已注入。共享 CLI 回退也须核实其他项目。 | `final/faults.log`、`final/template-errors.log`、`shared/ticket/b-dispatch-record.json`、`shared/forward/after-restore.txt` |
+| U11 | 实际完成 | 默认预览、无变化短路、延期项目和日志可见；更新入口由调用者启动。详细运行输出为中文，含程序身份与范围。 | `release/idle-upgrade.log`、`release/pilot-update.log`、[命令入口](../../../../src/devkit/commands/update.py) |
+| U12 | 实际完成 | 固定标签及制品可安装，手册覆盖引导、各来源、区域、续派与恢复；a5 使用者另需遵守本次共享槽位限制。 | `release/receipt.json`、`release/download-install.log`、[统一更新](../../../manual/update.md) |
+
+| 验收 | 状态 | 场景、观察及仍缺的证据 | 原件 |
+|---|---|---|---|
+| A01 | 实际完成 | 真实旧 wheel 装入 uv，独立控制程序执行升级，新 PATH、提交和制品摘要对应。 | `final/legacy.log`、`release/idle-upgrade.log` |
+| A02 | 部分完成 | 同号不同源码，确认期间移头后程序与模板仍用原 SHA；混合区域快进另有实跑。缺在同一次移头试验里对实际区域引用的核验。 | `final/experimental.log`、`final/journey-mixed.log` |
+| A03 | 部分完成 | 旧项目和项目外升级均跑通，区域子目录定位另有回归。现有记录不足以逐一签收未拆分项目从子目录启动及原业务行为复测。 | `final/legacy.log`、`release/idle-upgrade.log`、[定位断言](../../../../tests/test_update.py) |
+| A04 | 实际完成 | 两个空闲区域最终快进同一总包提交；记录引用、失败中间态与重试。未派发和未知另有案例。 | `final/faults.log`、`release/pilot-update.log`、[未派发断言](../../../../tests/test_update.py) |
+| A05 | 实际完成 | 同项目保留原票；安全范围先更新，旧程序继续、联合接回与下一票走通。跨项目反例登记在 U07。 | `final/retention.log`、`final/journey-mixed.log`、`final/journey-next.log` |
+| A06 | 部分完成 | 非快进、脏文件、检出后状态变化均有拒绝依据；未找到同一计划里两个分别脏和未合并区域的完整前后文件与引用快照。 | [并发盘点回归](../../../../tests/test_update.py)、`final/journey-mixed.log`、`suite/junit.xml` |
+| A07 | 实际完成 | 项目自有、用户定制及已删除配置受到保护，合并冲突与后置检查失败时未推广。 | `final/template-errors.log`、`final/experimental.log`、`cold/live-new.md` |
+| A08 | 实际完成 | 工具升级可按基础设施依据前进，公共语义变化或运行凭据失效会拒绝，局部通过仍须核验固定版本。 | `r2/junit.xml`、`rule-history/commands.log`、[运行条件反例](../../../../tests/test_update.py) |
+| A09 | 实际完成 | 单项目注入来源不可达、权限、安装、合并、检查、第二个区域引用锁故障；按原目标恢复，首个成功区域保持。跨项目恢复另见 U10。 | `final/faults.log`、`final/template-errors.log` |
+| A10 | 部分完成 | 重复执行无变化，过期引用、定制文件和安装结果分别有核查；缺一次完整覆盖项目树、用户配置、安装路径及 Git 引用四者的只读前后比对。 | `final/legacy.log`、`final/experimental.log`、`release/idle-upgrade.log` |
+| A11 | 实际完成 | 旧 Codex 会话跨真实升级继续，同一隔离项目的新会话检查技能、规范、模型配置与用户文件；首次 hook 经宿主信任。 | `cold/live-result.log`、`cold/live-old.md`、`cold/live-new.md`、`hosts/cold-report.md` |
+| A12 | 实际完成 | 已验证 wheel、指定提交 Git 安装与 zipapp，旧模板与派发、门禁、接回有隔离旅程，发布提交另有平台 CI。 | `release/download-install.log`、`final/journey-next.log`、`release/ci-test-counts.txt` |

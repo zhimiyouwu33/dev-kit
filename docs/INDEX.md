@@ -42,7 +42,9 @@
 | docs/research/industry-landscape.md | 业界现成项目与方法，附链接 | 做选型或借鉴现成方案时 | 有效 | 2026-11-24 |
 | docs/roadmap.md | 七个阶段及退出标准 | 开工前必读；每个阶段结束时 | 草稿 | 2026-11-24 |
 | docs/progress.md | 当前阶段、下一步、已确认的决定 | 每次会话开始和结束时 | 有效 | 2026-11-24 |
-| docs/handoff/kickoff-prompt.md | 给接手 Agent 的第一条消息 | 用户启动会话时 | 有效 | 2026-11-24 |
+| docs/handoff/acceptance.zip | a5 逐项验收与方法对照原件 | 查验收表所引命令与产物时 | 有效 | 2026-11-27 |
+| docs/handoff/verification.md | a5 验收、实物证据与使用边界 | 从 a5 接手或复核两包时 | 有效 | 2026-11-27 |
+| docs/handoff/kickoff-prompt.md | 给接手 Agent 的第一条消息 | 用户启动会话时 | 有效 | 2026-11-27 |
 | docs/decisions/ | 已做决定的 ADR 与模板，含项目级公开依赖和源码检查工具 | 想知道某个选择的原因时；做新决定前 | 有效 | 2026-11-25 |
 | docs/manual/update.md | 固定来源更新与恢复 | 从旧 CLI 更新项目与区域时 | 有效 | 2026-11-27 |
 | docs/manual/continuity.md | 冷接手、角色预算与双票接回 | 区域移交或同区两票协作时 | 有效 | 2026-11-27 |

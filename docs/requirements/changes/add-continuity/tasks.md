@@ -57,3 +57,40 @@ A05、A08、A16 分别从 Codex 与 Claude 本宿主启动获准任务，核实�
 ## 联合候选接回记录
 
 发布交接贯穿用户选择、固定确认、另一会话制作、冷读者按入口复核。Codex 实际确认项目技能及同档替代模型，Claude Code 返回周额度限制，其继承与独审待复验。有界双票在真实独立工作树运行；接替需原会话主动停工，旧写者不能再次获权。两票在基础设施更新后分别提交，当前接回人核对原工单、两版规则及各 tip，在同一候选运行联合验收后推进。完整场景判定与限制随候选证据交付。
+
+## a5 逐项结论
+
+原始条件见本单上文及 [C01–C09](delta.md)。下表引用[交接证据包](../../../handoff/verification.md)内的实际文件。冷会话、方法对照、受控 Git 场景分别留有基点。以下“实际完成”只签收注明的场景。
+
+| 需求 | 状态 | 观察与差额 | 原件 |
+|---|---|---|---|
+| C01 | 部分完成 | 从确认的发布设计、更新约束和已有节点回退规则识别了不同维度。通用提炼仍缺真实用户组合选例、冲突取舍、级别与适用范围确认的完整链。 | `cold/design-prompt.txt`、`cold/design.md`、`cold/region-review.md` |
+| C02 | 部分完成 | 冷读者复用旧安装入口，区域旧票与新规则并存。原型确认、存量恢复、新增区域、跨区域继承同一设计资产的全组场景未运行。 | `cold/design.md`、`rule-history/history.json`、`final/journey-next.log` |
+| C03 | 部分完成 | 目录、显式调用、个别短咨询的负触发和长任务对照有实物。逐技能、逐阶段、双宿主的导航与冲突审计未完成。 | `hosts/cold-trigger-review.md`、`methods/protocol.md`、[注册表](../../../../toolkit/agents.toml) |
+| C04 | 部分完成 | 冷会话给出完成、等待及建议技能的输出，没有发单。按三个独立现场自然收尾并核对后续动作仍缺证据。 | `cold/design-prompt.txt`、`cold/design.md`、`hosts/cold-trigger-review.md` |
+| C05 | 部分完成 | Codex 在不同位置完成发布咨询、角色查询和区域核权；区域会话查到前置 blob 与拒绝结果。提示列出了路径或命令，未证只用一句接手要求就能发现全部依据。 | `hosts/cold-report.md`、`hosts/fallback-task-output.md`、`cold/region-review.md`、`ticket-negatives/cases-valid-4.jsonl` |
+| C06 | 部分完成 | 有界双票主体已完成：只读核权、停工、移交、两票两树、冲突串行与联合接回均有实跑。补充裁决所含 Claude 角色替代与独审未运行。 | `ticket-negatives/cases-valid-4.jsonl`、`final/journey-mixed.log`、[写域与资源冲突断言](../../../../tests/test_ticket_lanes.py) |
+| C07 | 部分完成 | 对“干净工作树能否接替”有术语、已有能力、Git 做法、取舍与验证建议。未形成从新的口语顾虑到多种做法调查、用户确认和有效规则变化的闭环。 | `cold/design.md`、`cold/region-review.md` |
+| C08 | 实际完成 | 受控工程规则四次演进留有生效、替代与废止记录；旧票仍读原文，新票读新规。局部可推进，公共影响需要协调。 | `rule-history/report.md`、`rule-history/commands.log`、`r2/junit.xml` |
+| C09 | 部分完成 | 两组四场比较，固定上游与许可；复测一个技能停用和重启用。候选全体的适配、升级替换、触发竞争和长期成本未完成。 | `methods/report.md`、`methods/runs.jsonl`、`disable-reenable-skill.log` |
+
+| 验收 | 状态 | 场景、观察及仍缺的证据 | 原件 |
+|---|---|---|---|
+| A01 | 部分完成 | 作者从仓库自行选出第三类“节点回退”，另两类为发布与升级；独立评审随后核查。缺由独立评审先选题的记录。 | `cold/design-prompt.txt`、`cold/design.md`、`cold/region-review.md` |
+| A02 | 部分完成 | 已确认发布设计，冷读者可从旧入口取舍制作；题设构造的冲突与负责人逐例选取不同，后者缺直接记录。 | [确认原件](delta.md)、`cold/design-prompt.txt`、`cold/design.md` |
+| A03 | 实际完成 | 冷作者在获准设计、否决及待议样本中仅使用有效部分，按只读范围出稿；独审再次指出负样本的来源。 | `cold/design-prompt.txt`、`cold/design.md`、`cold/region-review.md` |
+| A04 | 部分完成 | 冷读者对照旧 README、当前规则制作交接，审核指出旧程序保全条件漏项。缺冷会话指出冲突后，用户确认采用范围、再由下一会话据此复用的连续记录。 | `cold/design.md`、`cold/region-review.md`、`release/receipt.json` |
+| A05 | 部分完成 | Codex 主档、同档替代与独审实际运行。Claude 同任务返回 429，继承、替代执行及独审未运行。 | `hosts/role-budget-1.log`、`hosts/role-budget-2.log`、`hosts/independent-review-verified.md`、`hosts/claude-result.json` |
+| A06 | 实际完成 | 审核区分错误安装线路、获准内部名称变化、需要审批的回退例外，并指出作者遗漏；合成局部与公共反例另有实际门禁。 | `cold/region-review.md`、`r2/junit.xml` |
+| A07 | 实际完成 | 隔离项目两轮局部变更、无公共影响的区域续派，以及伪装局部的公共影响拒绝均经 R2 正式入口。 | `r2/junit.xml`、`r2/raw/test_two_reviewed_private_revisions_and_idle_dispatch.jsonl` |
+| A08 | 部分完成 | Codex 交接、普通咨询及小修的短路径有样本，重大设计使用冻结提示。没有完整的实际触发漏报/误报观测，Claude 未运行。 | `hosts/cold-trigger-review.md`、`methods/protocol.md`、`hosts/claude-result.json` |
+| A09 | 部分完成 | 三类收尾在同一题设中演示，咨询未自动派发。没有三项独立任务各自结束并由观察者核验的记录。 | `cold/design.md`、`cold/design-prompt.txt`、`hosts/cold-trigger-review.md` |
+| A10 | 部分完成 | 三处均有运行。根会话做发布咨询，节点会话查角色，施工树会话按指定命令核对原票与前置成果。仅凭简短自然语言在三处各自发现完整依据的证据不足。 | `hosts/cold-report.md`、`hosts/fallback-task-output.md`、`cold/region-review.md` |
+| A11 | 实际完成 | 两票独立接回、文件与语义写域冲突检查、缺票和停工后变化均受门禁；接替后原写者与过期指针被拒。 | `ticket-negatives/cases-valid-4.jsonl`、`final/journey-mixed.log`、[冲突测试](../../../../tests/test_ticket_lanes.py) |
+| A12 | 实际完成 | 干净但在途、缺失或调换指针及不可证的外部会话均未产生写权；实核票据、HEAD 与文件。 | `ticket-negatives/independent-report.md`、`cold/region-review.md`、`r2/junit.xml` |
+| A13 | 部分完成 | 同区轮换顾虑获具体术语、成熟做法、成本和验证建议。此咨询为只读，随后由用户确认并登记为新规范的环节未运行。 | `cold/design-prompt.txt`、`cold/design.md` |
+| A14 | 实际完成 | 工程规则新增、修改、替换、废止四轮真实 Git/CLI 演练；查旧票与新派发基点均正确，批准人在此例为夹具。 | `rule-history/commands.log`、`rule-history/history.json`、`rule-history/report.md` |
+| A15 | 部分完成 | 两组同题方法对照有事前判据、质量差异、用量与时间。一次合成样本的长期接手效率、人工返工、货币成本证据不足。 | `methods/protocol.md`、`methods/runs.jsonl`、`methods/report.md` |
+| A16 | 部分完成 | 能独立读取选中的项目技能；实跑停用、运行原入口、再启用及比对指纹。全目录竞争审计未完成，Claude 端未运行。 | `hosts/cold-trigger-review.md`、`disable-reenable-skill.log`、`hosts/claude-result.json` |
+| A17 | 部分完成 | 已拆分项目走通派发、升级、联合候选及接回；安装与 CLI 故障恢复分别实跑。证据未串起同一现场从领域拆分至原产品回退的整条旅程。 | `final/journey-mixed.log`、`final/journey-next.log`、`final/faults.log`、`final/packages.log` |
+| A18 | 部分完成 | 负责人确认发布入口，冷会话制作、另一会话审核，独立读者实装，a5 发布内容回读通过。追加裁决针对双票与宿主；同一发布设计的局部需求变更、规范演进、正式派发及接回缺逐段证据。 | [决定与追加](delta.md)、`cold/design.md`、`cold/region-review.md`、`release-reader.log`、`release/receipt.json` |

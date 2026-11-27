@@ -5,6 +5,7 @@
 
 | 路径 | 一句话 | 何时读 | 状态 | 更新 |
 |---|---|---|---|---|
+| docs/requirements/changes/change-workflow/ | a9 减负提案、对照实测与施工单 | 审核是否批准普通小修与按需复盘时 | 草稿 | 2026-11-27 |
 | docs/requirements/changes/change-execution/acceptance.md | a8 本地候选、A01–A20 实测及成本 | 复核执行质量或准备推送时 | 有效 | 2026-11-27 |
 | docs/requirements/changes/change-execution/ | 执行建议、定向测试与会话交接工作包 | 核对 E01–E12、A01–A20 和施工决定时 | 有效 | 2026-11-27 |
 | docs/decisions/0030-select-execution.md | 执行方法比较与真实漏测反例 | 决定如何选测试与复用诊断技能时 | 有效 | 2026-11-27 |

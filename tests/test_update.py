@@ -100,8 +100,11 @@ def test_regions_defer_live_work_and_compare_and_swap(tmp_path):
     assert git(wt, "rev-parse", "HEAD") == own
     git(root, "worktree", "remove", str(tmp_path / "parked"))
     put(root, "rates/unreviewed.py", "def discount(): return 8\n")
-    unreviewed = commit(root, "feat: direct business commit without a joint candidate")
-    p.run("design", "verify", "--root", root)
+    commit(root, "feat: direct business commit without a joint candidate")
+    p.run("design", "verify", "--root", root, expected=1)
+    p.synthetic_review()
+    p.approve("Fixture approves design only; no regional joint delivery.")
+    unreviewed = git(root, "rev-parse", "HEAD")
     idle = next(a for a in regions.inventory(root, unreviewed) if a.node == PORT)
     with pytest.raises(ValueError, match="基础设施"):
         advance_verified(root, unreviewed, idle, [idle])

@@ -135,6 +135,8 @@ def recover(root):
             status = f"\n登记写者 {pointer['writer']}，接回人 {pointer['receiver']}，授权代次 {pointer['generation']}。"
             status += "原写者已明确停工。" if pointer.get("stopped") else "外部会话是否运行未知。"
             status += "新会话默认只读，施工前用 devkit spawn --check-writer 核实。"
+        else:
+            status = "\n旧票未登记会话身份，外部写者状态未知。新会话只读，接替须总包核实原写者停工及显式移交。"
         if program := pointer.get("program"):
             status += f"\n固定 CLI 入口：{program['entry']}"
         return node, describe(base, item, allowed, tests) + f"\n工作树当前提交：{head}" + status

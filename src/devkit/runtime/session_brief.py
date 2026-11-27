@@ -85,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
         node = root / "modules" / assigned_node
     if node:
         rel = node.relative_to(root).as_posix()
-        parts.append(f"\n当前节点：{rel}。以 {rel}/AGENTS.md 为准，按派发写域施工。")
+        parts.append(f"\n当前节点：{rel}。查 {rel}/AGENTS.md 和固定派发依据；新会话先只读，核实写权后施工。")
         state = node / "memory" / "STATE.md"
         if state.exists():
             lines = state.read_text(encoding="utf-8").splitlines()[:STATE_LINES]

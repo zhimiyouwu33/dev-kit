@@ -10,9 +10,16 @@ import tempfile
 from pathlib import Path
 
 try:
+    from . import design_gate, dispatch_context, ownership, ticket_lanes
     from . import git_assist_lib as lib
+    from .region_lock import region_lock
 except ImportError:
+    import design_gate
+    import dispatch_context
     import git_assist_lib as lib
+    import ownership
+    import ticket_lanes
+    from region_lock import region_lock
 
 MARK = "refs/devkit/pushed"  # 推送成功后记一个本地标记，让 push-plan 不联网也知道哪些 tag 已在远程
 
@@ -92,13 +99,42 @@ def _delete_merged(main_wt: Path, feat: str, integ: str) -> bool:
 
 
 def tidy(top: Path) -> int:
+    with region_lock(top):
+        return _tidy(top)
+
+
+def _tidy(top: Path) -> int:
     main_wt = lib.main_worktree(top)
     integs = lib.git("for-each-ref", "--format=%(refname:short)", "refs/heads/integ", cwd=top).stdout.split()
     removed, kept = [], []
     for feat, wt in lib.worktrees(top).items():
-        if not feat.startswith("feat/"):
+        if not feat.startswith(("feat/", "change/")):
             continue
-        integ = _integ_of(feat, integs)
+        integ = _integ_of(feat, integs) if feat.startswith("feat/") else None
+        pointer = dispatch_context.current(wt)
+        if pointer:
+            try:
+                _, record = ticket_lanes.read_pointer(wt)
+                node = record["node"]
+                actual = ticket_lanes.branch(node, record["ticket"]) if record.get("side") else lib.feat_branch(node)
+                integ = ownership.region(top, node, "main")
+                if actual != feat or not ticket_lanes.accepted(top, "main", node, lib.head(wt), feat, pointer):
+                    kept.append(f"{feat}：当前派发尚未接回，保留")
+                    continue
+            except (KeyError, TypeError, ValueError, OSError):
+                kept.append(f"{feat}：无法核实派发回执，保留")
+                continue
+        elif feat.startswith("change/") or dispatch_context.missing_pointer(wt):
+            kept.append(f"{feat}：缺少固定派发指针，保留")
+            continue
+        elif (main_wt / design_gate.LAYOUT).is_file():
+            listing = lib.git("show", "main:" + design_gate.TREE, cwd=main_wt)
+            nodes, _ = design_gate.treelib.parse_tree_text(listing.stdout)
+            owners = [n.id for n in nodes if lib.feat_branch(n.id) == feat]
+            if len(owners) != 1 or not ticket_lanes.accepted(top, "main", owners[0], lib.head(wt), feat):
+                kept.append(f"{feat}：缺少该施工成果的接回回执，保留")
+                continue
+            integ = ownership.region(top, owners[0], "main")
         if wt == main_wt:
             kept.append(f"{feat}：是主工作区，保留")
         elif integ is None:

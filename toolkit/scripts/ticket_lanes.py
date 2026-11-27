@@ -5,9 +5,10 @@ import json
 import os
 
 try:
-    from . import dispatch_context, git_assist_lib, ownership, ticket_gate
+    from . import brownfield_gate, dispatch_context, git_assist_lib, ownership, ticket_gate
     from .design_inputs import git, path_name, strings
 except ImportError:
+    import brownfield_gate
     import dispatch_context
     import git_assist_lib
     import ownership
@@ -154,3 +155,46 @@ def receive(root, base, node, item, trees, *, side=True):
     allowed = item["lane"]["paths"] if side else ownership.roots(ownership.load(root, base), node)
     ownership.check_tree(root, base, tip, allowed)
     return {"branch": name, "tip": tip, "pointer": oid}
+
+
+def accepted(root, base, node, tip, branch, pointer=None):
+    records = brownfield_gate.store(root) / "candidates"
+    for sha in git(root, "rev-list", "--first-parent", base).decode().splitlines():
+        path = records / (sha + ".json")
+        if not path.is_file():
+            continue
+        row = json.loads(path.read_text())
+        if row.get("revision") != sha or row.get("passed") is not True:
+            continue
+        selected = row.get("selected", {}).get(node)
+        lane = row.get("lanes", {}).get(branch, {})
+        if (
+            branch.startswith("change/")
+            or lane
+            or (pointer and json.loads(git(root, "cat-file", "blob", pointer)).get("writer"))
+        ):
+            ticket = branch.rsplit("/", 1)[-1] if branch.startswith("change/") else lane.get("ticket")
+            if (lane.get("branch"), lane.get("node"), lane.get("ticket"), lane.get("tip")) != (
+                branch,
+                node,
+                ticket,
+                tip,
+            ):
+                continue
+            if not pointer or lane.get("pointer") != pointer:
+                continue
+            record = json.loads(git(root, "cat-file", "blob", pointer))
+            if record.get("node") != node or record.get("ticket") != ticket or not selected:
+                continue
+            if not git_assist_lib.is_ancestor(tip, selected, root) or not git_assist_lib.is_ancestor(
+                selected, sha, root
+            ):
+                continue
+            return True
+        if pointer:
+            dispatch = json.loads(git(root, "cat-file", "blob", pointer))
+            if dispatch.get("base") == tip or dispatch.get("node") != node:
+                continue
+        if selected == tip and git_assist_lib.is_ancestor(tip, sha, root):
+            return True
+    return False

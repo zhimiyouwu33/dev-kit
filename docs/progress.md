@@ -12,6 +12,8 @@ a4 从 a2 基线累计 WK-DESIGN-01 的设计规范和派发写域双轴审核�
 
 Phase 0 至 5 已完成，`v0.1.0` 的构建、安装和下载验收见[发布计划](design/phase5-plan.md#私有发布验收)。Codex P6 是历史实验线。专业技能增益、Claude 宿主与真实业务项目仍待验证。
 
+本地候选 `0.2.0a4+followup.1` 在 `change/toolkit/a4-candidate`。统一升级、协作及回退见[升级手册](manual/update.md)和[区域交付](manual/continuity.md)。Codex 冷接手和同档替代已实跑，Claude 本轮受周额度限制。
+
 ## 恢复工作
 
 1. 核对本机仓库根、分支、HEAD、未提交文件及工作树写者；发布和远端动作由负责人确认。

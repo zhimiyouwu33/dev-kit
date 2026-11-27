@@ -8,6 +8,7 @@ from brownfield_fixture import commit, git
 from design_pilot import PORT
 from test_r2_tickets import BOOK, confirm_book, prepare
 
+from devkit.core import update_regions
 from devkit.runtime import ticket_lanes
 
 
@@ -81,6 +82,8 @@ def test_combined_label_version():
         p.run("spawn", PORT, "--ticket", key, "--side", "--root", r)
         wt = p.worktree(PORT) / key
         dirs[key] = wt
+        p.run("git", "tidy", "--root", r)
+        assert wt.is_dir()
         monkeypatch.setenv("DEVKIT_SESSION_ID", "observer")
         p.run("spawn", "--check-writer", "--root", wt, expected=1)
         assert key in p.run("brief", "--inspect", "--root", wt).stdout
@@ -100,8 +103,17 @@ def test_combined_label_version():
         commit(wt, "feat: deliver label result")
         p.run("spawn", "--stop-writer", "--decision", "deliver this tip", "--root", wt)
     monkeypatch.setenv("DEVKIT_SESSION_ID", "lead")
+    # While these tasks ran the installer advanced only the public infrastructure.
+    manifest = r / ".devkit/manifest.json"
+    meta = json.loads(manifest.read_text())
+    target = {"kind": "git", "url": "file:///fixture", "pin": "a" * 40}
+    meta["update_source"] = target
+    manifest.write_text(json.dumps(meta))
+    latest = commit(r, "chore: install pinned infrastructure")
+    update_regions.record_infrastructure(r, base, latest, [".devkit/manifest.json"], target)
+    p.run("design", "verify", "--root", r)
     dest = tmp_path / "joint"
-    args = ["brownfield", "candidate", dest, "--base", base, "--root", r, "--close", "P1"]
+    args = ["brownfield", "candidate", dest, "--base", latest, "--root", r, "--close", "P1"]
     selects = [f"{PORT}={ticket_lanes.branch(PORT, k)}" for k in ("A", "B")]
     p.run(*args, "--select", selects[0], expected=1)
     p.run(*args[:-2], "--select", selects[0], "--select", selects[1], expected=1)
@@ -111,3 +123,6 @@ def test_combined_label_version():
         assert (dest / name).read_bytes() == data
     p.run("brownfield", "promote", tip, "--root", r, "--yes")
     assert git(r, "rev-parse", "HEAD") == tip
+    p.run("brownfield", "advance", PORT, "--root", r)
+    p.run("git", "tidy", "--root", r)
+    assert not any(wt.exists() for wt in dirs.values())

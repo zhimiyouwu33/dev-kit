@@ -1,8 +1,48 @@
 """Prepare one regional tip from the two independently authorized ticket tips."""
 
 from devkit.core.brownfield import git, pin
+from devkit.core.update_regions import proves_infrastructure
 from devkit.runtime import design_gate, ownership, ticket_gate, ticket_lanes
 from devkit.runtime.git_assist_lib import worktrees
+
+
+def receive(root, base, node, item, trees, *, side):
+    name = ticket_lanes.branch(node, item["id"]) if side else "feat/" + node.replace("/", "-")
+    if name not in trees:
+        raise ValueError(f"找不到施工工作树 {name}")
+    _, pointer = ticket_lanes.read_pointer(trees[name])
+    original = pointer["base"]
+    if original != base:
+        if not proves_infrastructure(root, original, base):
+            raise ValueError("派发后的公共提交缺少连续的基础设施回执")
+        old_plan = design_gate.require_ready(root, original)
+        old = ticket_gate.start(root, original, old_plan, node, item["id"])
+        if old != item or git(
+            root,
+            "diff",
+            "--name-only",
+            original,
+            base,
+            "--",
+            "docs/architecture",
+            "docs/engineering.md",
+            ownership.CONFIG,
+            "contracts",
+            f"modules/{node}/spec",
+            item["journey"],
+            *item["authority_paths"],
+        ):
+            raise ValueError("旧票的工单、依赖、规格或公共契约已变化，需要定向复核")
+    return {**ticket_lanes.receive(root, original, node, item, trees, side=side), "dispatch_base": original}
+
+
+def include_baseline(root, base, tip, original):
+    if original == base:
+        return tip
+    tree = git(root, "merge-tree", "--write-tree", base, tip)
+    return git(
+        root, "commit-tree", tree, "-p", base, "-p", tip, "-m", "merge: verify old ticket on updated infrastructure"
+    )
 
 
 def selections(root, base, requested, close):
@@ -35,9 +75,10 @@ def selections(root, base, requested, close):
                 _, pointer = ticket_lanes.read_pointer(trees[normal])
                 if pointer.get("writer"):
                     item = ticket_gate.start(root, base, plan, node, pointer["ticket"])
-                    receipt = ticket_lanes.receive(root, base, node, item, trees, side=False)
+                    receipt = receive(root, base, node, item, trees, side=False)
                     if receipt["tip"] != result[node]:
                         raise ValueError("具名票实际 tip 不一致")
+                    result[node] = include_baseline(root, base, receipt["tip"], receipt["dispatch_base"])
                     receipts[normal] = {"node": node, "ticket": item["id"], **receipt}
             continue
         if len(refs) != 2 or len(set(refs)) != 2 or live != set(refs) or live - names.keys():
@@ -52,13 +93,17 @@ def selections(root, base, requested, close):
         tips = []
         for ref in refs:
             item = ticket_gate.start(root, base, plan, node, names[ref]["id"])
-            receipt = ticket_lanes.receive(root, base, node, item, trees)
+            receipt = receive(root, base, node, item, trees, side=True)
             receipts[ref] = {"node": node, "ticket": item["id"], **receipt}
             tips.append(receipt["tip"])
         tree = git(root, "merge-tree", "--write-tree", *tips)
         combined = git(
             root, "commit-tree", tree, "-p", tips[0], "-p", tips[1], "-m", f"merge({node}): receive bounded tickets"
         )
+        originals = {receipts[ref]["dispatch_base"] for ref in refs}
+        if len(originals) != 1:
+            raise ValueError("双票未共享同一派发基点")
+        combined = include_baseline(root, base, combined, originals.pop())
         ownership.check_tree(root, base, combined, [*lane["paths"], *second["lane"]["paths"]])
         result[node] = combined
     return result, receipts
@@ -71,6 +116,6 @@ def recheck(root, base, receipts):
     trees = worktrees(root)
     for ref, record in receipts.items():
         item = ticket_gate.start(root, base, plan, record["node"], record["ticket"])
-        fresh = ticket_lanes.receive(root, base, record["node"], item, trees, side=ref.startswith("change/"))
-        if any(fresh[k] != record[k] for k in fresh):
+        fresh = receive(root, base, record["node"], item, trees, side=ref.startswith("change/"))
+        if any(fresh[k] != record.get(k, base if k == "dispatch_base" else None) for k in fresh):
             raise ValueError(f"双票接回依据变化，需重验：{ref}")

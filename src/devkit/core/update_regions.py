@@ -8,6 +8,7 @@ from pathlib import Path
 from devkit.core.brownfield import git, pin, require_clean
 from devkit.runtime import brownfield_gate, design_gate, dispatch_context, ownership, treelib
 from devkit.runtime import git_assist_lib as lib
+from devkit.runtime.ticket_lanes import accepted as _accepted
 
 
 def project(start):
@@ -44,39 +45,6 @@ class Area:
     @property
     def eligible(self):
         return self.reasons == ["已完成可同步"]
-
-
-def _accepted(root, base, node, tip, branch, pointer=None):
-    records = brownfield_gate.store(root) / "candidates"
-    for sha in git(root, "rev-list", "--first-parent", base).splitlines():
-        path = records / (sha + ".json")
-        if not path.is_file():
-            continue
-        row = json.loads(path.read_text())
-        if row.get("revision") != sha or row.get("passed") is not True:
-            continue
-        selected = row.get("selected", {}).get(node)
-        if branch.startswith("change/"):
-            lane = row.get("lanes", {}).get(branch, {})
-            ticket = branch.rsplit("/", 1)[-1]
-            if (lane.get("branch"), lane.get("node"), lane.get("ticket"), lane.get("tip")) != (
-                branch,
-                node,
-                ticket,
-                tip,
-            ):
-                continue
-            if not pointer or lane.get("pointer") != pointer:
-                continue
-            record = json.loads(git(root, "cat-file", "blob", pointer))
-            if record.get("node") != node or record.get("ticket") != ticket or not selected:
-                continue
-            if not lib.is_ancestor(tip, selected, root) or not lib.is_ancestor(selected, sha, root):
-                continue
-            return True
-        if selected == tip and lib.is_ancestor(tip, sha, root):
-            return True
-    return False
 
 
 def _worktrees(root):

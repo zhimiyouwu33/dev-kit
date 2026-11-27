@@ -12,6 +12,10 @@
 
 在项目中运行 `devkit change new <节点路径> <变更名>`，例如 `devkit change new domains/billing add-export-csv`。使用拆分树里已登记的节点，按输出路径打开提案，填写目的、规格差异和任务，确认后开始施工。
 
+## 跑测试与检查
+
+从受影响的真实用例开始，用 `devkit test -- <测试路径>` 看摘要。核对所选用例实际执行，记录计数、跳过和日志位置。全量门禁用无参 `devkit test`。按[工程规范](../engineering.md)决定何时扩面。
+
 ## 故障处理
 
 ## 记录或上报反馈

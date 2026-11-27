@@ -8,7 +8,7 @@
 
 | 名字 | 来源 | 触发 | 档位 | Claude 用法 | Codex 用法 | 说明 |
 |---|---|---|---|---|---|---|
-| devkit-split | devkit | 只许手动 | deep | /devkit-split | $devkit-split | 根据已确认的项目全局设计，把项目拆成若干独立区域（节点），生成拆分树、节点间契约草案和各节点 SPEC，供每个节点由独立 Agent 在独立 worktree 中施工。 |
+| devkit-split | devkit | 只许手动 | deep | /devkit-split | $devkit-split | 根据项目蓝图判断长期区域，生成拆分树、节点间契约草案和 SPEC。 |
 | devkit-spawn | devkit | 只许手动 | light | /devkit-spawn | $devkit-spawn | 按拆分树为节点创建独立分支和 worktree，并生成该节点 Agent 的启动提示。 |
 | devkit-git | devkit | 只许手动 | light | /devkit-git | $devkit-git | 提交、合并、同步主线、打 tag、准备推送、清理已合并分支。 |
 | devkit-select-tech | devkit | 自动 | standard | /devkit-select-tech | $devkit-select-tech | 技术选型调研，复用优先。 |
@@ -41,6 +41,6 @@
 |---|---|---|---|
 | devkit-reviewer | devkit | deep | 独立审核固定需求、专业方案或节点交付。按风险回查原始来源、真实入口、写者、验收和工程约束，只读并报告修订范围。 |
 | devkit-doc-keeper | devkit | light | 文档维护员：更新 INDEX.md、memory/STATE.md、memory/journal，运行文档检查并修复命名和索引问题。一轮工作结束前，或批量新增文档后使用。 |
-| devkit-tester | devkit | light | 测试员：运行测试并只回报摘要（不超过 15 行），失败时只读失败位置并分类为代码、测试、环境或偶发。需要跑测试时使用，主会话不要直接运行测试。只读，不修改文件，不修复。 |
+| devkit-tester | devkit | light | 独立执行已确定范围的测试，回报命令、退出码、计数和日志，按失败摘要轻量分类。只读。主会话可直接运行短测试；复杂诊断回交派发者。 |
 | devkit-diagrammer | devkit | standard | Codex 专职绘图助手。按用户或已授权工作包的要求，根据固定的源码或设计生成、更新和核查 Mermaid 或离线 Archify HTML，回传图源、证据和未知项。 |
 | devkit-feedback | devkit | light | 整理单条明确委派的 Kit 或业务反馈，建议归属并生成中文草稿。发送由反馈命令按权限执行。 |

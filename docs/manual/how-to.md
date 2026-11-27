@@ -82,13 +82,13 @@ uv run devkit gen --install-user --yes
 ## 跑测试与检查
 
 ```
-uv run devkit test
+uv run devkit test -- tests/test_tree.py
 bash scripts/check.sh
 uv run ruff check src tests
 uv run ruff format --check src tests
 ```
 
-`devkit test` 只输出摘要；失败详情只读失败位置，不要把完整日志读进对话。
+按[工程规范](../engineering.md)选实际受影响的检查。Python 可传路径、用例 ID、`-k` 或 `-m`，Node 可传用例文件、目录或 `--test-name-pattern`。确认指定用例实际执行，查看摘要中的计数、跳过和日志位置。重大公共变化、联合候选、发布和无法排除的风险做必要全量，`devkit test` 保留无参全量入口。
 
 ## 拆分到发布的流程
 

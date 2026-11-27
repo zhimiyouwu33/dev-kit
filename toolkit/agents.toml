@@ -180,7 +180,7 @@ codex_effort = "high"
 source = "devkit"
 tier = "light"
 tools = ["Read", "Grep", "Glob", "Bash"]
-description = "测试员：运行测试并只回报摘要（不超过 15 行），失败时只读失败位置并分类为代码、测试、环境或偶发。需要跑测试时使用，主会话不要直接运行测试。只读，不修改文件，不修复。"
+description = "独立执行已确定范围的测试，回报命令、退出码、计数和日志，按失败摘要轻量分类。只读。主会话可直接运行短测试；复杂诊断回交派发者。"
 
 [subagents.diagrammer]
 source = "devkit"

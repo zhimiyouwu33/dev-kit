@@ -18,7 +18,7 @@ description: 节点评审通过后，提交并自下而上合并到区域集成�
 1. 用 `devkit-git` 的 checkpoint 提交：`devkit git checkpoint <节点路径> -m "<信息>"`
 2. 节点依赖的契约提供方刚集成过时，先 `devkit git sync <节点路径>` 再集成（门禁报「假实现缺少新方法」这类错误就是这个原因）
 3. 运行 `devkit git integrate <节点路径>` 并入区域集成分支；区域验证通过后再加 `--to-main` 并入 main
-4. 运行 `python3 toolkit/scripts/run_tests.py` 看区域集成测试摘要
+4. 核对集成门禁的实际测试范围和摘要。按工程规范的「定向验证与诊断」补查受影响的真实消费者与共同旅程；固定候选的既有门禁继续执行。只有受测输入一致才复用已有证据。
 5. 区域内节点都集成完后，交给 `devkit-accept` 做集成后验收
 
 ## 冲突

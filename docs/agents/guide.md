@@ -8,6 +8,8 @@
 
 ## Codex 节点派发
 
+小修在当前写域和原票处理。拆票、派发、移交和验证按 [工程规范](../engineering.md) 给执行建议。在受验提交或差异上选真实入口与消费者，沿用项目门禁。
+
 运行 `devkit spawn <节点>` 后，使用输出的 Codex 启动命令进入节点目录，再粘贴任务提示。默认节点使用 standard 档，主线使用 deep 档。角色配置由 `devkit gen` 生成，用户确认安装计划后用 `devkit gen --install-user --yes` 更新。
 
 绘图工作包可由主线点名 `devkit-diagrammer`，也可手动用 `$devkit-diagram`。先核对固定输入和候选目录。对已有交互图先查指纹；需要更新才派发。[试点图源和交接入口](../design/dispatch-view/README.md)
@@ -19,7 +21,7 @@
 | 目的 | 命令 |
 |---|---|
 | 在负责节点创建变更草稿 | `devkit change new <节点路径> <变更名>` |
-| 跑测试（只输出摘要） | `python3 toolkit/scripts/run_tests.py` |
+| 跑定向测试（只输出摘要） | `devkit test -- <测试路径>` |
 | 提交前总检查 | `bash scripts/check.sh` |
 | 文档检查 | `python3 toolkit/scripts/docs_lint.py --strict` |
 | 代码风格 | `uv run ruff check src tests`、`uv run ruff format --check src tests` |
@@ -27,7 +29,7 @@
 | 重新生成命令参考 | `uv run devkit docs` |
 | 同步运行时副本 | `uv run devkit vendor` |
 
-固定提交、测试命令、环境和输入一致时复用结果。程序直接执行测试、解析 JUnit 并输出摘要。需要判断失败原因或独立复核时，只交付相关用例、提交和日志位置。派发前用 `devkit role tester --base <提交>` 查期望的模型和深度；启动器支持时显式传入，并从执行者的宿主元数据核对实际值。宿主未暴露的参数记为未知。
+主会话可直接运行简短的定向检查。需独立复核或独立记录时，给 tester 受测工作树、固定输入、已选命令、通过及停工条件和日志路径。用 `devkit role tester --base <提交>` 查配置，并核对规格、生成角色、实际用户配置、派发参数及执行子轮的宿主元数据。超出授权的偏差停止，未暴露的字段记未知。
 
 全部子命令见 [devkit-commands.md](devkit-commands.md)。
 
@@ -35,7 +37,7 @@
 
 在生成的项目根目录按 `AGENTS.md` 安装依赖、运行检查。用 `devkit node add` 建节点，命令会将 Python 包登记在根 `pyproject.toml`，或将 Node 工作区登记在根 `package.json`。消费方通过契约里约定的包名导入提供方。
 
-交接前运行 `python3 toolkit/scripts/run_tests.py -- modules/<节点>` 检查节点及其子节点。Node 模板还要运行 `npm run typecheck` 和 `npm run lint`。Node 的共同用例放入 `modules/integration/tests/`；节点范围和共同范围各自可单独复测。
+交接前复跑受影响的用例，区域验证可用 `devkit test -- modules/<节点>`。Node 模板还要运行 `npm run typecheck` 和 `npm run lint`。共同用例可用 `devkit test -- modules/integration/tests` 单独复测。
 
 ## 跨区域任务的接回
 

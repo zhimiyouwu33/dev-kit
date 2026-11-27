@@ -20,6 +20,6 @@
 
 ## 审核与接回
 
-需求和方案固定于[变更单](../requirements/changes/add-curation/proposal.md)及[独立审核](../requirements/changes/add-curation/review.md)。研究的输入、比对及上游许可见[选型](../decisions/0029-select-curation.md)。Linux 独立全量 541 项与修订定向 32 项通过。本轮以真实 Kit 历史验证了 11 个提交、194 个连续段和 251 条追溯记录。独立测试已走通 a5 带两张在途票升级、联合接回、两次隔离发布及前进回退。用[验收对账](../requirements/changes/add-curation/acceptance.md)按编号核原件。Kit 在自举仓使用既有总包和独立会话，无须引入第二个规格或任务系统。
+需求和方案固定于[变更单](../requirements/changes/add-curation/proposal.md)及[独立审核](../requirements/changes/add-curation/review.md)。研究的输入、比对及上游许可见[选型](../decisions/0029-select-curation.md)。Linux 独立全量 541 项、R2 发布专项 12 项、修订定向 32 项均通过，零失败、错误或跳过。本轮以真实 Kit 历史验证了 11 个提交、194 个连续段和 251 条追溯记录。独立测试已走通 a5 带两张在途票升级、联合接回、两次隔离发布及前进回退。用[验收对账](../requirements/changes/add-curation/acceptance.md)按编号核原件。Kit 在自举仓使用既有总包和独立会话，无须引入第二个规格或任务系统。
 
 2026-11-27 只读核对 GitHub upstream：开发线和 a5 标签解引用均为 c065bdd，稳定 main 为 d5c1f53。当前 checkout 的 origin 是本机 wk-r2-repair 副本，所报开发线仍为 061a4db。接回建议以实际实验开发线 `feat/wk-design-01` 为目标。先核开发线、a5 标签、两份本地分支的父链及当前写者；若开发线已前移，只在隔离集成候选合并本工作包，处理重叠、重建制品并复验。推送、发版和更新共享 CLI 另取授权。历史工作区各自保存原位。

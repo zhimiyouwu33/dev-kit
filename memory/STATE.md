@@ -4,7 +4,7 @@
 
 WK-DOC-CURATION-01 已从 a5 收尾接回本地产品候选 e936a00。已批准的分层交接、固定源码、制品和已验范围见[独审者入口](../docs/handoff/curation.md)。工作分支 change/toolkit/add-curation，正式发布与推送待负责人单独决定。
 
-本地 Linux 全量 541 项通过，最终 wheel 已从已发布的 a5 实跑带票升级、联合接回与兼容版本前进回退。
+本地 Linux 全量 541 项、R2 发布专项 12 项通过，最终 wheel 已从已发布的 a5 实跑带票升级、联合接回与兼容版本前进回退。
 
 当前可安装实验版是 GitHub 预发布 `v0.2.0a5`，有轮子、源码包、`devkit.pyz` 与 `SHA256SUMS`；稳定版是 `v0.1.0`。中间标签 `v0.2.0a3+design.1` 和 `v0.2.0a3+design.2` 没有发布包。实验施工线为 `feat/wk-design-01`。用户入口见 [README](../README.md)、[更新说明](../CHANGELOG.md) 与[快速开始](../docs/manual/quickstart.md)。
 

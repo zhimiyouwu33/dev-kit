@@ -6,8 +6,8 @@
 | 路径 | 一句话 | 何时读 | 状态 | 更新 |
 |---|---|---|---|---|
 | docs/requirements/changes/fix-delivery/ | 区域交付修复的范围与核验 | 派发、接回和复测时 | 有效 | 2026-11-27 |
-| docs/requirements/changes/add-continuity/ | 设计规范继承、技能导航与协作 | 讨论规范固化、技能准入和会话接手时 | 草稿 | 2026-11-27 |
-| docs/requirements/changes/add-update/ | Kit 统一升级与区域同步需求 | 讨论更新入口、在途保护与验收时 | 草稿 | 2026-11-27 |
+| docs/requirements/changes/add-continuity/ | 设计规范继承、技能导航与协作 | 讨论规范固化、技能准入和会话接手时 | 有效 | 2026-11-27 |
+| docs/requirements/changes/add-update/ | Kit 统一升级与区域同步需求 | 讨论更新入口、在途保护与验收时 | 有效 | 2026-11-27 |
 | docs/requirements/changes/add-design/ | 工程规范、专业技能与设计审核联合工作包 | 施工与验收时 | 有效 | 2026-11-26 |
 | docs/requirements/requirements.md | 合并后的需求规格，分组编号，含现状与验收 | 开工前必读；判断某事是否在范围内 | 草稿 | 2026-11-24 |
 | docs/requirements/conversation-digest.md | 需求从哪来、已做决定、讨论过但没采纳的方案 | 想知道某条需求的原因或来源时 | 有效 | 2026-11-24 |

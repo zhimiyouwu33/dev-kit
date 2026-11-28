@@ -168,3 +168,47 @@ def test_writer_and_authoring_boundaries(project, build, tmp_path, monkeypatch):
     os.symlink(tmp_path / "files/private", tmp_path / "files/note")
     with pytest.raises(ValueError, match="符号链接"):
         asset_package.pack(tmp_path / "asset.json", tmp_path / "output.zip")
+
+
+def test_failed_first_install_never_appears(project, build, monkeypatch):
+    archive, sha, _ = build()
+    copy = asset_store.shutil.copytree
+
+    def interrupted(src, dst, *args, **kwargs):
+        assert asset_store.show(project) == {"assets": []}
+        raise OSError("test staging interruption")
+
+    monkeypatch.setattr(asset_store.shutil, "copytree", interrupted)
+    with pytest.raises(OSError, match="interruption"):
+        asset_store.receive(project, archive, sha, apply=True)
+    assert asset_store.show(project) == {"assets": []}
+    monkeypatch.setattr(asset_store.shutil, "copytree", copy)
+    assert asset_store.receive(project, archive, sha, apply=True)["relation"] == "first"
+
+
+def test_damaged_parent_blocks_successor(project, build):
+    archive, sha, rev = build()
+    asset_store.receive(project, archive, sha, apply=True)
+    path = Path(asset_store.show(project, "sample", rev)["directory"]) / "files/note"
+    path.write_text("damage")
+    next_zip, next_sha, _ = build("successor", parents=[rev])
+    with pytest.raises(ValueError, match="内容"):
+        asset_store.receive(project, next_zip, next_sha, apply=True)
+    assert asset_store.show(project, "sample")["tips"] == [rev]
+    path.write_text("base")
+    assert asset_store.receive(project, next_zip, next_sha, apply=True)["relation"] == "advance"
+
+
+def test_owner_transfer_is_explicit_and_receiver_local(project, build, tmp_path):
+    archive, sha, rev = build()
+    asset_store.receive(project, archive, sha, apply=True)
+    nxt, next_sha, next_rev = build("successor", parents=[rev], maintainer="second")
+    preview = asset_store.receive(project, nxt, next_sha)
+    assert preview["maintainer_changed"] and list(preview["files"]) == ["note"]
+    with pytest.raises(ValueError, match="交接"):
+        asset_store.receive(project, nxt, next_sha, apply=True)
+    asset_store.receive(project, nxt, next_sha, apply=True, transfer="receiver decision 1")
+    folder = Path(asset_store.show(project, "sample", next_rev)["directory"])
+    assert (folder / "transfer.txt").read_text().strip() == "receiver decision 1"
+    repeat = tmp_path / "portable.zip"
+    assert asset_package.pack(folder / "asset.json", repeat)["sha256"] == next_sha

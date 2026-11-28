@@ -61,7 +61,7 @@ def show(ctx, ident=None, rev=None):
 
 def verify(folder, spec):
     seen = {}
-    if {p.name for p in folder.iterdir()} != {"files", "asset.json"}:
+    if {p.name for p in folder.iterdir()} - {"files", "asset.json", "transfer.txt"}:
         raise ValueError("已有修订目录出现未登记成员")
     for path in (folder / "files").rglob("*"):
         if path.is_symlink() or not (path.is_dir() or path.is_file()):
@@ -88,12 +88,14 @@ def relation(folder, spec):
         raise ValueError("缺少父修订或资产根身份冲突，请先接入原包")
     if not items:
         return "first"
+    for parent in parents:
+        verify(folder / parent, items[parent])
     if parents == set(tips(items)):
         return "advance"
     return "fork"
 
 
-def receive(ctx, archive, expected, *, apply=False, keep_fork=False):
+def receive(ctx, archive, expected, *, apply=False, keep_fork=False, transfer=None):
     archive = intake_paths.absolute(archive)
     if not package.SHA.fullmatch(expected):
         raise ValueError("需要独立核对的完整包 SHA-256")
@@ -108,6 +110,9 @@ def receive(ctx, archive, expected, *, apply=False, keep_fork=False):
         spec = package.inspect(snapshot, stage)
         folder = selected(ctx, spec["id"])
         status = relation(folder, spec)
+        known = revisions(folder)
+        maintainers = {known[p]["maintainer"] for p in spec["parents"] if p in known}
+        change_owner = bool(maintainers - {spec["maintainer"]})
         if apply:
             if ctx.node or ctx.pointer:
                 raise ValueError("共享资产接入由项目总包写者接回")
@@ -115,13 +120,29 @@ def receive(ctx, archive, expected, *, apply=False, keep_fork=False):
                 status = relation(folder, spec)
                 if status == "fork" and not keep_fork:
                     raise ValueError("检测到分叉；保留原包，显式 --keep-fork 可并存")
+                if status != "present" and change_owner and (not transfer or not transfer.strip()):
+                    raise ValueError("维护人变化，需要总包核对交接依据并提供 --transfer 记录")
                 if status != "present":
-                    folder.mkdir(parents=True, exist_ok=True)
-                    with tempfile.TemporaryDirectory(dir=folder.parent) as work:
-                        draft = Path(work) / "revision"
-                        shutil.copytree(stage, draft)
-                        os.rename(draft, folder / package.revision(spec))
-        return summary(spec, folder) | {"relation": status, "applied": apply, "sha256": expected}
+                    # Stage outside the discoverable asset namespace, on the same filesystem.
+                    folder.parent.mkdir(mode=0o700, exist_ok=True)
+                    with tempfile.TemporaryDirectory(dir=folder.parent.parent) as work:
+                        draft_id = Path(work) / "asset"
+                        draft_revision = draft_id / package.revision(spec)
+                        shutil.copytree(stage, draft_revision)
+                        if change_owner:
+                            # Receiver-local authorization never enters the portable package.
+                            (draft_revision / "transfer.txt").write_text(transfer.strip() + "\n", encoding="utf-8")
+                        if status == "first":
+                            os.rename(draft_id, folder)
+                        else:
+                            os.rename(draft_revision, folder / draft_revision.name)
+        return summary(spec, folder) | {
+            "relation": status,
+            "applied": apply,
+            "sha256": expected,
+            "maintainer_changed": change_owner,
+            "files": spec["files"],
+        }
 
 
 def compare(ctx, ident, before, after):

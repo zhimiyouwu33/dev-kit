@@ -12,9 +12,31 @@
 devkit asset pack work/asset.json transfer.zip
 ```
 
+## 同步与查找官方文档
+
+优先选择上游已经维护的开发文档、API 参考、示例和发布记录。先用 Git 从官方仓库取得标签，核对完整提交。sync 对已固定的本地 Git 对象读取，保留官方相对路径并生成该提交的检索索引。下例是 NT 双版资料的实际范围，`$repo` 为源仓库，`$pin8`、`$pin9` 为解引用后的完整提交。使用部分克隆时可加 --snapshot 指向同版已取得的源快照，程序仍逐件核 Git blob。未持有相应 Git 对象或快照时需先从上游取得。
+
+```sh
+source_url=https://github.com/nautechsystems/nautilus_trader.git
+devkit asset sync "$repo" rc8 --upstream "$source_url" --commit "$pin8" \
+  --path docs=.md --path examples=.md,.py --path python/nautilus_trader=.pyi \
+  --extension .md --extension .py --extension .pyi --snapshot "$snapshot8"
+devkit asset sync "$repo" rc9 --upstream "$source_url" --commit "$pin9" \
+  --path docs=.md --path examples=.md,.py --path python/nautilus_trader=.pyi \
+  --extension .md --extension .py --extension .pyi --snapshot "$snapshot9" --previous rc8
+```
+
+将同步输出的 files/ 归入共享清单，保留所选版本、许可和已有研究。同步报告列出新增、变动、删除、复用和读取量。新工作区可直接把已接入的修订目录作为 --previous；含多个索引时用 --previous-commit 选基点。先在新目录得到完整后继，再审清单打包。
+
+接入后从本地台账获得固定资产修订，用下面的入口定位一处官方小节。结果列出完整提交、文件、行号、小节、片段与读取量。使用命中路径查少量上下文，官方资料不足或冲突时再检查源码、官方测试或运行探针。无命中时换官方术语和检索范围，并记录未知。
+
+```sh
+devkit asset find nautilus-trader "$revision" v2.0.0rc9 'heartbeat intervals' --limit 3
+```
+
 ## 新工作区接入
 
-从项目绑定的 devkit 运行。在项目根使用单独渠道核准的完整包摘要。以下变量分别是收到的文件、其 SHA-256、稳定 ID 与修订号。先审预览中的来源、版本、维护人、许可、遗漏及谱系，再由已登记的项目总包写者应用。写者沿用资料收件的项目负责人登记和真实会话身份，见[收件手册](curation.md)。
+从项目绑定的 devkit 运行。在项目根使用单独渠道核准的完整包摘要。以下变量分别是收到的文件、其 SHA-256、稳定 ID 与修订号。先审预览中的来源、版本、维护人、许可、遗漏、成员路径与逐件摘要及谱系，再由已登记的项目总包写者应用。写者沿用资料收件的项目负责人登记和真实会话身份，见[收件手册](curation.md)。
 
 ```sh
 devkit asset receive "$archive" --sha256 "$digest"
@@ -45,4 +67,4 @@ devkit asset pack work/asset.json successor.zip --parent "$revision"
 devkit asset compare "$id" "$revision" "$successor"
 ```
 
-同父不同内容会显示 fork。接收方先保留双方制品；审核后如要并存，显式使用 receive 的 --apply --keep-fork。将人工核准的合并内容做成新包，pack 重复给出 --parent 引用双方，保留原修订。身份冒用或已知版本换指纹须独立核实。共享包不会执行其中的脚本。每包最多 4096 个普通成员，压缩及展开各限 128 MiB。最低接入版本为 Kit 0.2.0a15，格式 1。
+同父不同内容会显示 fork。接收方先保留双方制品；审核后如要并存，显式使用 receive 的 --apply --keep-fork。将人工核准的合并内容做成新包，pack 重复给出 --parent 引用双方，保留原修订。维护人改变时，总包从原维护者或项目负责人的实际交接记录核准，在 --transfer 指明依据，接收方本地留存。身份冒用或已知版本换指纹须独立核实。共享包不会执行其中的脚本。每包最多 4096 个普通成员，压缩及展开各限 128 MiB。最低接入版本为 Kit 0.2.0a15，格式 1。

@@ -8,6 +8,14 @@ from devkit.runtime.lint_index import IndexChecks
 A3_ENGINEERING = "414f31f5075b522b7c91fb56ad46338c0e462971060822ca47295b61877f97d3"
 
 
+UPGRADE_DOCS = (
+    "docs/manual/update.md",
+    "docs/manual/continuity.md",
+    "docs/manual/upstream.md",
+    "docs/research/README.md",
+)
+
+
 def registered_index(index: bytes, template: bytes, rule: str = "docs/engineering.md") -> bytes:
     """首次新增规范时仅登记该行，保留项目自有索引的其他内容。"""
     rows = IndexChecks.parse_index(index.decode("utf-8"))

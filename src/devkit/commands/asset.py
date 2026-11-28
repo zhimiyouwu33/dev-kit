@@ -5,7 +5,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-from devkit.core import asset_docs, asset_package, asset_store
+from devkit.core import asset_docs, asset_index, asset_package, asset_store
 from devkit.runtime import intake_context
 
 
@@ -73,7 +73,7 @@ def run(args):
             elif args.action == "compare":
                 result = asset_store.compare(ctx, args.id, args.before, args.after)
             elif args.action == "find":
-                result = asset_docs.find(ctx, args.id, args.revision, args.version, args.query, args.limit)
+                result = asset_index.find(ctx, args.id, args.revision, args.version, args.query, args.limit)
             else:
                 result = asset_store.receive(
                     ctx, args.archive, args.sha256, apply=args.apply, keep_fork=args.keep_fork, transfer=args.transfer

@@ -77,6 +77,8 @@
 
 ## 提交与推送
 
+任务收尾、正式推送和候选冻结时，按[Kit 自身说明书维护](../engineering.md#kit-自身说明书维护)判断文档影响并选择检查。
+
 - 施工 Agent 只改文件，提交与合并由总包负责
 - 提交前运行 `bash scripts/check.sh`，通过后才提交
 - 不擅自执行 `git push`、部署或发布
@@ -87,7 +89,6 @@
 1. 在当前检出用 `devkit skill list` 核对登记和启用状态。按[中文场景与示例](../manual/reference.md#技能怎么选)选方法，按[生成清单](skills.md)查名称、来源、触发方式和两端调用拼法。
 2. Claude Code 从 `.claude/skills/` 读技能，手动项声明 `disable-model-invocation: true`。Codex 从 `.agents/skills/` 读项目技能，手动项在 `agents/openai.yaml` 声明 `allow_implicit_invocation: false`。用实际宿主核对启用路径。自动项也可点名，例如 `/devkit-manual` 或 `$devkit-manual`。
 3. 派独立助手时，按[角色与任务示例](../manual/reference.md#子-agent-怎么委派)指定范围。Claude 项目角色在 `.claude/agents/`。Codex 角色从 `toolkit/generated/codex-agents/` 生成安装计划，用户级使用 `devkit gen --install-user`，可信项目使用 `devkit gen --project-roles`。先看计划，获准后加 `--yes`，新会话核实实际角色。绘图和反馈专职角色仅供 Codex。
-4. 改动用户可感知的行为后，用 `devkit-manual` 维护叙述。用 `devkit docs --check` 对照命令参考、`devkit gen --check` 对照适配文件和清单，最后运行严格文档检查。
 
 ## 反馈记录与上报
 

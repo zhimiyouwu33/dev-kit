@@ -73,3 +73,25 @@ def node_test_files(root: Path, dirs: list[str]) -> list[str]:
             except ValueError:
                 continue
     return sorted(found)
+
+
+def node_test_filter(options: str, selection_flags: set[str]) -> bool:
+    """Read the double-quoted words supported by NODE_OPTIONS; Node accepts underscore aliases."""
+    words, word = [], []
+    quoted = escaped = False
+    for char in options:
+        if escaped:
+            word.append(char)
+            escaped = False
+        elif quoted and char == "\\":
+            escaped = True
+        elif char == '"':
+            quoted = not quoted
+        elif char == " " and not quoted:
+            words.append("".join(word))
+            word.clear()
+        else:
+            word.append(char)
+    words.append("".join(word))
+    filters = selection_flags | {"--test-rerun-failures"}
+    return any(w.partition("=")[0].replace("_", "-") in filters for w in words)

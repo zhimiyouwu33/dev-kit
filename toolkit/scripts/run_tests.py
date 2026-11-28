@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import shlex
 import subprocess
 import sys
@@ -150,6 +151,9 @@ def run(
         junit = (root / junit_path) if junit_path else run_dir / "junit.xml"
     elif node:
         junit = run_dir / "junit.xml"
+        if require_all and langinfo.node_test_filter(os.environ.get("NODE_OPTIONS", ""), NODE_SELECTION_OPTIONS):
+            log.write_text("架构检查遇到 NODE_OPTIONS 测试筛选，须完整执行所选文件。\n", encoding="utf-8")
+            return RunResult(2, None, ["架构检查受 NODE_OPTIONS 测试筛选影响", f"完整日志：{log}"])
         cmd, node_selected = node_cmd(root, extra, junit)
         if cmd is None:
             log.write_text("没有找到 node:test 测试文件\n", encoding="utf-8")

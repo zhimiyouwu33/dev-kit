@@ -98,3 +98,23 @@ def test_joint_candidate_and_release_reject_skipped_constraint(tmp_path):
     candidate = pilot.work / "candidate"
     with pytest.raises(ValueError, match=CASE):
         design_gate.check_delivery(candidate, git(candidate, "rev-parse", "HEAD"))
+
+
+def test_node_fitness_rejects_filtered_green_result(tmp_path, monkeypatch):
+    from test_run_tests_node import FAIL, PASS, _node_major
+
+    from devkit.runtime import run_tests
+
+    if _node_major() < 24:
+        pytest.skip("需要 node 24")
+    put(tmp_path, "package.json", "{}")
+    case = "checks/required.test.mjs"
+    put(tmp_path, case, PASS + FAIL.split("\n", 1)[1])
+    monkeypatch.setenv("NODE_OPTIONS", '--test-name-pattern="ok"')
+    ordinary = run_tests.run(tmp_path, [case], case_scope=case)
+    assert ordinary.code == 0 and ordinary.counts["passed"] == 1
+    with pytest.raises(ValueError, match=case):
+        design_gate.local_checks(tmp_path, {"fitness_tests": [case]})
+    monkeypatch.setenv("NODE_OPTIONS", "--max-old-space-size=128")
+    actual = run_tests.run(tmp_path, [case], case_scope=case, require_all=True)
+    assert actual.code != 0 and actual.counts["failures"] == 1

@@ -1,5 +1,5 @@
 # 进度
-WK-UPSTREAM-01 本地候选 `0.2.0a15` 固定于 `86b58d3d51572a38891f66ccdd85514508d7e510`。独立评审确认 A01–A14 在声明范围内无核心阻断；最终定向 51 项及可选插件 3 项通过。固定产品全量 649 项通过、0 失败、0 错误、3 项可选插件跳过。远端提交及网页主审状态见本次交付回执。[A01–A15、独立审核及全量入口](requirements/changes/add-upstream/acceptance.md)，[可下载资产及安装包](handoff/upstream-assets/INDEX.md)。
+WK-UPSTREAM-01-Q1 已形成整体签收候选。0.2.0a15 修补产品本机受测于 `4bb5bae`，GitHub 同树产品为 `f983de6`。定向 57 项通过，无参全量655 项通过、3 项可选插件跳过、0 失败、0 错误，可选插件另测 3 项通过。六个坏包被拒，双版 NT 资产及后继沿用，普通业务设计冷接手已复验。网页主审待裁定。[纠偏交付及逐例证据](handoff/upstream-assets/index-review/INDEX.md)。
 a14 产品 `8de779cd1d24b754a54c325a9055aa5b02e96047` 从已接回 a13 的 main 开始。真实跨进程借还、增量纠偏、在途保护、升级恢复与普通入口冷接手均已运行。追加全量 619 过、0 败、3 跳，三个可选用例另测通过，首次失败保留。注释标签 `v0.2.0a14` 与预发布草稿已建，四件附件回下载核对一致。[网页逐例证据](handoff/architecture-review/INDEX.md)。[逐项验收、安装与余项](requirements/changes/add-architecture-evolution/acceptance.md)
 - 状态：有效
 - 更新：2026-11-28

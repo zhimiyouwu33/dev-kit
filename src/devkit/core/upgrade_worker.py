@@ -80,6 +80,7 @@ def describe(plan):
     signature = hashlib.sha256(json.dumps(records, sort_keys=True).encode()).hexdigest()
     return {
         "counts": counts,
+        "navigation": [a.navigation for a in plan.actions if getattr(a, "navigation", None)],
         "generated": generated,
         "digest": signature,
         "writes": sorted(writes),

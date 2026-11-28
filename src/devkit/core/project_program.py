@@ -129,14 +129,15 @@ def launch(binding, argv):
     os.environ["VIRTUAL_ENV"] = str(slot)
     os.environ["CODEX_HOME"] = binding["codex_home"]
     if codex_args is not None:
-        from devkit.core import project_roles
+        from devkit.core import codex_skills, project_roles
         from devkit.core.upgrade_plan import effective_version
         from devkit.migrations import version_key
+        from devkit.runtime.gen_adapters_build import load_config
 
         have = effective_version(json.loads((root / ".devkit/manifest.json").read_text()))
         if version_key(have) != version_key(version):
             raise ValueError(f"项目模板 {have} 与槽位 {version} 不同，请先核对项目更新")
-        config, _ = project_roles.state(root)
+        config, listing = project_roles.state(root, skills=True)
         _, issues = project_roles.effective(root, config)
         if issues:
             raise ValueError("角色不一致，暂缓 Kit 会话；先用项目入口 doctor 核对：" + "；".join(issues))
@@ -150,10 +151,11 @@ def launch(binding, argv):
             "-c",
             "shell_environment_policy.set.PATH=" + json.dumps(os.environ["PATH"]),
         ]
-        if codex_args.skills or codex_args.exclude_path:
-            from devkit.core.codex_skills import config_for
-
-            overrides += ["-c", config_for(root, codex_args.skills, codex_args.exclude_path)]
+        selection = codex_skills.project_config(
+            root, load_config(root / "toolkit"), config, listing, codex_args.skills, codex_args.exclude_path
+        )
+        if selection:
+            overrides += ["-c", selection]
         os.execv(codex, [codex, "--no-daemon", *overrides, *options])
     args = ["doctor"] if argv == ["doctor"] else ["upgrade", "--dry-run" if "--dry-run" in argv else "--apply"]
     os.execv(python, [str(python), "-IB", str(entry), *args, "--root", str(root)])

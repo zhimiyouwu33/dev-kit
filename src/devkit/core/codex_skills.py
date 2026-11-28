@@ -2,10 +2,9 @@
 
 import asyncio
 import json
-import tomllib
 from pathlib import Path
 
-from devkit.runtime import upstream_skills
+from devkit.runtime import gen_adapters_build, gen_adapters_doc, upstream_skills
 
 
 async def read_host(root, *, env=None, skills=True):
@@ -75,25 +74,86 @@ def scoped_config(selected, records, listing, exclude_paths=()):
 def config_for(root: Path, names: list[str], exclude_paths=()):
     if not names and not exclude_paths:
         raise ValueError("请指定项目专业技能或本会话需屏蔽的冲突路径")
-    entries = tomllib.loads((root / "toolkit/agents.toml").read_text())["skills"]
+    registry = gen_adapters_build.load_config(root / "toolkit")
+    config, listing = asyncio.run(read_host(root))
+    return project_config(root, registry, config, listing, names, exclude_paths, defaults=False)
+
+
+def _verify_selected(root, registry, selected):
+    expected_native = None
+    for name in selected:
+        directory = Path(".agents/skills") / name
+        if upstream_skills.is_upstream(registry["skills"].get(name, {})):
+            owned, intact = upstream_skills.inspect(root, directory)
+            if not owned or not intact:
+                raise ValueError(f"项目技能需要核对或重新生成：{directory}")
+            expected = upstream_skills.bundle(root / "toolkit", name, registry["skills"][name])
+        else:
+            if expected_native is None:
+                expected_native, issues = gen_adapters_build.build(registry, root / "toolkit")
+                if issues:
+                    raise ValueError("项目技能生成配置需核对：" + "；".join(issues))
+            expected = expected_native
+        wanted = {rel: data for rel, data in expected.items() if rel.is_relative_to(directory)}
+        folder = root / directory
+        files = list(folder.rglob("*"))
+        if (
+            not wanted
+            or folder.resolve() != folder
+            or any(f.is_symlink() for f in files)
+            or {f.relative_to(root) for f in files if f.is_file()} != wanted.keys()
+            or any((root / rel).read_bytes() != raw for rel, raw in wanted.items())
+        ):
+            raise ValueError(f"项目技能与登记内容不一致：{directory}")
+
+
+def project_config(root, registry, config, listing, names=(), exclude_paths=(), *, defaults=True):
+    """Apply confirmed project choices to the already inspected host, for one launch."""
+    entries = registry["skills"]
+    settings = config["config"].get("skills")
+    records = [] if settings is None else settings.get("config", [])
     selected = {}
+    excluded = set(exclude_paths)
     for name in names:
         entry = entries.get(name, {})
         if (
             name not in upstream_skills.NAMES
             or not upstream_skills.is_upstream(entry)
-            or not entry.get("enabled", True)
+            or not gen_adapters_doc.is_enabled(entry)
         ):
             raise ValueError(f"项目未启用收录的专业技能 {name}")
-        directory = Path(".agents/skills") / name
-        owned, intact = upstream_skills.inspect(root, directory)
-        if not owned or not intact:
-            raise ValueError(f"项目技能需要核对或重新生成：{directory}")
-        expected = upstream_skills.bundle(root / "toolkit", name, entry)
-        if any((root / path).read_bytes() != data for path, data in expected.items() if path.is_relative_to(directory)):
-            raise ValueError(f"项目技能与固定上游不一致：{directory}")
-        selected[name] = str(root / directory / "SKILL.md")
-    config, listing = asyncio.run(read_host(root))
-    settings = config["config"].get("skills")
-    records = [] if settings is None else settings.get("config", [])
-    return scoped_config(selected, records, listing, exclude_paths)
+        selected[name] = str(root / ".agents/skills" / name / "SKILL.md")
+    if defaults:
+        configured = registry.get("codex_selection", {}).get("exclude_paths", [])
+        if not isinstance(configured, list) or not all(isinstance(p, str) for p in configured):
+            raise ValueError("codex_selection.exclude_paths 需要逐项列出已确认的外部技能路径")
+        known = {row["path"] for row in listing}
+        for item in configured:
+            path = Path(item).expanduser()
+            if not path.is_absolute() or path.name != "SKILL.md" or path.resolve().is_relative_to(root):
+                raise ValueError(f"常设排除须指向项目外的绝对 SKILL.md 路径：{item}")
+            if str(path.resolve()) in known:
+                excluded.add(str(path.resolve()))
+            elif str(path) in known:
+                excluded.add(str(path))
+        for key, entry in entries.items():
+            name = gen_adapters_doc.out_name(key, entry)
+            project = str(root / ".agents/skills" / name / "SKILL.md")
+            foreign = {row["path"] for row in listing if row["name"] == name and row["path"] != project}
+            if not foreign:
+                continue
+            # Keep explicit host opt-outs on an ordinary launch, even when the fallback is global.
+            disabled = any(
+                row.get("enabled") is False and (row.get("path") == project or row.get("name") == name)
+                for row in records
+            )
+            if not gen_adapters_doc.is_enabled(entry) or (disabled and name not in names):
+                excluded.update(foreign)
+                if project in known:
+                    excluded.add(project)
+            else:
+                selected[name] = project
+    if not selected and not excluded:
+        return None
+    _verify_selected(root, registry, selected)
+    return scoped_config(selected, records, listing, excluded)

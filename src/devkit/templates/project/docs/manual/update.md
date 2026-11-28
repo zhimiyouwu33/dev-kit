@@ -1,7 +1,7 @@
 # 更新已安装的 Kit
 
 - 状态：有效
-- 更新：2026-11-27
+- 更新：2026-11-28
 
 从 v0.2.0a5 起可用 `devkit update` 统一更新。a4 已有的 `devkit upgrade` 用于项目模板。先核对实际执行的 `command -v devkit` 与 `devkit --version`。统一更新面向 uv 管理的安装。本机程序、项目模板、宿主配置及区域分别显示更新结果。
 
@@ -27,10 +27,15 @@ expected=$(awk '$2 == "devkit-0.2.0a10-py3-none-any.whl" {print $1}' "$artifacts
 - `"$launcher" update --dry-run` 只读预览本工作区。已有本区写权时用 `"$launcher" update` 查看计划并确认一次。遇 `.new`、`.merge` 或检查失败时查看日志，先处理当前工作区。
 - `"$launcher" doctor` 核实实际程序、PATH、模板、Codex 的配置层及重名技能。需要项目角色时先在 Codex 自行核实项目信任，运行 `"$slot/bin/devkit" gen --root "$project" --project-roles`。预览同名角色、继承与覆盖影响后加 `--yes`。若启动时使用自定义 CODEX_HOME，绑定入口和采用角色时须选同一目录。hook 信任仍由宿主管理。
 - `"$launcher" codex` 开新会话，固定工具 PATH 并在本次进程关掉登录 shell。独立任务可通过 `"$launcher" codex exec` 从标准输入读取任务。程序和角色须都能核对；缺少信任、宿主未知或规程不同须先处理。角色的真实执行仍看子线程的模型、深度和规则。
-- 需要某个固定 Matt 技能时，用 `"$launcher" codex --skills code-review` 启动，该入口复用 `devkit skill codex-config` 的单会话选择。以 Doctor 报告的实际启用路径和元数据为准。共享角色、其他项目、用户技能和 Superpowers 保持各自的选择。
+- 日常用 `"$launcher" codex` 按项目登记选择。同名及已登记的异名冲突处理见[日常启动](continuity.md)。需要显式选择某个固定 Matt 技能时，用 `"$launcher" codex --skills code-review` 启动，该入口复用 `devkit skill codex-config` 的单会话选择。以 Doctor 报告的实际启用路径和元数据为准。共享角色、其他项目、用户技能和 Superpowers 保持各自的选择。
 - 模板恢复使用同一槽执行 `"$slot/bin/devkit" update --root "$project" --restore-template <原回执> --apply`；恢复前核对工作树、分支、派发及文件后像。切换 CLI 可重新选择保留的原槽和脚本，同时核对模板版本。共享程序的显式恢复沿用原有回执与共享使用方检查。
 
-局部升级结果列出新增、覆盖、合并、删除、保留和人工项。项目自有 AGENTS.md、区域指引及手册可能仍含旧约定。用同版本 CLI 在临时目录执行 init，与项目对应文件作 diff，再由项目写者选择需要合入的段落。零文件动作只说明当前模板计划无差异；生效的宿主角色、技能与真实项目验收分别核对。原始 a2 仍可按其绝对路径直接运行，项目认可的入口应指向专用槽。
+## 已有项目采用任务导航
+
+1. 运行 `"$launcher" update --dry-run`。预览列出与项目原文不同的候选导航片段。应用升级后，项目的 `AGENTS.md`、`docs/agents/guide.md` 和 `docs/manual/continuity.md` 仍由项目写者维护。简报脚本按托管文件规则更新，`docs/STYLE.md` 按已有基线三方合并；人工项按预览处理。
+2. 在仓外用同一候选槽执行 `"$slot/bin/devkit" init "$sample" --name "$name"`。样例目录取空目录，项目名取项目清单 `.devkit/manifest.json` 的 `options.name`。清单有语言和标识时加 `--lang "$lang" --slug "$slug"`。
+3. 对预览列出的每条路径执行 `diff -u "$project/$path" "$sample/$path"`。指南选“自然语言接手与方法选择”，协作手册选“用日常语言开始”，AGENTS 对照工作入口与收尾两处。项目写者可以采纳、改写或保留原规则。采用后查看项目 Git 差异并提交自有文档；这些手工编辑单独由项目 Git 管理。
+4. 用 `"$slot/bin/devkit" brief --inspect --root "$project"` 核对简报指向实际指南，在新会话按项目规则接手。重跑预览可检查原文差异，项目选择了等效措辞时仍可能收到文案对照提示。
 
 
 ## 首次使用

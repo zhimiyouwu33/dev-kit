@@ -110,7 +110,8 @@ def main(argv: list[str] | None = None) -> int:
         "- 路径和写域已知时直接查目标与适用约束。查找资料时用 docs/INDEX.md。",
         "- 已授权且契约覆盖的同区小修沿用当前工作或原票，记录改动和定向验证。",
         "- 新建文件或目录查 docs/NAMING.md。起草文档或调整结构、风格时参照 docs/STYLE.md。",
-        "- 接手或讨论整体方案时按 docs/agents/guide.md 导航。收尾说明实际验证和阻断，有实质后续时给一步建议与理由。",
+        "- 接手或讨论整体方案时先看 README、STATE 和固定派发，再查 docs/agents/guide.md 的任务导航。"
+        "旧指南缺段可查项目升级预览。收尾说明实际验证和阻断，有实质后续时给一步建议与理由。",
         "- 引入新库或框架先查 docs/tech-stack.md，未登记则用 devkit-select-tech。",
         "- 新需求或边界变化按 devkit-change-intake 交责任人确认。",
         "- 节点施工结束前更新 memory/STATE.md。提交前运行 python3 toolkit/scripts/docs_lint.py --strict。",

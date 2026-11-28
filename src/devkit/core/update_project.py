@@ -11,7 +11,7 @@ from devkit.core.brownfield import git
 from devkit.core.brownfield_candidate import advance_verified
 from devkit.core.codex_user import install_user
 from devkit.core.manifest import MANIFEST, project_path
-from devkit.core.upgrade_actions import action_summary
+from devkit.core.upgrade_actions import action_summary, navigation_summary
 from devkit.runtime import git_assist_lib as lib
 from devkit.runtime.brownfield_gate import save
 
@@ -41,6 +41,8 @@ def plan_project(root, candidate, worker, target, temp):
     print(f"项目 {root}，模板 {data.get('template_version', '未知')}，来源 {source or '未知（按实际内容核对）'}")
     plan = candidate.plan(root)
     print(action_summary(plan["counts"]))
+    for line in navigation_summary(plan.get("navigation", [])):
+        print(line)
     # Legacy candidates may not have path validation. Independently constrain every destination and base.
     for rel in plan["writes"]:
         project_path(root, rel)

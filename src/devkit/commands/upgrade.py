@@ -16,7 +16,7 @@ from devkit.core.project_program import current_source
 from devkit.core.update_journal import Receipt
 from devkit.core.update_regions import checkout_identity, checkout_lock, require_local_writer
 from devkit.core.upgrade import UpgradeError, apply_upgrade, describe, manifest_result, plan_upgrade
-from devkit.core.upgrade_actions import action_summary
+from devkit.core.upgrade_actions import action_summary, navigation_summary
 
 
 def register(subparsers) -> None:
@@ -42,6 +42,8 @@ def execute(args) -> int:
     for line in describe(plan):
         print(line)
     print(action_summary(preview["counts"]))
+    for line in navigation_summary(preview["navigation"]):
+        print(line)
     print(f"局部模板目标 {plan.new_version}，安装来源 {source or '未知'}")
     if manifest_before != manifest_after:
         print(f"计划写入项目清单 {MANIFEST}，包含版本、来源或文件登记变更")

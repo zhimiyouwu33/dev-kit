@@ -6,6 +6,12 @@ from dataclasses import dataclass
 from devkit.core.engineering_index import A3_ENGINEERING
 from devkit.core.merge import merge3
 
+NAVIGATION_SECTIONS = {
+    "AGENTS.md": "工作入口与收尾",
+    "docs/agents/guide.md": "自然语言接手与方法选择",
+    "docs/manual/continuity.md": "用日常语言开始",
+}
+
 
 class UpgradeError(ValueError):
     """升级的前置条件不满足或生成失败。"""
@@ -19,10 +25,33 @@ class Action:
     record: str | None = None  # 要登记进清单的哈希；None 表示清单条目不变
     base: bytes | None = None  # 要保存的三方合并基线
     drop: bool = False  # 从清单移除
+    navigation: str | None = None  # 项目自有文件的可选合入提示
 
 
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def navigation_hint(rel: str, template: bytes, current: bytes | None) -> str | None:
+    """只比较候选的指定导航段落。文案不同或已删除的项目文件由写者判断是否采用。"""
+    title = NAVIGATION_SECTIONS.get(rel)
+    if not title or template == current:
+        return None
+    target = template.replace(b"\r\n", b"\n")
+    if rel == "AGENTS.md":
+        passages = [
+            line
+            for line in target.splitlines()
+            if "自然语言接手".encode() in line or "按 docs/STYLE.md 收尾".encode() in line
+        ]
+    else:
+        heading = f"## {title}\n".encode()
+        _, marker, body = target.partition(heading)
+        passages = [marker + body.partition(b"\n## ")[0].rstrip()] if marker else []
+    local = (current or b"").replace(b"\r\n", b"\n")
+    if any(passage not in local for passage in passages):
+        return f"{rel}（{title}）"
+    return None
 
 
 def decide(rel: str, cls: str, new: bytes | None, cur: bytes | None, rec: str | None, base: bytes | None) -> Action:
@@ -41,12 +70,12 @@ def decide(rel: str, cls: str, new: bytes | None, cur: bytes | None, rec: str | 
         if cls == "managed" and sha(cur) == rec:
             return Action(rel, "delete", drop=True)
         return Action(rel, "keep")
+    if cls == "scaffold" and (cur is not None or rec is not None):
+        return Action(rel, "same", navigation=navigation_hint(rel, new, cur))
     if cur is None:
         if rec is None or cls == "managed":
             return Action(rel, "create", new, sha(new), new if is_merge else None)
         return Action(rel, "same")  # 用户删掉了 scaffold/merge 文件，不再建回
-    if cls == "scaffold":
-        return Action(rel, "same")
     if cur == new:
         return Action(rel, "same", record=sha(new), base=new if is_merge else None)
     if (is_merge and base == cur) or (not is_merge and rec is not None and sha(cur) == rec):
@@ -70,3 +99,13 @@ def action_summary(count: dict) -> str:
         f"保留已修改的退役文件 {count.get('keep', 0)}，"
         f"需人工处理 {count.get('new', 0) + count.get('conflict', 0)}"
     )
+
+
+def navigation_summary(sections: list[str]) -> list[str]:
+    if not sections:
+        return []
+    return [
+        "项目自有导航与候选片段不同，可由项目写者按需合入：" + "、".join(sections),
+        "用候选槽 devkit init <仓外空目录> --name <项目名> 建参照，语言与标识沿用 .devkit/manifest.json 的 options。"
+        "逐项 diff 并选择合入，随后用候选槽 devkit brief --inspect --root <项目> 核对简报和指南。",
+    ]

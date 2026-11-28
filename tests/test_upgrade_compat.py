@@ -133,3 +133,28 @@ def test_local_source_only_preview_and_confirmed_noop(proj, tmp_path, monkeypatc
     monkeypatch.setattr("builtins.input", lambda _: pytest.fail("无变化时不应请求确认"))
     assert main([*args, "--apply"]) == 0
     assert list(state_dir().glob("*/update.json")) == receipts
+
+
+def test_navigation_review_preserves_local_rules_and_deleted_guide(proj, capsys):
+    from devkit.core.upgrade import plan_upgrade
+    from devkit.core.upgrade_worker import describe
+
+    guide = proj / "docs/agents/guide.md"
+    original = guide.read_bytes()
+    guide.unlink()
+    manual = proj / "docs/manual/continuity.md"
+    local = manual.read_text().replace("## 用日常语言开始", "## 本项目协作")
+    manual.write_text(local)
+    before = tree_hash(proj)
+    report = describe(plan_upgrade(proj))
+    assert set(report["navigation"]) == {
+        "docs/agents/guide.md（自然语言接手与方法选择）",
+        "docs/manual/continuity.md（用日常语言开始）",
+    }
+    assert not report["manual"] and not report["writes"]
+    assert main(["upgrade", "--root", str(proj), "--dry-run"]) == 0
+    preview = capsys.readouterr().out
+    assert all(n in preview for n in report["navigation"]) and "init <仓外空目录>" in preview
+    assert tree_hash(proj) == before
+    guide.write_bytes(original)
+    assert describe(plan_upgrade(proj))["navigation"] == ["docs/manual/continuity.md（用日常语言开始）"]

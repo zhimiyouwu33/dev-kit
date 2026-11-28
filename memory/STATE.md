@@ -1,7 +1,7 @@
 # 当前接手状态
 
 - 更新：2026-11-27
-- 当前任务线：`change/toolkit/change-workflow`，由 a8 完整接手提交 `4396e67` 派生。
+- 当前维修线 `change/toolkit/fix-update-compat` 从 a9 完整接手 `906ce3a` 派生。NLY 更新兼容性已实证、已独审修订，等待负责人批准两票施工。见[维修提案](../docs/requirements/changes/fix-update-compat/proposal.md)。
 - WK-WORKFLOW-EVOLUTION-01 方案 `b1b593c` 独立审核通过，条件施工完成。
 - 本地候选产品 `0.2.0a9`：`62cb555955eb130809f10116e4f04f116453756a`。
 - 定向 61、负例控制 5、真实插件 3、R2 12 项通过；制品逐文件一致，安装、升级和回退通过。

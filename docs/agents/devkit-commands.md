@@ -59,7 +59,7 @@
 | 参数 | 说明 | 默认值 |
 |---|---|---|
 | `id` |  | 无 |
-| `revision` |  | 无 |
+| `revision` | 提供修订时逐件校验整个包；日常定位只传 id | 无 |
 | `--root` |  | `.` |
 
 ### devkit asset compare
@@ -103,7 +103,7 @@
 |---|---|---|
 | `id` |  | 必填 |
 | `revision` |  | 必填 |
-| `version` |  | 必填 |
+| `version` | 使用 show ID 所列 versions 中的精确标签 | 必填 |
 | `query` |  | 必填 |
 | `--limit` |  | `5` |
 | `--root` |  | `.` |

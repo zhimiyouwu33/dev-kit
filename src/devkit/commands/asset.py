@@ -25,7 +25,7 @@ def register(subparsers):
     receive.add_argument("--transfer", help="维护人改变时由接收项目写者记录已核准的交接依据")
     show = subs.add_parser("show", help="列出本项目可用资产或核验并定位固定修订")
     show.add_argument("id", nargs="?")
-    show.add_argument("revision", nargs="?")
+    show.add_argument("revision", nargs="?", help="提供修订时逐件校验整个包；日常定位只传 id")
     compare = subs.add_parser("compare", help="离线核验并比较两个资产修订的固定版本和成员")
     compare.add_argument("id")
     compare.add_argument("before")
@@ -43,7 +43,7 @@ def register(subparsers):
     find = subs.add_parser("find", help="离线检索固定版本并核对命中原件")
     find.add_argument("id")
     find.add_argument("revision")
-    find.add_argument("version")
+    find.add_argument("version", help="使用 show ID 所列 versions 中的精确标签")
     find.add_argument("query")
     find.add_argument("--limit", type=int, default=5)
     for sub in (receive, show, compare, find):

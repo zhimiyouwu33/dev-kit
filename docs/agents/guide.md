@@ -132,4 +132,4 @@ CLI、宿主与区域的升级及恢复见[统一更新](../manual/update.md)。
 
 收到材料时先运行 `devkit intake scan`，沿[收件和历史恢复](../manual/curation.md)找原件与专题索引。未发现待办时结束盘点。普通咨询解释现有能力和例外，小修沿用原票，重大需求才转入独立调查。推荐技能时交代理由、当前阶段和授权；手动项需要显式调用，读正文和执行动作分别留证。项目注册技能、宿主和触发方式见[当前清单](../agents/skills.md)。新会话从票据 SHA 读有效规则和可复用资产，继承工作时核实当前写者。
 
-业务设计涉及既有外部依赖，或项目询问上游变化、跨区资料时，先从项目技术台账及对应 SPEC 查采用版本，再用 `devkit asset show` 找固定通用资料，用 `devkit asset find` 按采用版本定位少量官方章节。用 hits 中 verified 原件支撑结论，unverified_hits 仅供找回资料。后继用 `asset sync --previous` 复用旧资料。导出、接回及分叉按[资产手册](../manual/upstream.md)。
+业务设计涉及既有外部依赖，或项目询问上游变化、跨区资料时，先从项目技术台账及对应 SPEC 查采用版本，再用 `devkit asset show <id>` 读取修订及 versions 的精确标签，交给 `devkit asset find` 检索当前采用版本的少量官方章节。带修订的 show 会校验整个包，留给移交验收。用 hits 中 verified 原件支撑结论，unverified_hits 仅供找回资料。后继用 `asset sync --previous` 复用旧资料。导出、接回及分叉按[资产手册](../manual/upstream.md)。

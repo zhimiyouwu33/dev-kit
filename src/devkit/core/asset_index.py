@@ -133,7 +133,7 @@ def find(asset_folder, ident, revision, version, query, limit):
     if spec["id"] != ident or package.revision(spec) != revision:
         raise ValueError("已接入修订与原指纹不符")
     if version not in spec["versions"]:
-        raise ValueError("查询版本未包含在固定资产修订")
+        raise ValueError("查询版本未包含在固定资产修订，可用标签：" + ", ".join(sorted(spec["versions"])))
     commit = spec["versions"][version]
     files = intake_paths.absolute(folder / "files")
     docs, index_bytes = load_index(files, commit, spec["upstream"], spec["files"])

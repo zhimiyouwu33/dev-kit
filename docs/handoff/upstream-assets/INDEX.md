@@ -13,6 +13,7 @@
 | [evidence.zip](evidence.zip) | 两个 wheel 的运行日志、84 步跨区记录、宿主首答、JUnit 和复验脚本 |
 | [receipt.json](receipt.json) | 受测源码、制品、资产谱系、双领域合同和冷测的机器可读回执 |
 | [checksums.txt](checksums.txt) | 对照可信固定提交，逐个校验供移交的 ZIP 文件 |
+| [regression.xml](regression.xml) | 最终产品全量 JUnit，可直接复核每项结果和跳过原因 |
 | [targeted.xml](targeted.xml) | 最终产品的 51 项定向 JUnit，可直接按测试名复核 |
 
 [固定产品与 A01–A15 逐项验收](../../requirements/changes/add-upstream/acceptance.md)

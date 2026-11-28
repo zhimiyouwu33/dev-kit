@@ -19,6 +19,8 @@ a14 标签解引用为 `8de779cd1d24b754a54c325a9055aa5b02e96047`。经本地祖
 | `8b1c21c569749b1bf930c940b76379f9f1735b28` | 处理复审反例，拒绝未封装旧索引的缺行及错误类型 |
 | `86b58d3d51572a38891f66ccdd85514508d7e510` | 最终受测产品，按来源读取、索引和增量同步拆分超长模块，满足原 250 行门禁 |
 
+总包与资料施工运行于 Codex，按切片分别取得 NT 原件和运行证据、官方索引及双领域原票；普通施工会话没有独立可核的精确模型计量。独立 reviewer 为 gpt-6.2-astra/high，测试员为 gpt-6-luna/high，盲测宿主和成本另列。最终无参回归由总包按测试员的隔离命令启动，测试员在独立会话核对真实进程和 JUnit。
+
 项目沿用原收件的安全解包、写者身份和锁，沿用 SPEC/ADR、变更票、候选与回退流程。所有者已批准 ZIP 与不可变父链；未新增运行依赖、后台服务、常驻角色或独立技能。两项现有技能源和双宿主生成入口引导检索。成熟候选的固定版本、许可证、实际读取的文件与缺失项见[选型 ADR](../../../decisions/0031-select-upstream-assets.md)和 selection/inventory-expanded.json。措施的取舍包括 Git bundle 可保留完整历史，实际临时仓的历史删除标记仍能在接收端找回；普通共享包按明示文件打包。普通提交无上游联网步骤。
 
 ## 原条目对照
@@ -39,13 +41,13 @@ a14 标签解引用为 `8de779cd1d24b754a54c325a9055aa5b02e96047`。经本地祖
 | A12 | PASS。第二对象为 Kit 实际采用的 Matt Pocock code-review，固定 v1.3.1/v1.3.2、MIT 原件。实际登记和生成投影匹配 v1.3.2，旧版不能顶替；B 补充公平审核时应使用新上下文的约束，C 接回后比较多出一份补证。 | 第二对象的两个 ZIP、methods/second-adoption.json、同一 journey.json |
 | A13 | PASS（本题）。隔离 Codex 首答对照的独立盲评为 a14 8/10、候选 9/10。两组都说明间接消费者和部署未知，都漏了同父分叉处置。候选能给出可执行的修订接回与差额核验。 | host/blind、host/runs.json、host 下两份首答及命令、runs/measure.json |
 | A14 | PASS（本机受验入口）。Codex 普通绑定冷启动使用已生成项目规则、手册及 asset find。Claude Code 2.1.332、Sonnet/medium 在只读工具模式完成同题，找到项目采用、官方证据、接回与分叉步骤。本次 Claude 未给 shell 写权。 | host/claude.json、host/claude.txt、host/codex-15.txt、双宿主生成检查 |
-| A15 | 待全量回执。固定 wheel、sdist、Git 安装与 pyz 运行已核。真实 a14 在途角色拒绝就地更新，独立根预览无写入，升级后恢复所有 407 个文件的摘要；旧角色沿原票提交。定向 51 项全部通过；可选 pytest-testmon 的 3 例在另槽通过。 | runs/reviewed-install.log、runs/reviewed-sdist.log、runs/reviewed-upgrade/observations.json、tests/targeted-reviewed/junit.xml |
+| A15 | PASS（固定产品，本机 Linux）。全量 649 项通过、0 失败、0 错误、3 项可选插件跳过，实际退出 0。固定 wheel、sdist、Git 安装与 pyz 运行已核。真实 a14 在途角色拒绝就地更新，独立根预览无写入，升级后恢复所有 407 个文件的摘要；旧角色沿原票提交。定向 51 项全部通过；可选 pytest-testmon 的 3 例在另槽通过。 | runs/reviewed-install.log、runs/reviewed-sdist.log、runs/reviewed-upgrade/observations.json、tests/targeted-reviewed/junit.xml |
 
 ## 官方资料与成本
 
 RC8 固定源码 `d53849b216e20f2c122ca01b4dd0da377638b186`，RC9 为 `da6b57aefdd62b44f675e434ffcfefca7f4025dd`。RC8 归档 368 个官方文档、示例及接口文件，RC9 归档 380 个。同步读取 Git 对象或核准的同提交快照，保留上游路径和许可证。首版资产清单 788 件，精选 73 件与官方大集重叠时复用一份。完整源树差异只作目录级覆盖，未逐个分析全部变动；动态行为用实际 wheel 另核。[NT 源仓与标签](https://github.com/nautechsystems/nautilus_trader/releases/tag/v2.0.0rc9)
 
-RC8 原件读取 4,882,575 字节。RC9 复用 226 件，新增 12 件，变动 142 件，删除 0；只向新上游读取 154 件、4,075,510 字节，另读本地旧原件 1,164,714 字节及上版索引。再从 B 已接收的实际多版修订选择 RC8 为 --previous-commit，只提供 154 件变动的新上游原件、固定 Git 树和零网络路由，重新生成了全部 380 件 RC9 原文和语义相同的索引（runs/reviewed-continued.json）。最终制品直接对同一 RC9 本地快照各跑一次：全量 1.767 秒，增量 2.040 秒，381 个输出逐字节一致。增量少取了 226 件上游输入，本机这次耗时反而增加 0.273 秒，缓存和并发未独立控制。见 runs/sync-cost.json。已导出的两版资料、索引、版本差异和研究随包带入，B 的补证全程无需再次同步。索引并非任何查询都成本最低。对同一题，RC9 全集朴素查找读 5,240,224 字节，已知准确文件时只读 28,395 字节。索引查询读取清单 123,348 字节、压缩索引 1,441,136 字节，原件读取 0；首命中为 live.md 第 495 行，同时返回两个相邻语境。查到小节后还需读原文。见 official/ 和 runs/measure.json。
+RC8 原件读取 4,882,575 字节。RC9 复用 226 件，新增 12 件，变动 142 件，删除 0；只向新上游读取 154 件、4,075,510 字节，另读本地旧原件 1,164,714 字节及上版索引。再从 B 已接收的实际多版修订选择 RC8 为 --previous-commit，只提供 154 件变动的新上游原件、固定 Git 树和零网络路由，重新生成了全部 380 件 RC9 原文和语义相同的索引（runs/reviewed-continued.json）。最终制品直接对同一 RC9 本地快照各跑一次：全量 1.767 秒，增量 2.040 秒，381 个输出逐字节一致。增量少取了 226 件上游输入，本机这次耗时反而增加 0.273 秒，缓存和并发未独立控制。见 runs/sync-cost.json。已导出的两版资料、索引、版本差异和研究随包带入，B 的补证全程无需再次同步。索引并非任何查询都成本最低。对同一题，RC9 全集朴素查找读 5,240,224 字节，已知准确文件时只读 28,395 字节。索引查询读取清单 123,348 字节、压缩索引 1,441,136 字节，原件读取 0；首命中为 live.md 第 495 行，同时返回两个相邻语境。同词组 heartbeat intervals 的全量顺序搜索将正确原文排在第 2 位，索引排在第 1 位。将三条输出对齐为路径、行和片段，两者均为 422 字节；索引完整 CLI JSON 含出处等字段，共 2,582 字节。另用固定产品在禁网接收端核 BacktestNode、ParquetDataCatalog、StrategyConfig 及心跳四个已知查询，四个首命中都在预期官方文件，返回的 12 个片段均与对应固定原文相符。一条不存在的查询返回 0 项。见 runs/lookup-cases.json。查到小节后还需读原文。见 official/ 和 runs/measure.json。
 
 预注册的两份完整首答固定于 a14 与 a15 的 `5a5c383`，沿用原盲评。后继只修输入校验、调整代码位置；技能源、模板、原件及题面相同。a14 与 a15 使用相同参考树 `c85a0285738271a82f81e34f17dc578e1f849e14`、相同代表代码、同题、同一 gpt-6.2-sol/medium 和每份 300 秒上限，工具只读且断网。a14 首答 205.08 秒，17 次 shell、66,494 个宿主报告 token；a15 首答 177.60 秒，13 次 shell、57,631 个 token。两者没有完全相同的重复命令头。候选实际在用资产索引前也搜索了本地参考树；省下的 27.48 秒及 8,863 个 token 只适用于这一对观测。无法逐项还原模型的内部读取或思考成本。首轮启动预检遇临时配额和宿主超时，无有效答卷，修复隔离启动后保留两组第一份完整回答。没有新增独立强制技能。
 
@@ -63,6 +65,8 @@ Linux 上将 kit-release.zip 解到 kit，将 evidence.zip 解到 evidence。在
 python3 evidence/methods/journey.py kit/devkit.pyz nautilus-trader.zip code-review.zip ./three-projects
 ```
 
-NT 的运行复验见包内 README.md、replay.py；离线运行探针须预置正确 wheel、uv 和匹配的 Python。Kit 回归使用固定检出中的 `python3 toolkit/scripts/run_tests.py`，完整环境包含项目开发依赖和 Node 24。升级实测的脚本和逐文件结果在 runs/reviewed-upgrade/。真实第二台物理机、生产部署、JBL/NLY 源码与业务签收，其他 OS/ABI 及远端 CI 保留未测。网页 ChatGPT 由所有者转交回执后独立主审。最终差额由独立 devkit-reviewer（Codex，gpt-6.2-astra/high）核验，确认 P2 和 A05 已关闭、A01–A14 在代表项目范围内无剩余核心阻断。A15 以最终提交的全量 JUnit 单列。
+NT 的运行复验见包内 README.md、replay.py；离线运行探针须预置正确 wheel、uv 和匹配的 Python。Kit 回归使用固定检出中的 `python3 toolkit/scripts/run_tests.py`，完整环境包含项目开发依赖和 Node 24。升级实测的脚本和逐文件结果在 runs/reviewed-upgrade/。真实第二台物理机、生产部署、JBL/NLY 源码与业务签收，其他 OS/ABI 及远端 CI 保留未测。网页 ChatGPT 由所有者转交回执后独立主审。最终差额由独立 devkit-reviewer（Codex，gpt-6.2-astra/high）核验，确认 P2 和 A05 已关闭、A01–A14 在代表项目范围内无剩余核心阻断。A15 的固定产品全量结果已收录，所跳过的三个 pytest-testmon 参数用例在带插件的独立环境另行通过。
 
 产品原始 Git 提交链也在 evidence.zip 的 source/product.bundle。含 main 基点的检出可用 `git bundle verify /path/to/product.bundle`，再以 `git fetch /path/to/product.bundle HEAD` 取得固定产品并核对 FETCH_HEAD。该包以 main 的 9dfad476 为前置。
+
+最终无参全量共 652 项，用时 2344.5 秒，649 项通过、0 失败、0 错误、3 项可选插件跳过，退出 0。可在[全量 JUnit](../../../handoff/upstream-assets/regression.xml)查看逐例结果。测试员独立核对运行环境与实际退出。定向与可选插件结果均另列，未计入全量通过数。

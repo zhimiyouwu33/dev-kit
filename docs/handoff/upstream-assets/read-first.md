@@ -32,7 +32,7 @@ devkit asset compare nautilus-trader "$base" "$child"
 devkit asset show nautilus-trader "$child"
 ```
 
-命中 `docs/concepts/live.md` 的 Heartbeat timeout 小节后，读命中行附近的官方原文。已有项目也可直接问“当前采用哪个版本”“RC9 对目录维护和报表有什么影响”。用 show 输出的 directory 进入其 files/，先读 README.md、capabilities.md、comparison.md。运行 `sha256sum -c SHA256SUMS` 可离线重核原件，`python3 -I replay.py discover` 可重放固定发布快照。执行 wheel 探针另需约定平台和经核准的 wheel，下载入口及离线预置方法见包内 README。实测的是代表性消费者；业务项目采用或升级由各项目签收。
+命中 `docs/concepts/live.md` 的 Heartbeat timeout 小节后，读命中行附近的官方原文。已有项目也可直接问“当前采用哪个版本”“RC9 对目录维护和报表有什么影响”。用 show 输出的 directory 定位本项目收件私有状态目录中的固定修订，进入其 files/，先读 README.md、capabilities.md、comparison.md。运行 `sha256sum -c SHA256SUMS` 可离线重核原件，`python3 -I replay.py discover` 可重放固定发布快照。执行 wheel 探针另需约定平台和经核准的 wheel，下载入口及离线预置方法见包内 README。实测的是代表性消费者；业务项目采用或升级由各项目签收。
 
 ## 在下一工作区继续维护
 
@@ -45,3 +45,5 @@ devkit asset pack work/asset.json next.zip --parent "$child"
 接收方用同一 receive 流程先查父链，再查 compare。实测 B 的新增条目为 heartbeat.md，清单也发生变化。若另一个维护者从同父派生，预览会标记 fork；负责人保留双方，决定并存时显式加 --keep-fork，人工合并后用两个 --parent 打包。任一旧引用仍可固定回查。升级或回退业务采用应沿原票审批与复测。
 
 同步下一版使用[官方资料同步、检索和项目升级手册](../../manual/upstream.md)。保留已有版本、索引及研究，按原选择范围运行 asset sync，以已接入修订作为 --previous，必要时指定 --previous-commit。检查增量差异后只分析与采用方相关的能力。网络不可用时可继续利用已归档资料，新的发布状态标记未知。
+
+当前程序可索引 .md、.rst、.txt、.py 和 .pyi。浏览网页、图片、外部嵌入和运行依赖的离线覆盖按各包清单核实。其他获准共享的文件可随清单打包，由接收方按格式查阅。

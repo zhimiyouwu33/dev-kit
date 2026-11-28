@@ -150,7 +150,22 @@
       "exit": 0
     },
     "full": {
-      "state": "running"
+      "exit": 0,
+      "tests": 652,
+      "passed": 649,
+      "skipped": 3,
+      "failures": 0,
+      "errors": 0,
+      "wall_seconds": 2344.477,
+      "skips": [
+        "tests.test_run_tests::test_testmon_requires_explicit_scope_without_impact_selection[argv]",
+        "tests.test_run_tests::test_testmon_requires_explicit_scope_without_impact_selection[env]",
+        "tests.test_run_tests::test_testmon_requires_explicit_scope_without_impact_selection[ini]"
+      ],
+      "junit_sha256": "cc45d65d468f04e7d418c22c1411d8622f6a67139520187bd4ca3046670fb2e4",
+      "command": ".venv/bin/python toolkit/scripts/run_tests.py",
+      "isolated": true,
+      "revision": "86b58d3d51572a38891f66ccdd85514508d7e510"
     }
   },
   "sync_measurement": {
@@ -207,6 +222,6 @@
     "role": "devkit-reviewer",
     "model": "gpt-6.2-astra",
     "effort": "high",
-    "decision": "A01–A14 pass in stated representative environment; A15 awaits final JUnit. Earlier P2 and A05 findings closed."
+    "decision": "Independent code/provenance review passed A01–A14 for the stated scope. Full-suite results for the same product appear separately in checks.full."
   }
 }

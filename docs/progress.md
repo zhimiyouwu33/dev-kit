@@ -1,4 +1,6 @@
 # 进度
+本轮 a14 从已接回 a13 的主线开始，产品范围和连续验证见[架构演进工单](requirements/changes/add-architecture-evolution/tasks.md)。
+
 
 - 状态：有效
 - 更新：2026-11-28

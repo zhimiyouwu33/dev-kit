@@ -45,7 +45,7 @@ def check(root: Path) -> int:
         return 1
     tag = TAG_PREFIX + head.stdout.strip()
     if git(root, "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}").returncode == 0:
-        print(f"tag {tag} 已存在，跳过（该提交的骨架已通过）")
+        print(f"tag {tag} 已存在，跳过（该提交已有测试、文档和拆分树检查记录）")
         return 0
     failed = run_checks(root)
     if failed:
@@ -55,5 +55,5 @@ def check(root: Path) -> int:
     if r.returncode != 0:
         print(f"E 打 tag 失败：{r.stderr.strip()}", file=sys.stderr)
         return 1
-    print(f"骨架通过，已打 tag {tag}")
+    print(f"骨架通过，已打 tag {tag}（测试、文档和拆分树；关键连接见设计旅程与 design verify）")
     return 0

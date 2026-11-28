@@ -200,3 +200,5 @@ R2 固定基点上的四项修复见[区域交付验收](changes/fix-delivery/de
 负责人于 2026-11-27 批准[项目更新兼容性维修](changes/fix-update-compat/proposal.md)：普通写入拒绝版本倒退、核实专用程序和项目宿主、保护局部/联合写权。更新结果区分文件动作、项目自有规则、宿主实际选择与未验证项。
 
 通用领域发现、整体方案比较、任务导航、宿主隔离与按需收尾按 [WK-SOLUTION-DISCOVERY-01](changes/add-solution-discovery/delta.md) 的 R01–R11 执行。
+
+持续架构参谋与设计演进由所有者在 WK-ARCHITECTURE-EVOLUTION-01 授权。E01–E08 的范围、旧决定保护和实际验收以[本轮差额](changes/add-architecture-evolution/delta.md)为准。

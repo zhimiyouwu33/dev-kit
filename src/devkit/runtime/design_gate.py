@@ -69,6 +69,10 @@ def snapshot(root, revision):
         meaningful(reason, "boundary_exemption")
     paths.update(path_name(p) for p in check_files)
     paths.update(path_name(p) for p in strings(plan.get("candidate_tests", []), "candidate_tests", empty=True))
+    fitness = [path_name(p) for p in strings(plan.get("fitness_tests", []), "fitness_tests", empty=True)]
+    if any(p.startswith("-") for p in fitness) or len(set(fitness)) != len(fitness):
+        raise ValueError("fitness_tests 须为无重复的仓内测试文件路径")
+    paths.update(fitness)
     source = brownfield_gate.store(root) / "source.json"
     declared = plan.get("source_revision")
     if declared is not None:
@@ -133,7 +137,11 @@ def snapshot(root, revision):
         ):
             meaningful(content(root, revision, p), p)
     local_specs.pin_implementations(root, revision, files, areas, REVIEW, fixed)
-    fingerprint = hashlib.sha256(json.dumps([fixed, plan.get("source_revision")], sort_keys=True).encode()).hexdigest()
+    identity = [fixed, plan.get("source_revision")]
+    if fitness:
+        # Earlier controllers ignored this key, even if scope already pinned all its files.
+        identity.append("fitness_tests/v1")
+    fingerprint = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
     return plan, fixed, fingerprint
 
 

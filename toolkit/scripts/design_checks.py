@@ -7,19 +7,22 @@ except ImportError:
 
 
 def local_checks(root, plan):
+    """Run approved fitness checks alongside strict regional checks on every design route."""
     scopes = {scope for area in plan.get("local_specs", {}).values() for scope in area["checks"]}
-    reports = run_scopes(root, sorted(scopes), strict=True)
+    fitness = plan.get("fitness_tests", [])
+    reports = run_scopes(root, sorted(scopes.difference(fitness)), strict=True)
+    reports.extend(run_scopes(root, fitness, strict=True, require_all=True))
     reports.extend(run_tests.named_cases(root, plan.get("_case_ids", set())))
     return reports
 
 
-def run_scopes(root, scopes, *, strict=False):
+def run_scopes(root, scopes, *, strict=False, require_all=False):
     reports = []
     for scope in scopes:
-        result = run_tests.run(root, [scope], case_scope=scope)
+        result = run_tests.run(root, [scope], case_scope=scope, require_all=require_all)
         print("\n".join(result.lines))
         if result.code or not (result.counts or {}).get("passed") or (strict and result.counts["skipped"]):
-            raise ValueError(f"共同旅程或源码边界未通过：{scope}")
+            raise ValueError(f"设计指定的验收未通过：{scope}")
         reports.append({"scope": scope, "counts": result.counts, "output": result.lines})
     return reports
 

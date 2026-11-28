@@ -1,4 +1,6 @@
 # 当前接手状态
+a14 架构演进的产品基点为 4b3dea3f，进展与验收见 docs/requirements/changes/add-architecture-evolution/。
+
 
 - 更新：2026-11-28
 - a12 独审差额后继产品 `e0abd70`。先读[差额签收与接手](../docs/requirements/changes/add-solution-discovery/followup.md)，普通启动、旧项目采用、宿主原始输入与跨流程样例均有证据。远端仅独立分支，a12 标签和草稿仍指原产品。

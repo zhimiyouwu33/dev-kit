@@ -39,7 +39,15 @@ def main() -> int:
     sys.path[0] = str(Path.cwd())
     import pytest
 
+    require_all = sys.argv[1:2] == ["--devkit-require-all"]
+    if require_all:
+        del sys.argv[1]
+
     class SelectionPolicy:
+        def pytest_deselected(self, items):
+            if require_all and items:
+                raise pytest.UsageError("架构检查的用例被测试筛选排除，请核对项目测试配置")
+
         explicit_selection = False
         collect_only = False
 

@@ -136,6 +136,7 @@ def run(
     *,
     command: str | None = None,
     junit_path: str | None = None,
+    require_all: bool = False,
     case_scope: str | Sequence[str] | None = None,
 ) -> RunResult:
     parent = Path(tempfile.gettempdir()) / "devkit-tests" / root.name
@@ -158,7 +159,8 @@ def run(
     else:
         junit = run_dir / "junit.xml"
         reporting = [f"--rootdir={root}", "-o", "junit_family=xunit1"] if case_scope else []
-        cmd = with_policy_file(default_cmd(root), run_dir) + [f"--junitxml={junit}", *reporting, *extra]
+        selection = ["--devkit-require-all"] if require_all else []
+        cmd = with_policy_file(default_cmd(root), run_dir) + selection + [f"--junitxml={junit}", *reporting, *extra]
 
     drift = envcheck.env_status(root)[0] == "drift"
     start = time.monotonic()

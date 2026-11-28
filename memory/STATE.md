@@ -1,7 +1,8 @@
 # 当前接手状态
 
 - 更新：2026-11-27
-- 本工作树接续 a10 本地验收提交 `3f7c0b6`。项目资料目录已在 a11 产品 `1708816f22c3d42669d6edb132b17fa798081eb8` 实现。远端候选制品已回下载，NLY 专用槽和项目模板已更新，完整套件与正式发布待验。见[施工单与实装结果](../docs/requirements/changes/add-project-inbox/tasks.md)。
+- 当前任务分支 `change/toolkit/add-solution-discovery` 以 a11 完整接手提交 `0f47244` 为基点。a12 产品 `07e42be` 已构建，定向及宿主实测、条件与完整门禁见[候选验收](../docs/requirements/changes/add-solution-discovery/acceptance.md)。
+- 上一工作树接续 a10 本地验收提交 `3f7c0b6`。项目资料目录已在 a11 产品 `1708816f22c3d42669d6edb132b17fa798081eb8` 实现。远端候选制品已回下载，NLY 专用槽和项目模板已更新，完整套件与正式发布待验。见[施工单与实装结果](../docs/requirements/changes/add-project-inbox/tasks.md)。
 - 当前维修线 `change/toolkit/fix-update-compat` 从 a9 完整接手 `906ce3a` 派生。两票已实施。本地固定产品 `c00d907a4f8cfef81863c33dd1fe23c7f47a6974`，最终候选 108 项定向、12 项 R2 与实际宿主通过，无参全量待验。见[维修验收与现场采用步骤](../docs/requirements/changes/fix-update-compat/acceptance.md)。
 - WK-WORKFLOW-EVOLUTION-01 方案 `b1b593c` 独立审核通过，条件施工完成。
 - 本地候选产品 `0.2.0a9`：`62cb555955eb130809f10116e4f04f116453756a`。
@@ -12,5 +13,3 @@
 - 试用前核本机生效的 CLI、更新预览及全局 Matt/Superpowers。TDD 重复确认、普通提交与严格文档检查的差异已登记观察，触发实例见票后再评估。
 - a8 产品 `57a629229522e2c62168f5f7229425c1d0b8b0a7` 本地验收完成；PR #3 保持草稿，远端 CI 额度耗尽，可下载预发布版仍为 a5。
 - 既有票按各自派发基点接续；安装 CLI 不自动修改项目模板。
-
-本分支从 a11 完整接手提交起步。a12 方案经独审进入候选验证，状态见[本轮工单](../docs/requirements/changes/add-solution-discovery/tasks.md)。

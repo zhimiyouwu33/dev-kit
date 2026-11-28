@@ -8,7 +8,7 @@
 
 ## 安装
 
-拿到发布包后，用 Python 3.12 或更高版本运行。已发布的实验版是 `v0.2.0a11`，稳定版是 `v0.1.0`；访问私有仓库和下载附件需要仓库访问权限。下面固定安装当前实验版。已有安装若供多个项目使用，先核实所有使用方及其在途任务；状态未知时延期替换。见[共享 CLI 使用边界](update.md#多个项目共用-cli)。
+拿到发布包后，用 Python 3.12 或更高版本运行。已发布的实验版是 `v0.2.0a11`，稳定版是 `v0.1.0`；访问私有仓库和下载附件需要仓库访问权限。下面固定安装 a11。需要核查 a14 的审核者请从[a14 候选接手](../requirements/changes/add-architecture-evolution/acceptance.md)取得草稿访问条件、固定制品和安装步骤。已有安装若供多个项目使用，先核实所有使用方及其在途任务；状态未知时延期替换。见[共享 CLI 使用边界](update.md#多个项目共用-cli)。
 
 ```sh
 download_dir=$(mktemp -d) &&
@@ -63,7 +63,7 @@ uv run devkit adopt --done docs/STYLE.md --root ../existing
 
 安装一次 Kit 命令即可在不同项目中使用。从原项目旁边运行 `devkit brownfield start /路径/旧项目 /路径/接管目录 --revision HEAD`。目标目录须尚不存在。进入 `接管目录/project`，在这里运行 `devkit adopt . --name 项目名`，核对待合并文件，再从这个副本启动 Codex，输入 `$devkit-brownfield`。新建项目仍用 `devkit init`。
 
-开发实验施工线从 Kit 仓库运行 `uv sync --frozen` 和 `uv run devkit --version`。当前发布的实验线是 `feat/wk-design-01`；要让当前检出可从各项目直接调用，在 Kit 仓库执行 `uv tool install --reinstall .`。需要固定本机尚未推送的提交时，用 `uv tool install --reinstall "git+file:///Kit仓库的绝对路径@完整提交号"`。从远端装指定提交或标签可用 `uv tool install --reinstall 'git+https://github.com/zhimiyouwu33/workflow-kit.git@完整提交号或标签'`。从标签 `v0.2.0a5` 安装后，`devkit --version` 显示 `devkit 0.2.0a5`。可用 `devkit brownfield --help` 检查接管入口。更新已接入的项目，先在项目内运行 `devkit upgrade --dry-run` 查看模板差异。更新本机 CLI 和更新项目模板是两步。
+开发实验施工线从 Kit 仓库运行 `uv sync --frozen` 和 `uv run devkit --version`。历史实验线是 `feat/wk-design-01`；要让当前检出可从各项目直接调用，在 Kit 仓库执行 `uv tool install --reinstall .`。需要固定本机尚未推送的提交时，用 `uv tool install --reinstall "git+file:///Kit仓库的绝对路径@完整提交号"`。从远端装指定提交或标签可用 `uv tool install --reinstall 'git+https://github.com/zhimiyouwu33/workflow-kit.git@完整提交号或标签'`。从标签 `v0.2.0a5` 安装后，`devkit --version` 显示 `devkit 0.2.0a5`。可用 `devkit brownfield --help` 检查接管入口。更新已接入的项目，先在项目内运行 `devkit upgrade --dry-run` 查看模板差异。更新本机 CLI 和更新项目模板是两步。
 
 ## 自检
 

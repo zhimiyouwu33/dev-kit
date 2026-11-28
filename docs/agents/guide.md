@@ -1,7 +1,7 @@
 # Agent 使用指南
 
 - 状态：有效
-- 更新：2026-11-26
+- 更新：2026-11-28
 - 负责：devkit
 
 给在本仓库工作的 Agent：用哪些命令、哪些文件不能手改、怎么提交、怎么启动技能。给人读的手册见 [docs/manual/](../manual/quickstart.md)。
@@ -21,6 +21,8 @@
 | 发布之后出现具体问题 | 从反馈和现场恢复证据，按实际影响复盘。 |
 
 先查项目技能登记、生成入口和当前宿主暴露的路径与触发策略。仅在已启用且宿主可用时建议调用；手动项等用户明确选择该方法，无须用户记住命令。推荐说明用途，读取正文才算加载，实际执行要给出产物或观察。技能和“按建议继续”都沿用原授权。已批准的普通调查可直接进行。
+
+例如，用户问“两台设备重复扫码该算几次借出”，先用 `devkit-kickoff` 从实际入口和回执核实业务规则。若术语分歧会改变规则，可建议 `domain-modeling`，等用户明确选择再加载；有不同存储方案时，用 `devkit-select-tech` 比较重试结果。由负责人决定允许的离线行为并确认规格后，才在获准写域用 `tdd` 验证重复扫码。
 
 上游原版可能要求写 GLOSSARY.md、docs/adr、研究分支或外部工单。调用前核对其原生配置和实际工具权限。只讨论时用宿主只读模式且禁用具写入能力的外部工具；需要原版写产物时使用无正式远端、无业务写权的独立副本和受限工具。没有这些条件时仅采用下述项目方法。隔离产物先按来源收件；确认的术语、决定、规格和任务分别回到既有权威位置。调用上游本身不授予发布、改契约或派发权限。
 
@@ -80,25 +82,12 @@
 - 不擅自执行 `git push`、部署或发布
 - 提交信息格式见 `docs/NAMING.md`
 
-## 技能
+## 技能与角色的实际入口
 
-清单见 [skills.md](skills.md)。Claude Code 里用 `/名字` 启动，Codex 里用 `$名字` 启动，例如 `/devkit-split` 与 `$devkit-split`。
-
-### 流程技能
-
-| 技能 | 用途 | 启动方式 |
-|---|---|---|
-| `devkit-kickoff` | 新项目启动四步 | 自动或手动 |
-| `devkit-add-node` | 新增节点，拆分树改回待确认 | 自动或手动 |
-| `devkit-handoff` | 节点补齐交接文档，检查到「可评审」 | 自动或手动 |
-| `devkit-accept` | 派发前起草验收测试；集成后验收 | 只许手动 |
-| `devkit-integrate` | 评审通过后提交并合并 | 只许手动 |
-| `devkit-release` | 发布与推送计划 | 只许手动 |
-| `devkit-rollback` | 回退节点及其闭包 | 只许手动 |
-
-流程有两个人工确认点：集成后验收通过时由用户确认；发布前由用户明确同意后才加 `--yes`。推送另需用户批准。
-
-改了命令、技能或用户可感知的行为后，用 `devkit-manual` 更新说明书。
+1. 在当前检出用 `devkit skill list` 核对登记和启用状态。按[中文场景与示例](../manual/reference.md#技能怎么选)选方法，按[生成清单](skills.md)查名称、来源、触发方式和两端调用拼法。
+2. Claude Code 从 `.claude/skills/` 读技能，手动项声明 `disable-model-invocation: true`。Codex 从 `.agents/skills/` 读项目技能，手动项在 `agents/openai.yaml` 声明 `allow_implicit_invocation: false`。用实际宿主核对启用路径。自动项也可点名，例如 `/devkit-manual` 或 `$devkit-manual`。
+3. 派独立助手时，按[角色与任务示例](../manual/reference.md#子-agent-怎么委派)指定范围。Claude 项目角色在 `.claude/agents/`。Codex 角色从 `toolkit/generated/codex-agents/` 生成安装计划，用户级使用 `devkit gen --install-user`，可信项目使用 `devkit gen --project-roles`。先看计划，获准后加 `--yes`，新会话核实实际角色。绘图和反馈专职角色仅供 Codex。
+4. 改动用户可感知的行为后，用 `devkit-manual` 维护叙述。用 `devkit docs --check` 对照命令参考、`devkit gen --check` 对照适配文件和清单，最后运行严格文档检查。
 
 ## 反馈记录与上报
 

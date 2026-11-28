@@ -1,15 +1,16 @@
 # 操作指南
 
 - 状态：有效
-- 更新：2026-11-27
+- 更新：2026-11-28
 - 负责：devkit
 
 参数全集见 [reference.md](reference.md)。有在途任务或多个项目共用安装时，先核对[共享 CLI 使用边界](update.md#多个项目共用-cli)，再从独立控制环境预览。区域移交见[协作指南](continuity.md)。
 
 资料投递与历史恢复见[收件手册](curation.md)。
+
 ## 升级 CLI 与项目模板
 
-当前可安装的实验版是 `v0.2.0a5`，稳定版是 `v0.1.0`。在[快速开始](quickstart.md#安装)按版本下载、校验并安装对应 wheel；确认 `devkit --version` 输出目标版本。Git 标签本身不代表有可下载发布包，中间设计标签不是安装入口。CLI 与项目模板分开升级。安装新 CLI 后，在目标项目先审阅模板差异，再按需应用：
+普通安装使用已发布制品。在[快速开始](quickstart.md#安装)按版本下载、校验并安装对应 wheel；确认 `devkit --version` 输出目标版本。Git 标签本身不代表有可下载发布包，中间设计标签不是安装入口。CLI 与项目模板分开升级。安装新 CLI 后，在目标项目先审阅模板差异，再按需应用：
 
 ```sh
 devkit upgrade --dry-run
@@ -64,11 +65,11 @@ uv run devkit feedback send "$id" --approve '粘贴预览显示的完整指纹'
 
 ## 手动启动技能
 
-Claude Code 里输入 `/devkit-<名字>`，Codex 里输入 `$devkit-<名字>`。只许手动调用的技能（如 `devkit-split`）不会自动触发。
+Claude Code 里输入 `/devkit-<名字>`，Codex 里输入 `$devkit-<名字>`。上游技能使用原名，如 `$tdd`。按[中文场景与调用示例](reference.md#技能怎么选)区分允许自动和仅手动的技能；需要独立助手时见[子 Agent 委派示例](reference.md#子-agent-怎么委派)。
 
 ## 安装 Codex 用户级配置
 
-Codex 的 hooks 与子 Agent 装在用户主目录。不加 `--yes` 只打印计划，不写文件。
+共享 hooks 与角色可安装到 Codex 用户配置。仅需本项目角色时，按[项目专用入口](update.md#项目专用入口a10)预览可信项目配置。不加 `--yes` 只打印计划，不写文件。
 
 ```
 uv run devkit gen --install-user

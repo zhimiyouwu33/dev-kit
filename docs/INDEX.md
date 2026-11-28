@@ -68,12 +68,12 @@
 | docs/decisions/ | 已做决定的 ADR 与模板，含项目级公开依赖和源码检查工具 | 想知道某个选择的原因时；做新决定前 | 有效 | 2026-11-25 |
 | docs/manual/curation.md | 私有收件、分类与重大恢复 | 投递、找回或追溯历史时 | 有效 | 2026-11-27 |
 | docs/manual/update.md | 固定来源更新与恢复 | 从旧 CLI 更新项目与区域时 | 有效 | 2026-11-27 |
-| docs/manual/continuity.md | 冷接手、角色预算与双票接回 | 区域移交或同区两票协作时 | 有效 | 2026-11-27 |
-| docs/manual/quickstart.md | 用户手册·教程：安装、语言模板、init、adopt、doctor | 第一次使用 devkit 时 | 有效 | 2026-11-25 |
-| docs/manual/how-to.md | 用户手册·操作指南：升级、技能管理、测试、构建与发布 | 要完成某个具体任务时 | 有效 | 2026-11-26 |
-| docs/manual/reference.md | 用户手册·参考：命令与技能清单入口、agents.toml 字段 | 查字段或命令时 | 有效 | 2026-11-24 |
+| docs/manual/continuity.md | 接手、移交与架构验证 | 区域协作或复核架构决定时 | 有效 | 2026-11-28 |
+| docs/manual/quickstart.md | 安装、建项目与首次自检 | 第一次使用 devkit 时 | 有效 | 2026-11-28 |
+| docs/manual/how-to.md | 升级、技能管理、测试与发布 | 要完成某个具体任务时 | 有效 | 2026-11-28 |
+| docs/manual/reference.md | 命令参考、技能中文示例与角色分工 | 查字段或命令时 | 有效 | 2026-11-28 |
 | docs/manual/explanation.md | 用户手册·原理说明：工作流与设计原因，链接到方案与 ADR | 想知道为什么这样设计时 | 有效 | 2026-11-24 |
-| docs/agents/guide.md | Agent 说明书：常用命令、语言模板节点交接、提交规矩、技能启动 | Agent 开工前 | 有效 | 2026-11-25 |
+| docs/agents/guide.md | 接手、宿主入口、派发与提交 | Agent 开工前 | 有效 | 2026-11-28 |
 | docs/agents/devkit-commands.md | 全部子命令的用法与参数（由 devkit docs 生成） | 查命令参数时 | 有效 | 2026-11-24 |
 | docs/agents/skills.md | 技能与子 Agent 清单（由 devkit gen 生成） | 想知道有哪些技能、怎么手动调用时 | 有效 | 2026-11-24 |
 | docs/tech-stack.md | 技术选型台账 | 引入库或框架前 | 有效 | 2026-11-24 |

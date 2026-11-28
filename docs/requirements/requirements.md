@@ -195,3 +195,5 @@ Codex 文档维护员需要比对版本、索引和验收记录。该角色使�
 WK-DESIGN-01 的 D01–D18 及 T01–T22 见[工程设计变更](changes/add-design/delta.md)。
 
 R2 固定基点上的四项修复见[区域交付验收](changes/fix-delivery/delta.md)。
+
+负责人于 2026-11-27 批准[项目更新兼容性维修](changes/fix-update-compat/proposal.md)：普通写入拒绝版本倒退、核实专用程序和项目宿主、保护局部/联合写权。更新结果区分文件动作、项目自有规则、宿主实际选择与未验证项。

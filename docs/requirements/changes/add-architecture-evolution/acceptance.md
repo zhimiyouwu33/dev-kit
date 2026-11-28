@@ -6,13 +6,13 @@
 
 产品版本为 `0.2.0a14`。从开工时 GitHub main 的完整 a13 接手提交 `4b3dea3f4cf4e4cdd9ade07792c865a040d53029` 开始。GitHub 远端是 upstream，本机 origin 是早期本地仓；开发在独立任务分支完成。[固定产品](https://github.com/zhimiyouwu33/workflow-kit/commit/8de779cd1d24b754a54c325a9055aa5b02e96047)、[相对施工基点的完整差异](https://github.com/zhimiyouwu33/workflow-kit/compare/4b3dea3f4cf4e4cdd9ade07792c865a040d53029...8de779cd1d24b754a54c325a9055aa5b02e96047)
 
-固定产品已通过追加本地门禁，619 通过、3 项可选插件跳过，退出 0。注释标签 `v0.2.0a14` 已固定，具备草稿访问权的审核者可从[预发布草稿](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/untagged-8459ae1f0394b18b48ff)下载四件原制品。独立审核可从[逐例证据入口](../../../handoff/architecture-review/INDEX.md)直接读取两次全量和纠偏原件。升级 a13 项目须另行采用[三份 ADR 模板和架构验证章节](#a13-现有项目采用清单)。
+固定产品已通过追加本地门禁，619 通过、3 项可选插件跳过，退出 0。注释标签 `v0.2.0a14` 已固定，具备草稿访问权的审核者可从[预发布草稿](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/untagged-445df63c43f0e1a7adfd)下载四件原制品。独立审核可从[逐例证据入口](../../../handoff/architecture-review/INDEX.md)直接读取两次全量和纠偏原件。升级 a13 项目须另行采用[三份 ADR 模板和架构验证章节](#a13-现有项目采用清单)。
 
 ## 主线签收与真实项目试点
 
 2026-11-28，负责人签收 a14 固定产品的本地候选验收。网页独立审核已核对远端父链、注释标签和制品摘要、精简包全部 82 件材料、两次全量的 622 个用例身份、33 份旅程 JUnit 和两次联合候选回执，并实际只读查询三份 SQLite 数据库。
 
-GitHub main 从 `4b3dea3f4cf4e4cdd9ade07792c865a040d53029` 快进七个提交至 `9ede5c6c67877f56f1e26ef6fd00eaac41365ef5`。注释标签对象仍为 `3635f03622a6165e04e5229dddb6a2078ee65919`，指向固定产品 `8de779cd1d24b754a54c325a9055aa5b02e96047`。草稿 461633894 保持预发布状态。此次推送自动触发一次 CI，五个作业均因账户付款或支出上限未启动，执行步骤为零。[主线接手](https://github.com/zhimiyouwu33/workflow-kit/commit/9ede5c6c67877f56f1e26ef6fd00eaac41365ef5) · [CI 记录](https://github.com/zhimiyouwu33/workflow-kit/actions/runs/46158249016)
+GitHub main 从 `4b3dea3f4cf4e4cdd9ade07792c865a040d53029` 快进七个提交至 `9ede5c6c67877f56f1e26ef6fd00eaac41365ef5`。注释标签对象仍为 `3635f03622a6165e04e5229dddb6a2078ee65919`，指向固定产品 `8de779cd1d24b754a54c325a9055aa5b02e96047`。更新说明时 GitHub 刷新了草稿预览地址。按标签回读，仍为原草稿 461633894、同一产品及原四件附件。[当前草稿](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/untagged-445df63c43f0e1a7adfd)。此次推送自动触发一次 CI，五个作业均因账户付款或支出上限未启动，执行步骤为零。[主线接手](https://github.com/zhimiyouwu33/workflow-kit/commit/9ede5c6c67877f56f1e26ef6fd00eaac41365ef5) · [CI 记录](https://github.com/zhimiyouwu33/workflow-kit/actions/runs/46158249016)
 
 后续真实项目试点观察以下事项，具体试点另行授权。
 
@@ -122,6 +122,6 @@ git var GIT_AUTHOR_IDENT && git var GIT_COMMITTER_IDENT
 
 ## 远端签收
 
-GitHub 注释标签对象为 `3635f03622a6165e04e5229dddb6a2078ee65919`，解引用到固定产品。预发布草稿 461633894 的 draft、prerelease 均为 true，目标提交一致。独立回下载四件附件，每件的远端摘要、字节数和本地原件分别匹配，回下载的 SHA256SUMS 再验三种包均通过。[标签](https://github.com/zhimiyouwu33/workflow-kit/tree/v0.2.0a14) · [草稿](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/untagged-8459ae1f0394b18b48ff) · [制品与逐文件核验回执](../../../handoff/architecture-review/release.json)
+GitHub 注释标签对象为 `3635f03622a6165e04e5229dddb6a2078ee65919`，解引用到固定产品。预发布草稿 461633894 的 draft、prerelease 均为 true，目标提交一致。独立回下载四件附件，每件的远端摘要、字节数和本地原件分别匹配，回下载的 SHA256SUMS 再验三种包均通过。[标签](https://github.com/zhimiyouwu33/workflow-kit/tree/v0.2.0a14) · [草稿](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/untagged-445df63c43f0e1a7adfd) · [制品与逐文件核验回执](../../../handoff/architecture-review/release.json)
 
 从[固定证据提交](https://github.com/zhimiyouwu33/workflow-kit/commit/9a46965a5f80317efabc525333d872a87f255327)经 GitHub 文件接口完整读取精简 ZIP、两份全量 XML、定向 XML 和旅程 JSON，五件逐字节核对通过。另用按行读取取得追加 JUnit 的头部和第一项用例。该接口验证由本次交付执行，后续独审可在网页自行复查。草稿附件核验时，主线为 a13 接手 `4b3dea3f4cf4e4cdd9ade07792c865a040d53029`。固定 a14 的 Actions run 与 check-run 均为零，远端矩阵待验。

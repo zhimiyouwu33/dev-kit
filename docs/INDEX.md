@@ -81,8 +81,10 @@
 | docs/STYLE.md | 文档与汇报的写法规范 | 写任何文档或汇报前 | 有效 | 2026-11-24 |
 | docs/NAMING.md | 目录、文件、分支、tag、提交的命名规范 | 新建任何目录或文件前 | 有效 | 2026-11-24 |
 | docs/research/upstream-task.md | WK-UPSTREAM-01 用户任务书原件 | 核查第三方资产交付与授权时 | 有效 | 2026-11-28 |
-| docs/requirements/changes/add-upstream/proposal.md | 上游技术资产范围与格式裁决 | 接手 WK-UPSTREAM-01 时 | 草稿 | 2026-11-28 |
-| docs/requirements/changes/add-upstream/delta.md | 上游技术资产相对 a14 的差额 | 接手 WK-UPSTREAM-01 时 | 草稿 | 2026-11-28 |
-| docs/requirements/changes/add-upstream/tasks.md | 上游技术资产派发和事前验收 | 接手 WK-UPSTREAM-01 时 | 草稿 | 2026-11-28 |
+| docs/requirements/changes/add-upstream/proposal.md | 上游技术资产范围与格式裁决 | 接手 WK-UPSTREAM-01 时 | 有效 | 2026-11-28 |
+| docs/requirements/changes/add-upstream/delta.md | 上游技术资产相对 a14 的差额 | 接手 WK-UPSTREAM-01 时 | 有效 | 2026-11-28 |
+| docs/requirements/changes/add-upstream/tasks.md | 上游技术资产派发和事前验收 | 接手 WK-UPSTREAM-01 时 | 有效 | 2026-11-28 |
 | docs/manual/upstream.md | 第三方资产的版本、接入与续维护 | 查询、验证或移交上游能力时 | 有效 | 2026-11-28 |
 | docs/decisions/0031-select-upstream-assets.md | 上游资产便携格式及候选依据 | 复核跨项目共享选择时 | 有效 | 2026-11-28 |
+| docs/handoff/upstream-assets/ | a15 可直接移交的 NT 双版原件、后继修订与审核原件 | 接入、复测或转交主审时 | 有效 | 2026-11-28 |
+| docs/requirements/changes/add-upstream/acceptance.md | a15 逐项验收、成本与复现 | 转交外部主审或接手续作时 | 有效 | 2026-11-28 |

@@ -1,0 +1,212 @@
+{
+  "package": "WK-UPSTREAM-01",
+  "branch": "change/toolkit/wk-a15",
+  "version": "0.2.0a15",
+  "baseline": "9dfad476b859e12a7fabfa5d681143e731e1119f",
+  "a14": "8de779cd1d24b754a54c325a9055aa5b02e96047",
+  "tested_product": "86b58d3d51572a38891f66ccdd85514508d7e510",
+  "product_tree": "8d2dfa5fedd606a0a8cdad75ae7586d27044dda0",
+  "asset_journey": {
+    "base": "0a09c2d28afa20f878f4de43bf3b83e16fb65ecce355ee9bc94165e14c6c0dc5",
+    "successor": "875b22dc63e0c180599126912eab5e8133c2897eca62abd7f0f01a32161b16ef",
+    "fork": "b3cb2ef5e584f4d06180ee0b3f01f301e6b8e4222fe59a93f7ee82f53526a4c8",
+    "merged": "e7b7ac03416bda25c11dc86ff0f1d04de07d1f4ff81fb95c0a6470aaf5762e1a",
+    "second_base": "10261087e2d1e92f644922675c3c5f75095b8b42d36c9756526ae70cded59889",
+    "second_successor": "64936a8177b6f811e551a27cc5c756d6002b5dbd5462354daeb04229917bf542",
+    "commands": 84
+  },
+  "offline_maintenance": {
+    "exit": 0,
+    "previous_asset": "nautilus-trader",
+    "old": "d53849b216e20f2c122ca01b4dd0da377638b186",
+    "commit": "da6b57aefdd62b44f675e434ffcfefca7f4025dd",
+    "upstream_files_provided": 154,
+    "reused": 226,
+    "upstream_files_read": 154,
+    "upstream_bytes_read": 4075510,
+    "reused_bytes_read": 1164714,
+    "matching_originals_and_semantic_index": 381,
+    "network": "unshare-net"
+  },
+  "product_artifacts_sha256": {
+    "SHA256SUMS": "e2d2e9d45040c88f2b94c3ad3f1771df95fc7e30a2381b4cf1ca8955d5186d6c",
+    "devkit-0.2.0a15-py3-none-any.whl": "1941d62d7ff1ba94edb9973eff2dc10200ef3e56d27d3d8ae905c1a71c653d54",
+    "devkit-0.2.0a15.tar.gz": "4994a630b2fae3c8b322fdbdf3937e1a8e7584f632e08b441e885b2667ae584b",
+    "devkit.pyz": "9ca3a4a3570ac6770c4432d1348a4aeb404bee9d44c6f1c41d1781013d93d1b6"
+  },
+  "official_git": {
+    "v2.0.0rc8": "d53849b216e20f2c122ca01b4dd0da377638b186",
+    "v2.0.0rc9": "da6b57aefdd62b44f675e434ffcfefca7f4025dd"
+  },
+  "scope": "Same-host isolated Linux x86_64; representative maintenance and reporting contracts. Cross-machine, production and actual JBL/NLY adoption untested.",
+  "two_domain_tickets": {
+    "source_commit": "ef58ba0458b49da9cbda36c96826104b7052f384",
+    "rejected_catalog_candidate": "d888962ce930912f3f38d1efd1c337f5bd7a45f4",
+    "accepted_report_candidate": "fafed9f08e40615e5f0e5736cadd411aeab7272a",
+    "commands": 26,
+    "expected_rejections": 2
+  },
+  "blind_review": {
+    "role": "devkit-reviewer",
+    "blind": true,
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "order": [
+      "锁定版本",
+      "固定出处",
+      "相关行为",
+      "有界无影响",
+      "未知",
+      "间接消费者",
+      "可重做交接",
+      "旧引用和分叉",
+      "心跳适用版本及默认值",
+      "固定官方出处"
+    ],
+    "X": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1
+    ],
+    "Y": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "mapping_after_scoring": {
+      "X": "a15 @ 5a5c383",
+      "Y": "a14 @ 8de779c"
+    },
+    "observed": "双方都正确定位三个间隔，均未说明同父分叉如何处置。X 给出确定性后继接回和差异步骤，Y 给出原写者停工与接回人的核对。X 同时提示按文件范围补采的间接风险。两组无已证业务事实误报。",
+    "limit": "同一道代表题，每个版本一份完整首答；答卷隐去路径和版本名称，但具体命令本身可能提示版本。"
+  },
+  "blind_runs": [
+    {
+      "label": "Y",
+      "wheel": "b0446eaa7e1df616709f05726b0657d8a6b2cfd516a52dcb5a9b6662b051e3f3",
+      "version": "14",
+      "head": "338e7e9527af2b6137a4f41791251675964f284c",
+      "raw_tree": "c85a0285738271a82f81e34f17dc578e1f849e14",
+      "policy": "read-only/offline model tools",
+      "denial_probe": true,
+      "exit_code": 0,
+      "elapsed_seconds": 205.08,
+      "unchanged": true,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "tokens_reported": 66494,
+      "shell_calls": 17,
+      "distinct_shell_command_headers": 17,
+      "normalized_answer_sha256": "a73ba1316e1cd17872086b3af5124f4f4d03a436f104524af75ded80ec237143",
+      "counter_scope": "Codex CLI tokens used; exact original bytes for all tools unknown"
+    },
+    {
+      "label": "X",
+      "wheel": "cd346a4afa67b12850f48c20e84e27616ab411fea12521e6e7e7730232a13259",
+      "version": "15",
+      "head": "3eba0614ebc7c6878a6fa6f279320e70f08ffb81",
+      "raw_tree": "c85a0285738271a82f81e34f17dc578e1f849e14",
+      "policy": "read-only/offline model tools",
+      "denial_probe": true,
+      "exit_code": 0,
+      "elapsed_seconds": 177.6,
+      "unchanged": true,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "tokens_reported": 57631,
+      "shell_calls": 13,
+      "distinct_shell_command_headers": 13,
+      "normalized_answer_sha256": "4faaaffea6c95df8db74c1c4d1a3c56c325a2809e1c40ef0b09094c9cf7a9765",
+      "counter_scope": "Codex CLI tokens used; exact original bytes for all tools unknown"
+    }
+  ],
+  "checks": {
+    "targeted": {
+      "passed": 51,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    "optional_testmon": {
+      "passed": 3,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    "full": {
+      "state": "running"
+    }
+  },
+  "sync_measurement": {
+    "product": "86b58d3d51572a38891f66ccdd85514508d7e510",
+    "runs": [
+      {
+        "case": "rc8",
+        "seconds": 2.289,
+        "read_files": 368,
+        "upstream_bytes": 4882575,
+        "reused": 0,
+        "local_reused_bytes": 0,
+        "prior_index_bytes": 0,
+        "index_written": 1330053,
+        "added": 368,
+        "changed": 0,
+        "removed": 0,
+        "original_bytes_written": 4882575
+      },
+      {
+        "case": "rc9-incremental",
+        "seconds": 2.04,
+        "read_files": 154,
+        "upstream_bytes": 4075510,
+        "reused": 226,
+        "local_reused_bytes": 1164714,
+        "prior_index_bytes": 1330053,
+        "index_written": 1441136,
+        "added": 12,
+        "changed": 142,
+        "removed": 0,
+        "original_bytes_written": 5240224
+      },
+      {
+        "case": "rc9-full",
+        "seconds": 1.767,
+        "read_files": 380,
+        "upstream_bytes": 5240224,
+        "reused": 0,
+        "local_reused_bytes": 0,
+        "prior_index_bytes": 0,
+        "index_written": 1441136,
+        "added": 380,
+        "changed": 0,
+        "removed": 0,
+        "original_bytes_written": 5240224
+      }
+    ],
+    "exact_equal_files": 381,
+    "scope": "single pass; machine shared with regression; filesystem cache not controlled"
+  },
+  "primary_review": {
+    "source": "86b58d3d51572a38891f66ccdd85514508d7e510",
+    "role": "devkit-reviewer",
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "decision": "A01–A14 pass in stated representative environment; A15 awaits final JUnit. Earlier P2 and A05 findings closed."
+  }
+}

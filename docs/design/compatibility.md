@@ -1,7 +1,7 @@
 # Claude Code 与 Codex 兼容性矩阵
 
 - 状态：草稿（事实来自网络检索，子 Agent 一行于 2026-11-24 复核；多数尚未实测）
-- 更新：2026-11-27
+- 更新：2026-11-28
 - 用法：两家工具变化很快。每次动适配层前，先核对这张表，实测后把「实测」列改为日期和结果
 
 ## 结论
@@ -70,3 +70,7 @@
 2026-11-27，Codex CLI 0.172.0。原生 config/read 在无技能设置时返回 null。修订产品 07e42be 的默认、指定会话和重新启动三次原生清单核对了同名且触发不同、同名不同正文、异名冲突和无关项。单进程设置回读和真实绑定入口选择均通过。显式领域建模在无远端隔离副本仅产生获准的 GLOSSARY.md。Claude Code 2.1.332 的只读会话能找到项目手动规则，未实测相同覆盖机制。[逐项证据](../requirements/changes/add-solution-discovery/acceptance.md)
 
 2026-11-28，后继候选在相同 Codex CLI 的真实交互入口与 exec 中，无选择参数启动。项目原版 TDD 与一个无关全局技能可见；同名用户版和登记的异名项受限，点名领域技能可加载项目原版。直接重开 Codex 回读到原全局清单。目录由本地传输夹具观察。[原始输入差异与后继验收](../requirements/changes/add-solution-discovery/followup.md)
+
+## 第三方资产冷接手
+
+2026-11-28，0.2.0a15 固定 wheel 的 Codex 普通绑定启动实际调用项目资产检索，Claude Code 2.1.332 以 Sonnet/medium 和只读工具从项目读取相同固定官方资料并说明接回步骤。两端生成物检查一致。Claude 的该次运行没有执行写入或 shell 接入。原始答卷、模型计量和场景边界见[逐项验收](../requirements/changes/add-upstream/acceptance.md)。

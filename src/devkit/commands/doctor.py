@@ -19,7 +19,7 @@ def register(subparsers) -> None:
 def run(args: argparse.Namespace) -> int:
     root = (args.root or find_root()).resolve()
     home = (args.home or Path.home()).expanduser()
-    checks = run_checks(root, home)
+    checks = run_checks(root, home, explicit_home=home if args.home else None)
     for c in checks:
         print(f"{c.status} {c.name}：{c.detail}")
         if c.status != OK:

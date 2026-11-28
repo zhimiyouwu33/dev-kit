@@ -8,12 +8,13 @@ from pathlib import Path
 from devkit.runtime import upstream_skills
 
 
-async def _read_host(root):
+async def read_host(root, *, env=None, skills=True):
     proc = await asyncio.create_subprocess_exec(
         "codex",
         "app-server",
         "--stdio",
         cwd=root,
+        env=env,
         limit=8 * 1024 * 1024,
         stdin=asyncio.subprocess.PIPE,
         stdout=asyncio.subprocess.PIPE,
@@ -35,9 +36,11 @@ async def _read_host(root):
         async with asyncio.timeout(20):
             await request(1, "initialize", {"clientInfo": {"name": "devkit", "version": "1"}, "capabilities": {}})
             proc.stdin.write(b'{"method":"initialized"}\n')
-            config = await request(2, "config/read", {"cwd": str(root), "includeLayers": False})
+            config = await request(2, "config/read", {"cwd": str(root), "includeLayers": True})
+            if not skills:
+                return config, []
             listing = await request(3, "skills/list", {"cwds": [str(root)], "forceReload": True})
-            return config["config"].get("skills", {}).get("config", []), listing["data"][0]["skills"]
+            return config, listing["data"][0]["skills"]
     finally:
         if proc.returncode is None:
             proc.kill()
@@ -81,4 +84,5 @@ def config_for(root: Path, names: list[str]):
         if any((root / path).read_bytes() != data for path, data in expected.items() if path.is_relative_to(directory)):
             raise ValueError(f"项目技能与固定上游不一致：{directory}")
         selected[name] = str(root / directory / "SKILL.md")
-    return scoped_config(selected, *asyncio.run(_read_host(root)))
+    config, listing = asyncio.run(read_host(root))
+    return scoped_config(selected, config["config"].get("skills", {}).get("config", []), listing)

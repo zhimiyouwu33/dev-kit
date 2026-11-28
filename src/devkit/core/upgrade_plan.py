@@ -16,7 +16,7 @@ from devkit.core import manifest, vendor
 from devkit.core.engineering_index import registered_index
 from devkit.core.templates import materialize
 from devkit.core.upgrade_actions import Action, UpgradeError, decide
-from devkit.migrations import MIGRATIONS, Migration, select_migrations
+from devkit.migrations import MIGRATIONS, Migration, select_migrations, version_key
 from devkit.runtime import gen_adapters, upstream_skills
 
 LEFTOVER = (".new", ".merge")
@@ -123,6 +123,13 @@ def build_actions(plan: Plan) -> list[Action]:
                 continue
             rec = files.get(rel, {}).get("sha256")
             cur = _read(root, rel)
+            if manifest.owned_role(rel, files.get(rel, {})):
+                target = expected.get("toolkit/generated/codex-agents/" + Path(rel).name)
+                if cur is None:
+                    actions.append(Action(rel, "same"))
+                else:
+                    actions.append(decide(rel, "managed", target, cur, rec, None))
+                continue
             if rel == "docs/INDEX.md" and cur is not None and rel in expected and register_docs:
                 try:
                     updated = cur
@@ -160,6 +167,32 @@ def validate_writes(plan: Plan) -> None:
             manifest.project_path(plan.root, f"{manifest.BASE_DIR}/{a.rel}")
 
 
+def effective_version(data: dict) -> str:
+    if not isinstance(data, dict):
+        raise UpgradeError("清单结构无效，无法确认项目模板版本")
+    version = data.get("template_version", data.get("devkit_version"))
+    version_key(version)
+    return version
+
+
+def check_direction(data: dict, target: str) -> str:
+    old = effective_version(data)
+    if version_key(target) < version_key(old):
+        raise UpgradeError(
+            f"拒绝隐式降级：项目模板 {old}，写入目标 {target}。请选用匹配的项目专用 CLI；恢复请核对原始更新日志。"
+        )
+    return old
+
+
+def check_writer_version(root: Path) -> None:
+    """Ungoverned source trees may vendor/generate without a project manifest."""
+    path = manifest.project_path(root, manifest.MANIFEST)
+    if not path.exists() and path.parent.exists():
+        raise UpgradeError("项目 .devkit 目录缺少清单，写入前请核对并恢复项目身份")
+    if path.exists():
+        check_direction(json.loads(path.read_text(encoding="utf-8")), __version__)
+
+
 def plan_upgrade(
     root: Path,
     template_dir: object = None,
@@ -174,9 +207,9 @@ def plan_upgrade(
     if not mf.is_file():
         raise UpgradeError(f"{root} 没有 .devkit/manifest.json；既有项目请用 devkit adopt")
     data = json.loads(mf.read_text(encoding="utf-8"))
-    new_version = new_version or __version__
-    old = data.get("template_version", data.get("devkit_version", "0"))
+    new_version = __version__ if new_version is None else new_version
     try:
+        old = check_direction(data, new_version)
         selected = select_migrations(MIGRATIONS if migrations is None else migrations, old, new_version)
     except ValueError as exc:
         raise UpgradeError(str(exc)) from exc
@@ -195,6 +228,15 @@ def plan_upgrade(
     plan.actions = build_actions(plan)
     validate_writes(plan)
     return plan
+
+
+def action_summary(count: dict) -> str:
+    return (
+        f"文件动作：新增 {count.get('create', 0)}，覆盖 {count.get('overwrite', 0)}，"
+        f"合并 {count.get('merge', 0)}，删除 {count.get('delete', 0)}，"
+        f"保留已修改的退役文件 {count.get('keep', 0)}，"
+        f"需人工处理 {count.get('new', 0) + count.get('conflict', 0)}"
+    )
 
 
 def describe(plan: Plan) -> list[str]:

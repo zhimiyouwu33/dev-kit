@@ -8,6 +8,7 @@ from pathlib import Path
 
 from devkit.core import skills
 from devkit.core.project import find_root
+from devkit.core.upgrade_plan import check_writer_version
 
 
 def register(subparsers) -> None:
@@ -45,6 +46,7 @@ def run(args: argparse.Namespace) -> int:
         if args.action == "list":
             print(skills.list_text(root))
             return 0
+        check_writer_version(root)
         if args.action == "new":
             msgs = skills.new_skill(root, args.name, args.manual, args.tier, args.description)
         elif args.action == "remove":

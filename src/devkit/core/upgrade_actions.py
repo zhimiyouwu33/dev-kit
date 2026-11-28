@@ -7,7 +7,7 @@ from devkit.core.engineering_index import A3_ENGINEERING
 from devkit.core.merge import merge3
 
 
-class UpgradeError(Exception):
+class UpgradeError(ValueError):
     """升级的前置条件不满足或生成失败。"""
 
 

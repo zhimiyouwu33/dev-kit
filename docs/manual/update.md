@@ -5,6 +5,34 @@
 
 从 v0.2.0a5 起可用 `devkit update` 统一更新。a4 已有的 `devkit upgrade` 用于项目模板。先核对实际执行的 `command -v devkit` 与 `devkit --version`。统一更新面向 uv 管理的安装。本机程序、项目模板、宿主配置及区域分别显示更新结果。
 
+## 项目专用入口（a10）
+
+在项目外保留固定 wheel、发布校验和以及每版本独立的工具槽。以下变量分别填写已核实的发布目录、目标工作区、尚未使用的新槽和自有目录中的新脚本路径。脚本名称由项目自己选择，例如 nly-kit。
+
+```bash
+artifacts=/绝对路径/本次制品
+project=/绝对路径/项目
+slot=/绝对路径/项目专用槽-a10
+launcher=/绝对路径/自有目录/nly-kit
+wheel="$artifacts/devkit-0.2.0a10-py3-none-any.whl"
+(cd "$artifacts" && sha256sum -c SHA256SUMS) || exit 1
+test ! -e "$slot" && uv venv --python '>=3.12' "$slot" &&
+  uv pip install --python "$slot/bin/python" "$wheel" || exit 1
+expected=$(awk '$2 == "devkit-0.2.0a10-py3-none-any.whl" {print $1}' "$artifacts/SHA256SUMS")
+"$slot/bin/devkit" launcher --root "$project" --output "$launcher" --sha256 "$expected"
+```
+
+首次建项目时先用该槽的 `devkit init <新目录> --name <项目名>`，已有 Kit 项目直接绑定。更新到下一版时保留旧槽与脚本，按新制品创建另一专用槽和入口。脚本验证项目目录、程序、解释器和 wheel，缺失或内容改变会停止。旧任务继续使用原入口。
+
+- `"$launcher" update --dry-run` 只读预览本工作区。已有本区写权时用 `"$launcher" update` 查看计划并确认一次。遇 `.new`、`.merge` 或检查失败时查看日志，先处理当前工作区。
+- `"$launcher" doctor` 核实实际程序、PATH、模板、Codex 的配置层及重名技能。需要项目角色时先在 Codex 自行核实项目信任，运行 `"$slot/bin/devkit" gen --root "$project" --project-roles`。预览同名角色、继承与覆盖影响后加 `--yes`。若启动时使用自定义 CODEX_HOME，绑定入口和采用角色时须选同一目录。hook 信任仍由宿主管理。
+- `"$launcher" codex` 开新会话，固定工具 PATH 并在本次进程关掉登录 shell。独立任务可通过 `"$launcher" codex exec` 从标准输入读取任务。程序和角色须都能核对；缺少信任、宿主未知或规程不同须先处理。角色的真实执行仍看子线程的模型、深度和规则。
+- 需要某个固定 Matt 技能时，用 `"$launcher" codex --skills code-review` 启动，该入口复用 `devkit skill codex-config` 的单会话选择。以 Doctor 报告的实际启用路径和元数据为准。共享角色、其他项目、用户技能和 Superpowers 保持各自的选择。
+- 模板恢复使用同一槽执行 `"$slot/bin/devkit" update --root "$project" --restore-template <原回执> --apply`；恢复前核对工作树、分支、派发及文件后像。切换 CLI 可重新选择保留的原槽和脚本，同时核对模板版本。共享程序的显式恢复沿用原有回执与共享使用方检查。
+
+局部升级结果列出新增、覆盖、合并、删除、保留和人工项。项目自有 AGENTS.md、区域指引及手册可能仍含旧约定。用同版本 CLI 在临时目录执行 init，与项目对应文件作 diff，再由项目写者选择需要合入的段落。零文件动作只说明当前模板计划无差异；生效的宿主角色、技能与真实项目验收分别核对。原始 a2 仍可按其绝对路径直接运行，项目认可的入口应指向专用槽。
+
+
 ## 多个项目共用 CLI
 
 a5 只从当前目录定位一个项目总包并盘点该项目的票据与工作树。从项目外调用时没有项目盘点。多个项目的 `uv tool dir`、`uv tool dir --bin` 与 `command -v devkit` 指向同一安装时，一次替换会影响它们以后从 PATH 启动的进程。安装锁只串行化工具写入。

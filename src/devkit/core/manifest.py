@@ -66,6 +66,13 @@ def _match(rel: str, patterns: tuple[str, ...]) -> bool:
     return any(fnmatchcase(rel, p) for p in patterns)
 
 
+def owned_role(rel: str, record: dict) -> bool:
+    path = Path(rel)
+    return (
+        path.parent == Path(".codex/agents") and path.match("devkit-*.toml") and record.get("class") == "project-role"
+    )
+
+
 def classify(rel_path: str) -> str:
     """返回 "managed" | "scaffold" | "merge"。"""
     rel = rel_path.replace("\\", "/")

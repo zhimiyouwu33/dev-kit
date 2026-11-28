@@ -36,10 +36,12 @@ def fingerprint(path):
 def describe(plan):
     generated = {}
     records = {}
+    counts = {}
     writes = set()
     expected = {}
     categories = {"规则": [], "工具": [], "项目": []}
     for action in plan.actions:
+        counts[action.kind] = counts.get(action.kind, 0) + 1
         rel = action.rel
         p = safe(plan.root, rel)
         safe(plan.root, ".devkit/base/" + rel)
@@ -77,6 +79,7 @@ def describe(plan):
     records[".devkit/manifest.json"] = fingerprint(plan.root / ".devkit/manifest.json")
     signature = hashlib.sha256(json.dumps(records, sort_keys=True).encode()).hexdigest()
     return {
+        "counts": counts,
         "generated": generated,
         "digest": signature,
         "writes": sorted(writes),

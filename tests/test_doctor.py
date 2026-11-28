@@ -174,7 +174,7 @@ def test_manifest_old_missing_current(proj):
     m.parent.mkdir()
     m.write_text(json.dumps({"devkit_version": "0.1.0.dev0"}), encoding="utf-8")
     c = doctor.check_manifest(proj, "0.2.0")
-    assert c.status == WARN and c.fix == "devkit upgrade"
+    assert c.status == WARN and "upgrade --dry-run" in c.fix
     assert doctor.check_manifest(proj, "0.1.0.dev0").status == OK
 
 
@@ -200,9 +200,15 @@ def test_run_checks_all_ok_with_injection(proj, home, monkeypatch):
     m.parent.mkdir()
     m.write_text(json.dumps({"devkit_version": "0.1.0"}), encoding="utf-8")
     monkeypatch.setattr(doctor_env.shutil, "which", lambda _: "/x")
-    checks = run_checks(proj, home, python_probe=lambda: (3, 13, 0), installed_version="0.1.0")
+    layers = {
+        "config": {},
+        "layers": [{"name": {"type": "user", "file": str(home / ".codex/config.toml")}, "config": {}}],
+    }
+    monkeypatch.setattr(doctor.project_roles, "state", lambda *a, **kw: (layers, []))
+    monkeypatch.setattr(doctor, "check_program", lambda: Check("CLI 安装身份", OK, "已核测试槽"))
+    checks = run_checks(proj, home, explicit_home=home, python_probe=lambda: (3, 13, 0), installed_version="0.1.0")
     assert [c.status for c in checks if c.status != OK] == []
-    assert len(checks) == 13
+    assert len(checks) == 14
 
 
 def test_cli_output_and_exit_codes(proj, home, capsys):
@@ -245,3 +251,18 @@ def test_lang_node_checks(proj, monkeypatch):
     assert got["Node 根项目"].status == OK and got["npm（Node 模板）"].status == OK
     monkeypatch.setattr(doctor_env, "_node_major", lambda _: 24)
     assert all(c.status == OK for c in doctor_env.check_lang_node(proj))
+
+
+def test_skill_bundle_reports_auxiliary_files_and_real_policy(tmp_path):
+    rows = []
+    for scope in ("project", "user"):
+        base = tmp_path / scope
+        (base / "agents").mkdir(parents=True)
+        (base / "SKILL.md").write_text("same")
+        (base / "reference.md").write_text(scope)
+        rows.append({"scope": scope, "path": str(base / "SKILL.md")})
+    (tmp_path / "project/agents/openai.yaml").write_text("policy:\n  allow_implicit_invocation: false\n")
+    detail = doctor_names._bundle_details(rows)
+    assert "共有文件有差异 reference.md" in detail
+    assert "project 独有/部分副本包含 agents/openai.yaml" in detail
+    assert "project 禁止、user 未声明" in detail

@@ -85,6 +85,7 @@ def test_regions_defer_live_work_and_compare_and_swap(tmp_path):
         regions.require_verified(root, new)
     p.run("design", "verify", "--root", root)
     busy, idle = regions.inventory(root, new)
+    assert regions.require_public_writer(root, new, [busy, idle])["branch"] == "refs/heads/main"
     assert busy.node == CORE and "获派在途" in busy.reasons
     assert idle.node == PORT and idle.eligible
     with pytest.raises(ValueError, match="基础设施"):
@@ -119,3 +120,54 @@ def test_regions_defer_live_work_and_compare_and_swap(tmp_path):
     with pytest.raises(ValueError, match="基础设施"):
         advance_verified(root, unreviewed, idle, [idle])
     assert git(root, "rev-parse", port) == new
+
+
+def test_unknown_public_branch_rejected_before_template_stage(tmp_path):
+    root = tmp_path / "work"
+    root.mkdir()
+    git(root, "init", "-b", "discussion/intake")
+    put(root, ".devkit/manifest.json", "{}")
+    initial = commit(root, "template")
+    git(root, "branch", "integ/kernel")
+    areas = regions.inventory(root, initial)
+    refs = git(root, "for-each-ref")
+    with pytest.raises(ValueError, match="upgrade --root"):
+        regions.require_public_writer(root, initial, areas)
+    assert git(root, "for-each-ref") == refs
+    assert git(root, "status", "--porcelain") == ""
+
+
+@pytest.mark.parametrize("mode", [[], ["--dry-run"], ["--yes"], ["--apply"], ["--resume"]])
+def test_unified_direction_precedes_confirmation_and_failure_receipt(tmp_path, monkeypatch, capsys, mode):
+    from devkit.cli import main
+    from devkit.core import update_install, update_preview
+    from devkit.core.update_journal import Receipt, configuration, state_dir
+
+    root = tmp_path / "project"
+    root.mkdir()
+    meta = {"template_version": "0.2.0a9", "devkit_version": "0.2.0a1"}
+    put(root, ".devkit/manifest.json", json.dumps(meta))
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    old = uv.Source("git", "file:///controller", "1" * 40)
+    target = uv.Source("git", "file:///target", "2" * 40)
+    current = update_install.Installed("/ignored/bin/devkit", "0.2.0a10", "/ignored/bin/python", old, "c" * 64)
+    monkeypatch.setattr(update_install, "installed", lambda: current)
+    monkeypatch.setattr(
+        update_preview, "package", lambda target, path: update_preview.Package(path, "0.2.0a2", "a" * 64)
+    )
+    arguments = ["--channel", "fixed", "--git-url", target.url, "--commit", target.pin, *mode]
+    before = {}
+    if mode == ["--resume"]:
+        receipt = Receipt.create(
+            root=str(root),
+            choice={"channel": "fixed", "source": target.record()},
+            target=target.record(),
+            checkout=regions.checkout_identity(root),
+        )
+        before[receipt.path] = receipt.path.read_bytes()
+        arguments = ["--resume", str(receipt.path), "--yes"]
+    assert main(["update", "--root", str(root), *arguments]) == 1
+    assert "拒绝隐式降级" in capsys.readouterr().err
+    assert not configuration().exists() and json.loads((root / ".devkit/manifest.json").read_text()) == meta
+    assert {p: p.read_bytes() for p in state_dir().rglob("update.json")} == before

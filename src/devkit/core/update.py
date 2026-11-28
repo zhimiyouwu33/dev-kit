@@ -12,28 +12,39 @@ from pathlib import Path
 from devkit.core import update_install, update_preview
 from devkit.core import update_regions as regions
 from devkit.core import update_source as uv
+from devkit.core.manifest import MANIFEST, project_path
+from devkit.core.project import find_root
 from devkit.core.update_journal import Receipt, configuration
 from devkit.core.update_project import apply_project, plan_project, protected, public_revision, template
 from devkit.core.update_source import preference
+from devkit.core.upgrade_plan import check_direction
 from devkit.runtime import git_assist_lib as lib
 from devkit.runtime.brownfield_gate import save
-from devkit.runtime.region_lock import directory_lock, region_lock
+from devkit.runtime.region_lock import directory_lock
 
 
 def confirm(args):
     return args.yes or (args.apply and input("执行以上计划？[y/N] ").strip().lower() in {"y", "yes"})
 
 
-def restore(args, root):
-    receipt = Receipt.load(args.restore_cli or args.restore_template)
+def restore(args, root, receipt):
     if (str(root) if root else None) != receipt.data["root"]:
         raise ValueError("恢复时请从原项目或原项目外范围运行")
+    identity = regions.checkout_identity(root) if root else None
+    receipt.require_checkout(root, identity, template=bool(args.restore_template))
     if args.restore_template:
         if not root:
             raise ValueError("请从日志所列项目运行模板恢复")
-        with region_lock(root) if (root / ".git").exists() else directory_lock(root):
+        with regions.checkout_lock(root, identity):
+            if regions.checkout_identity(root) != identity:
+                raise ValueError("恢复前工作区身份已变化")
+            receipt.require_checkout(root, identity, template=True)
             receipt.restore(root, False)
             if confirm(args):
+                current = regions.checkout_identity(root)
+                if current != identity:
+                    raise ValueError("确认后恢复工作树、分支或写者变更，请重新核对原日志")
+                receipt.require_checkout(root, current, template=True)
                 receipt.restore(root, True)
         return 0
     original = uv.Source(**receipt.data["old"]["source"])
@@ -63,7 +74,11 @@ def restore(args, root):
         with ExitStack() as locks:
             locks.enter_context(directory_lock(tools))
             if root:
-                locks.enter_context(region_lock(root) if (root / ".git").exists() else directory_lock(root))
+                locks.enter_context(regions.checkout_lock(root, identity))
+                current_identity = regions.checkout_identity(root)
+                if identity != current_identity:
+                    raise ValueError("确认后工作区或写者已变化，请重新预览恢复")
+                receipt.require_checkout(root, current_identity)
                 if public_revision(root) != base or (base and regions.inventory(root, base) != observed):
                     raise ValueError("确认后派发或总包已变化，请重新预览恢复")
             update_install.recovery_slot(receipt.data)
@@ -79,15 +94,28 @@ def restore(args, root):
 def execute(args):
     if sum(bool(x) for x in (args.resume, args.restore_cli, args.restore_template)) > 1:
         raise ValueError("一次选择一个重试或恢复操作")
-    root = regions.project(args.root or Path.cwd())
+    start = args.root or Path.cwd()
     if args.restore_cli or args.restore_template:
-        return restore(args, root)
+        receipt = Receipt.load(args.restore_cli or args.restore_template)
+        if receipt.data.get("scope") == "local-template":
+            if not args.restore_template:
+                raise ValueError("局部模板回执只能用于 --restore-template")
+            root = find_root(start)
+        else:
+            root = regions.project(start)
+        return restore(args, root, receipt)
+    root = regions.project(start)
     config = configuration()
     saved = json.loads(config.read_text()) if config.is_file() else {}
     retry = Receipt.load(args.resume) if args.resume else None
+    if retry and retry.data.get("scope") == "local-template":
+        raise ValueError("局部更新请重新运行项目专用 CLI 的 upgrade，恢复请用 --restore-template")
+    identity = regions.checkout_identity(root) if root else None
+    if retry:
+        if (str(root) if root else None) != retry.data["root"]:
+            raise ValueError("重试项目与固定日志不符，请从原项目执行")
+        retry.require_checkout(root, identity)
     choice, target = preference(args, saved, retry)
-    if retry and (str(root) if root else None) != retry.data["root"]:
-        raise ValueError("重试项目与固定日志不符，请从原项目执行")
     current = update_install.installed()
     target.verify_build()
     change_cli = not target.matches_install(current.source)
@@ -95,8 +123,6 @@ def execute(args):
     print(f"目标 {choice['channel']} {choice.get('ref', '')} {target.url} @ {target.pin}")
     if target.kind == "wheel":
         print(f"制品 SHA-256 {target.pin}，已核对的包源码提交 {target.commit or '未知'}")
-        if (args.apply or args.yes) and not target.commit:
-            raise ValueError("安装 wheel 需要 --commit 和对应 Git 来源，以核对制品内容与源码")
     original = public_revision(root) if root else ""
     areas = regions.inventory(root, original) if original else []
     for area in areas:
@@ -112,7 +138,7 @@ def execute(args):
         worker = tmp / "upgrade_worker.py"
         worker.write_bytes(files("devkit.core").joinpath("upgrade_worker.py").read_bytes())
         journal = retry
-        authorized = args.yes
+        authorized = False
         try:
             candidate = (
                 update_preview.package(target, tmp / "static")
@@ -124,6 +150,12 @@ def execute(args):
                 )
             )
             print(f"已核目标程序 {candidate.version}，包内容 SHA-256 {candidate.payload}")
+            if root:
+                check_direction(json.loads(project_path(root, MANIFEST).read_text()), candidate.version)
+                if regions.require_public_writer(root, original, areas) != identity:
+                    raise ValueError("公共基线在预览时变化，请重新执行")
+            if target.kind == "wheel" and (args.apply or args.yes) and not target.commit:
+                raise ValueError("安装 wheel 需要 --commit 和对应 Git 来源，以核对制品内容与源码")
             keep = None
             if busy and change_cli and old_entry and Path(old_entry).resolve() != Path(current.entry).resolve():
                 try:
@@ -158,11 +190,10 @@ def execute(args):
             if not confirm(args):
                 print("以上为预览。用 --apply 预览并确认，或用 --yes 执行")
                 return 0
-            authorized = True
             with ExitStack() as stack:
                 stack.enter_context(directory_lock(Path(current.python).parent.parent.parent))
                 if root:
-                    stack.enter_context(region_lock(root) if (root / ".git").exists() else directory_lock(root))
+                    stack.enter_context(regions.checkout_lock(root, identity))
                 if (
                     update_install.installed() != current
                     or (json.loads(config.read_text()) if config.is_file() else {}) != saved
@@ -172,12 +203,20 @@ def execute(args):
                     (original and areas != regions.inventory(root, original)) or public_revision(root) != original
                 ):
                     raise ValueError("计划后总包或区域状态变化，请重新预览")
+                if root:
+                    check_direction(json.loads(project_path(root, MANIFEST).read_text()), candidate.version)
+                    if retry:
+                        retry.require_checkout(root, regions.checkout_identity(root))
+                    if regions.require_public_writer(root, original, areas) != identity:
+                        raise ValueError("确认后总包或写者身份已变化")
+                authorized = True
                 journal = journal or Receipt.create(
                     root=str(root) if root else None,
                     old=current.record(),
                     choice=choice,
                     target=target.record(),
                     revision=original,
+                    checkout=identity,
                 )
                 journal.stage("确认", regions=[asdict(a) for a in areas])
                 staged = update_install.install(target, update_install.staging_env(tmp)) if change_cli else current
@@ -188,6 +227,11 @@ def execute(args):
                     real = template(candidate.python, worker, "plan", root)
                     if plan["digest"] != real["digest"] or plan["writes"] != real["writes"]:
                         raise ValueError("候选生成器与可信静态预览的写入计划不同，延期项目升级，请核对版本兼容")
+                if root and (
+                    regions.require_public_writer(root, original, areas) != identity
+                    or (original and regions.inventory(root, original) != areas)
+                ):
+                    raise ValueError("核验候选后总包、写者或区域发生变化，请重新预览")
                 if choice != saved:
                     journal.stage("来源配置备份", previous=saved)
                     save(config, choice)
@@ -202,7 +246,9 @@ def execute(args):
                     journal.data["rollback_source"] = asdict(rollback)
                     journal.stage("旧CLI备份", path=str(backup), sha256=rollback.pin)
                 if root:
-                    apply_project(root, target, candidate, worker, plan, original, areas, journal, tmp / "host")
+                    apply_project(
+                        root, target, candidate, worker, plan, original, areas, journal, tmp / "host", identity
+                    )
                 if change_cli and not blocked_cli:
                     if keep:
                         if update_install.retained(old_entry, current) != keep:
@@ -231,6 +277,7 @@ def execute(args):
                     choice=choice,
                     target=target.record(),
                     revision=original,
+                    checkout=identity,
                 )
             if journal and authorized:
                 journal.stage("失败", error=str(exc))

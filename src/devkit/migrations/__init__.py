@@ -15,20 +15,41 @@ Migration = tuple[str, str, Callable[[Path], None]]
 MIGRATIONS: list[Migration] = []
 
 
-def _ver(v: str) -> tuple:
-    v = v.partition("+")[0]
-    m = re.match(r"(\d+(?:\.\d+)*)(.*)", v)
-    if not m:
-        raise ValueError(f"无法识别的版本号：{v}")
-    rel = tuple(int(x) for x in m.group(1).split("."))
-    suffix = m.group(2)
-    pre = re.fullmatch(r"(\.dev|a)(\d+)", suffix)
-    if pre:
-        return (rel + (0,) * (4 - len(rel)), 0 if pre[1] == ".dev" else 1, int(pre[2]))
-    return (rel + (0,) * (4 - len(rel)), 2, 0)
+_VERSION = re.compile(
+    r"(?P<release>[0-9]+(?:\.[0-9]+)*)"
+    r"(?:(?P<pre>a|b|rc)(?P<number>[0-9]+))?"
+    r"(?:\.post(?P<post>[0-9]+))?(?:\.dev(?P<dev>[0-9]+))?"
+    r"(?:\+(?P<local>[a-zA-Z0-9]+(?:[._-][a-zA-Z0-9]+)*))?"
+)
+
+
+def version_key(text: str) -> tuple:
+    """Compare the release, prerelease, dev/post and local forms understood by Kit."""
+    match = _VERSION.fullmatch(text) if isinstance(text, str) else None
+    if not match:
+        raise ValueError(f"无法识别模板或程序版本 {text!r}，请核对清单与固定安装来源")
+    release = [int(n) for n in match["release"].split(".")]
+    while len(release) > 1 and release[-1] == 0:
+        release.pop()
+    stage = {"a": 0, "b": 1, "rc": 2, None: 3}[match["pre"]]
+    if match["dev"] is not None and match["pre"] is None and match["post"] is None:
+        stage = -1
+    local = tuple(
+        (1, int(part)) if part.isdigit() else (0, part.lower())
+        for part in re.split(r"[._-]", match["local"] or "")
+        if part
+    )
+    return (
+        tuple(release),
+        stage,
+        int(match["number"] or 0),
+        int(match["post"] or -1),
+        (1, 0) if match["dev"] is None else (0, int(match["dev"])),
+        local,
+    )
 
 
 def select_migrations(migrations: list[Migration], old: str, new: str) -> list[Migration]:
     """目标版本落在 (old, new] 区间内的迁移，按目标版本排序。"""
-    picked = [m for m in migrations if _ver(old) < _ver(m[1]) <= _ver(new)]
-    return sorted(picked, key=lambda m: _ver(m[1]))
+    picked = [m for m in migrations if version_key(old) < version_key(m[1]) <= version_key(new)]
+    return sorted(picked, key=lambda m: version_key(m[1]))

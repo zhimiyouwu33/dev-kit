@@ -8,7 +8,7 @@
 toolkit/
   agents.toml              助手配置：档位、技能、子 Agent（唯一事实来源）
   skills/<名字>/SKILL.md   技能源文件，两家工具共用
-  agents/<名字>.md         子 Agent 提示词（仅 Claude Code）
+  agents/<名字>.md         子 Agent 规则，按宿主生成
   scripts/
     docs_lint.py           文档、命名、索引、结构检查
     gen_adapters.py        生成 .claude/ 和 .agents/ 下的适配文件、Codex profile
@@ -47,7 +47,7 @@ toolkit/
 | 能力 | Claude Code | Codex |
 |---|---|---|
 | 技能指定模型和思考深度 | 生成的 SKILL.md 带 `model`、`effort` 字段 | 不支持，技能是跨工具通用格式，不含这两个字段 |
-| 子 Agent 指定模型 | 生成 `.claude/agents/*.md` | 本工具包未生成，需要时在 Codex 的配置里自行定义 |
+| 子 Agent 指定模型 | 生成 `.claude/agents/*.md` | 生成 `toolkit/generated/codex-agents/*.toml`；受信任项目可用 `devkit gen --project-roles` 预览，确认后加 `--yes` |
 | 全局切换 | 会话内切换模型 | `codex --profile toolkit-<档位>` |
 | 只允许手动调用 | `disable-model-invocation: true`（强制） | 只在 description 末尾加约束语（建议） |
 
@@ -56,7 +56,7 @@ toolkit/
 下面这些我在制作时没有在真实的 Claude Code 和 Codex 环境里跑过，首次使用请核对：
 
 - 两家工具的 hooks 是否按预期触发。Claude Code 用 `/hooks` 或在会话里观察；Codex 用 `/hooks` 审查并信任
-- Codex 的 PostToolUse 这里不设 matcher，对每次工具调用都运行一次检查，仓库很大时可以收窄
+- Codex 的 PostToolUse 使用 `apply_patch|Bash` matcher，实际命令与匹配范围见 `toolkit/generated/codex-hooks.json`
 - SessionStart 的 `additionalContext` 输出格式按两家文档编写，若简报没有出现在上下文里，先检查 hook 是否被信任
 - 技能 frontmatter 里 `effort` 字段：据查到的资料，它只在用斜杠命令手动触发时生效，被模型自动触发时会被忽略
 - `context: fork` 的技能（research-digest）在隔离上下文运行，结果以摘要形式返回主对话

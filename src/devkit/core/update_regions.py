@@ -1,6 +1,7 @@
 """Reconcile the fixed main tree with actual regional refs, worktrees and dispatch evidence."""
 
 import json
+import shlex
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -8,6 +9,7 @@ from pathlib import Path
 from devkit.core.brownfield import git, pin, require_clean
 from devkit.runtime import brownfield_gate, design_gate, dispatch_context, ownership, treelib
 from devkit.runtime import git_assist_lib as lib
+from devkit.runtime.region_lock import directory_lock, region_lock
 from devkit.runtime.ticket_lanes import accepted as _accepted
 
 
@@ -20,12 +22,68 @@ def project(start):
         if "main" in trees and (trees["main"] / ".devkit/manifest.json").is_file():
             return trees["main"]
         if (wt / ".devkit/manifest.json").is_file():
-            if any(path != wt for path in trees.values()) or lib.git(
+            if any(path != wt for path, _ in _worktrees(wt)) or lib.git(
                 "symbolic-ref", "--short", "HEAD", cwd=wt
             ).stdout.startswith(("feat/", "integ/", "change/")):
-                raise ValueError("无法确定项目 main 总包工作树，先检出 main")
+                raise ValueError(local_hint(wt))
             return wt
     return next((p for p in (start, *start.parents) if (p / ".devkit/manifest.json").is_file()), None)
+
+
+def local_hint(root):
+    return (
+        f"无法确定项目 main 总包工作树或公共写权。若仅获准更新本工作区，"
+        f"请用已核对的项目专用 CLI 执行 upgrade --root {shlex.quote(str(root))} --dry-run"
+    )
+
+
+def checkout_identity(root):
+    identity = {"directory": dispatch_context.directory_identity(root)}
+    if not identity["directory"]:
+        raise ValueError("项目目录身份未知")
+    top = lib.git("rev-parse", "--show-toplevel", cwd=root)
+    if top.returncode:
+        if (root / ".git").exists() or (root / ".git").is_symlink():
+            raise ValueError("无法核实 Git 工作树身份")
+        return identity
+    git_dir = Path(git(root, "rev-parse", "--absolute-git-dir"))
+    common = Path(git(root, "rev-parse", "--path-format=absolute", "--git-common-dir"))
+    identity.update(
+        gitdir=dispatch_context.directory_identity(git_dir),
+        common=dispatch_context.directory_identity(common),
+        worktree=top.stdout.strip(),
+        branch=lib.git("symbolic-ref", "--quiet", "HEAD", cwd=root).stdout.strip(),
+        revision=lib.git("rev-parse", "--verify", "HEAD", cwd=root).stdout.strip(),
+        dispatch=dispatch_context.current(root),
+        integration=lib.git(
+            "rev-parse", "--verify", "--quiet", dispatch_context.INTEGRATION_REF, cwd=root
+        ).stdout.strip(),
+    )
+    if not identity["gitdir"] or not identity["common"]:
+        raise ValueError("Git 工作树或共享仓库目录身份未知")
+    return identity
+
+
+def checkout_lock(root, identity):
+    return region_lock(root) if "gitdir" in identity else directory_lock(root)
+
+
+def require_local_writer(identity):
+    if identity.get("dispatch") or identity.get("integration"):
+        raise ValueError("该工作树有派发或集成写者，须沿原票固定版本续作；请在获准的独立工作树更新")
+
+
+def require_public_writer(root, revision, areas):
+    identity = checkout_identity(root)
+    require_local_writer(identity)
+    if areas:
+        if identity.get("branch") != "refs/heads/main" or identity.get("worktree") != str(root):
+            raise ValueError(local_hint(root))
+        require_clean(root, revision)
+        # A live/registered region relies on a previously approved, verified shared baseline.
+        if any(area.tip or area.features or area.node == "未登记" for area in areas):
+            require_verified(root, revision)
+    return identity
 
 
 @dataclass

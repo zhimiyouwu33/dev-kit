@@ -85,6 +85,46 @@ class Receipt:
             item["after"] = digest(path) if path.is_file() else None
         save(self.path, self.data)
 
+    def require_checkout(self, root, identity, *, template=False):
+        """Bind retry and either recovery to the original checkout and any proven public advance."""
+        from devkit.core.brownfield import git
+        from devkit.core.update_regions import proves_infrastructure, require_local_writer
+
+        if not root:
+            return  # Caller has checked the exact original scope (CLI-only).
+        public = [stage for stage in self.data["stages"] if stage["stage"] == "公共提交"]
+        if template and any(s["stage"] in {"公共提交", "区域已快进"} for s in self.data["stages"]):
+            raise ValueError("公共提交已建立，请用 git revert 撤销指定基础设施提交，并重新验证、快进区域")
+        require_local_writer(identity)
+        expected = self.data.get("checkout")
+        revision = self.data.get("revision")
+        for stage in public:
+            if stage["previous"] != revision or not proves_infrastructure(root, revision, stage["revision"]):
+                raise ValueError("日志中的公共提交缺少连续的基础设施证据，请人工核对")
+            revision = stage["revision"]
+        if expected is not None:
+            if public:
+                expected = {**expected, "revision": revision}
+            if identity != expected:
+                raise ValueError("原工作树、分支、提交或派发身份已变，停止恢复或重试")
+            return
+        # Legacy receipts did not bind a branch. Accept only an unambiguous public baseline.
+        if (
+            revision
+            and identity.get("revision") == revision
+            and identity.get("branch") == "refs/heads/main"
+            and identity["worktree"] == str(root)
+        ):
+            branches = git(
+                root, "for-each-ref", "--format=%(refname)", "--points-at", revision, "refs/heads"
+            ).splitlines()
+            verified_main = any(
+                s["stage"] == "区域已快进" and s.get("revision") == revision for s in self.data["stages"]
+            )
+            if branches == ["refs/heads/main"] or (public and verified_main):
+                return
+        raise ValueError("旧日志缺少可核实的原工作树或唯一公共分支身份。请按原日志的备份、来源与摘要人工核对。")
+
     def restore(self, root, yes):
         backups = [s for s in self.data["stages"] if s["stage"] == "模板备份"]
         if not backups:

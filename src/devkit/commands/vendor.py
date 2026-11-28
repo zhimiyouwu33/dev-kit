@@ -8,6 +8,7 @@ from pathlib import Path
 
 from devkit.core import vendor as core
 from devkit.core.project import find_root
+from devkit.core.upgrade_plan import check_writer_version
 
 
 def register(subparsers) -> None:
@@ -20,6 +21,11 @@ def register(subparsers) -> None:
 def run(args: argparse.Namespace) -> int:
     root = (args.root or find_root()).resolve()
     if not args.check:
+        try:
+            check_writer_version(root)
+        except (ValueError, OSError) as exc:
+            print(f"错误：{exc}", file=sys.stderr)
+            return 1
         for rel in core.vendor(root):
             print(f"写入 {rel}")
         return 0
@@ -33,5 +39,10 @@ def run(args: argparse.Namespace) -> int:
     if report.ok:
         print("运行时副本是最新的")
         return 0
-    print("运行时副本过期；运行 devkit vendor 更新", file=sys.stderr)
+    try:
+        check_writer_version(root)
+    except (ValueError, OSError) as exc:
+        print(exc, file=sys.stderr)
+    else:
+        print("运行时副本过期；运行 devkit vendor 更新", file=sys.stderr)
     return 1

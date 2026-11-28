@@ -5,13 +5,14 @@ from __future__ import annotations
 import contextlib
 import io
 import json
-import re
+import shutil
+import sys
 from collections.abc import Callable
 from pathlib import Path
 
 from devkit import __version__
-from devkit.core import vendor
-from devkit.core.doctor_codex import check_agents, check_hooks, check_trust
+from devkit.core import project_program, project_roles, vendor
+from devkit.core.doctor_codex import check_hooks, check_trust
 from devkit.core.doctor_env import (
     check_git,
     check_lang_node,
@@ -24,6 +25,8 @@ from devkit.core.doctor_env import (
 from devkit.core.doctor_names import check_names
 from devkit.core.doctor_types import FAIL, OK, WARN, Check
 from devkit.core.manifest import MANIFEST
+from devkit.core.upgrade_plan import effective_version
+from devkit.migrations import version_key
 
 __all__ = ["FAIL", "OK", "WARN", "Check", "run_checks"]
 
@@ -81,21 +84,51 @@ def check_adapters(root: Path) -> Check:
     return Check(name, FAIL, first, "devkit gen")
 
 
-def _ver(text: str) -> tuple[int, ...]:
-    return tuple(int(n) for n in re.findall(r"\d+", text.split(".dev")[0])[:4])
-
-
 def check_manifest(root: Path, installed: str) -> Check:
     name = "项目清单"
-    fix = "devkit upgrade"
     try:
-        have = str(json.loads((root / MANIFEST).read_text(encoding="utf-8"))["devkit_version"])
-    except (OSError, ValueError, KeyError, TypeError):
-        # 没有清单说明项目不是由 devkit 创建或接入的，升级无从做起，应先接入
-        return Check(name, WARN, f"没有可读的 {MANIFEST}", f"devkit adopt {root} --name <项目名>")
-    if _ver(have) < _ver(installed):
-        return Check(name, WARN, f"清单记录的 devkit {have} 低于已装的 {installed}", fix)
-    return Check(name, OK, f"清单版本 {have}")
+        data = json.loads((root / MANIFEST).read_text())
+        have = effective_version(data)
+        source = data.get("update_source") or "未知"
+        old, target = version_key(have), version_key(installed)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return Check(name, WARN, f"项目模板版本未知：{exc}", "核对 .devkit/manifest.json 和项目来源")
+    detail = f"模板 {have}，实际 CLI {installed}，清单登记来源 {source}"
+    if old > target:
+        return Check(name, FAIL, detail + "；CLI 过旧，停止写入", "使用经核验的项目专用入口")
+    if old < target:
+        return Check(name, WARN, detail + "；模板较旧", "devkit upgrade --dry-run")
+    return Check(name, OK, detail)
+
+
+def check_program():
+    expected = Path(sys.prefix) / "bin/devkit"
+    selected = shutil.which("devkit")
+    source = project_program.current_source()
+    detail = f"解释器 {sys.executable}，本槽 {expected}，PATH {selected or '无'}，程序来源 {source or '未知'}"
+    if not selected or Path(selected).resolve() != expected.resolve():
+        return Check("CLI 安装身份", FAIL, detail, "检查 PATH 或使用项目启动脚本")
+    if source is None:
+        return Check("CLI 安装身份", WARN, detail, "核对原 wheel 摘要、固定提交与实际安装内容")
+    return Check("CLI 安装身份", OK, detail)
+
+
+def host_checks(root, home, codex, explicit_home):
+    listing = None
+    try:
+        config, listing = project_roles.state(root, home=explicit_home, skills=True)
+        details, problems = project_roles.effective(root, config)
+        if problems:
+            roles = Check(
+                "Codex 子 Agent", FAIL, "；".join(problems), "核对项目角色、信任和手改；devkit gen --project-roles 预览"
+            )
+        else:
+            roles = Check("Codex 子 Agent", OK, f"宿主配置层 {codex}；" + "；".join(details) + "；实际派发需新会话")
+    except (OSError, KeyError, ValueError, TypeError, TimeoutError) as exc:
+        roles = Check(
+            "Codex 子 Agent", FAIL, f"{codex} 有效角色未知：{exc}", "核对 CODEX_HOME 与项目的受信任配置，暂缓角色验收"
+        )
+    return roles, check_names(root, home, codex, listing)
 
 
 def run_checks(
@@ -104,20 +137,29 @@ def run_checks(
     *,
     python_probe: Callable[[], tuple[int, ...] | None] = probe_python3,
     installed_version: str = __version__,
+    explicit_home: Path | None = None,
 ) -> list[Check]:
     """按固定顺序运行全部检查；python_probe 与 installed_version 供测试注入。"""
     root, home = Path(root), Path(home)
     checks = [check_python3(python_probe), *check_git(root), *check_uv(root), *check_lang_python(root)]
     checks += check_lang_node(root)
+    codex = Path(project_roles.host_env(explicit_home)["CODEX_HOME"])
+    roles, names = host_checks(root, home, codex, explicit_home)
     checks += [
         check_claude_hooks(root),
-        check_hooks(root, home),
-        check_trust(home),
-        check_agents(root, home),
+        check_hooks(root, home, codex),
+        check_trust(home, codex),
+        roles,
+        check_program(),
         check_runtime_copy(root),
         check_adapters(root),
         check_manifest(root, installed_version),
-        check_names(root, home),
+        names,
         check_optional_tools(),
     ]
+    direction = next(check for check in checks if check.name == "项目清单")
+    if direction.status == FAIL:
+        for check in checks:
+            if check.name in {"运行时副本", "适配文件", "Claude 项目 hooks"} and check.status != OK:
+                check.fix = "先切换到与项目匹配的专用 CLI，再检查该项"
     return checks

@@ -11,6 +11,7 @@ from devkit.core.brownfield import git
 from devkit.core.brownfield_candidate import advance_verified
 from devkit.core.codex_user import install_user
 from devkit.core.manifest import MANIFEST, project_path
+from devkit.core.upgrade_plan import action_summary
 from devkit.runtime import git_assist_lib as lib
 from devkit.runtime.brownfield_gate import save
 
@@ -39,6 +40,7 @@ def plan_project(root, candidate, worker, target, temp):
     source = data.get("update_source")
     print(f"项目 {root}，模板 {data.get('template_version', '未知')}，来源 {source or '未知（按实际内容核对）'}")
     plan = candidate.plan(root)
+    print(action_summary(plan["counts"]))
     # Legacy candidates may not have path validation. Independently constrain every destination and base.
     for rel in plan["writes"]:
         project_path(root, rel)
@@ -94,9 +96,13 @@ def sync_project(root, candidate, revision, areas, journal):
         print(f"{branch} 已快进到 {revision}")
 
 
-def apply_project(root, target, candidate, worker, plan, original, areas, journal, temp):
+def apply_project(root, target, candidate, worker, plan, original, areas, journal, temp, identity):
     current = public_revision(root)
-    if current != original:
+    if (
+        current != original
+        or regions.require_public_writer(root, original, areas) != identity
+        or (original and regions.inventory(root, original) != areas)
+    ):
         raise ValueError("总包提交已变化，请重新预览")
     initially_clean = current and not lib.changed_paths(root)
     shared = protected(areas)
@@ -121,6 +127,7 @@ def apply_project(root, target, candidate, worker, plan, original, areas, journa
         finally:
             journal.after(root, files)
         print(f"总包模板已更新至 {candidate.version} @ {target.pin}")
+        print("项目自有 AGENTS.md、区域指引与手册可对照固定版本 init 结果合入；宿主生效范围须在新会话检查。")
         if any(plan["impact"].values()):
             print("项目规范或适配更新后，请在总包及已同步区域新开会话核验；在途工作区仍沿用原基点")
         if areas:
@@ -128,7 +135,7 @@ def apply_project(root, target, candidate, worker, plan, original, areas, journa
             if not initially_clean or set(changed) - set(paths):
                 raise ValueError("总包含独立改动或人工修复。核对后自行提交，再重试公共基线验证")
             if changed:
-                if public_revision(root) != current:
+                if regions.checkout_identity(root) != identity or regions.inventory(root, original) != areas:
                     raise ValueError("提交前总包已变化")
                 git(root, "--literal-pathspecs", "add", "--", *changed)
                 expected_tree = git(root, "write-tree")
@@ -137,6 +144,8 @@ def apply_project(root, target, candidate, worker, plan, original, areas, journa
                     for rel in changed
                 ):
                     raise ValueError("暂存文件与已检查的模板结果不同，停止提交")
+                if regions.checkout_identity(root) != identity or regions.inventory(root, original) != areas:
+                    raise ValueError("提交前总包写权、区域引用或在途任务已变化")
                 git(
                     root,
                     "--literal-pathspecs",

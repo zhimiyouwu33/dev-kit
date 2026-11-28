@@ -121,3 +121,60 @@ def test_two_lane_acceptance_requires_exact_lease_not_only_same_commit(tmp_path)
     assert _accepted(repo, combined, "core", tip, branch, pointer)
     dispatch_context.remember(repo, combined, "core", "A", pointer)
     assert not _accepted(repo, combined, "core", tip, branch, dispatch_context.current(repo))
+
+
+def test_joint_restore_rechecks_branch_and_dispatch_after_confirmation(tmp_path, monkeypatch):
+    from devkit.cli import main
+    from devkit.core.update_regions import checkout_identity
+    from devkit.runtime.dispatch_context import REF
+
+    root = tmp_path / "project"
+    root.mkdir()
+    git(root, "init", "-b", "main")
+    git(root, "config", "user.name", "Fixture")
+    git(root, "config", "user.email", "test@invalid")
+    put(root, ".devkit/manifest.json", "{}")
+    put(root, "changed", "before")
+    initial = commit(root, "base")
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
+    receipt = Receipt.create(root=str(root), revision=initial, checkout=checkout_identity(root))
+    records = receipt.backup(root, ["changed"])
+    put(root, "changed", "after")
+    receipt.after(root, records)
+    args = ["update", "--restore-template", str(receipt.path), "--root", str(root)]
+
+    def switch(_):
+        git(root, "switch", "-qc", "discussion/intake")
+        return "y"
+
+    monkeypatch.setattr("builtins.input", switch)
+    assert main([*args, "--apply"]) == 1
+    assert (root / "changed").read_text() == "after"
+    git(root, "switch", "-q", "main")
+    git(root, "update-ref", REF, initial)
+    assert main([*args, "--yes"]) == 1
+    assert (root / "changed").read_text() == "after"
+    git(root, "update-ref", "-d", REF)
+    assert main([*args, "--yes"]) == 0
+    assert (root / "changed").read_text() == "before"
+
+
+@pytest.mark.parametrize("operation", ["--resume", "--restore-cli"])
+def test_joint_retry_and_cli_restore_require_original_branch(tmp_path, monkeypatch, capsys, operation):
+    from devkit.cli import main
+    from devkit.core.update_regions import checkout_identity
+
+    root = tmp_path / "project"
+    root.mkdir()
+    git(root, "init", "-b", "main")
+    git(root, "config", "user.name", "Fixture")
+    git(root, "config", "user.email", "test@invalid")
+    put(root, ".devkit/manifest.json", "{}")
+    initial = commit(root, "base")
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
+    receipt = Receipt.create(root=str(root), revision=initial, checkout=checkout_identity(root))
+    before = receipt.path.read_bytes()
+    git(root, "switch", "-qc", "discussion/intake")
+    assert main(["update", operation, str(receipt.path), "--root", str(root), "--yes"]) == 1
+    assert "分支" in capsys.readouterr().err
+    assert receipt.path.read_bytes() == before

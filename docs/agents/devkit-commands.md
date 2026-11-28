@@ -353,11 +353,12 @@
 
 用途：生成 Claude Code 与 Codex 的适配文件。
 
-用法：`devkit gen [-h] [--root ROOT] [--check] [--install-user] [--home HOME] [--yes]`
+用法：`devkit gen [-h] [--root ROOT] [--project-roles | --check | --install-user] [--home HOME] [--yes]`
 
 | 参数 | 说明 | 默认值 |
 |---|---|---|
 | `--root` | 项目根目录（默认自动查找） | 无 |
+| `--project-roles` | 预览可信项目的 Codex 角色；--yes 采用 | 关 |
 | `--check` | 只检查生成物是否是最新的 | 关 |
 | `--install-user` | 把 Codex 用户级 hooks 与子 Agent 装到 <home>/.codex/ | 关 |
 | `--home` | 用户主目录（默认 ~） | 无 |
@@ -488,6 +489,18 @@
 | `source` |  | 必填 |
 | `--topic` | 指定要续做的专题，省略时续做当前来源的全部专题 | 无 |
 | `--owner` | 额外交叉核验当前会话身份 | 无 |
+
+## devkit launcher
+
+用途：从专用 wheel 安装创建项目启动脚本。
+
+用法：`devkit launcher [-h] --root ROOT --output OUTPUT --sha256 SHA256`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` | 项目工作区 | 必填 |
+| `--output` | 自有目录中尚不存在的脚本路径 | 必填 |
+| `--sha256` | 已核验的安装 wheel SHA-256 | 必填 |
 
 ## devkit lint
 
@@ -734,14 +747,15 @@
 
 ## devkit upgrade
 
-用途：升级项目的模板文件（不覆盖你改过的内容）。
+用途：升级当前工作区的模板文件，保留业务修改。
 
-用法：`devkit upgrade [-h] [--root ROOT] [--dry-run]`
+用法：`devkit upgrade [-h] [--root ROOT] [--dry-run | --apply]`
 
 | 参数 | 说明 | 默认值 |
 |---|---|---|
-| `--root` | 项目根目录（默认自动查找） | 无 |
+| `--root` | 局部项目根目录（默认自动查找） | 无 |
 | `--dry-run` | 只打印计划，不写任何文件 | 关 |
+| `--apply` | 展示局部计划并询问一次确认 | 关 |
 
 ## devkit vendor
 

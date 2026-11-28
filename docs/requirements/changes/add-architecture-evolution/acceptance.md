@@ -81,3 +81,5 @@ git var GIT_AUTHOR_IDENT && git var GIT_COMMITTER_IDENT
 远端 main 的 CI 运行 46141690123 有五个 job、零测试步骤。check-run 140968810289 指向 GitHub 账户付款或支出上限。当前的任务分支推送不触发仓库 CI，独立分支结果只签本地 Linux。macOS、CI 矩阵、Claude、真实业务负载以及长期采用仍未验证。[远端既有 CI 记录](https://github.com/zhimiyouwu33/workflow-kit/actions/runs/46141690123)
 
 [可下载的共享证据及四件制品](../../../handoff/architecture-evolution.zip)。ZIP 的 SHA-256 为 `77db58be66771dbd99e84792fc7ad2e062bb03183e313c68e0a9cfc813d7064a`。外层清单覆盖 43 件材料，内层工程旅程与具名升级试验各有独立清单。包含全量 622 个逐例结果及首次失败的定向对照。原始私有宿主日志保存在本机，模型用量、脱敏答卷、评审与程序回执可在离线包复核。
+
+独立分支已收到[含全部制品与验收证据的提交](https://github.com/zhimiyouwu33/workflow-kit/commit/dce6662a7101a6cd11a66b404f702db21fc466fe)。按该提交从 GitHub 取得 ZIP 对象 `250a2cb8065da806a1876b562fd41eda703c7fb4`，重算外层 43 项，且包中四件制品与本地固定制品逐字节相同。该产品 SHA 的远端 check-runs 为 0。核对时 main 仍为 `4b3dea3f4cf4e4cdd9ade07792c865a040d53029`，未建 a14 标签或发布草稿。

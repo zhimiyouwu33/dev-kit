@@ -5,6 +5,7 @@
 
 | 路径 | 一句话 | 何时读 | 状态 | 更新 |
 |---|---|---|---|---|
+| docs/requirements/changes/add-architecture-evolution/ | 持续架构参谋、骨架和纠偏 | 核对 a14 依据和验收时 | 有效 | 2026-11-28 |
 | docs/requirements/changes/add-solution-discovery/ | 通用领域发现与导航 | 审核方案及原始验收时 | 有效 | 2026-11-28 |
 | docs/requirements/changes/add-solution-discovery/followup.md | 网页独审差额与后继候选 | 核实五项差额、定向验证和余项时 | 有效 | 2026-11-28 |
 | docs/requirements/changes/add-project-inbox/ | 项目级外来资料目录补充任务、存储规则与验收 | 查新建、接入和升级项目的投递入口时 | 有效 | 2026-11-27 |

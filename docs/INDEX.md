@@ -5,7 +5,8 @@
 
 | 路径 | 一句话 | 何时读 | 状态 | 更新 |
 |---|---|---|---|---|
-| docs/requirements/changes/fix-update-compat/ | NLY 更新兼容性维修提案、实证与验收单 | 审核降级保护、项目启动和宿主角色方案时 | 草稿 | 2026-11-27 |
+| docs/requirements/changes/fix-update-compat/acceptance.md | NLY 更新兼容性、固定制品、现场回执和采用步骤 | 核验防降级、工作树权限或宿主角色时 | 有效 | 2026-11-27 |
+| docs/requirements/changes/fix-update-compat/ | NLY 维修现场、批准方案与施工单 | 核对维修基线和原始故障时 | 有效 | 2026-11-27 |
 | docs/requirements/changes/change-workflow/acceptance.md | a9 本地候选验收、E01–E08 处置及成本边界 | 核对 a9 定向证据、C 组实验或候选全量状态时 | 有效 | 2026-11-27 |
 | docs/requirements/changes/change-workflow/ | a9 减负方案、对照实测、施工单与当前停点 | 审核工作流减负方案或接续本地候选验证时 | 有效 | 2026-11-27 |
 | docs/requirements/changes/change-execution/acceptance.md | a8 本地候选、A01–A20 实测及成本 | 复核执行质量或准备推送时 | 有效 | 2026-11-27 |

@@ -1,7 +1,7 @@
 # 当前接手状态
 
 - 更新：2026-11-27
-- 当前维修线 `change/toolkit/fix-update-compat` 从 a9 完整接手 `906ce3a` 派生。NLY 更新兼容性已实证、已独审修订，等待负责人批准两票施工。见[维修提案](../docs/requirements/changes/fix-update-compat/proposal.md)。
+- 当前维修线 `change/toolkit/fix-update-compat` 从 a9 完整接手 `906ce3a` 派生。两票已实施。本地固定产品 `c00d907a4f8cfef81863c33dd1fe23c7f47a6974`，最终候选 108 项定向、12 项 R2 与实际宿主通过，无参全量待验。见[维修验收与现场采用步骤](../docs/requirements/changes/fix-update-compat/acceptance.md)。
 - WK-WORKFLOW-EVOLUTION-01 方案 `b1b593c` 独立审核通过，条件施工完成。
 - 本地候选产品 `0.2.0a9`：`62cb555955eb130809f10116e4f04f116453756a`。
 - 定向 61、负例控制 5、真实插件 3、R2 12 项通过；制品逐文件一致，安装、升级和回退通过。

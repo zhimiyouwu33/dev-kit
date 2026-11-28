@@ -33,3 +33,7 @@ toolkit/                   脚本、技能源文件、agents.toml、说明
 ```
 
 项目设计、审核和派发见[从总蓝图到联合候选](docs/manual/how-to.md#从总蓝图到联合候选)。
+
+## 外部资料
+
+先运行 `devkit intake scan`，按输出的 `inbox` 投递 ZIP、单个文件或资料目录。项目默认投递至 `docs/research/raw/`，已登记的自定义投递位置优先。助手按来源整理到 `docs/research/extracted/`，获准共享的摘要存放在 `docs/research/notes/`。操作和索引规则见[项目资料目录](docs/research/README.md)。

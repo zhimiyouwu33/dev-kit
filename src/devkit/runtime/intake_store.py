@@ -3,13 +3,12 @@
 import hashlib
 import os
 import re
-import shutil
 import tempfile
 import time
 from pathlib import Path
 
 try:
-    from . import intake_context, receive_zip
+    from . import intake_context, intake_export, receive_zip
     from .intake_records import (
         current_receipts,
         directory,
@@ -26,6 +25,7 @@ try:
     from .intake_snapshot import inventory, path_ignored, prepare, staging_parent
 except ImportError:
     import intake_context
+    import intake_export
     import receive_zip
     from intake_records import (
         current_receipts,
@@ -212,36 +212,5 @@ def verify(ctx, ident, output=None):
     for entry in blob_entries(manifest):
         check_blob(scope_path(ctx, "blobs", token(entry["sha256"])), entry)
     if output is not None:
-        # Export never writes into a worktree or another intake scope.
-        output = intake_context.absolute(output)
-        intake_context.source_scope(ctx, output)
-        if any(output.is_relative_to(path) for path in (*ctx.worktrees, ctx.state_root)):
-            raise ValueError("请导出到当前工作树和私有状态以外的新位置")
-        if row["raw"]:
-            blob = scope_path(ctx, "blobs", row["raw"]["sha256"])
-            with tempfile.TemporaryDirectory(prefix=".devkit-intake-export-", dir=output.parent) as temp:
-                draft = Path(temp) / "export"
-                copy_private(blob, draft)
-                os.link(draft, output)
-        else:
-            output.mkdir(mode=0o700)
-            try:
-                for member in row["members"]:
-                    rel = Path(member["path"])
-                    if rel.is_absolute() or ".." in rel.parts:
-                        raise ValueError("原件清单包含外部路径")
-                    dest = output / rel
-                    if member["kind"] == "directory":
-                        dest.mkdir(mode=0o700)
-                    else:
-                        copy_private(scope_path(ctx, "blobs", member["sha256"]), dest)
-            except BaseException:
-                shutil.rmtree(output)
-                raise
+        intake_export.export(ctx, row, ident, output)
     return {"id": ident, "object": row["object"], "verified": True}
-
-
-def copy_private(source, destination):
-    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
-    with source.open("rb") as original, os.fdopen(os.open(destination, flags, 0o600), "wb") as exported:
-        shutil.copyfileobj(original, exported)

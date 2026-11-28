@@ -40,6 +40,64 @@ def absolute(path, cwd=None):
     return path
 
 
+RAW = Path("docs/research/raw")
+EXTRACTED = Path("docs/research/extracted")
+MARKER = b"# devkit project intake\n/*\n!/.gitignore\n"
+
+
+def project_inbox(root):
+    """An installed scaffold selects the project inbox even before its first commit."""
+    if (root / RAW / ".gitignore").is_file() or (root / "docs/research/README.md").is_file():
+        return root / RAW
+    return None
+
+
+def protected_directory(root, inbox):
+    """Only the exact template marker may be tracked in the two standard directories."""
+    inbox = absolute(inbox)
+    rel = inbox.relative_to(root)
+    tracked = git(root, "ls-files", "--stage", "-z", "--", str(rel)).stdout.split(b"\0")[:-1]
+    if rel in (RAW, EXTRACTED) and (inbox / ".gitignore").exists():
+        marker = absolute(inbox / ".gitignore")
+        if not marker.is_file() or marker.stat().st_size != len(MARKER) or marker.read_bytes() != MARKER:
+            raise ValueError("项目资料目录的 .gitignore 与模板不同，请核对并合入忽略规则")
+        marker_rel = (rel / marker.name).as_posix()
+        if tracked:
+            if (
+                len(tracked) != 1
+                or not tracked[0].startswith(b"100644 ")
+                or not tracked[0].endswith(b" 0\t" + os.fsencode(marker_rel))
+                or git(root, "show", ":" + marker_rel).stdout != MARKER
+            ):
+                raise ValueError("项目资料目录含已有跟踪成员或暂存的占位内容不同")
+        probe = str(rel / "devkit-ignore-check")
+    else:
+        if tracked:
+            raise ValueError("项目约定投递目录已有跟踪成员")
+        probe = str(rel)
+    if git(root, "check-ignore", "--no-index", "-q", "--", "./" + probe, required=False).returncode:
+        raise ValueError("项目约定投递目录未受 Git 有效忽略")
+
+
+def private_directories(root):
+    """Skip installed private shelves and verified custom inboxes when traversing project files."""
+    paths = {root / RAW, root / EXTRACTED}
+    if not (root / ".git").exists() or git(root, "cat-file", "-e", f"HEAD:{LAYOUT}", required=False).returncode:
+        return paths
+    try:
+        layout = layout_at(root, "HEAD")
+        if layout.get("intake_inboxes"):
+            for directory in local_inboxes(root, layout, registered_nodes(root, "HEAD")).values():
+                try:
+                    protected_directory(root, directory)
+                except ValueError:
+                    continue
+                paths.add(directory)
+    except (ValueError, TypeError):
+        pass  # Invalid layout is reported by intake; never let it hide unrelated project files.
+    return paths
+
+
 def private(path):
     if not path.exists():
         return
@@ -100,6 +158,21 @@ def layout_at(root, base):
     if git(root, "cat-file", "-e", f"{base}:{LAYOUT}", required=False).returncode:
         return {}
     return tomllib.loads(content(root, base, LAYOUT))
+
+
+def layout_notice(root, base, node):
+    """Explain an uncommitted inbox choice without ever using it as an authority."""
+    try:
+        path = absolute(root / LAYOUT)
+        if path.is_file() and path.stat().st_size > 1024**2:
+            raise ValueError("oversized layout")
+        work = tomllib.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        fixed = layout_at(root, base) if base else {}
+        if work.get("intake_inboxes", {}).get(node) != fixed.get("intake_inboxes", {}).get(node):
+            return "工作树投递配置与固定提交不同；inbox 显示当前生效位置"
+    except (ValueError, OSError, AttributeError):
+        return "工作树布局无法核实；inbox 显示当前生效位置"
+    return None
 
 
 def local_inboxes(root, layout, nodes):

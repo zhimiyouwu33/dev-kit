@@ -5,11 +5,12 @@ import subprocess
 from pathlib import Path
 
 try:
-    from . import intake_context, receive_zip
+    from . import intake_context, intake_paths, receive_zip
     from .intake_records import current_receipts, fingerprint, read, receipts, scope_path, source_key, token
     from .intake_snapshot import inventory, path_ignored
 except ImportError:
     import intake_context
+    import intake_paths
     import receive_zip
     from intake_records import current_receipts, fingerprint, read, receipts, scope_path, source_key, token
     from intake_snapshot import inventory, path_ignored
@@ -172,15 +173,12 @@ def scan(ctx, path=None):
         gap, inbox = "项目约定的投递目录不存在", ctx.default_inbox
     else:
         try:
-            # A worktree's ignored inbox itself must contain no tracked paths.
-            raw = inbox.relative_to(ctx.root).as_posix()
-            tracked = intake_context.git(ctx.root, "ls-files", "-z", "--", raw).stdout
-            result = intake_context.git(ctx.root, "check-ignore", "--no-index", "-q", "--", "./" + raw, required=False)
-            if tracked or result.returncode:
-                raise ValueError("项目约定投递目录未受 Git 有效忽略，或已有跟踪成员")
+            intake_paths.protected_directory(ctx.root, inbox)
         except ValueError as exc:
             gap, inbox = str(exc), ctx.default_inbox
     candidates = [Path(path)] if path else sorted(inbox.iterdir()) if inbox.is_dir() else []
+    if not path and inbox == ctx.root / intake_paths.RAW:
+        candidates = [candidate for candidate in candidates if candidate.name != ".gitignore"]
     if len(candidates) > receive_zip.MAX_ENTRIES:
         raise ValueError("投递队列超出盘点条目上限，请按路径单独检查")
     pending, blocked = [], []
@@ -204,7 +202,9 @@ def scan(ctx, path=None):
     entries, index_pending = followup(ctx, heads, rows, worktree_target(ctx)) if rows else ([], [])
     return {
         "inbox": str(inbox),
+        "previous_inbox": str(ctx.default_inbox) if inbox != ctx.default_inbox and ctx.default_inbox.is_dir() else None,
         "region": ctx.node or "root",
+        "layout_notice": intake_paths.layout_notice(ctx.root, ctx.base, ctx.node or "root"),
         "pending": pending,
         "blocked": blocked,
         "index_pending": index_pending,

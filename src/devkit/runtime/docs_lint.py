@@ -21,13 +21,14 @@ from collections.abc import Sequence
 from pathlib import Path
 
 try:
-    from . import intake_queue
+    from . import intake_paths, intake_queue
     from .lint_files import FileChecks
     from .lint_index import IndexChecks
     from .lint_nodes import NodeChecks
     from .lint_rules import Issue
     from .lint_walk import WalkMixin
 except ImportError:
+    import intake_paths
     import intake_queue
     from lint_files import FileChecks
     from lint_index import IndexChecks
@@ -39,6 +40,7 @@ except ImportError:
 class Linter(WalkMixin, NodeChecks, FileChecks, IndexChecks):
     def __init__(self, root: Path, placeholders: bool, mermaid: bool):
         self.root = root.resolve()
+        self.private_directories = intake_paths.private_directories(self.root)
         self.check_placeholders = placeholders
         self.check_mermaid = mermaid
         self.issues: list[Issue] = []

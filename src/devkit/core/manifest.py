@@ -10,11 +10,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from datetime import date
 from fnmatch import fnmatchcase
 from pathlib import Path
 
-from devkit.runtime import upstream_skills
+from devkit.runtime import intake_paths, upstream_skills
 
 MANAGED = (
     "toolkit/scripts/*",
@@ -61,6 +62,26 @@ def project_path(root: Path, rel: str) -> Path:
     return target
 
 
+def validate_inbox_scaffold(root, expected):
+    """Resolve conflicts before applying any part of a project-inbox installation."""
+    for rel in expected:
+        if not rel.startswith("docs/research/"):
+            continue
+        dest = project_path(root, rel)
+        for parent in dest.parents:
+            if parent == root:
+                break
+            if parent.exists() and not parent.is_dir():
+                raise UnsafeProjectPath(f"{parent.relative_to(root)} 应为目录，请先保全并移走同名文件，再重试")
+        if dest.exists() and not dest.is_file():
+            raise UnsafeProjectPath(f"{rel} 应为普通文件，请先保全并移走同名目录或特殊文件，再重试")
+        if rel in {str(intake_paths.RAW / ".gitignore"), str(intake_paths.EXTRACTED / ".gitignore")}:
+            if dest.exists() and (
+                dest.stat().st_size != len(intake_paths.MARKER) or dest.read_bytes() != intake_paths.MARKER
+            ):
+                raise UnsafeProjectPath(f"{rel} 已有自定义规则，请先保全并核对同版本 init 样例，再重试")
+
+
 def _match(rel: str, patterns: tuple[str, ...]) -> bool:
     # fnmatch 的 * 可跨目录，正好对应 ** 语义
     return any(fnmatchcase(rel, p) for p in patterns)
@@ -85,12 +106,29 @@ def classify(rel_path: str) -> str:
 
 def list_files(root: Path) -> list[str]:
     out = []
-    for f in root.rglob("*"):
-        rel = f.relative_to(root)
-        if rel.parts[0] in SKIP_DIRS or rel.parts[0] == ".devkit" or not f.is_file():
-            continue
-        out.append(rel.as_posix())
+    private = intake_paths.private_directories(root)
+    for parent, dirs, names in os.walk(root):
+        rel = Path(parent).relative_to(root)
+        if not rel.parts:
+            dirs[:] = [name for name in dirs if name not in (*SKIP_DIRS, ".devkit")]
+        if Path(parent) in private:
+            dirs.clear()
+            names = [
+                name for name in names if name == ".gitignore" and rel in (intake_paths.RAW, intake_paths.EXTRACTED)
+            ]
+        out.extend((rel / name).as_posix() for name in names if (root / rel / name).is_file())
     return sorted(out)
+
+
+def public_records(root, files):
+    """Older manifests may have captured private members. Forget their entries without reading them."""
+    private = intake_paths.private_directories(root)
+    markers = {root / path / ".gitignore" for path in (intake_paths.RAW, intake_paths.EXTRACTED)}
+    return {
+        rel: record
+        for rel, record in files.items()
+        if root / rel in markers or not any(directory in (root / rel).parents for directory in private)
+    }
 
 
 def tree_bytes(root: Path) -> dict[str, bytes]:

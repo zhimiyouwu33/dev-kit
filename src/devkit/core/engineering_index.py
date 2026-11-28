@@ -27,3 +27,13 @@ def registered_index(index: bytes, template: bytes, rule: str = "docs/engineerin
             return index[:end] + prefix + row + newline + index[end:]
     table = newline.join((b"", b"", header, b"|---|---|---|---|---|", row, b""))
     return index + table
+
+
+def register_inbox_readme(current: bytes, template: bytes) -> bytes:
+    """Append only the shared entry point, retaining every byte of a local README."""
+    current.decode("utf-8")
+    section = template.partition("## 外部资料".encode())[1:]
+    if not section[0] or b"docs/research/README.md" in current:
+        return current
+    newline = b"\r\n" if b"\r\n" in current else b"\n"
+    return current + newline * 2 + b"".join(section).replace(b"\n", newline)

@@ -10,7 +10,7 @@ from pathlib import Path
 from devkit.core.brownfield import git
 from devkit.core.manifest import project_path
 from devkit.core.update_source import digest
-from devkit.runtime import brownfield_gate
+from devkit.runtime import brownfield_gate, intake_paths
 from devkit.runtime import git_assist_lib as lib
 from devkit.runtime.brownfield_gate import save
 
@@ -71,6 +71,30 @@ def proves_infrastructure(root, previous, base):
             return False
         cursor = parent
     return True
+
+
+def protect_inbox_restore(root, actions):
+    changes = dict(actions)
+    for rel in (intake_paths.RAW, intake_paths.EXTRACTED):
+        directory = root / rel
+        marker = directory / ".gitignore"
+        if marker not in changes or not directory.is_dir():
+            continue
+        if not any(entry != marker for entry in directory.iterdir()):
+            continue
+        before = changes[marker]
+        if before is not None and before.read_bytes() == intake_paths.MARKER:
+            continue
+        # A pre-existing rule ignoring the whole directory survives removal of its marker.
+        parents = (root / ".gitignore", *(p / ".gitignore" for p in directory.parents if p.is_relative_to(root)))
+        if (
+            not any(p in changes for p in parents)
+            and not intake_paths.git(
+                root, "check-ignore", "--no-index", "-q", "--", str(rel), required=False
+            ).returncode
+        ):
+            continue
+        raise ValueError(f"恢复可能使 {rel} 内的资料失去 Git 忽略保护。请先保全并移至仓外，再重试恢复")
 
 
 class Receipt:
@@ -205,6 +229,7 @@ class Receipt:
             if src and digest(src) != item["before"]:
                 raise ValueError("备份校验失败")
             actions.append((path, src))
+        protect_inbox_restore(root, actions)
         print(f"恢复模板 {len(actions)} 项，首次备份 {backups[0]['directory']}")
         if yes and actions:
             for path, src in actions:

@@ -33,6 +33,12 @@ expected=$(awk '$2 == "devkit-0.2.0a10-py3-none-any.whl" {print $1}' "$artifacts
 局部升级结果列出新增、覆盖、合并、删除、保留和人工项。项目自有 AGENTS.md、区域指引及手册可能仍含旧约定。用同版本 CLI 在临时目录执行 init，与项目对应文件作 diff，再由项目写者选择需要合入的段落。零文件动作只说明当前模板计划无差异；生效的宿主角色、技能与真实项目验收分别核对。原始 a2 仍可按其绝对路径直接运行，项目认可的入口应指向专用槽。
 
 
+## 补齐项目初始化目录
+
+已有项目在项目根运行专用入口的 `update --dry-run` 查看预览，再用 `update` 按提示确认。也可用专用绝对路径执行 `devkit upgrade --root "$project" --dry-run`，再改用 `--apply` 确认。局部升级用新模板对比现状并生成回执，可以补建本版新增目录。只有首次接入现有业务仓库才使用 `adopt`；新建空项目用 `init`。
+
+用同一专用 CLI 执行 `devkit intake scan` 查实际投递地址，查看 `docs/research/extracted/` 和 `docs/research/notes/`，再运行 `devkit gen --check`、`devkit lint --strict` 及项目入口的 `doctor`。模板文件、项目自有约定和宿主加载各有独立结果。保留升级回执供显式恢复。
+
 ## 多个项目共用 CLI
 
 a5 只从当前目录定位一个项目总包并盘点该项目的票据与工作树。从项目外调用时没有项目盘点。多个项目的 `uv tool dir`、`uv tool dir --bin` 与 `command -v devkit` 指向同一安装时，一次替换会影响它们以后从 PATH 启动的进程。安装锁只串行化工具写入。

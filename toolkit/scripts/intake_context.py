@@ -15,6 +15,8 @@ try:
         local_inboxes,
         node_at,
         private,
+        project_inbox,
+        protected_directory,
         registered_nodes,
         state_location,
         worktree_entries,
@@ -32,6 +34,8 @@ except ImportError:
         local_inboxes,
         node_at,
         private,
+        project_inbox,
+        protected_directory,
         registered_nodes,
         state_location,
         worktree_entries,
@@ -94,7 +98,9 @@ def worktree_context(start):
     private(project)
     pointer = dispatch_context.current(root)
     assigned, problem = dispatch_context.recover(root)
-    head = ownership.commit(root, "HEAD")
+    head = git(root, "rev-parse", "--verify", "--quiet", "HEAD^{commit}", required=False).stdout.decode().strip()
+    if not head:
+        problem = "尚无首次提交，只能盘点；提交项目布局后由已登记写者收件"
     actor = ticket_lanes.actor()
     base, work, allowed = head, {}, ()
     if pointer and not assigned:
@@ -110,9 +116,9 @@ def worktree_context(start):
             allowed = tuple(ticket_gate.start(root, base, plan, assigned, work["ticket"])["lane"]["paths"])
         else:
             allowed = tuple(ownership.roots(ownership.load(root, base), assigned))
-    nodes = registered_nodes(root, base)
+    nodes = registered_nodes(root, base) if base else set()
     node = assigned or node_at(start, root, nodes)
-    layout = layout_at(root, base)
+    layout = layout_at(root, base) if base else {}
     config = local_inboxes(root, layout, nodes)
     slot = f"node-{quote(node, safe='')}" if node else "root"
     default = project / "inbox" / slot
@@ -150,7 +156,7 @@ def worktree_context(start):
                 "docs/INDEX.md",
             )
         )
-    inbox = config.get(node or "root", default)
+    inbox = config.get(node or "root") or (not node and project_inbox(root)) or default
     return Context(
         start,
         root,
@@ -185,6 +191,9 @@ def source_scope(ctx, source):
             continue
         if tree != ctx.root or not source.is_relative_to(ctx.inbox) or source == ctx.inbox:
             raise ValueError("工作树内仅允许本区域已登记、受 Git 忽略的投递件")
+        if source == ctx.root / "docs/research/raw/.gitignore":
+            raise ValueError("投递目录的模板占位规则不是投递件")
+        protected_directory(ctx.root, ctx.inbox)
         raw = source.relative_to(ctx.root).as_posix()
         if ctx.pointer and not any(ownership.under(raw, allowed) for allowed in ctx.allowed):
             raise ValueError("工作树内投递件超出固定派发写域")

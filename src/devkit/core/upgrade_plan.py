@@ -13,7 +13,7 @@ from pathlib import Path
 
 from devkit import __version__
 from devkit.core import manifest, vendor
-from devkit.core.engineering_index import registered_index
+from devkit.core.engineering_index import register_inbox_readme, registered_index
 from devkit.core.templates import materialize
 from devkit.core.upgrade_actions import Action, UpgradeError, decide
 from devkit.migrations import MIGRATIONS, Migration, select_migrations, version_key
@@ -95,6 +95,7 @@ def build_actions(plan: Plan) -> list[Action]:
             lang_root=plan.lang_root,
         )
         tpl = manifest.tree_bytes(exp)
+        manifest.validate_inbox_scaffold(root, tpl)
         paths = set(tpl) | set(files) | set(manifest.list_files(root))
         merge_paths = sorted(r for r in paths if manifest.classify(r) == "merge" and not r.endswith(LEFTOVER))
         actions = []
@@ -114,7 +115,7 @@ def build_actions(plan: Plan) -> list[Action]:
         register_docs = [a.rel for a in actions if a.rel == "docs/engineering.md" and a.kind == "create"]
         register_docs += [
             name
-            for name in ("docs/manual/update.md", "docs/manual/continuity.md")
+            for name in ("docs/manual/update.md", "docs/manual/continuity.md", "docs/research/README.md")
             if name in expected and name not in files and not (root / name).exists()
         ]
         for rel in sorted(set(expected) | set(files)):
@@ -130,11 +131,15 @@ def build_actions(plan: Plan) -> list[Action]:
                 else:
                     actions.append(decide(rel, "managed", target, cur, rec, None))
                 continue
-            if rel == "docs/INDEX.md" and cur is not None and rel in expected and register_docs:
+            readme = rel == "README.md" and "docs/research/README.md" in register_docs
+            if (readme or (rel == "docs/INDEX.md" and register_docs)) and cur is not None and rel in expected:
                 try:
                     updated = cur
-                    for name in register_docs:
-                        updated = registered_index(updated, expected[rel], name)
+                    if readme:
+                        updated = register_inbox_readme(cur, expected[rel])
+                    else:
+                        for name in register_docs:
+                            updated = registered_index(updated, expected[rel], name)
                 except UnicodeDecodeError:
                     actions.append(Action(rel, "new", expected[rel]))
                 else:
@@ -220,7 +225,7 @@ def plan_upgrade(
         old_version=old,
         options=data.get("options", {}),
         created=data["created"],
-        files=data.get("files", {}),
+        files=manifest.public_records(root, data.get("files", {})),
         lang_root=lang_root,
         runtime_dir=runtime_dir,
         migrations=selected,

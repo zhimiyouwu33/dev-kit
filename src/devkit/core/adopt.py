@@ -114,6 +114,10 @@ def adopt_project(target: Path, name: str) -> list[str]:
         exp = Path(td) / "exp"
         _expected_tree(exp, name)
         expected = manifest.list_files(exp)
+        try:
+            manifest.validate_inbox_scaffold(root, expected)
+        except manifest.UnsafeProjectPath as exc:
+            raise AdoptError(str(exc)) from exc
         native = upstream_skills.expected_dirs(map(Path, expected))
         problems = upstream_skills.conflicts(root, native)
         project_sources = {Path("toolkit/skills") / d.name for d in native}

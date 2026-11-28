@@ -6,6 +6,10 @@
 
 远端注释标签 `v0.2.0a8` 解引用到产品提交 `57a629229522e2c62168f5f7229425c1d0b8b0a7`；[草稿 PR #3](https://github.com/zhimiyouwu33/workflow-kit/pull/3) 的[产品 CI](https://github.com/zhimiyouwu33/workflow-kit/actions/runs/46073208997) 因账户付款或支出上限未启动，五个 job 均为 0 step（check-run `140754793454`）。a8 当前不是 GitHub Release 或可下载版本，故 CI 未形成产品测试结论。
 
+## 0.2.0a11 项目资料目录
+
+新项目在 `docs/research/raw/` 接收 ZIP、文件和整个目录，可按来源号在 `extracted/` 找回整理用副本，从 `notes/` 的专题索引查阅获准分享的摘要。已接入的项目用专用 CLI 局部升级即可补齐目录。已登记的投递位置继续优先。见[资料手册](docs/manual/curation.md)与[项目更新](docs/manual/update.md)。
+
 ## 0.2.0a10 本地候选
 
 项目可在专用槽安装固定 wheel，用自有短入口检查、更新和启动 Codex。普通更新拒绝隐式降级，局部模板支持按回执恢复。总包和区域同步核对写权并为在途任务保留旧程序。受信任的 Codex 项目可以采用自己的角色；Doctor 报告宿主实际发现的角色与技能。历史 a2 仍须通过选对项目入口避免误用。

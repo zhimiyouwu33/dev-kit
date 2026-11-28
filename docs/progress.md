@@ -4,7 +4,7 @@
 - 更新：2026-11-27
 - 维护：接手 Agent 每次会话结束前覆盖更新，保持在 60 行以内；历史细节写进 git 提交信息
 
-WK-PROJECT-INBOX-01 已登记为 a10 后续任务，待施工。范围和验收见[项目资料目录施工单](requirements/changes/add-project-inbox/tasks.md)。
+WK-PROJECT-INBOX-01 已获准作为 a11 施工并更新远端及 NLY 项目安装。范围和验收见[项目资料目录施工单](requirements/changes/add-project-inbox/tasks.md)。
 
 WK-UPDATE-COMPAT-01 本地产品固定于 `c00d907a4f8cfef81863c33dd1fe23c7f47a6974`（0.2.0a10）。负责人选定修订后定向验收，108 项定向、12 项 R2 与实际宿主通过，最终产品的无参全量待验。已生成专用槽启动、局部升级与恢复、联合写权和宿主隔离的[逐项验收与采用步骤](requirements/changes/fix-update-compat/acceptance.md)。
 

@@ -2,6 +2,10 @@
 
 把文件、目录或 ZIP 的路径交给当前区域的 Agent，或者先运行 `devkit intake scan` 查看本区约定地址。盘点可在只读会话运行。收件后保存来源号；按来源号找原件，按项目或区域索引浏览获准公开的内容。
 
+项目默认投递目录是 `docs/research/raw/`，可以直接放 ZIP、单文件或整个目录。运行 `devkit intake scan` 核对本项目实际地址。已有固定布局指定其他位置时，继续使用扫描返回的地址。完成收件后，用 `devkit intake verify 来源号 --output docs/research/extracted/来源号` 在对应目录查看成员。原件和展开件留在本地，获准分享的摘要由助手发布到 `docs/research/notes/` 并维护专题索引。
+
+从旧版本升级前，可用原专用 CLI 的 `intake scan` 记下仓外投递位置。升级后已归档资料仍按来源号查回。留在旧位置且尚未收件的文件，可将其原路径交给有写权的助手收件。
+
 目标项目中，同一手册随 research-digest 固定安装在 `toolkit/skills/research-digest/curation.md`。从 a5 升级时沿用原项目索引，入口见工程规范和技能清单。
 
 例如，把目录放进已登记的投递位置后说：“请整理本区收到的资料，把可共享的摘要放进区域索引。”也可以直接给目录路径。Agent 在当前写权和共享许可内完成收件、分类、建专题与索引检查。下方 JSON 是给操作工具的 Agent 用的。
@@ -9,7 +13,7 @@
 ## 收件与归属
 
 1. 在项目根、区域目录或派发工作树执行 `devkit intake scan`。派发区使用现有票据和会话身份。无票项目由负责人在已提交的 layout.toml 指定 `intake_owner`，也可在本项目用 `git config --local devkit.intakeOwner 负责人会话身份` 登记。Kit 读取现有宿主身份或明确配置的 DEVKIT_SESSION_ID，写权来自项目负责人或当前固定票。仅有同一系统账户时，Kit 的核验属于流程约束。
-2. 执行 `devkit intake receive "/私有资料/设计包.zip"`，用 `devkit intake show 来源号` 查成员、清单和未读项。默认私有状态在仓外的 XDG_STATE_HOME 下。仓内约定位置须在固定 layout.toml 的 intake_inboxes 表登记（总包键 root，区域键用完整节点名），受 Git 忽略且没有受跟踪的成员。外部复制在下一次盘点发现。原件核验用 `devkit intake verify 来源号`，导出加 `--output 尚不存在的私有路径`。a5 私有 ZIP 的 archive/SHA 目录用 `devkit intake verify --legacy 目录`。
+2. 执行 `devkit intake receive "/私有资料/设计包.zip"`，用 `devkit intake show 来源号` 查成员、清单和未读项。默认私有状态在仓外的 XDG_STATE_HOME 下。自定义仓内投递位置在已提交的 layout.toml 的 intake_inboxes 表登记（总包键 root，区域键用完整节点名）。资料须受 Git 忽略，已跟踪的业务文件须留在原处并按诊断处理。外部复制在下一次盘点发现。原件核验用 `devkit intake verify 来源号`，导出加 `--output 尚不存在的私有路径`。a5 私有 ZIP 的 archive/SHA 目录用 `devkit intake verify --legacy 目录`。
 3. 根据内容准备私有分类文件。以下示例用于可读的单成员 ZIP。把 show 已列出的未读项完整填回；有实质疑问时，在 questions 逐项填 question、recommendation 和 impact。归属未定可填 ownership 为 pending。sharing 为 private 表示仅私存，awaiting_permission 表示等待共享许可。获准公开待归属摘要时，在发布计划单独设置 share 为 true；不确定时保留在私有区。
 
 ```json

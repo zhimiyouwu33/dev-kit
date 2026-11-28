@@ -50,6 +50,8 @@ class WalkMixin:
             is_tpl = in_template or name.startswith("_")
             if e.is_dir():
                 yield e, True, is_tpl
+                if e in self.private_directories:
+                    continue
                 # research/raw 不下钻；research/extracted/<资料>/ 内部不下钻
                 if name == "raw" and rel_parts and rel_parts[-1] == "research":
                     continue

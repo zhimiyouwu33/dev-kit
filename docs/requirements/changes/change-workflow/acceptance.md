@@ -75,4 +75,21 @@ neuly-dev --policy "$evidence/policy-run.json" --report "$evidence/guard.json" r
 
 旧项目的 `AGENTS.md`、节点说明与用户手册属于 scaffold（初始化后由项目维护）。统一更新会刷新受管技能、简报并按既有规则合并工程规范；旧项目要采用新版入口措辞或手册示例，可比较在临时目录用固定候选 init 的对应文件，由项目负责人合入。升级所有者文档仍须保留自定义，不静默覆盖。
 
-本地产品提交从 `4396e67` 的完整接手经方案单独派生，原 a8 工作树及固定材料保留。a8 远端 CI 额度问题沿用已知结论；本轮未触发 CI、推送、合并或发布。下载入口仍为 a5，a9 为本机候选。
+## 远端接手与发布阻断
+
+从任务分支 `change/toolkit/change-workflow` 读取本页、[进度](../../../progress.md)和 [STATE](../../../../memory/STATE.md)。注释标签 `v0.2.0a9` 固定产品 `62cb555955eb130809f10116e4f04f116453756a`，其直接后继依次为验收交接 `df2a560283c10a9c55398d814df495946b34014e`、最终本地验收 `e90c676074283cafe97a8d9a16446ec2da5480c0`。运行 `git diff --name-status 62cb555 e90c676` 可见九个变动路径，均为验收、需求处置、索引及状态文档。相同产品沿用原构建与测试回执。
+
+独审结论为方案通过、固定产品的规格与代码审核通过。审核确认同区小修可以沿原票执行，写域与契约升级仍受保护，复盘可从指定线程与事件定位原文。角色及回合定位见原 38 件索引中的 `actual-roles.json`；全量 JUnit 和原日志见 13 件索引。两份索引的摘要及本机路径见上文，持有私有证据者可在各自目录用 `sha256sum -c acceptance.sha256` 复核。
+
+GitHub 上的 a9 为预发布草稿。四个附件为 wheel、sdist、pyz 和 `SHA256SUMS`，清单自身 SHA-256 为 `219a26378dcb49d86be384f9620f171110c51a32d1c84bac7279a1980a21cf11`。三件制品的下载校验已通过。当前可下载的预发布为 a5；a9 发布仍受 Actions 额度耗尽及固定产品缺少远端矩阵结果阻断。[GitHub 草稿](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/untagged-e2f136fdbee842a0efae)
+
+**额度恢复后的验证。** 现有 `ci.yml` 接受 PR、指定分支 push 和工作流调用，未提供手动调度。普通 a9 标签也不匹配稳定版发布工作流。只推送无关联开放 PR 的接手分支不会运行该矩阵。[现有 CI](../../../../.github/workflows/ci.yml) · [标签发布条件](../../../../.github/workflows/release.yml)
+
+1. 在获得远端验证授权后，以产品标签的完整提交建立临时基准分支。从同一提交派生验证分支，用草稿 PR 触发现有 CI。GitHub 默认检出 PR 的模拟合并提交。为让每项实际测试精确落在产品 SHA，验证分支仅将原 lint、test 两处 checkout 的 `ref` 固定为上述完整产品 SHA，并在检出后断言及记录 `git rev-parse HEAD`。保留原工作流的矩阵、命令、权限和通过标准。该临时 PR 只用于验证，无需合并或移动产品标签。[GitHub 对 PR 检出的说明](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#how-the-merge-branch-affects-your-workflow)
+2. 留存 run URL、五个 job 的实际检出 SHA、步骤和退出结果。lint 以及 Ubuntu/macOS × Python 3.12/3.14 的四组测试均实跑通过后，才可登记远端通过。核对草稿制品和标签后按发布授权处理。仅有 PR 绿色标记、跳过的 job 或验收文档提交上的运行均不能签收固定产品。
+
+## 真实项目试用前的观察项
+
+- TDD 技能与工单都可能要求确认测试边界。若边界已在票内确认又被询问，记录原判据、重复提问和实际中断；若确有新增边界，记录变化。现阶段尚无足以启动修补的实例。
+- 启用的普通 `githooks/pre-commit` 运行默认文档检查，错误会阻止提交；`scripts/check.sh` 使用 `--strict`，警告也会失败。试用时记录具体命令、警告和退出码，区分提交检查与候选验收。现有检查继续沿用。
+- 既有安装升级证据覆盖隔离环境；上游源码比对和实验中排除用户技能也已记录。尚缺实际业务环境中对本机生效 CLI 的路径、版本、更新来源与项目模板升级预览，以及 Codex/Claude 实际发现和触发的全局 Matt、Superpowers 版本、来源及重叠项的完整回执。试用前先做只读核查，记下结果和需负责人决定的差异。

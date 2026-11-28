@@ -17,6 +17,18 @@ from devkit.core import update_install
 from devkit.core.update_source import digest
 
 
+def _uses_slot_python(lines, python):
+    path = str(python)
+    if lines[:1] == ["#!" + path]:
+        return True
+    # uv quotes even shell-safe paths when the interpreter is too long for a direct shebang.
+    quoted = shlex.quote(path)
+    forms = {quoted}
+    if quoted == path:
+        forms.add("'" + path + "'")
+    return any(lines[:3] == ["#!/bin/sh", "'''exec' " + word + ' "$0" "$@"', "' '''"] for word in forms)
+
+
 def wheel_program(slot):
     python = slot / "bin/python"
     entry = slot / "bin/devkit"
@@ -46,10 +58,7 @@ def wheel_program(slot):
         raise ValueError("项目 CLI 入口与安装记录不一致")
     if entry.is_symlink() or not python.is_file():
         raise ValueError("请绑定专用槽位的原始可执行入口")
-    lines = entry.read_text().splitlines()
-    direct_shebang = lines[:1] == ["#!" + str(python)]
-    trampoline = lines[:3] == ["#!/bin/sh", "'''exec' " + shlex.quote(str(python)) + ' "$0" "$@"', "' '''"]
-    if not (direct_shebang or trampoline):
+    if not _uses_slot_python(entry.read_text().splitlines(), python):
         raise ValueError("项目 CLI 的 shebang 未指向本槽解释器；请在目标路径重新安装 wheel")
     return metadata.PathDistribution(info).version, source, site
 

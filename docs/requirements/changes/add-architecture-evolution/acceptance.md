@@ -8,6 +8,20 @@
 
 固定产品已通过追加本地门禁，619 通过、3 项可选插件跳过，退出 0。注释标签 `v0.2.0a14` 已固定，具备草稿访问权的审核者可从[预发布草稿](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/untagged-8459ae1f0394b18b48ff)下载四件原制品。独立审核可从[逐例证据入口](../../../handoff/architecture-review/INDEX.md)直接读取两次全量和纠偏原件。升级 a13 项目须另行采用[三份 ADR 模板和架构验证章节](#a13-现有项目采用清单)。
 
+## 主线签收与真实项目试点
+
+2026-11-28，负责人签收 a14 固定产品的本地候选验收。网页独立审核已核对远端父链、注释标签和制品摘要、精简包全部 82 件材料、两次全量的 622 个用例身份、33 份旅程 JUnit 和两次联合候选回执，并实际只读查询三份 SQLite 数据库。
+
+GitHub main 从 `4b3dea3f4cf4e4cdd9ade07792c865a040d53029` 快进七个提交至 `9ede5c6c67877f56f1e26ef6fd00eaac41365ef5`。注释标签对象仍为 `3635f03622a6165e04e5229dddb6a2078ee65919`，指向固定产品 `8de779cd1d24b754a54c325a9055aa5b02e96047`。草稿 461633894 保持预发布状态。此次推送自动触发一次 CI，五个作业均因账户付款或支出上限未启动，执行步骤为零。[主线接手](https://github.com/zhimiyouwu33/workflow-kit/commit/9ede5c6c67877f56f1e26ef6fd00eaac41365ef5) · [CI 记录](https://github.com/zhimiyouwu33/workflow-kit/actions/runs/46158249016)
+
+后续真实项目试点观察以下事项，具体试点另行授权。
+
+- A01 与 A15。在第二领域由普通入口实际读取项目源码和既有决定，检验建议、反例和未知项是否对应工程事实。
+- A10。跟踪一张无关旧票，从原写者继续施工到实际接回纠偏后的主线，核对原写域和回执。
+- A13。观察自然语言小修能否沿原票完成，并在预定时限内交付回执。
+- E08。用获准的真实 Web 界面、原型、交互及运行证据恢复需求，注明哪些目标已获负责人确认。
+- 跨宿主。在 Claude Code 等尚未验证的入口独立核对项目绑定、角色与技能选择及冷接手表现。
+
 ## 本轮交付
 
 | 项 | 处置与权威位置 |
@@ -110,4 +124,4 @@ git var GIT_AUTHOR_IDENT && git var GIT_COMMITTER_IDENT
 
 GitHub 注释标签对象为 `3635f03622a6165e04e5229dddb6a2078ee65919`，解引用到固定产品。预发布草稿 461633894 的 draft、prerelease 均为 true，目标提交一致。独立回下载四件附件，每件的远端摘要、字节数和本地原件分别匹配，回下载的 SHA256SUMS 再验三种包均通过。[标签](https://github.com/zhimiyouwu33/workflow-kit/tree/v0.2.0a14) · [草稿](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/untagged-8459ae1f0394b18b48ff) · [制品与逐文件核验回执](../../../handoff/architecture-review/release.json)
 
-从[固定证据提交](https://github.com/zhimiyouwu33/workflow-kit/commit/9a46965a5f80317efabc525333d872a87f255327)经 GitHub 文件接口完整读取精简 ZIP、两份全量 XML、定向 XML 和旅程 JSON，五件逐字节核对通过。另用按行读取取得追加 JUnit 的头部和第一项用例。该接口验证由本次交付执行，后续独审可在网页自行复查。主线仍为 a13 接手 `4b3dea3f4cf4e4cdd9ade07792c865a040d53029`。固定 a14 的 Actions run 与 check-run 均为零，远端矩阵待验。
+从[固定证据提交](https://github.com/zhimiyouwu33/workflow-kit/commit/9a46965a5f80317efabc525333d872a87f255327)经 GitHub 文件接口完整读取精简 ZIP、两份全量 XML、定向 XML 和旅程 JSON，五件逐字节核对通过。另用按行读取取得追加 JUnit 的头部和第一项用例。该接口验证由本次交付执行，后续独审可在网页自行复查。草稿附件核验时，主线为 a13 接手 `4b3dea3f4cf4e4cdd9ade07792c865a040d53029`。固定 a14 的 Actions run 与 check-run 均为零，远端矩阵待验。

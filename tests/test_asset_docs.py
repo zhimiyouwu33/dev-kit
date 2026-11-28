@@ -1,3 +1,4 @@
+import gzip
 import json
 import subprocess
 from pathlib import Path
@@ -172,3 +173,23 @@ def test_find_uses_only_index_from_selected_received_version(tmp_path, monkeypat
     index = Path(received["directory"]) / "files" / asset_docs.index_member(pin)
     index.write_bytes(index.read_bytes() + b"x")
     assert main(["asset", "find", "sample", packed["revision"], "v1", "lookup_account", "--root", str(project)]) == 1
+
+
+@pytest.mark.parametrize("defect", ["document-list", "empty-rows", "missing-heading"])
+def test_sync_rejects_incomplete_previous_index(tmp_path, defect):
+    root, first, target = (tmp_path / name for name in ("repo", "first", "later"))
+    pin = sources(root)
+    assert main(command(root, first, pin)) == 0
+    index = first / "files" / asset_docs.index_member(pin)
+    obj = json.loads(gzip.decompress(index.read_bytes()))
+    if defect == "document-list":
+        obj["documents"] = []
+    else:
+        rows = obj["documents"]["docs/main.md"]["rows"]
+        if defect == "empty-rows":
+            rows.clear()
+        else:
+            del rows[1]
+    index.write_bytes(gzip.compress(json.dumps(obj).encode()))
+    assert main(command(root, target, pin, "--previous", first)) == 1
+    assert not target.exists()

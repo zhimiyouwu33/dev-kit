@@ -220,10 +220,16 @@ def load_index(files, commit, upstream, manifest=None):
     if len(data) > MAX_INDEX_BYTES:
         raise ValueError("官方索引解压后超过字节上限")
     index = json.loads(data, object_pairs_hook=package.pairs)
+    if not isinstance(index, dict) or not isinstance(index.get("documents"), dict):
+        raise ValueError("官方索引必须包含文档映射")
     if index["format"] != 1 or index["commit"] != commit or source_url(index["upstream"]) != source_url(upstream):
         raise ValueError("官方索引格式、来源或固定版本不符")
     for name, record in index["documents"].items():
         scope_path(name)
+        if not isinstance(record, dict) or not isinstance(record.get("rows"), list):
+            raise ValueError("官方索引文档缺少行清单")
+        if record["rows"][:1] != [[1, "path", ""]]:
+            raise ValueError("官方索引文档缺少路径记录")
         if not COMMIT.fullmatch(record["blob"]):
             raise ValueError("官方索引对象无效")
         if manifest is not None and original_member(commit, name) not in manifest:
@@ -246,16 +252,18 @@ def previous_state(previous, prior_commit, upstream):
     if previous is None:
         if prior_commit is not None:
             raise ValueError("--previous-commit 需要 --previous")
-        return None, None, {}, 0
+        return None, None, {}, 0, False
     previous = intake_paths.absolute(previous)
     files = intake_paths.absolute(previous / "files")
     descriptor = intake_paths.absolute(previous / "asset.json")
     manifest = None
+    received = False
     if descriptor.exists():
         spec = package.load(descriptor)
         package.validate(spec, author=True)
         if isinstance(spec["files"], dict):
             manifest = spec["files"]
+            received = previous.name == package.revision(spec)
     if prior_commit is None:
         names = intake_paths.absolute(files / "official-index").glob("*.json.gz")
         commits = [pin for path in names if COMMIT.fullmatch(pin := path.name.removesuffix(".json.gz"))]
@@ -265,7 +273,7 @@ def previous_state(previous, prior_commit, upstream):
     if not COMMIT.fullmatch(prior_commit):
         raise ValueError("旧索引需要完整 Git 提交号")
     docs, index_bytes = load_index(files, prior_commit, upstream, manifest)
-    return files, prior_commit, docs, index_bytes
+    return files, prior_commit, docs, index_bytes, received
 
 
 def check_reused_rows(rows, body):
@@ -288,7 +296,7 @@ def sync(repository, output, upstream, commit, paths, extensions, *, snapshot=No
         snapshot = intake_paths.absolute(snapshot)
         if not snapshot.is_dir():
             raise ValueError("来源快照目录不存在")
-    prior_files, prior_commit, old, prior_index_bytes = previous_state(previous, prior_commit, upstream)
+    prior_files, prior_commit, old, prior_index_bytes, received = previous_state(previous, prior_commit, upstream)
     report = dict(
         upstream=upstream,
         commit=commit,
@@ -313,7 +321,10 @@ def sync(repository, output, upstream, commit, paths, extensions, *, snapshot=No
                 data = read_bounded(prior_files / original_member(prior_commit, name), MAX_FILE_BYTES)
                 body = decode_blob(data, oid, algorithm, name)
                 rows = previous_record["rows"]
-                check_reused_rows(rows, body)
+                if received:
+                    check_reused_rows(rows, body)
+                elif rows != excerpts(body, name):
+                    raise ValueError(f"旧同步索引与固定原件的可检索行不一致：{name}")
                 report["reused"].append(name)
                 report["reused_bytes_read"] += len(data)
             else:

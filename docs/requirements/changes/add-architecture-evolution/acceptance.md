@@ -6,7 +6,7 @@
 
 产品版本为 `0.2.0a14`。从开工时 GitHub main 的完整 a13 接手提交 `4b3dea3f4cf4e4cdd9ade07792c865a040d53029` 开始。GitHub 远端是 upstream，本机 origin 是早期本地仓；开发在独立任务分支完成。[固定产品](https://github.com/zhimiyouwu33/workflow-kit/commit/8de779cd1d24b754a54c325a9055aa5b02e96047)、[相对施工基点的完整差异](https://github.com/zhimiyouwu33/workflow-kit/compare/4b3dea3f4cf4e4cdd9ade07792c865a040d53029...8de779cd1d24b754a54c325a9055aa5b02e96047)
 
-固定产品已通过追加本地门禁，619 通过、3 项可选插件跳过，退出 0。独立审核可从[逐例证据入口](../../../handoff/architecture-review/INDEX.md)直接读取两次全量和纠偏原件。升级 a13 项目须另行采用[三份 ADR 模板和架构验证章节](#a13-现有项目采用清单)。
+固定产品已通过追加本地门禁，619 通过、3 项可选插件跳过，退出 0。注释标签 `v0.2.0a14` 已固定，具备草稿访问权的审核者可从[预发布草稿](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/untagged-8459ae1f0394b18b48ff)下载四件原制品。独立审核可从[逐例证据入口](../../../handoff/architecture-review/INDEX.md)直接读取两次全量和纠偏原件。升级 a13 项目须另行采用[三份 ADR 模板和架构验证章节](#a13-现有项目采用清单)。
 
 ## 本轮交付
 
@@ -105,3 +105,9 @@ git var GIT_AUTHOR_IDENT && git var GIT_COMMITTER_IDENT
 网页独审已核远端父链、实际源码差异、fitness_tests 指纹和运行门禁、ADR 模板、升级分类，亦独立重现原夹具的无身份失败和进程级身份成功。追加全量、存量采用差额及新的交付核验是本次本地和 GitHub 实测。精简材料放在原 handoff 目录下，供按文件审阅和离线核验。原源码、制品、首次证据包及其历史签收均保留。A01、A13、A15 仍部分；A10 未接回纠偏后的新主线，E08 尚缺真实 Web 前端需求恢复验收。
 
 [精简独审包](../../../handoff/architecture-review/evidence.zip) 共 93,281 字节，SHA-256 为 `eee161ec5f644c458868eeb995a8a68b814187664c0d5f62ea37db181ecf426a`。解包校验清单覆盖 82 件材料。两份完整逐例 XML 也可直接按行读取。
+
+## 远端签收
+
+GitHub 注释标签对象为 `3635f03622a6165e04e5229dddb6a2078ee65919`，解引用到固定产品。预发布草稿 461633894 的 draft、prerelease 均为 true，目标提交一致。独立回下载四件附件，每件的远端摘要、字节数和本地原件分别匹配，回下载的 SHA256SUMS 再验三种包均通过。[标签](https://github.com/zhimiyouwu33/workflow-kit/tree/v0.2.0a14) · [草稿](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/untagged-8459ae1f0394b18b48ff) · [制品与逐文件核验回执](../../../handoff/architecture-review/release.json)
+
+从[固定证据提交](https://github.com/zhimiyouwu33/workflow-kit/commit/9a46965a5f80317efabc525333d872a87f255327)经 GitHub 文件接口完整读取精简 ZIP、两份全量 XML、定向 XML 和旅程 JSON，五件逐字节核对通过。另用按行读取取得追加 JUnit 的头部和第一项用例。该接口验证由本次交付执行，后续独审可在网页自行复查。主线仍为 a13 接手 `4b3dea3f4cf4e4cdd9ade07792c865a040d53029`。固定 a14 的 Actions run 与 check-run 均为零，远端矩阵待验。

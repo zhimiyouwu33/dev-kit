@@ -1,5 +1,5 @@
 # 当前接手状态
-当前任务分支 `change/toolkit/add-architecture-evolution` 从 a13 完整接手 `4b3dea3f` 派生。固定产品为 `8de779cd1d24b754a54c325a9055aa5b02e96047`。普通入口主样例冷接手 6/6。追加全量 619 过、0 败、3 跳，原失败项转为通过，三个插件用例另测通过。网页复核先读[逐例原件与存量采用结果](../docs/handoff/architecture-review/INDEX.md)。核对项目实际入口后，用[逐项验收](../docs/requirements/changes/add-architecture-evolution/acceptance.md)定位安装、升级、运行反例及尚待验证的条件。
+当前任务分支 `change/toolkit/add-architecture-evolution` 从 a13 完整接手 `4b3dea3f` 派生。固定产品为 `8de779cd1d24b754a54c325a9055aa5b02e96047`。普通入口主样例冷接手 6/6。追加全量 619 过、0 败、3 跳，原失败项转为通过，三个插件用例另测通过。注释标签 `v0.2.0a14` 指向固定产品，草稿 461633894 的四件附件回下载通过。网页复核先读[逐例原件与存量采用结果](../docs/handoff/architecture-review/INDEX.md)。核对项目实际入口后，用[逐项验收](../docs/requirements/changes/add-architecture-evolution/acceptance.md)定位安装、升级、运行反例及尚待验证的条件。
 
 
 - 更新：2026-11-28

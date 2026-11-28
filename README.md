@@ -1,14 +1,14 @@
 # devkit
 
-当前可安装的实验版是 [`v0.2.0a5`](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a5)；稳定版是 `v0.1.0`。本仓库的 `feat/wk-design-01` 是实验施工线，`v0.2.0a3+design.1` 和 `v0.2.0a3+design.2` 是中间 Git 标签，没有对应的 GitHub 发布包。历史更新按版本保留在[更新说明](CHANGELOG.md)。
+已发布的实验版是 [`v0.2.0a11`](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a11)，稳定版是 `v0.1.0`。本分支交付 a12 审核候选，固定产品、使用方法和验证边界见[验收与接手](docs/requirements/changes/add-solution-discovery/acceptance.md)。历史施工线为 `feat/wk-design-01`，`v0.2.0a3+design.1` 和 `v0.2.0a3+design.2` 是中间 Git 标签，没有对应的 GitHub 发布包。历史更新按版本保留在[更新说明](CHANGELOG.md)。
 
 首次安装实验版，或确认使用同一 CLI 的所有项目均可切换版本后，按以下步骤安装。多个项目共用安装时先查[共享 CLI 使用边界](docs/manual/update.md#多个项目共用-cli)。下载需要私有仓库访问权限。
 
 ```sh
 download_dir=$(mktemp -d) &&
-  gh release download v0.2.0a5 --repo zhimiyouwu33/workflow-kit --dir "$download_dir" &&
+  gh release download v0.2.0a11 --repo zhimiyouwu33/workflow-kit --dir "$download_dir" &&
   (cd "$download_dir" && shasum -a 256 -c SHA256SUMS) &&
-  uv tool install --reinstall "$download_dir/devkit-0.2.0a5-py3-none-any.whl" &&
+  uv tool install --reinstall "$download_dir/devkit-0.2.0a11-py3-none-any.whl" &&
   devkit --version
 ```
 

@@ -22,6 +22,19 @@ BMad 安装器在 package.json 声明 Node ≥20.12.0 和 npm 依赖；三者共
 
 更新时重取标签和目录对象，比较依赖、权威产物、触发与宿主，重做同题及隔离检查。现有原件校验或触发策略漂移时先停用；生成配置改动走项目局部更新与恢复回执。实际收益和局限见本票验收。
 
+## 完整依赖核对
+
+Matt 的这五个固定目录均无可执行脚本或包依赖。ask-matt、wayfinder 自带两端手动限制；research、prototype、domain-modeling 未带 Codex 禁止隐式调用策略。ask-matt 列举的上游技能包含 setup、访谈、规划、tracker、实现、审查、合并交接和复盘等入口，完整入口清单可从其目录对象复核；只运行某条建议路径才会用到对应能力。wayfinder 的原生 tracker 支持更换后端，创建、关联、评论、关闭和推送等动作仍需要实际权限。
+
+BMad 三个技能内的 recon_kit.py、lint_spine.py、pick_methods.py 声明 Python ≥3.10，导入均来自标准库；项目共享的 resolve_customization.py 与 resolve_config.py 通过 config_utils 和标准库 tomllib 要求 Python ≥3.11。仅有单个技能目录无法完成项目配置层解析或 memlog 生命周期。BMad 安装层声明 13 个直接 npm 依赖，含所有解析版本和传递依赖的 [package-lock.json](https://github.com/bmad-code-org/BMAD-METHOD/blob/bab9082c3e884e0d72c759bcd1a6d90bcc01be84/package-lock.json) 对象为 `3475e70568bdcf1c688cd9afbae5037f282a38ff`。原生配置可调团队和用户级覆盖、研究验证、输出目录、外部交接和审核镜头，各模式需要的能力以固定 customize.toml 及引用为准。整套安装及更新成本并未进入 Kit。
+
+两份完整标签源码均用 git archive 保留在验收根 sources/，包括原件、脚本、许可证及锁文件（如上游提供）。归档 SHA-256 如下。
+
+```text
+matt-v1.3.2.tar.gz  5ddce31e4882a45dfb73d4165c98dd3b50c8381ea056d2867ff38cd560219065
+bmad-v6.12.4.tar.gz  30278ec0811712a66e732cecb3add75bf05e2319a62b1c62757227ddf871792f
+```
+
 | 仓库 | 原始路径 | 完整对象 | 文件数 |
 |---|---|---|---|
 | matt | `skills/engineering/ask-matt` | `d6a0d9bf3cdc78cbfcbd6466ac5fd3deffb52877` | 3 |

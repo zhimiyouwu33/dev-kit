@@ -1,24 +1,24 @@
 # 快速开始
 
 - 状态：有效
-- 更新：2026-11-27
+- 更新：2026-11-28
 - 负责：devkit
 
 本教程带你装好 devkit，新建或接入项目，并检查本机环境。
 
 ## 安装
 
-拿到发布包后，用 Python 3.12 或更高版本运行。当前可安装的实验版是 `v0.2.0a5`，稳定版是 `v0.1.0`；访问私有仓库和下载附件需要仓库访问权限。下面固定安装当前实验版。已有安装若供多个项目使用，先核实所有使用方及其在途任务；状态未知时延期替换。见[共享 CLI 使用边界](update.md#多个项目共用-cli)。
+拿到发布包后，用 Python 3.12 或更高版本运行。已发布的实验版是 `v0.2.0a11`，稳定版是 `v0.1.0`；访问私有仓库和下载附件需要仓库访问权限。下面固定安装当前实验版。已有安装若供多个项目使用，先核实所有使用方及其在途任务；状态未知时延期替换。见[共享 CLI 使用边界](update.md#多个项目共用-cli)。
 
 ```sh
 download_dir=$(mktemp -d) &&
-  gh release download v0.2.0a5 --repo zhimiyouwu33/workflow-kit --dir "$download_dir" &&
+  gh release download v0.2.0a11 --repo zhimiyouwu33/workflow-kit --dir "$download_dir" &&
   (cd "$download_dir" && shasum -a 256 -c SHA256SUMS) &&
-  uv tool install --reinstall "$download_dir/devkit-0.2.0a5-py3-none-any.whl" &&
+  uv tool install --reinstall "$download_dir/devkit-0.2.0a11-py3-none-any.whl" &&
   devkit --version
 ```
 
-四个附件下载齐全、三件制品校验通过后再安装。已有安装可用同一命令加 `--reinstall` 更新 CLI。也可直接用 `python3 "$download_dir/devkit.pyz" --version` 运行单文件，或用 `pipx install git+https://github.com/zhimiyouwu33/workflow-kit.git@v0.2.0a5` 安装该标签的代码。中间设计标签不是发布版本，应从 GitHub 发布页选已发布版本。
+四个附件下载齐全、三件制品校验通过后再安装。已有安装可用同一命令加 `--reinstall` 更新 CLI。也可直接用 `python3 "$download_dir/devkit.pyz" --version` 运行单文件，或用 `pipx install git+https://github.com/zhimiyouwu33/workflow-kit.git@v0.2.0a11` 安装该标签的代码。中间设计标签不是发布版本，应从 GitHub 发布页选已发布版本。
 
 有在途任务依赖现有 CLI 时，先用独立控制环境预览升级范围，步骤见[统一更新](update.md#首次使用)。
 

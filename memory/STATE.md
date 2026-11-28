@@ -1,7 +1,7 @@
 # 当前接手状态
 
-- 更新：2026-11-27
-- 当前任务分支 `change/toolkit/add-solution-discovery` 以 a11 完整接手提交 `0f47244` 为基点。a12 产品 `07e42be` 已构建，定向及宿主实测、条件与完整门禁见[候选验收](../docs/requirements/changes/add-solution-discovery/acceptance.md)。
+- 更新：2026-11-28
+- 当前任务分支 `change/toolkit/add-solution-discovery` 以 a11 完整接手提交 `0f47244` 为基点。a12 产品 `07e42be` 已通过打包、定向及全量（612 通过、3 跳过），宿主实测、条件及独审见[候选验收](../docs/requirements/changes/add-solution-discovery/acceptance.md)。
 - 上一工作树接续 a10 本地验收提交 `3f7c0b6`。项目资料目录已在 a11 产品 `1708816f22c3d42669d6edb132b17fa798081eb8` 实现。远端候选制品已回下载，NLY 专用槽和项目模板已更新，完整套件与正式发布待验。见[施工单与实装结果](../docs/requirements/changes/add-project-inbox/tasks.md)。
 - 当前维修线 `change/toolkit/fix-update-compat` 从 a9 完整接手 `906ce3a` 派生。两票已实施。本地固定产品 `c00d907a4f8cfef81863c33dd1fe23c7f47a6974`，最终候选 108 项定向、12 项 R2 与实际宿主通过，无参全量待验。见[维修验收与现场采用步骤](../docs/requirements/changes/fix-update-compat/acceptance.md)。
 - WK-WORKFLOW-EVOLUTION-01 方案 `b1b593c` 独立审核通过，条件施工完成。

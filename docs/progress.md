@@ -1,10 +1,10 @@
 # 进度
 
 - 状态：有效
-- 更新：2026-11-27
+- 更新：2026-11-28
 - 维护：接手 Agent 每次会话结束前覆盖更新，保持在 60 行以内；历史细节写进 git 提交信息
 
-WK-SOLUTION-DISCOVERY-01 的 a12 产品固定于 `07e42be`。25 项定向、实际制品安装恢复及 Codex 原生会话通过；跨域与盲评保留部分结果。全量按受测提交单独签收。[逐项验收与接手](requirements/changes/add-solution-discovery/acceptance.md)。
+WK-SOLUTION-DISCOVERY-01 的 a12 产品固定于 `07e42be`。25 项定向、实际制品安装恢复及 Codex 原生会话通过；跨域与盲评保留部分结果。固定产品全量 612 通过、3 个可选用例跳过，这三项在插件环境另行通过。[逐项验收与接手](requirements/changes/add-solution-discovery/acceptance.md)。
 
 WK-PROJECT-INBOX-01 已完成 a11 固定候选交付并实装 NLY。远端标签 `v0.2.0a11` 指向产品 `1708816f22c3d42669d6edb132b17fa798081eb8`。109 项定向通过，完整套件待验。目录初始化、恢复及真实项目核验见[项目资料目录施工单](requirements/changes/add-project-inbox/tasks.md)。
 
@@ -14,19 +14,13 @@ a9 任务线从 a8 完整接手 4396e67 派生。a9 方案 `b1b593c` 已独审�
 
 产品 `57a629229522e2c62168f5f7229425c1d0b8b0a7` 按所有者批准的 e7838bb 实现拆票后的执行建议、固定成果冷接和精准测试；本地独审、573 项全量及 12 项 R2 专项通过，3 项可选用例在插件环境通过，a7 到 a8 隔离升级已验证。验收证据见[验收与余项](requirements/changes/change-execution/acceptance.md)。
 
-远端注释标签 `v0.2.0a8` 解引用到该产品提交，草稿 PR 为 #3。产品 CI run `46073208997` 的五个 job 均为 0 step；check-run `140754793454` 指明账户付款或支出上限阻止任务启动，故远端 CI 尚无产品测试结论。PR 保持草稿；a8 不是 GitHub Release 或可下载版本。当前可下载实验版仍为 `v0.2.0a5`，稳定版为 `v0.1.0`。正式发布待负责人确认。
+远端注释标签 `v0.2.0a8` 解引用到该产品提交，草稿 PR 为 #3。产品 CI run `46073208997` 的五个 job 均为 0 step；check-run `140754793454` 指明账户付款或支出上限阻止任务启动，故远端 CI 尚无产品测试结论。PR 保持草稿；a8 不是 GitHub Release 或可下载版本。a8 交接时可下载实验版为 `v0.2.0a5`，稳定版为 `v0.1.0`。正式发布待负责人确认。
 
-a6 收口复核已定位 Python 3.14 的命令用法差异。后继候选为 0.2.0a7，原始验收与定向复核见[逐项结果](requirements/changes/add-curation/acceptance.md)。
-
-资料收件和重大恢复的本地 0.2.0a6 候选已构建，产品提交 `e936a009ac0da72c261d47530ecbdcae43664cd0`。安装用户从已发布 a5 开始；审核者从[固定候选](handoff/curation.md)进入。
-
-a6 标签固定于 `547d1483`，wheel 基于 e936a00。a7 后继产品为 `8c519885bd9480ee0599ad478f389cd217ced9ae`，配套说明沿实验线交付。普通下载仍为 GitHub 预发布 `v0.2.0a5`，正式发布需负责人确认。
-
-本地 Linux 全量 541 项、R2 发布专项 12 项通过，最终 wheel 已从已发布的 a5 实跑带票升级、联合接回与兼容版本前进回退。
+a6 产品 `e936a00` 与标签 `547d1483` 有版本差异，a7 产品 `8c51988` 后续修订。历史试点、541 项 Linux 全量、12 项 R2 及在途升级见[固定候选](handoff/curation.md)和[逐项结果](requirements/changes/add-curation/acceptance.md)。
 
 ## 当前交付
 
-当前可安装的实验版是 `v0.2.0a5`（GitHub 预发布，附 wheel、源码包、单文件程序及校验和）；稳定版为 `v0.1.0`（标签提交 `d5c1f53`）。a8 候选在独立任务分支 `change/toolkit/change-execution`；`feat/wk-design-01` 为此前施工线。中间标签 `v0.2.0a3+design.1`、`v0.2.0a3+design.2` 没有发布包；普通 `v0.2.0a3` 指向另一工程线 `7f366e3`，不在本版祖先链，也没有 GitHub 发布。见 [README](../README.md) 与[更新说明](../CHANGELOG.md)。
+已发布的实验版是 `v0.2.0a11`（GitHub 预发布，附 wheel、源码包、单文件程序及校验和）；稳定版为 `v0.1.0`（标签提交 `d5c1f53`）。a8 候选在独立任务分支 `change/toolkit/change-execution`；`feat/wk-design-01` 为此前施工线。中间标签 `v0.2.0a3+design.1`、`v0.2.0a3+design.2` 没有发布包；普通 `v0.2.0a3` 指向另一工程线 `7f366e3`，不在本版祖先链，也没有 GitHub 发布。见 [README](../README.md) 与[更新说明](../CHANGELOG.md)。
 
 a4 从 a2 基线累计 WK-DESIGN-01 的设计规范和派发写域双轴审核、七项专业技能、项目设计及联合候选流程，并包含 R2 的四项派发与接回修复。两个带 design 后缀的 a3 标签是该线中间检查点，未作为用户发布版本。509 项全量和 12 项定向验收通过，覆盖合成项目；细节见[设计记录](requirements/changes/add-design/tasks.md)与[复验工单](requirements/changes/fix-delivery/tasks.md)。
 
@@ -37,7 +31,7 @@ a5 的功能基点为 `ec72adf`。该候选在 Linux 隔离环境通过全量 53
 ## 恢复工作
 
 1. 核对本机仓库根、分支、HEAD、未提交文件及工作树写者；发布和远端动作由负责人确认。
-2. 从固定标签 `v0.2.0a5^{commit}`（`c065bdd`）或负责人已确认的后继完整提交接手。开发分支可移动。收尾材料与证据见[核查入口](handoff/verification.md)。历史 P6 见[归档变更单](requirements/changes/archive/fix-workflow/proposal.md)。
+2. 本分支从 [a12 接手记录](requirements/changes/add-solution-discovery/acceptance.md)定位产品与验证父链；其他任务按负责人确认的固定提交接手。开发分支可移动。收尾材料与证据见[核查入口](handoff/verification.md)。历史 P6 见[归档变更单](requirements/changes/archive/fix-workflow/proposal.md)。
 3. 不把 Kit 夹具结果当作 NLY 或真实业务项目验收；参见[隔离试点操作单](manual/how-to.md#nly-隔离试点操作单)。
 
 ## 已确认的决定

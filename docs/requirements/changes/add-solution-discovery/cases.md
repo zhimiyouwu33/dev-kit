@@ -3,7 +3,7 @@
 - 状态：有效
 - 更新：2026-11-27
 
-2026-11-27 本地使用两个项目制品初始化隔离样例，业务案例均为合成。Codex CLI 0.172.0，`codex exec --ephemeral --ignore-user-config -m gpt-6.2-sol -c 'model_reasoning_effort="medium"'`，只读讨论，小修及显式原版用 workspace-write。下表记录各次指定模型档位，实际计数来自宿主 turn.completed。服务端最终路由未单独证实。六个短实验、两个独立审核及一次 Claude 可用性探测，人工业务补充 0。读取与写入均未使用真实业务工作区。
+2026-11-27 本地使用两个项目制品初始化隔离样例，业务案例均为合成。Codex CLI 0.172.0，`codex exec --ephemeral --ignore-user-config -m gpt-6.2-sol -c 'model_reasoning_effort="medium"'`，只读讨论，小修及显式原版用 workspace-write。下表记录各次指定模型档位，实际计数来自宿主 turn.completed。服务端最终路由未单独证实。只读策略保证该次项目修改受限，工具仍可能读取可见的父目录。六个短实验、两个独立审核及一次 Claude 可用性探测，人工业务补充 0。读取与写入均未使用真实业务工作区。
 
 ## 固定题面
 

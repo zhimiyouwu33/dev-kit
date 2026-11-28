@@ -1,10 +1,10 @@
 # a12 候选验收与接手
 
 - 状态：有效
-- 更新：2026-11-27
+- 更新：2026-11-28
 - 负责：Kit 总包
 
-固定产品为 `07e42bea8f0bcd9ed32cc50ee085c7c65070f826`。可安装试用，已通过本地制品、定向和宿主检查。版本没有发布。方案基点 `8c2c994`，首轮产品 `16ffba4`。首轮实际宿主在无 skills 配置时返回 null，求取会话覆盖失败；`e221028` 修复，`07e42be` 将精确限制接入项目专用启动器。两次均保留前驱。用户先批准一次全量窗口，修订后另行追加一次最长 3000 秒的最终窗口。两次独立检出、日志与 JUnit 分开。最终全量门禁待验。
+固定产品为 `07e42bea8f0bcd9ed32cc50ee085c7c65070f826`。可安装试用，已通过本地制品、定向、宿主及固定产品全量检查。稳定发布与主线接回待负责人决定。方案基点 `8c2c994`，首轮产品 `16ffba4`。首轮实际宿主在无 skills 配置时返回 null，求取会话覆盖失败；`e221028` 修复，`07e42be` 将精确限制接入项目专用启动器。两次均保留前驱。用户先批准一次全量窗口，修订后另行追加一次最长 3000 秒的最终窗口。两次独立检出、日志与 JUnit 分开。最终全量门禁已通过。
 
 ## 实现及独审
 
@@ -35,7 +35,7 @@
 | A08 通过隔离样例 | 真正点名的项目 domain-modeling 从完整原件和格式产生 GLOSSARY.md；无远端的独立副本仅新增该文件。应用和插件在该次调用关闭；未向真实业务工程移交术语或发布外部 Issue。BMad 未运行整包。 |
 | A09 Codex 通过 | Codex 0.172.0 空配置、正文相同而触发不同、同名异版、异名冲突、无关全局项都经过原生 skills/list 的默认/覆盖/新进程复读。绑定入口真实 exec 请求读取项目原版，无关项在目录中可见；未知绝对路径被拒绝。传输夹具没有计入在线模型判断。Claude 共存与桌面宿主未知。 |
 | A10 通过样例 | 普通错字从“攻”到“功”，核实实际字节，只用两个 shell 操作，在原会话结束。没有新增工单、领域技能加载或额外研究会话。 |
-| A11 通过已测入口 | 固定 wheel、Git 安装及 pyz 分别初始化并通过 lint、gen；同一 a11 现场用新 wheel 预览、应用、复查、预览恢复及执行恢复，主副本 346 文件字节恢复，在途副本 346 文件保持。另用 a11 pyz 真实派发 T2（前置 T1:result），验证无接回人身份被拒，接回人正常派发。修订版拒绝在途树升级；主树升级、恢复后在途树 409 文件及派发指针一致，原票与写者可恢复。新临时宿主验证项目角色隔离与绑定。 |
+| A11 通过已测入口 | 固定 wheel、Git 安装、sdist 安装及 pyz 分别初始化并通过 lint、gen；同一 a11 现场用新 wheel 预览、应用、复查、预览恢复及执行恢复，主副本 346 文件字节恢复，在途副本 346 文件保持。另用 a11 pyz 真实派发 T2（前置 T1:result），验证无接回人身份被拒，接回人正常派发。修订版拒绝在途树升级；主树升级、恢复后在途树 409 文件及派发指针一致，原票与写者可恢复。同一隔离宿主实际采用两项目各五个项目角色；仅选中项目的 reviewer/doc-keeper 两文件升级，另一个项目五文件保持，显式恢复后两边均与原字节一致。 |
 | A12 部分 | 独审选的有时区及传播延迟的社区课表，与现场断网、交付完整性驱动的声音档案馆使用了同一导航。两个案例均实际发现专业遗漏。完整成熟方案覆盖和跨宿主复现仍有限。 |
 | A13 通过已查范围 | 在 src/devkit、toolkit/skills、toolkit/generated、.agents、.claude 扫描两个案例的专属词与器材夹具词，0 命中。a10 原手册中的 nly-kit 仍为脚本名示例。 |
 | A14 部分 | 课表同题盲评分为 5.5/6 与 5/6；a12 优先试用和权限明确，a11 连续改期断言更具体。输入开销增加 29,815 Token；人仍需补一项复验。无法外推长期收益，也未证需要新增整套上游。 |
@@ -80,8 +80,15 @@ ff53dd926239b5eedaa53c15288737389ef77fa32949458f83ef9010b8fcb82d  SHA256SUMS
 |---|---|---|
 | 源码与制品 | release/SHA256SUMS、identity.json、release-packages.log | 414 个包成员一致；wheel、Git、pyz 三种初始化与检查通过。 |
 | 工程 | launcher-check.log、release-target.log | 固定源码的严格文档/生成/风格及 25 项定向。 |
-| 安装与更新 | repeat/result.log、repeat/restore-diff.json、dispatch-continued.log | 旧版配置、原票及工作区保留，恢复差异为空。 |
+| 安装与更新 | repeat/result.log、repeat/restore-diff.json、dispatch-continued.log、role-upgrade.log | 旧版配置、原票及工作区保留，恢复差异为空。 |
 | 宿主 | host-result.json、host-different-result.json、bound-session.log、bound-catalog-lines.txt、bound-unknown.log | 两种同名冲突、异名屏蔽和无关项保护；真实绑定入口传入原生 Codex。宿主使用短路径展示无关项。 |
 | 会话与盲评 | 各案例 .prompt、.md 与 .jsonl，blind/、blind-key.json、claude.json | [题面、来源指纹、盲评及成本](cases.md)。Claude Code 2.1.332 请求 sonnet/medium，实际返回 claude-sonnet-5-5，读取项目手动政策；未验证完整共存矩阵。 |
 | 判别反例 | case-probe.py、probe-contract.txt、case-probe.log | 两库解析改期，SHA-256 等长篡改、缺件与补回均被区分。 |
 | 全量 | 首轮 full.log；追加 final-suite/full.log | 每轮仅以对应固定提交和完整 JUnit 签收。 |
+
+首轮 `16ffba45d8eb0ad3241a00040c2e9beeec56e0e7` 无参数全量以 0 退出，611 通过、0 失败、0 错误、3 跳过，用时 2430.2 秒；起止 UTC 2026-11-28 07:15:38 至 07:56:11。完整 JUnit 的 SHA-256 为 `797cea03d0f96e793edb8cee8f53ee54b0a849f6bae217de1647765affdbb95a`。三项均需可选 pytest-testmon。另在最终固定产品的独立插件环境安装 pytest-testmon 2.4.1，针对 argv/env/ini 三种入口单独运行，3 通过、0 跳过、退出 0、12.3 秒；runner 提示此专用环境与项目锁文件不同。该定向补查单独记账。
+
+
+追加窗口在 `07e42bea8f0bcd9ed32cc50ee085c7c65070f826` 的独立检出执行同一无参数命令，UTC 2026-11-28 07:56:50 至 08:34:46，自然退出 0，612 通过、0 失败、0 错误、3 跳过，pytest 未报告警告。runner 用时 2274.1 秒。起止 HEAD 一致，工作树干净。三项跳过为上文的可选插件用例。原始完整 JUnit SHA-256 为 `8732468d913c77ef708f63c5b7ba48bbcb30b05592323fa10da35b0dda7e1516`。两个窗口的命令均为 `rtk proxy timeout -k 5s 3000s .venv/bin/python toolkit/scripts/run_tests.py`。测试员为 Codex testagent，固定配置 gpt-6-luna/high，实际子轮路由未取得。
+
+[可共享验收原件](../../../handoff/solution-discovery.zip) 包含首轮、最终、定向和可选环境的逐例 JUnit、两类宿主发现回读、两个领域的可复验探针、产品身份与 SHA256SUMS。XML 已移除主机名并缩短跳过原因中的本地测试路径，每个用例及结果保留。证据包 SHA-256 为 `ae81985730a6d15ca565e049f6ef0f142d819c3ca8667ae4f0ba6b3eb6e37744`。

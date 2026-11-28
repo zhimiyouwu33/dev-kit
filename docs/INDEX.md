@@ -54,6 +54,7 @@
 | docs/research/industry-landscape.md | 业界现成项目与方法，附链接 | 做选型或借鉴现成方案时 | 有效 | 2026-11-24 |
 | docs/roadmap.md | 七个阶段及退出标准 | 开工前必读；每个阶段结束时 | 草稿 | 2026-11-24 |
 | docs/progress.md | 当前阶段、下一步、已确认的决定 | 每次会话开始和结束时 | 有效 | 2026-11-24 |
+| docs/handoff/solution-discovery.zip | a12 逐例验收与隔离探针 | 复算全量、宿主及方法证据时 | 有效 | 2026-11-28 |
 | docs/handoff/acceptance.zip | a5 逐项验收与方法对照原件 | 查验收表所引命令与产物时 | 有效 | 2026-11-27 |
 | docs/handoff/curation.md | a7 固定制品、a6 历史制品与审查入口 | 独审本地候选、验收或接回时 | 有效 | 2026-11-27 |
 | docs/handoff/verification.md | a5 验收、实物证据与使用边界 | 从 a5 接手或复核两包时 | 有效 | 2026-11-27 |

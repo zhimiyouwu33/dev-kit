@@ -80,3 +80,7 @@
 | docs/engineering.md | 设计原则与适用工程规则 | 设计、施工、评审时 | 有效 | 2026-11-26 |
 | docs/STYLE.md | 文档与汇报的写法规范 | 写任何文档或汇报前 | 有效 | 2026-11-24 |
 | docs/NAMING.md | 目录、文件、分支、tag、提交的命名规范 | 新建任何目录或文件前 | 有效 | 2026-11-24 |
+| docs/research/upstream-task.md | WK-UPSTREAM-01 用户任务书原件 | 核查第三方资产交付与授权时 | 有效 | 2026-11-28 |
+| docs/requirements/changes/add-upstream/proposal.md | 上游技术资产范围与格式裁决 | 接手 WK-UPSTREAM-01 时 | 草稿 | 2026-11-28 |
+| docs/requirements/changes/add-upstream/delta.md | 上游技术资产相对 a14 的差额 | 接手 WK-UPSTREAM-01 时 | 草稿 | 2026-11-28 |
+| docs/requirements/changes/add-upstream/tasks.md | 上游技术资产派发和事前验收 | 接手 WK-UPSTREAM-01 时 | 草稿 | 2026-11-28 |

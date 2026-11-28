@@ -220,3 +220,17 @@ def test_inspect_distinguishes_registry_from_generated_entry(installed, capsys):
     (installed / "toolkit/agents.toml").write_text("bad TOML")
     assert main(["brief", "--inspect", "--root", str(installed)]) == 0
     assert "项目技能登记未知" in capsys.readouterr().out
+
+
+def test_native_unconfigured_host_accepts_one_session_exclusion(installed, monkeypatch):
+    from devkit.core import codex_skills
+
+    async def empty_host(root):
+        return {"config": {"skills": None}}, [{"name": "outside", "path": "/global/outside/SKILL.md"}]
+
+    monkeypatch.setattr(codex_skills, "read_host", empty_host)
+    foreign = "/global/outside/SKILL.md"
+    config = tomllib.loads(codex_skills.config_for(installed, [], [foreign]))
+    assert config["skills"]["config"] == [{"path": foreign, "enabled": False}]
+    with pytest.raises(ValueError, match="请指定"):
+        codex_skills.config_for(installed, [], [])

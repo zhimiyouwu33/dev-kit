@@ -17,7 +17,7 @@ def register(subparsers) -> None:
     sub = p.add_subparsers(dest="action", metavar="<动作>", required=True)
     actions = [sub.add_parser("list", help="列出技能与子 Agent")]
     native = sub.add_parser("codex-config", help="为本次 Codex 会话选择项目内的固定技能")
-    native.add_argument("names", nargs="+", metavar="技能名")
+    native.add_argument("names", nargs="*", metavar="技能名")
     native.add_argument(
         "--exclude-path",
         action="append",

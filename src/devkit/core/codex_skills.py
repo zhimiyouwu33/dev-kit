@@ -73,6 +73,8 @@ def scoped_config(selected, records, listing, exclude_paths=()):
 
 
 def config_for(root: Path, names: list[str], exclude_paths=()):
+    if not names and not exclude_paths:
+        raise ValueError("请指定项目专业技能或本会话需屏蔽的冲突路径")
     entries = tomllib.loads((root / "toolkit/agents.toml").read_text())["skills"]
     selected = {}
     for name in names:
@@ -92,4 +94,6 @@ def config_for(root: Path, names: list[str], exclude_paths=()):
             raise ValueError(f"项目技能与固定上游不一致：{directory}")
         selected[name] = str(root / directory / "SKILL.md")
     config, listing = asyncio.run(read_host(root))
-    return scoped_config(selected, config["config"].get("skills", {}).get("config", []), listing, exclude_paths)
+    settings = config["config"].get("skills")
+    records = [] if settings is None else settings.get("config", [])
+    return scoped_config(selected, records, listing, exclude_paths)

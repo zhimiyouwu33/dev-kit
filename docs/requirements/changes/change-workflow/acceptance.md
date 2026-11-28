@@ -4,7 +4,7 @@
 - 更新：2026-11-27
 - 负责：Kit 总包
 
-产品 `0.2.0a9` 固定于 `62cb555955eb130809f10116e4f04f116453756a`。方案 `b1b593c9c3468be1b582b27b72a23dd7c121a08c` 和固定产品各经独立规格、工程审核通过。用户给予条件施工授权和 C 组一次实验额度。**本地候选全量门禁待验**，默认宿主窗口到限。最明确的收益是同题小修少读两份资料，同时保住严格文档检查。项目整体工期、费用和跨宿主效率仍未验证。
+产品 `0.2.0a9` 固定于 `62cb555955eb130809f10116e4f04f116453756a`。方案 `b1b593c9c3468be1b582b27b72a23dd7c121a08c` 和固定产品各经独立规格、工程审核通过。用户给予条件施工授权和 C 组一次实验额度。**a9 已具备本地候选签收条件。** 本轮从验收交接 `df2a560283c10a9c55398d814df495946b34014e` 接续，在固定产品的干净独立工作树完成无参全量门禁。最明确的收益是同题小修少读两份资料，同时保住严格文档检查。项目整体工期、费用和跨宿主效率仍未验证。
 
 ## 原生、a8 与精简指引
 
@@ -53,10 +53,25 @@ C 的采样器为保证最多六次命令，在第六次串行调用完成后立
 |---|---|
 | 施工自检、影响面 | `bash scripts/check.sh` 退出 0，自举和种子文档 0 错、0 警告。技能、适配、文档、反馈和角色六文件定向 61 过、0 跳，退出 0。pytest-testmon 2.4.1 真插件三条 3 过、0 跳，退出 0。见 `check-final.log`、`focused.log`、`plugins.log` 与 JUnit |
 | 冷接与保护 | R2 经真实派票或拒绝、冷接和停工复用、双轴公共语义与联合接回；12 过、0 失败/错误/跳过，退出 0，485.3 秒。见 `r2.log`、`r2.exit` 和 `wk-delivery-zBEt2Tod/summary.txt` 及其 JUnit。另跑 4 个定向 nodeid 展开为 5 项，错前置 SHA 的新/复用区域、未批准私有来源改变公共语义、区外注入与只收集、区域无真实通过项均得到预期结果；5 过、0 跳、退出 0，92.5 秒，见 `controls.log`。 |
-| 无参候选全量 | 默认受控窗口运行无参 runner，守卫在 1,800 秒到限返回 124，报告 TIMEOUT；没有 runner 的退出码、整套最终计数或完整 JUnit。见 `full-command.sh`、`full.log`、`full-outer.exit`、`full-guard.json`。整套待在足够长的获准窗口于同一 SHA 运行；a8 的全量和 a9 的定向通过单列。 |
+| 无参候选全量 | 默认受控窗口运行无参 runner，守卫在 1,800 秒到限返回 124，报告 TIMEOUT；没有 runner 的退出码、整套最终计数或完整 JUnit。见 `full-command.sh`、`full.log`、`full-outer.exit`、`full-guard.json`。本次按授权在同一产品的 50 分钟窗口完成，详见下节。 |
 | 制品与模板 | wheel、sdist、pyz 各自的 405 个包文件与 Git 完整集合及逐文件字节相等。wheel、固定本地 Git、pyz、sdist 从项目外运行；core/Python/Node 各自 init、严格 lint、gen --check、brief 均退出 0，亦实际创建节点。见 `dist/SHA256SUMS`、`package-files.json`、`dist-codes.jsonl`、`release.log` |
 | 真实复盘与费用 | `feedback/receipt.jsonl`、`feedback/proof.json`、`feedback/c-retro.json`；C 的预检、输入、原始事件和中止状态在 `C/`。A/B 沿用既有证据，无账单。候选执行角色信息见 `roles.json` 与 `actual-roles.json` |
 | 更新与回退 | 在挂载隔离的本机私有槽位，固定 wheel+源码+摘要先预览，再前进至 a9，用真实模板和 CLI 恢复入口回到 a8。347 个既有文件及业务自有内容恢复一致。初次对比把 12 份恢复历史备份也算成差异；逐件核对其均为与原内容相同的留存备份。见 `upgrade/receipt.jsonl`、`upgrade/restored.json`、`upgrade/backup-verification.json` |
+
+## 最终本地全量回执
+
+2026-11-27（本机时间），独立测试员在 `/home/apollo/.local/state/devkit/reviews/a9-suite.tkaHe7RP/checkout` 运行一次无参 `python toolkit/scripts/run_tests.py`。完整 JUnit 共 576 项，573 通过、0 失败、0 错误、3 跳过。runner 用时 2,145.9 秒，runner 与守卫实际退出码均为 0，守卫结果为 COMPLETED。原始 pytest 日志未报告警告。跳过的三项分别为 pytest-testmon 的 argv、env、ini 用例，逐项对上既有插件 JUnit 中通过的三个用例。
+
+证据目录为 `/home/apollo/.local/state/devkit/reviews/a9-suite.tkaHe7RP`。从上述 checkout 调用的守卫命令如下，变量指向实际绝对路径。内层命令、环境设置与退出码保全见 `payload.sh`。
+
+```sh
+evidence=/home/apollo/.local/state/devkit/reviews/a9-suite.tkaHe7RP
+neuly-dev --policy "$evidence/policy-run.json" --report "$evidence/guard.json" run --timeout 3000 -- bash "$evidence/payload.sh"
+```
+
+- 身份见 `identity.json`。验收交接的直接父提交为固定产品。测试从该产品单独检出，前后工作树干净。Python 3.13.13、pytest 9.2.0、Node 24.16.0、uv 0.11.13，离线锁文件和环境一致。私有策略只有 `max_seconds` 从 1800 改为 3000，原策略内容前后一致。
+- 完整 JUnit 与 pytest 日志分别在 `tmp/devkit-tests/checkout/20261127-161213-c_8bvmv4/junit.xml` 和同目录的 `output.log`。守卫与 runner 的摘要见 `full.log`，机器回执见 `guard.json`、`outer.exit`、`suite.exit`。本次 13 件证据的 `acceptance.sha256` 索引摘要为 `a491d8c6c9437a645dbd72a7d37530ab4533ac8344155d140a4e7001a230a7e7`。
+- 原 38 件索引校验通过。本轮复核沿用 E01–E08 处置及独审、定向、R2、插件、安装升级与回退证据。C 组完整耗时与 Token 未知，模型深度效果、Claude 整包及复杂任务效率收益仍待验证。建议下一步在真实业务项目中试用固定 a9。
 
 旧项目的 `AGENTS.md`、节点说明与用户手册属于 scaffold（初始化后由项目维护）。统一更新会刷新受管技能、简报并按既有规则合并工程规范；旧项目要采用新版入口措辞或手册示例，可比较在临时目录用固定候选 init 的对应文件，由项目负责人合入。升级所有者文档仍须保留自定义，不静默覆盖。
 

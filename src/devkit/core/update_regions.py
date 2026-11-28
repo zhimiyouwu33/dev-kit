@@ -7,6 +7,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from devkit.core.brownfield import git, pin, require_clean
+from devkit.core.update_journal import proves_infrastructure as proves_infrastructure
+from devkit.core.update_journal import record_infrastructure as record_infrastructure
 from devkit.runtime import brownfield_gate, design_gate, dispatch_context, ownership, treelib
 from devkit.runtime import git_assist_lib as lib
 from devkit.runtime.region_lock import directory_lock, region_lock
@@ -229,56 +231,6 @@ def bound_program(areas):
                 return None
             entries.add(program["entry"])
     return entries.pop() if len(entries) == 1 else None
-
-
-def infra_record(root, revision):
-    return brownfield_gate.store(root).parent / "update" / (revision + ".json")
-
-
-def change_objects(root, before, after):
-    rows = git(
-        root,
-        "diff-tree",
-        "--no-commit-id",
-        "--no-renames",
-        "--raw",
-        f"--abbrev={len(after)}",
-        "-r",
-        "-z",
-        before,
-        after,
-    )
-    pairs = iter(rows.rstrip("\0").split("\0")) if rows else iter(())
-    return {path: header for header, path in zip(pairs, pairs, strict=True)}
-
-
-def record_infrastructure(root, before, revision, paths, target):
-    objects = change_objects(root, before, revision)
-    if set(objects) != set(paths) or git(root, "rev-parse", revision + "^") != before:
-        raise ValueError("新提交包含未经模板计划确认的路径，停止区域同步")
-    brownfield_gate.save(
-        infra_record(root, revision), {"before": before, "revision": revision, "objects": objects, "source": target}
-    )
-
-
-def proves_infrastructure(root, previous, base):
-    cursor = base
-    while cursor != previous:
-        path = infra_record(root, cursor)
-        if not path.exists():
-            return False
-        record = json.loads(path.read_text())
-        parent = git(root, "rev-parse", cursor + "^")
-        source = json.loads(git(root, "show", cursor + ":.devkit/manifest.json")).get("update_source")
-        if (
-            (record.get("before"), record.get("revision"), record.get("objects"), record.get("source"))
-            != (parent, cursor, change_objects(root, parent, cursor), source)
-            or not source
-            or not lib.is_ancestor(previous, parent, root)
-        ):
-            return False
-        cursor = parent
-    return True
 
 
 def require_verified(root, base):

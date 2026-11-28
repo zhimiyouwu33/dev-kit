@@ -16,7 +16,7 @@ from devkit.core.project_program import current_source
 from devkit.core.update_journal import Receipt
 from devkit.core.update_regions import checkout_identity, checkout_lock, require_local_writer
 from devkit.core.upgrade import UpgradeError, apply_upgrade, describe, manifest_result, plan_upgrade
-from devkit.core.upgrade_plan import action_summary
+from devkit.core.upgrade_actions import action_summary
 
 
 def register(subparsers) -> None:

@@ -11,7 +11,7 @@ from devkit.core.brownfield import git
 from devkit.core.brownfield_candidate import advance_verified
 from devkit.core.codex_user import install_user
 from devkit.core.manifest import MANIFEST, project_path
-from devkit.core.upgrade_plan import action_summary
+from devkit.core.upgrade_actions import action_summary
 from devkit.runtime import git_assist_lib as lib
 from devkit.runtime.brownfield_gate import save
 

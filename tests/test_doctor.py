@@ -8,37 +8,15 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from doctor_fixtures import home, proj  # noqa: F401
 
 from devkit.cli import main
 from devkit.core import doctor, doctor_codex, doctor_env, doctor_names
 from devkit.core.doctor import FAIL, OK, WARN, Check, run_checks
 
-REPO = Path(__file__).resolve().parents[1]
-
 
 def by_name(checks: list[Check], name: str) -> Check:
     return next(c for c in checks if c.name == name)
-
-
-@pytest.fixture
-def proj(tmp_path: Path) -> Path:
-    root = tmp_path / "project"
-    dirs = (".claude", ".agents", "toolkit/generated", "toolkit/skills", "toolkit/upstream", "toolkit/agents")
-    for directory in dirs:
-        shutil.copytree(REPO / directory, root / directory)
-    shutil.copy2(REPO / "toolkit/agents.toml", root / "toolkit/agents.toml")
-    (root / "docs/agents").mkdir(parents=True)
-    shutil.copy2(REPO / "docs/agents/skills.md", root / "docs/agents/skills.md")  # P5 起也是生成物
-    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
-    subprocess.run(["git", "config", "core.hooksPath", "githooks"], cwd=root, check=True)
-    return root
-
-
-@pytest.fixture
-def home(tmp_path: Path) -> Path:
-    h = tmp_path / "home"
-    h.mkdir()
-    return h
 
 
 def install_codex(root: Path, home: Path, trust: bool = True) -> None:

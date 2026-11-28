@@ -61,3 +61,12 @@ def decide(rel: str, cls: str, new: bytes | None, cur: bytes | None, rec: str | 
     if conflicts == 0:
         return Action(rel, "merge", merged, sha(new), new)
     return Action(rel, "conflict", merged)
+
+
+def action_summary(count: dict) -> str:
+    return (
+        f"文件动作：新增 {count.get('create', 0)}，覆盖 {count.get('overwrite', 0)}，"
+        f"合并 {count.get('merge', 0)}，删除 {count.get('delete', 0)}，"
+        f"保留已修改的退役文件 {count.get('keep', 0)}，"
+        f"需人工处理 {count.get('new', 0) + count.get('conflict', 0)}"
+    )

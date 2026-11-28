@@ -5,7 +5,7 @@ import json
 import shutil
 
 import pytest
-from test_doctor import home, proj  # noqa: F401
+from doctor_fixtures import home, proj  # noqa: F401
 
 from devkit.core import project_roles, upgrade_plan
 from devkit.core.upgrade import apply_upgrade

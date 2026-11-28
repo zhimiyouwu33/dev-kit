@@ -11,7 +11,7 @@
 
 日常用 `"$launcher" codex`。启动器用项目登记和宿主清单处理同名技能，保留宿主显式停用。维护者可在 `toolkit/agents.toml` 的 `[codex_selection]` 中设置 `exclude_paths = ["~/.agents/skills/已确认的异名技能/SKILL.md"]`，只填写已核对的外部路径。当前机器未发现的常设路径会略过。其他项目仍可使用这些技能。
 
-单次显式选择用 `"$launcher" codex --skills domain-modeling --exclude-path <冲突项的绝对SKILL.md路径>`。`--exclude-path` 可重复，也可单独使用。只传宿主清单中已确认职责重叠的路径。普通 Codex 会话可先用项目专用 CLI 的 `skill codex-config` 取得相同的覆盖配置，然后以一个参数传入 `codex -c "$config"`。退出后用常规入口启动即可恢复默认。Claude 使用当前宿主的手动入口，共存效果按该宿主实测。
+单次显式选择用 `"$launcher" codex --skills domain-modeling --exclude-path <冲突项的绝对SKILL.md路径>`。`--exclude-path` 可重复，也可单独使用。只传宿主清单中已确认职责重叠的路径。普通 Codex 会话可先用项目专用 CLI 的 `skill codex-config` 仅生成本次显式选择及显式排除的覆盖配置，然后以一个参数传入 `codex -c "$config"`。退出后用常规入口启动即可恢复默认。Claude 使用当前宿主的手动入口，共存效果按该宿主实测。
 
 ## 执行安排
 

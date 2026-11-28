@@ -114,6 +114,7 @@ def project_config(root, registry, config, listing, names=(), exclude_paths=(), 
     records = [] if settings is None else settings.get("config", [])
     selected = {}
     excluded = set(exclude_paths)
+    verify_manual = set()
     for name in names:
         entry = entries.get(name, {})
         if (
@@ -140,20 +141,27 @@ def project_config(root, registry, config, listing, names=(), exclude_paths=(), 
             name = gen_adapters_doc.out_name(key, entry)
             project = str(root / ".agents/skills" / name / "SKILL.md")
             foreign = {row["path"] for row in listing if row["name"] == name and row["path"] != project}
+            if not gen_adapters_doc.is_enabled(entry):
+                excluded.update(foreign)
+                if project in known:
+                    excluded.add(project)
+                continue
             if not foreign:
+                if project in known and entry.get("invoke") == "manual":
+                    verify_manual.add(name)
                 continue
             # Keep explicit host opt-outs on an ordinary launch, even when the fallback is global.
             disabled = any(
                 row.get("enabled") is False and (row.get("path") == project or row.get("name") == name)
                 for row in records
             )
-            if not gen_adapters_doc.is_enabled(entry) or (disabled and name not in names):
+            if disabled and name not in names:
                 excluded.update(foreign)
                 if project in known:
                     excluded.add(project)
             else:
                 selected[name] = project
+    _verify_selected(root, registry, verify_manual | selected.keys())
     if not selected and not excluded:
         return None
-    _verify_selected(root, registry, selected)
     return scoped_config(selected, records, listing, excluded)

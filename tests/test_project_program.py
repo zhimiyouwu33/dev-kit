@@ -53,6 +53,14 @@ def test_normal_launch_binds_registered_sources_and_keeps_other_choices(tmp_path
         str(root / ".agents/skills/domain-modeling/SKILL.md"): True,
         str(root / ".agents/skills/devkit-kickoff/SKILL.md"): True,
     }
+    manual = str(root / ".agents/skills/domain-modeling/SKILL.md")
+    only_local = [{"name": "domain-modeling", "path": manual}]
+    meta = Path(manual).parent / "agents/openai.yaml"
+    original = meta.read_bytes()
+    meta.write_bytes(original.replace(b"false", b"true"))
+    with pytest.raises(ValueError, match="核对"):
+        project_config(root, registry, config, only_local)
+    meta.write_bytes(original)
     records.append({"path": str(root / ".agents/skills/domain-modeling/SKILL.md"), "enabled": False})
     assert not result()[records[-1]["path"]]
     policy = root / ".agents/skills/devkit-kickoff/agents/openai.yaml"
@@ -64,3 +72,12 @@ def test_normal_launch_binds_registered_sources_and_keeps_other_choices(tmp_path
     with pytest.raises(ValueError, match="项目外"):
         result()
     assert project_config(root, {"skills": {}}, config, listed) is None
+
+
+def test_normal_launch_hides_last_stale_copy_after_disabling(tmp_path):
+    project = str(tmp_path / ".agents/skills/tdd/SKILL.md")
+    disabled = {"skills": {"tdd": {"source": "upstream", "enabled": False}}}
+    host = {"config": {"skills": None}}
+    listing = [{"name": "tdd", "path": project, "enabled": True}]
+    selected = project_config(tmp_path, disabled, host, listing)
+    assert tomllib.loads(selected)["skills"]["config"] == [{"path": project, "enabled": False}]

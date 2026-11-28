@@ -10,6 +10,8 @@
 
 已授权、同一写域且预期由现有契约覆盖的小修沿用当前工作或原票，记录目标、实际改动和定向验证。新需求、公共契约或授权变化交责任人确认。复杂任务、拆票和移交按派发基点查 `docs/engineering.md` 的适用条目。
 
+自然语言接手或重大设计按 `docs/agents/guide.md` 的任务导航，先查实际依据、写域与阻断，再选择方法。
+
 按任务选用 TDD。现有 SPEC 或工单明确的接口和验收可直接作为测试边界，未知或变化时确认。
 
 ## 命令
@@ -32,7 +34,7 @@
 - 接手阶段工作若有未决问题，查 `docs/requirements/open-questions.md` 和 `docs/progress.md`，只确认仍影响本次范围或验收的决定
 - 每个阶段达到 `docs/roadmap.md` 的退出标准后，向用户汇报并等确认，再进入下一阶段
 - 新需求按项目约定落档，确认后更新 `docs/requirements/requirements.md`，再按批准范围改代码
-- 新建目录或文件前查 `docs/NAMING.md`。起草文档或调整结构、风格时参照 `docs/STYLE.md`。汇报简述结果、位置和待决定事项，最多 10 行。
+- 新建目录或文件前查 `docs/NAMING.md`。起草文档或调整结构、风格时参照 `docs/STYLE.md`。按 docs/STYLE.md 收尾，说明已验、阻断及有价值的下一步。
 - 改依赖的顺序：`devkit-select-tech` 调研、用户确认、登记 `docs/tech-stack.md`，最后才改清单；未登记的依赖会被提交前检查拦截
 - 引入任何库、框架或工具前，先用 `devkit-select-tech` 技能调研，经用户确认后写 ADR 并登记 `docs/tech-stack.md`。`product-architecture.md` 里的技术倾向没有调研过，不能直接照用
 - Claude Code 与 Codex 的行为不要凭记忆写进文档。先实测，结果记入 `docs/design/compatibility.md`

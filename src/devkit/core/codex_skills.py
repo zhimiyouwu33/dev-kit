@@ -47,7 +47,7 @@ async def read_host(root, *, env=None, skills=True):
         await proc.wait()
 
 
-def scoped_config(selected, records, listing):
+def scoped_config(selected, records, listing, exclude_paths=()):
     """Preserve all unrelated host decisions and bind matching names to the selected paths."""
     paths = {}
     for skill in listing:
@@ -55,6 +55,13 @@ def scoped_config(selected, records, listing):
             paths[skill["path"]] = skill["path"] == selected[skill["name"]]
     if any(not paths.get(path) for path in selected.values()):
         raise ValueError("宿主尚未发现选定的项目技能路径，请先核对安装、工作区和宿主版本")
+    known = {skill["path"] for skill in listing}
+    for path in exclude_paths:
+        if path not in known:
+            raise ValueError(f"宿主未发现指定冲突路径：{path}")
+        if path in selected.values():
+            raise ValueError(f"选定的项目技能不能同时屏蔽：{path}")
+        paths[path] = False
     config = [row for row in records if row.get("path") not in paths]
     config.extend({"path": path, "enabled": enabled} for path, enabled in sorted(paths.items()))
     rendered = []
@@ -65,7 +72,7 @@ def scoped_config(selected, records, listing):
     return "skills.config=[" + ",".join(rendered) + "]"
 
 
-def config_for(root: Path, names: list[str]):
+def config_for(root: Path, names: list[str], exclude_paths=()):
     entries = tomllib.loads((root / "toolkit/agents.toml").read_text())["skills"]
     selected = {}
     for name in names:
@@ -85,4 +92,4 @@ def config_for(root: Path, names: list[str]):
             raise ValueError(f"项目技能与固定上游不一致：{directory}")
         selected[name] = str(root / directory / "SKILL.md")
     config, listing = asyncio.run(read_host(root))
-    return scoped_config(selected, config["config"].get("skills", {}).get("config", []), listing)
+    return scoped_config(selected, config["config"].get("skills", {}).get("config", []), listing, exclude_paths)

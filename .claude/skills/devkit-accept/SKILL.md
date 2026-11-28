@@ -32,6 +32,6 @@ disable-model-invocation: true
 
 ## 汇报
 
-按 `docs/STYLE.md` 三段：结果、位置、需要你决定的事。不超过 10 行。
+按 `docs/STYLE.md` 汇报实际结果、验证和适用的下一步。
 
 在联合候选运行 `devkit design reconcile`，核对最终物理路径与已批准布局。结合源码边界测试、公开入口行为、权威状态及独立审查给结论。

@@ -68,9 +68,13 @@ def test_both_host_adapters_install_complete_bundles(installed):
             for original in (p for p in source.rglob("*") if p.is_file()):
                 rel = original.relative_to(source)
                 got = (folder / rel).read_bytes()
-                if name == "code-review" and host == HOSTS[0] and rel == Path("SKILL.md"):
+                if name in {"code-review", "domain-modeling"} and host == HOSTS[0] and rel == Path("SKILL.md"):
                     got = got.replace(b"disable-model-invocation: true\n", b"", 1)
-                if name == "code-review" and host == HOSTS[1] and rel == Path("agents/openai.yaml"):
+                if (
+                    name in {"code-review", "domain-modeling"}
+                    and host == HOSTS[1]
+                    and rel == Path("agents/openai.yaml")
+                ):
                     got = got.removesuffix(b"policy:\n  allow_implicit_invocation: false\n")
                 assert got == original.read_bytes(), (name, host, rel)
     report = (installed / "docs/agents/skills.md").read_text(encoding="utf-8")
@@ -183,3 +187,36 @@ def test_manual_conflicting_upstream_policy_is_not_silently_enabled(installed):
     with pytest.raises(ValueError, match="冲突"):
         bundle(installed / "toolkit", name, {"source": "upstream", "invoke": "manual"})
     assert meta.read_bytes() == new
+
+
+def test_known_different_name_conflict_is_scoped_to_the_requested_path():
+    from devkit.core.codex_skills import scoped_config
+
+    selected = {"domain-modeling": "/project/domain/SKILL.md"}
+    foreign = "/global/other-workflow/SKILL.md"
+    listing = [
+        {"name": "domain-modeling", "path": selected["domain-modeling"]},
+        {"name": "other-workflow", "path": foreign},
+    ]
+    records = [{"path": "/keep", "enabled": False}]
+    config = tomllib.loads(scoped_config(selected, records, listing, [foreign]))["skills"]["config"]
+    assert records[0] in config
+    assert {"path": foreign, "enabled": False} in config
+    assert {"path": selected["domain-modeling"], "enabled": True} in config
+    for excluded in ["/missing", selected["domain-modeling"]]:
+        with pytest.raises(ValueError):
+            scoped_config(selected, records, listing, [excluded])
+
+
+def test_inspect_distinguishes_registry_from_generated_entry(installed, capsys):
+    import json
+
+    (installed / ".agents/skills/domain-modeling/SKILL.md").unlink()
+    capsys.readouterr()
+    assert main(["brief", "--inspect", "--root", str(installed)]) == 0
+    output = json.loads(capsys.readouterr().out)["hookSpecificOutput"]["additionalContext"]
+    assert "domain-modeling(手动, .agents 缺入口)" in output
+    assert "README.md" in output and "缺少的依据" in output
+    (installed / "toolkit/agents.toml").write_text("bad TOML")
+    assert main(["brief", "--inspect", "--root", str(installed)]) == 0
+    assert "项目技能登记未知" in capsys.readouterr().out

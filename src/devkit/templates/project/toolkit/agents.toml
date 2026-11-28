@@ -142,7 +142,7 @@ invoke = "manual"
 
 [skills.domain-modeling]
 source = "upstream"
-invoke = "auto"
+invoke = "manual"
 
 [skills.grill-with-docs]
 source = "upstream"

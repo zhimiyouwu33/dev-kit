@@ -19,7 +19,7 @@
 | devkit-diagram | devkit | 自动 | light | /devkit-diagram | $devkit-diagram | 生成或更新架构图和流程图。 |
 | devkit-research-digest | devkit | 自动 | light | /devkit-research-digest | $devkit-research-digest | 收到文件、资料目录或压缩包，或用户要求整理收件时使用。 |
 | devkit-brownfield | devkit | 只许手动 | standard | /devkit-brownfield | $devkit-brownfield | 从指定存量项目恢复可信施工蓝图。 |
-| devkit-kickoff | devkit | 自动 | standard | /devkit-kickoff | $devkit-kickoff | 启动一个新项目：先与用户讨论全局设计，写成 docs/architecture/00-overview.md，再把 Agent 入口规则写进 AGENTS.md，最后交给 devkit-split 拆分。 |
+| devkit-kickoff | devkit | 自动 | standard | /devkit-kickoff | $devkit-kickoff | 初步想法、存量系统重大设计或启动新项目时先发现领域活动、调查实际依据并核对未知决定。 |
 | devkit-add-node | devkit | 自动 | standard | /devkit-add-node | $devkit-add-node | 项目已有拆分树后新增一个节点（领域、外壳、横切等）：运行 devkit node add，补 SPEC 与契约草案，把拆分树状态改回待确认并请用户确认。 |
 | devkit-handoff | devkit | 自动 | light | /devkit-handoff | $devkit-handoff | 节点施工结束时补齐 HANDOFF.md 与 CHANGELOG.md，并运行 devkit handoff 检查到「可评审」为止。 |
 | devkit-accept | devkit | 只许手动 | standard | /devkit-accept | $devkit-accept | 验收。 |
@@ -29,7 +29,7 @@
 | devkit-rollback | devkit | 只许手动 | standard | /devkit-rollback | $devkit-rollback | 把某个节点回退到之前发布的版本。 |
 | codebase-design | upstream | 自动 |  | /codebase-design | $codebase-design | Shared vocabulary for designing deep modules. Use when the user wants to design or improve a module's interface, find deepening opportunities, decide where a seam goes, make code more testable or AI-navigable, or when another skill needs the deep-module vocabulary. |
 | improve-codebase-architecture | upstream | 只许手动 |  | /improve-codebase-architecture | $improve-codebase-architecture | Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick. |
-| domain-modeling | upstream | 自动 |  | /domain-modeling | $domain-modeling | Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a GLOSSARY.md, or recording or editing an ADR. |
+| domain-modeling | upstream | 只许手动 |  | /domain-modeling | $domain-modeling | Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a GLOSSARY.md, or recording or editing an ADR. |
 | grill-with-docs | upstream | 只许手动 |  | /grill-with-docs | $grill-with-docs | A relentless interview to sharpen a plan or design, which also creates docs (ADR's and glossary) as we go. |
 | grilling | upstream | 自动 |  | /grilling | $grilling | Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases. |
 | tdd | upstream | 自动 |  | /tdd | $tdd | Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", or wants integration tests. |

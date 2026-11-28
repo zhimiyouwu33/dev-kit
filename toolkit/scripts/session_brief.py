@@ -12,13 +12,15 @@ import json
 import os
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 try:
-    from . import dispatch_context, envcheck, intake_queue
+    from . import dispatch_context, envcheck, gen_adapters_doc, intake_queue
 except ImportError:
     import dispatch_context
     import envcheck  # type: ignore[no-redef]
+    import gen_adapters_doc
     import intake_queue
 
 MAX_CHARS = 3000
@@ -39,6 +41,51 @@ def find_node(start: Path, root: Path) -> Path | None:
         if (d / "spec" / "SPEC.md").exists() and (d / "memory").is_dir() and d != root:
             return d
     return None
+
+
+def inspect_inputs(root: Path, node: Path | None) -> list[str]:
+    files = [
+        "README.md",
+        "docs/progress.md",
+        "memory/STATE.md",
+        "docs/architecture/layout.toml",
+        "docs/requirements/open-questions.md",
+        "docs/agents/guide.md",
+    ]
+    if node:
+        files += [str((node / rel).relative_to(root)) for rel in ("spec/SPEC.md", "memory/STATE.md", "INDEX.md")]
+    present = [rel for rel in files if (root / rel).is_file()]
+    lines = [
+        "可查依据（存在不代表已批准）：" + "、".join(present),
+        "缺少的依据：" + ("、".join(rel for rel in files if rel not in present) or "无"),
+    ]
+    registry = root / "toolkit/agents.toml"
+    try:
+        entries = tomllib.loads(registry.read_text())["skills"]
+        if not isinstance(entries, dict) or not all(isinstance(entry, dict) for entry in entries.values()):
+            raise ValueError
+        names = []
+        for name, entry in entries.items():
+            if gen_adapters_doc.is_enabled(entry):
+                label = gen_adapters_doc.out_name(name, entry)
+                if Path(label).name != label or label in {".", "..", ""}:
+                    raise ValueError
+                mode = entry.get("invoke", "auto")
+                if mode not in ("manual", "auto"):
+                    raise ValueError
+                missing = [
+                    host
+                    for host in (".agents", ".claude")
+                    if not (root / host / "skills" / label / "SKILL.md").is_file()
+                ]
+                note = (["手动"] if mode == "manual" else []) + [f"{host} 缺入口" for host in missing]
+                names.append(f"{label}({', '.join(note)})" if note else label)
+        lines.append(
+            "项目登记（宿主发现、触发及实际加载另核）：" + "、".join(names)[:700] + "；完整清单见 devkit skill list。"
+        )
+    except (OSError, ValueError, KeyError):
+        lines.append("项目技能登记未知，核对 toolkit/agents.toml。")
+    return lines
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -63,6 +110,7 @@ def main(argv: list[str] | None = None) -> int:
         "- 路径和写域已知时直接查目标与适用约束。查找资料时用 docs/INDEX.md。",
         "- 已授权且契约覆盖的同区小修沿用当前工作或原票，记录改动和定向验证。",
         "- 新建文件或目录查 docs/NAMING.md。起草文档或调整结构、风格时参照 docs/STYLE.md。",
+        "- 接手或讨论整体方案时按 docs/agents/guide.md 导航。收尾说明实际验证和阻断，有实质后续时给一步建议与理由。",
         "- 引入新库或框架先查 docs/tech-stack.md，未登记则用 devkit-select-tech。",
         "- 新需求或边界变化按 devkit-change-intake 交责任人确认。",
         "- 节点施工结束前更新 memory/STATE.md。提交前运行 python3 toolkit/scripts/docs_lint.py --strict。",
@@ -86,6 +134,8 @@ def main(argv: list[str] | None = None) -> int:
     assigned_node, brief = dispatch_context.recover(root)
     if assigned_node:
         node = root / "modules" / assigned_node
+    if inspect:
+        parts.extend(inspect_inputs(root, node))
     if node:
         rel = node.relative_to(root).as_posix()
         parts.append(f"\n当前节点：{rel}。查 {rel}/AGENTS.md 和固定派发依据；新会话先只读，核实写权后施工。")

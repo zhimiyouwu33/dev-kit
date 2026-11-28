@@ -29,4 +29,4 @@ description: "发布：确认验收已通过，运行 devkit release 看计划�
 
 ## 汇报
 
-按 `docs/STYLE.md` 三段：结果、位置、需要你决定的事。不超过 10 行。
+按 `docs/STYLE.md` 汇报实际结果、验证和适用的下一步。

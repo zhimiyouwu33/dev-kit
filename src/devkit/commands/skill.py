@@ -18,6 +18,13 @@ def register(subparsers) -> None:
     actions = [sub.add_parser("list", help="列出技能与子 Agent")]
     native = sub.add_parser("codex-config", help="为本次 Codex 会话选择项目内的固定技能")
     native.add_argument("names", nargs="+", metavar="技能名")
+    native.add_argument(
+        "--exclude-path",
+        action="append",
+        default=[],
+        metavar="SKILL.md",
+        help="仅本会话屏蔽宿主已发现的冲突路径，可重复",
+    )
     actions.append(native)
     n = sub.add_parser("new", help="新增项目技能")
     n.add_argument("name", help="小写字母、数字、短横线")
@@ -41,7 +48,7 @@ def run(args: argparse.Namespace) -> int:
         if args.action == "codex-config":
             from devkit.core.codex_skills import config_for
 
-            print(config_for(root, args.names))
+            print(config_for(root, args.names, args.exclude_path))
             return 0
         if args.action == "list":
             print(skills.list_text(root))

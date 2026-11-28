@@ -40,7 +40,7 @@ def register(subparsers):
     sync.add_argument("--snapshot", type=Path, help="可选源码快照，每个读取的文件仍按 Git 对象验证")
     sync.add_argument("--previous", type=Path, help="可复用的旧同步输出或已接收修订目录")
     sync.add_argument("--previous-commit", help="旧目录有多个索引时指定完整提交号")
-    find = subs.add_parser("find", help="离线查询已接收修订的固定版本文档索引")
+    find = subs.add_parser("find", help="离线检索固定版本并核对命中原件")
     find.add_argument("id")
     find.add_argument("revision")
     find.add_argument("version")
@@ -73,7 +73,8 @@ def run(args):
             elif args.action == "compare":
                 result = asset_store.compare(ctx, args.id, args.before, args.after)
             elif args.action == "find":
-                result = asset_index.find(ctx, args.id, args.revision, args.version, args.query, args.limit)
+                folder = asset_store.selected(ctx, args.id)
+                result = asset_index.find(folder, args.id, args.revision, args.version, args.query, args.limit)
             else:
                 result = asset_store.receive(
                     ctx, args.archive, args.sha256, apply=args.apply, keep_fork=args.keep_fork, transfer=args.transfer

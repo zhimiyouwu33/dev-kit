@@ -95,7 +95,7 @@
 
 ### devkit asset find
 
-用途：离线查询已接收修订的固定版本文档索引。
+用途：离线检索固定版本并核对命中原件。
 
 用法：`devkit asset find [-h] [--limit LIMIT] [--root ROOT] id revision version query`
 

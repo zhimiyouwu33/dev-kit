@@ -107,7 +107,8 @@ def test_sync_never_publishes_incomplete_or_unsafe_snapshot(tmp_path, monkeypatc
     assert not out.exists()
 
 
-def test_find_uses_only_index_from_selected_received_version(tmp_path, monkeypatch, capsys):
+@pytest.fixture
+def author_and_project(tmp_path, monkeypatch, capsys):
     root, build, project = [tmp_path / name for name in ("upstream", "build", "project")]
     pin = sources(root)
     assert main(command(root, build, pin)) == 0
@@ -139,6 +140,39 @@ def test_find_uses_only_index_from_selected_received_version(tmp_path, monkeypat
             }
         )
     )
+    return descriptor, project, pin
+
+
+@pytest.mark.parametrize("defect", ["heading", "reference", "path-only", "kind", "document", "snippet"])
+def test_receive_rejects_self_consistent_incomplete_index(tmp_path, author_and_project, capsys, defect):
+    descriptor, project, pin = author_and_project
+    index = descriptor.parent / "files" / asset_docs.index_member(pin)
+    obj = json.loads(gzip.decompress(index.read_bytes()))
+    docs = obj["documents"]
+    rows = docs["docs/main.md"]["rows"]
+    if defect in {"heading", "reference"}:
+        rows[:] = [row for row in rows if row[1] != defect]
+    elif defect == "path-only":
+        del rows[1:]
+    elif defect == "kind":
+        rows[-1][1] = "heading"
+    elif defect == "document":
+        del docs["docs/main.md"]
+    else:
+        rows[-1][2] = "different"
+    index.write_bytes(gzip.compress(json.dumps(obj).encode()))
+    archive = tmp_path / "wrong.zip"
+    assert main(["asset", "pack", str(descriptor), str(archive)]) == 0
+    packed = json.loads(capsys.readouterr().out)
+    assert (
+        main(["asset", "receive", str(archive), "--sha256", packed["sha256"], "--root", str(project), "--apply"]) == 1
+    )
+    assert main(["asset", "show", "--root", str(project)]) == 0
+    assert json.loads(capsys.readouterr().out)["assets"] == []
+
+
+def test_find_verifies_only_selected_originals(tmp_path, author_and_project, capsys):
+    descriptor, project, pin = author_and_project
     archive = tmp_path / "asset.zip"
     assert main(["asset", "pack", str(descriptor), str(archive)]) == 0
     packed = json.loads(capsys.readouterr().out)
@@ -159,16 +193,28 @@ def test_find_uses_only_index_from_selected_received_version(tmp_path, monkeypat
     )
     received = json.loads(capsys.readouterr().out)
     original = Path(received["directory"]) / "files/official" / pin / "docs/main.md"
-    original.unlink()
-    assert main(["asset", "find", "sample", packed["revision"], "v1", "lookup_account", "--root", str(project)]) == 0
+    query = ["asset", "find", "sample", packed["revision"], "v1", "lookup_account", "--root", str(project)]
+    assert main(query) == 0
     found = json.loads(capsys.readouterr().out)
-    assert found["original_bytes_read"] == 0
+    assert found["original_bytes_read"] == original.stat().st_size
+    assert found["originals_checked"] == 1
+    assert found["hits"][0]["evidence_status"] == "verified"
+    assert found["unverified_hits"] == []
     assert found["index_bytes_read"] > 0
     assert found["manifest_bytes_read"] > 0
     assert found["hits"][0]["path"] == "docs/main.md"
     assert found["hits"][0]["file"] == str(original)
     assert found["hits"][0]["line"] == 3
     assert found["hits"][0]["section"] == {"line": 1, "title": "Official"}
+    original.write_text("# Different")
+    for status in ("modified", "missing"):
+        if status == "missing":
+            original.unlink()
+        assert main(query) == 0
+        found = json.loads(capsys.readouterr().out)
+        assert found["hits"] == []
+        assert found["unverified_hits"][0]["evidence_status"] == status
+        assert found["original_bytes_read"] == (0 if status == "missing" else len(b"# Different"))
     assert main(["asset", "find", "sample", packed["revision"], "v0", "lookup_account", "--root", str(project)]) == 1
     index = Path(received["directory"]) / "files" / asset_docs.index_member(pin)
     index.write_bytes(index.read_bytes() + b"x")

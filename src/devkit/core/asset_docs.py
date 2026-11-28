@@ -17,7 +17,6 @@ from devkit.core.asset_git import (
 )
 from devkit.core.asset_index import (
     MAX_COMPRESSED_INDEX_BYTES,
-    MAX_EXCERPT,
     MAX_INDEX_BYTES,
     excerpts,
     index_member,
@@ -31,18 +30,16 @@ def previous_state(previous, prior_commit, upstream):
     if previous is None:
         if prior_commit is not None:
             raise ValueError("--previous-commit 需要 --previous")
-        return None, None, {}, 0, False
+        return None, None, {}, 0
     previous = intake_paths.absolute(previous)
     files = intake_paths.absolute(previous / "files")
     descriptor = intake_paths.absolute(previous / "asset.json")
     manifest = None
-    received = False
     if descriptor.exists():
         spec = package.load(descriptor)
         package.validate(spec, author=True)
         if isinstance(spec["files"], dict):
             manifest = spec["files"]
-            received = previous.name == package.revision(spec)
     if prior_commit is None:
         names = intake_paths.absolute(files / "official-index").glob("*.json.gz")
         commits = [pin for path in names if COMMIT.fullmatch(pin := path.name.removesuffix(".json.gz"))]
@@ -52,16 +49,7 @@ def previous_state(previous, prior_commit, upstream):
     if not COMMIT.fullmatch(prior_commit):
         raise ValueError("旧索引需要完整 Git 提交号")
     docs, index_bytes = load_index(files, prior_commit, upstream, manifest)
-    return files, prior_commit, docs, index_bytes, received
-
-
-def check_reused_rows(rows, body):
-    lines = body.splitlines()
-    for number, kind, text in rows:
-        if [number, kind, text] == [1, "path", ""]:
-            continue
-        if not 0 < number <= len(lines) or text != lines[number - 1].strip()[:MAX_EXCERPT]:
-            raise ValueError("旧索引片段与固定原件不符")
+    return files, prior_commit, docs, index_bytes
 
 
 def sync(repository, output, upstream, commit, paths, extensions, *, snapshot=None, previous=None, prior_commit=None):
@@ -75,7 +63,7 @@ def sync(repository, output, upstream, commit, paths, extensions, *, snapshot=No
         snapshot = intake_paths.absolute(snapshot)
         if not snapshot.is_dir():
             raise ValueError("来源快照目录不存在")
-    prior_files, prior_commit, old, prior_index_bytes, received = previous_state(previous, prior_commit, upstream)
+    prior_files, prior_commit, old, prior_index_bytes = previous_state(previous, prior_commit, upstream)
     report = dict(
         upstream=upstream,
         commit=commit,
@@ -100,9 +88,7 @@ def sync(repository, output, upstream, commit, paths, extensions, *, snapshot=No
                 data = read_bounded(prior_files / original_member(prior_commit, name), MAX_FILE_BYTES)
                 body = decode_blob(data, oid, algorithm, name)
                 rows = previous_record["rows"]
-                if received:
-                    check_reused_rows(rows, body)
-                elif rows != excerpts(body, name):
+                if rows != excerpts(body, name):
                     raise ValueError(f"旧同步索引与固定原件的可检索行不一致：{name}")
                 report["reused"].append(name)
                 report["reused_bytes_read"] += len(data)

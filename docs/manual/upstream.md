@@ -28,7 +28,9 @@ devkit asset sync "$repo" rc9 --upstream "$source_url" --commit "$pin9" \
 
 将同步输出的 files/ 归入共享清单，保留所选版本、许可和已有研究。同步报告列出新增、变动、删除、复用和读取量。新工作区可直接把已接入的修订目录作为 --previous；含多个索引时用 --previous-commit 选基点。先在新目录得到完整后继，再审清单打包。
 
-接入后从本地台账获得固定资产修订，用下面的入口定位一处官方小节。结果列出完整提交、文件、行号、小节、片段与读取量。使用命中路径查少量上下文，官方资料不足或冲突时再检查源码、官方测试或运行探针。无命中时换官方术语和检索范围，并记录未知。
+接入后从本地台账获得固定资产修订，用下面的入口定位一处官方小节。接收时程序逐项核对各固定索引的文档集合、Git blob、可检索行、类别及标题。续维护时也从复用原件核对这些行，旧工作区的残缺索引不能传入后继。修复需从已核准的原件重新同步后按正常流程移交。
+
+find 的 hits 仅列 evidence_status 为 verified 的命中。程序按文件去重，只读入命中的原件，核对清单 SHA-256、Git blob 与索引行，报告 originals_checked 和 original_bytes_read。unverified_hits 只供定位：missing 表示缺少原件，modified 表示文件存在但摘要已变，index_mismatch 表示字节与清单相符但与索引不一致。离线引用请使用 verified 命中的版本、路径和行号，按需读相邻上下文。索引没有命中时请变换术语或记录未知。
 
 ```sh
 devkit asset find nautilus-trader "$revision" v2.0.0rc9 'heartbeat intervals' --limit 3

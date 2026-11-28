@@ -6,6 +6,7 @@ import tempfile
 from pathlib import Path
 
 from devkit.core import asset_package as package
+from devkit.core.asset_index import validate_indexes
 from devkit.runtime import intake_paths, intake_records, receive_zip
 
 
@@ -108,6 +109,7 @@ def receive(ctx, archive, expected, *, apply=False, keep_fork=False, transfer=No
         if receive_zip.digest(snapshot) != expected:
             raise ValueError("包与预期 SHA-256 不符")
         spec = package.inspect(snapshot, stage)
+        validate_indexes(stage / "files", spec)
         folder = selected(ctx, spec["id"])
         status = relation(folder, spec)
         known = revisions(folder)

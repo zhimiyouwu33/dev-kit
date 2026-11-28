@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites>
+  <testsuite name="git-identity-absent" tests="1" failures="1" errors="0" skipped="0">
+    <testcase classname="tests.test_update" name="test_unknown_public_branch_rejected_before_template_stage" time="0.051">
+      <failure message="subprocess.CalledProcessError: Command '['git', 'commit', '-qm', 'template']' returned non-zero exit status 128." />
+    </testcase>
+  </testsuite>
+  <testsuite name="git-identity-present" tests="1" failures="0" errors="0" skipped="0">
+    <testcase classname="tests.test_update" name="test_unknown_public_branch_rejected_before_template_stage" time="0.215" />
+  </testsuite>
+  <testsuite name="optional-testmon" tests="3" failures="0" errors="0" skipped="0">
+    <testcase classname="tests.test_run_tests" name="test_testmon_requires_explicit_scope_without_impact_selection[argv]" time="4.589" />
+    <testcase classname="tests.test_run_tests" name="test_testmon_requires_explicit_scope_without_impact_selection[env]" time="4.391" />
+    <testcase classname="tests.test_run_tests" name="test_testmon_requires_explicit_scope_without_impact_selection[ini]" time="4.186" />
+  </testsuite>
+</testsuites>

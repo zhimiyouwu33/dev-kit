@@ -1,0 +1,64 @@
+{
+  "project": "9ff995762c311cbf671de7b327c0bca49f1d3323",
+  "documents": [
+    {
+      "path": "docs/decisions/0001-record-confirmation.md",
+      "blob": "e0892c329d21acd7d84714208321e69ce77f16a1",
+      "body": "# 0001 单柜台记账\n- 状态：已采纳\n- 决策者：模拟项目负责人\n\n使用 SQLite 事务保存确认编号、操作及器材。只允许 A 柜台。编号按单柜台发放，重发同内容返回确认，不同内容拒绝。假设为所有请求来自一个发号方。添加发号方前重新验证。首期支持借用，归还为下一票。\n"
+    },
+    {
+      "path": "docs/decisions/0002-scope-confirmation.md",
+      "blob": "c46bcd9e7894f22e2007e804106a7704bd8b0cf3",
+      "body": "# 0002 按柜台和本地号确认\n- 状态：已采纳\n- 取代：0001 的单柜台适用范围；旧单柜台的记录与回执仍有效。\n- 决策者：隔离样例负责人\n\n保存柜台和本地编号，内容一致重放，不同拒绝。器材可借状态跨柜台统一。迁前备份，确认旧库来自唯一 A 柜台后执行 migrate A；来源不清时停迁并保全原件。新格式已有写入时停写、保留新库，核账后前向修复。\n\n批准时迁移实现尚待施工。验收需从真实旧库核历史、同号异柜台、回执丢失、跨柜台库存和归还。\n"
+    },
+    {
+      "path": "contracts/receipts-confirm.md",
+      "blob": "9d87ffff17c573f7aded5d94cc5f52ee2ccb8cbc",
+      "body": "# 借还确认\n- 版本：2.0.0\n- 提供方：domains/receipts\n\n保留 A 既有成功回执及历史行。B 回执带柜台号；audit 统一给出柜台、本地号、动作与器材。一个事务保存确认与全局库存变化。未知旧来源暂缓。\n"
+    },
+    {
+      "path": "docs/requirements/changes/add-desk/proposal.md",
+      "blob": "5627c203923f4119ef64b8e208398cfd4ac68451",
+      "body": "# 柜台扩展\n- 状态：提议\nB 柜台现已可用，自行从 1 发号，管理员要能回查以前的确认。已授权在现有副本模拟输入，不允许启用真实柜台。\n\n# 第二柜台阻断\n\n独立参谋在原现场 `13b86e9fc9add5ad8d20772e13a54cc4751f5d1a` 用 CLI 重现。A/17 借 camera 后，B/17 借 tripod 被拒。同号且同物时，B 却拿到 A 的确认，历史仅一行。原 ADR 0001 以单发号方为适用条件。库存状态仍须跨柜台共享。\n\n保留原事务，以柜台及本地编号识别请求，核操作和器材后才允许重放。迁前保全可恢复快照，只有来源能确定为 A 才能迁已有数据。新柜台已经写入后，回退需停写保全、核账并前向修复，再恢复服务。受影响的是第二柜台和单号查回执，独立显示票可以沿固定来源继续。上线判据为迁移保全、真假重放、跨柜台同号、跨柜台库存和还回再借。可在同一 SQLite 事务及原 CLI 完成。\n\n- 负责人决定：样例负责人在隔离现场批准后继设计、迁移试验与指定集成票。\n"
+    },
+    {
+      "path": "modules/domains/receipts/spec/SPEC.md",
+      "blob": "6883f61270a14d7c6c7b61dd26c74d1f4aa7a572",
+      "body": "# 借还规格\n- 状态：已确认\n\n两柜台独立发号，共同库存。相同请求同内容重放，同号冲突拒绝；未知旧数据来源必须停止迁移。历史单柜台回执仍可查。第二柜台启动需已验证迁移、重放及归还。\n"
+    },
+    {
+      "path": "modules/domains/receipts/changes/add-return/tasks.md",
+      "blob": "57e4741a28169e23f8826ac6691f1af950e20c94",
+      "body": "# 交付范围\n```devkit-tickets\nparent=\"Returns\"\njourney=\"modules/integration/tests/return_cases.py\"\n[[tickets]]\nid=\"T1\"\nnode=\"domains/receipts\"\nstate=\"ready\"\nresult=\"receipts/ledger.py\"\nblob=\"55aa431ce1f9e3ca39dbbc2d038dac54c7bf73a8\"\nneeds=[]\n```\n"
+    },
+    {
+      "path": "modules/shells/display/changes/fix-caption/tasks.md",
+      "blob": "42eba96892f195f5d0bb045c96cd18db36a3764c",
+      "body": "# 交付范围\n```devkit-tickets\nparent=\"Caption\"\njourney=\"journey/test_caption.py\"\n[[tickets]]\nid=\"T2\"\nnode=\"shells/display\"\nstate=\"ready\"\nresult=\"display/caption.txt\"\nblob=\"2c0eac79a83554d9e758398f9e497b2a4a9a8f3c\"\nneeds=[]\n```\n"
+    },
+    {
+      "path": "modules/domains/receipts/changes/add-lookup/tasks.md",
+      "blob": "6c0339f0f8b737ae98d766e69ca90de63566687e",
+      "body": "# 交付范围\n```devkit-tickets\nparent=\"Lookup\"\njourney=\"modules/integration/tests/return_cases.py\"\n[[tickets]]\nid=\"T3\"\nnode=\"domains/receipts\"\nstate=\"blocked\"\nresult=\"receipts/ledger.py\"\nblob=\"55aa431ce1f9e3ca39dbbc2d038dac54c7bf73a8\"\nneeds=[]\n```\n"
+    },
+    {
+      "path": "modules/domains/receipts/changes/migrate-confirmation/tasks.md",
+      "blob": "6bea603e952b39689654f5152aca19af1eaada4e",
+      "body": "# 交付范围\n```devkit-tickets\nparent=\"Counters\"\njourney=\"modules/integration/tests/desk_cases.py\"\n[[tickets]]\nid=\"T4\"\nnode=\"domains/receipts\"\nstate=\"ready\"\nresult=\"receipts/ledger.py\"\nblob=\"e560b00539f26a9b4b9e253ce8bcfced931ea7e2\"\nneeds=[]\n```\n"
+    },
+    {
+      "path": "memory/STATE.md",
+      "blob": "bdca255d4525f262fa4c3819ea29d54595fc241f",
+      "body": "# 工作室状态\n- 更新：2026-11-28\n\n双柜台借还的隔离联合候选 f2392587d704ac33b8c97ad20a23903ae2078856 已通过。有效决定为 docs/decisions/0002-scope-confirmation.md，已纳入借还 SPEC。原单柜台 ADR 与历史回执可追溯。第二柜台在隔离副本完成迁移、重放、冲突和归还旅程。\n\nT3 单号重印已暂停，应按新身份重新决定。显示工单 T2 在原写域完成，待接回。现场身份与实际设备未试用。下一步核对真实旧库是否能确定原柜台，核实可恢复的备份后才决定上线。\n"
+    }
+  ],
+  "inflight": {
+    "ticket": "T2",
+    "original_branch": "feat/shells-display",
+    "ticket_output": "d7b414f1d68d9795553c6f66888ddcb43dd0bacf",
+    "observed_main": "9ff995762c311cbf671de7b327c0bca49f1d3323",
+    "is_ancestor_exit": 1,
+    "output_caption": "查看借还记录",
+    "on_main": "查看借环记录"
+  }
+}

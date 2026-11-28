@@ -1,0 +1,729 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests">
+  <testsuite name="pytest" errors="0" failures="1" skipped="3" tests="622" time="2558.715" timestamp="2026-11-28T04:20:22.424379-08:00" hostname="host">
+    <testcase classname="tests.test_adapters_and_hooks" name="test_generated_adapters_are_current" time="0.814" />
+    <testcase classname="tests.test_adapters_and_hooks" name="test_migration_keeps_unmarked_files" time="0.697" />
+    <testcase classname="tests.test_adapters_and_hooks" name="test_check_reports_legacy_as_extra" time="0.549" />
+    <testcase classname="tests.test_adapters_and_hooks" name="test_codex_hooks_definition_is_exact" time="0.505" />
+    <testcase classname="tests.test_adapters_and_hooks" name="test_check_detects_stale_adapter_after_source_edit" time="0.929" />
+    <testcase classname="tests.test_adapters_and_hooks" name="test_pre_commit_blocks_violation" time="0.872" />
+    <testcase classname="tests.test_adapters_and_hooks" name="test_pre_commit_allows_clean_commit" time="1.426" />
+    <testcase classname="tests.test_adopt" name="test_adopt_keeps_existing_and_proposes" time="1.163" />
+    <testcase classname="tests.test_adopt" name="test_pending_downgrades_then_done_restores" time="1.617" />
+    <testcase classname="tests.test_adopt" name="test_done_merge_class_saves_base" time="0.879" />
+    <testcase classname="tests.test_adopt" name="test_sets_hooks_path_without_existing_hooks" time="0.890" />
+    <testcase classname="tests.test_adopt" name="test_non_git_dir_not_initialized" time="1.433" />
+    <testcase classname="tests.test_adopt" name="test_missing_directory" time="0.082" />
+    <testcase classname="tests.test_adopt" name="test_readopt_keeps_project_identity_and_upgrade_plan" time="5.095" />
+    <testcase classname="tests.test_adopt" name="test_readopt_preserves_unfinished_merge" time="1.067" />
+    <testcase classname="tests.test_adopt" name="test_unreadable_existing_manifest_stops_before_changes[[]" time="0.053" />
+    <testcase classname="tests.test_adopt" name="test_unreadable_existing_manifest_stops_before_changes[null]" time="0.048" />
+    <testcase classname="tests.test_adopt" name="test_unreadable_existing_manifest_stops_before_changes[{}]" time="0.048" />
+    <testcase classname="tests.test_adopt" name="test_unreadable_existing_manifest_stops_before_changes[{&quot;created&quot;:&quot;yesterday&quot;,&quot;files&quot;:[]}]" time="0.048" />
+    <testcase classname="tests.test_brownfield" name="test_recovery_scope_and_candidate" time="7.669" />
+    <testcase classname="tests.test_change" name="test_create_from_nested_node" time="0.999" />
+    <testcase classname="tests.test_change" name="test_custom_proposal_header" time="0.001" />
+    <testcase classname="tests.test_change" name="test_invalid_target[domains/billing/invoices-add]" time="1.050" />
+    <testcase classname="tests.test_change" name="test_invalid_target[domains/billing/invoices-edit-field]" time="1.001" />
+    <testcase classname="tests.test_change" name="test_invalid_target[domains/billing/invoices-add-new]" time="0.976" />
+    <testcase classname="tests.test_change" name="test_invalid_target[domains/billing/invoices-../add-csv]" time="0.978" />
+    <testcase classname="tests.test_change" name="test_invalid_target[domains/billing/invoices-add-a/b]" time="0.981" />
+    <testcase classname="tests.test_change" name="test_invalid_target[domains/billing/invoices-add--csv]" time="1.050" />
+    <testcase classname="tests.test_change" name="test_invalid_target[domains/missing-add-export-csv]" time="0.983" />
+    <testcase classname="tests.test_change" name="test_invalid_target[../billing-add-export-csv]" time="0.948" />
+    <testcase classname="tests.test_change" name="test_invalid_target[/outside-add-export-csv]" time="0.967" />
+    <testcase classname="tests.test_change" name="test_incomplete_template" time="0.948" />
+    <testcase classname="tests.test_change" name="test_symlink_cannot_redirect[changes]" time="0.986" />
+    <testcase classname="tests.test_change" name="test_symlink_cannot_redirect[_template]" time="0.892" />
+    <testcase classname="tests.test_change" name="test_symlink_cannot_redirect[tasks.md]" time="0.897" />
+    <testcase classname="tests.test_change" name="test_existing_empty_directory" time="0.874" />
+    <testcase classname="tests.test_change" name="test_partial_write_is_cleaned_up" time="0.871" />
+    <testcase classname="tests.test_change" name="test_concurrent_creation" time="0.967" />
+    <testcase classname="tests.test_cli" name="test_version" time="0.022" />
+    <testcase classname="tests.test_cli" name="test_no_args_returns_2" time="0.023" />
+    <testcase classname="tests.test_cli" name="test_discover_sorted_and_skips_underscore" time="0.005" />
+    <testcase classname="tests.test_cli" name="test_discover_missing_run_raises" time="0.004" />
+    <testcase classname="tests.test_cli" name="test_python_m_devkit_version" time="0.331" />
+    <testcase classname="tests.test_cmd_lint" name="test_clean_returns_zero" time="0.451" />
+    <testcase classname="tests.test_cmd_lint" name="test_violation_returns_one" time="0.437" />
+    <testcase classname="tests.test_cmd_lint" name="test_hook_returns_two_with_stderr" time="0.432" />
+    <testcase classname="tests.test_cmd_lint" name="test_output_matches_script" time="1.724" />
+    <testcase classname="tests.test_cmd_runtime" name="test_tree_check" time="0.702" />
+    <testcase classname="tests.test_cmd_runtime" name="test_spawn_list_and_dry_run" time="1.292" />
+    <testcase classname="tests.test_cmd_runtime" name="test_brief" time="0.424" />
+    <testcase classname="tests.test_cmd_runtime" name="test_test_command" time="0.451" />
+    <testcase classname="tests.test_cmd_runtime" name="test_deps" time="0.402" />
+    <testcase classname="tests.test_cmd_runtime" name="test_brief_root_option_selects_project" time="0.714" />
+    <testcase classname="tests.test_codex_user" name="test_fresh_install_creates_files" time="0.020" />
+    <testcase classname="tests.test_codex_user" name="test_appends_after_existing_entries_and_keeps_them" time="0.016" />
+    <testcase classname="tests.test_codex_user" name="test_idempotent" time="0.022" />
+    <testcase classname="tests.test_codex_user" name="test_unowned_changed_command_is_preserved" time="0.015" />
+    <testcase classname="tests.test_codex_user" name="test_unowned_marked_agent_files_are_preserved" time="0.016" />
+    <testcase classname="tests.test_codex_user" name="test_dry_run_writes_nothing" time="0.011" />
+    <testcase classname="tests.test_codex_user" name="test_cli_without_yes_returns_1_and_writes_nothing" time="0.063" />
+    <testcase classname="tests.test_codex_user" name="test_generated_kit_roles_follow_codex_tiers" time="0.100" />
+    <testcase classname="tests.test_commitmsg" name="test_good_messages[feat(domains/billing): add csv export]" time="0.001" />
+    <testcase classname="tests.test_commitmsg" name="test_good_messages[fix: handle empty input]" time="0.001" />
+    <testcase classname="tests.test_commitmsg" name="test_good_messages[merge: feat/domains-billing into integ/domains]" time="0.001" />
+    <testcase classname="tests.test_commitmsg" name="test_good_messages[docs(kernel): update spec\n\nbody text]" time="0.001" />
+    <testcase classname="tests.test_commitmsg" name="test_good_messages[Merge branch 'feat/x' into main]" time="0.001" />
+    <testcase classname="tests.test_commitmsg" name="test_good_messages[fixup! feat: add x]" time="0.001" />
+    <testcase classname="tests.test_commitmsg" name="test_good_messages[squash! fix(a-b): y]" time="0.001" />
+    <testcase classname="tests.test_commitmsg" name="test_good_messages[# comment first\nchore: tidy]" time="0.001" />
+    <testcase classname="tests.test_commitmsg" name="test_bad_messages[]" time="0.001" />
+    <testcase classname="tests.test_commitmsg" name="test_bad_messages[add csv export]" time="0.001" />
+    <testcase classname="tests.test_commitmsg" name="test_bad_messages[feature: add csv export]" time="0.001" />
+    <testcase classname="tests.test_commitmsg" name="test_bad_messages[feat(Domains/Billing): add]" time="0.001" />
+    <testcase classname="tests.test_commitmsg" name="test_bad_messages[feat(domains billing): add]" time="0.001" />
+    <testcase classname="tests.test_commitmsg" name="test_bad_messages[feat(): add]" time="0.001" />
+    <testcase classname="tests.test_commitmsg" name="test_bad_messages[feat:add]" time="0.001" />
+    <testcase classname="tests.test_commitmsg" name="test_bad_messages[feat: ]" time="0.001" />
+    <testcase classname="tests.test_commitmsg" name="test_bad_messages[Feat: add]" time="0.001" />
+    <testcase classname="tests.test_commitmsg" name="test_bad_messages[merge branch x]" time="0.001" />
+    <testcase classname="tests.test_commitmsg" name="test_script_mode" time="0.131" />
+    <testcase classname="tests.test_conflict_check" name="test_leftover_files_blocked[a.md.new]" time="0.124" />
+    <testcase classname="tests.test_conflict_check" name="test_leftover_files_blocked[docs/b.md.merge]" time="0.123" />
+    <testcase classname="tests.test_conflict_check" name="test_conflict_markers_blocked[a\n&lt;&lt;&lt;&lt;&lt;&lt;&lt; \u5f53\u524d\nb\n]" time="0.127" />
+    <testcase classname="tests.test_conflict_check" name="test_conflict_markers_blocked[a\n&gt;&gt;&gt;&gt;&gt;&gt;&gt; \u65b0\u7248\n]" time="0.125" />
+    <testcase classname="tests.test_conflict_check" name="test_conflict_markers_blocked[a\n=======\nb\n]" time="0.121" />
+    <testcase classname="tests.test_conflict_check" name="test_normal_file_passes" time="0.124" />
+    <testcase classname="tests.test_contracts_check" name="test_satisfied" time="0.072" />
+    <testcase classname="tests.test_contracts_check" name="test_k001_unsatisfied" time="0.073" />
+    <testcase classname="tests.test_contracts_check" name="test_k001_major_mismatch" time="0.075" />
+    <testcase classname="tests.test_contracts_check" name="test_k002_breaking_without_major_bump" time="0.074" />
+    <testcase classname="tests.test_contracts_check" name="test_k003_head_mismatch" time="0.079" />
+    <testcase classname="tests.test_contracts_check" name="test_k004_missing_contract" time="0.078" />
+    <testcase classname="tests.test_contracts_check" name="test_templates_skipped" time="0.078" />
+    <testcase classname="tests.test_contracts_check" name="test_no_contracts_passes" time="0.161" />
+    <testcase classname="tests.test_contracts_check" name="test_legacy_requires_never_disappears" time="0.074" />
+    <testcase classname="tests.test_contracts_check" name="test_malformed_entries" time="0.079" />
+    <testcase classname="tests.test_delivery_dependencies" name="test_dependency_matrix" time="13.439" />
+    <testcase classname="tests.test_delivery_dependencies" name="test_formal_dispatch[\u5951\u7ea6 todo-service ^9.0]" time="3.966" />
+    <testcase classname="tests.test_delivery_dependencies" name="test_formal_dispatch[- requires: todo-service ^1.0]" time="4.326" />
+    <testcase classname="tests.test_delivery_dependencies" name="test_formal_dispatch[\u65e0]" time="4.388" />
+    <testcase classname="tests.test_delivery_dispatch" name="test_cold_and_reused_ticket" time="72.903" />
+    <testcase classname="tests.test_delivery_joint" name="test_joint_tips_and_dependent_consumer[journey-fails]" time="45.133" />
+    <testcase classname="tests.test_delivery_joint" name="test_joint_tips_and_dependent_consumer[settles]" time="69.314" />
+    <testcase classname="tests.test_deps_check" name="test_registered_dependencies_pass" time="0.095" />
+    <testcase classname="tests.test_deps_check" name="test_python_violations[[project]\nname=&quot;x&quot;\ndependencies = [&quot;requests&gt;=2&quot;]\n-D001-requests]" time="0.099" />
+    <testcase classname="tests.test_deps_check" name="test_python_violations[[dependency-groups]\ndev = [&quot;nose2&quot;]\n-D001-nose2]" time="0.097" />
+    <testcase classname="tests.test_deps_check" name="test_python_violations[[build-system]\nrequires = [&quot;hatchling&quot;]\n-D002-hatchling]" time="0.099" />
+    <testcase classname="tests.test_deps_check" name="test_python_violations[[project]\nname=&quot;x&quot;\n[project.optional-dependencies]\ncli = [&quot;rich[jupyter]&gt;=13&quot;]\n-D001-rich]" time="0.099" />
+    <testcase classname="tests.test_deps_check" name="test_node_dependency_must_be_registered" time="0.095" />
+    <testcase classname="tests.test_deps_check" name="test_manifests_under_modules_are_checked_and_templates_skipped" time="0.097" />
+    <testcase classname="tests.test_deps_check" name="test_language_project_without_lock_fails[python-files0-uv.lock: \u7f3a\u5c11\u9501\u6587\u4ef6\uff0c\u8fd0\u884c uv sync]" time="0.096" />
+    <testcase classname="tests.test_deps_check" name="test_language_project_without_lock_fails[node-files1-package-lock.json: \u7f3a\u5c11\u9501\u6587\u4ef6\uff0c\u8fd0\u884c npm install \u751f\u6210\u9501\u6587\u4ef6\u5e76\u63d0\u4ea4]" time="0.096" />
+    <testcase classname="tests.test_deps_check" name="test_project_without_lang_missing_lock_is_not_an_error" time="0.094" />
+    <testcase classname="tests.test_deps_check" name="test_npm_lock_drift_reports_d003" time="3.484" />
+    <testcase classname="tests.test_deps_check" name="test_workspace_internal_packages_need_no_ledger_entry" time="0.097" />
+    <testcase classname="tests.test_deps_check" name="test_this_repository_passes" time="0.245" />
+    <testcase classname="tests.test_design_evidence" name="test_design_evidence_and_deferred_scenarios" time="21.202" />
+    <testcase classname="tests.test_design_evidence" name="test_scoped_counts_use_project_root_under_outer_pytest_config" time="0.350" />
+    <testcase classname="tests.test_design_evidence" name="test_installed_manual_includes_runnable_review_fields" time="0.002" />
+    <testcase classname="tests.test_design_pilot" name="test_design_pilot[new]" time="51.633" />
+    <testcase classname="tests.test_design_pilot" name="test_design_pilot[existing]" time="49.751" />
+    <testcase classname="tests.test_docs" name="test_render_is_stable" time="0.053" />
+    <testcase classname="tests.test_docs" name="test_intake_verify_usage_matches_accepted_forms" time="0.047" />
+    <testcase classname="tests.test_docs" name="test_every_subcommand_has_a_section" time="0.048" />
+    <testcase classname="tests.test_docs" name="test_check_detects_stale" time="0.193" />
+    <testcase classname="tests.test_docs" name="test_default_out_under_root" time="0.051" />
+    <testcase classname="tests.test_docs" name="test_init_has_manual_and_guide" time="0.826" />
+    <testcase classname="tests.test_docs" name="test_manual_skill_generated_for_both" time="0.001" />
+    <testcase classname="tests.test_docs" name="test_repo_command_reference_is_fresh" time="0.046" />
+    <testcase classname="tests.test_docs_lint" name="test_clean_template_has_no_errors" time="0.349" />
+    <testcase classname="tests.test_docs_lint" name="test_violation_is_reported[N002-banned_name]" time="0.308" />
+    <testcase classname="tests.test_docs_lint" name="test_violation_is_reported[N001-bad_chars]" time="0.314" />
+    <testcase classname="tests.test_docs_lint" name="test_violation_is_reported[I002-unregistered_doc]" time="0.316" />
+    <testcase classname="tests.test_docs_lint" name="test_violation_is_reported[T002-missing_source]" time="0.349" />
+    <testcase classname="tests.test_docs_lint" name="test_violation_is_reported[T004-duplicate_adr]" time="0.312" />
+    <testcase classname="tests.test_docs_lint" name="test_violation_is_reported[C001-claude_md_rewritten]" time="0.304" />
+    <testcase classname="tests.test_docs_lint" name="test_violation_is_reported[S001-agents_md_too_long]" time="0.310" />
+    <testcase classname="tests.test_docs_lint" name="test_violation_is_reported[S004-chat_voice_opening]" time="0.306" />
+    <testcase classname="tests.test_docs_lint" name="test_violation_is_reported[S004-chat_voice_anywhere]" time="0.310" />
+    <testcase classname="tests.test_docs_lint" name="test_hidden_tool_cache_dirs_are_ignored" time="0.296" />
+    <testcase classname="tests.test_docs_lint" name="test_hook_mode_exits_2_with_errors_on_stderr" time="0.319" />
+    <testcase classname="tests.test_docs_lint" name="test_hook_mode_is_silent_when_clean" time="0.310" />
+    <testcase classname="tests.test_doctor" name="test_check_requires_fix_when_not_ok" time="0.001" />
+    <testcase classname="tests.test_doctor" name="test_python3_pass_and_fail" time="0.001" />
+    <testcase classname="tests.test_doctor" name="test_git_pass_and_fail" time="0.284" />
+    <testcase classname="tests.test_doctor" name="test_uv_skipped_without_lock_and_fails_without_uv" time="0.127" />
+    <testcase classname="tests.test_doctor" name="test_uv_reports_stale_lock_and_drift" time="0.128" />
+    <testcase classname="tests.test_doctor" name="test_optional_tool_mmdc" time="0.001" />
+    <testcase classname="tests.test_doctor" name="test_claude_hooks_pass_and_fail" time="0.129" />
+    <testcase classname="tests.test_doctor" name="test_codex_hooks_pass_missing_and_changed" time="0.145" />
+    <testcase classname="tests.test_doctor" name="test_codex_trust_pass_and_missing" time="0.135" />
+    <testcase classname="tests.test_doctor" name="test_codex_trust_uses_group_index" time="0.145" />
+    <testcase classname="tests.test_doctor" name="test_codex_agents_pass_and_fail" time="0.138" />
+    <testcase classname="tests.test_doctor" name="test_runtime_copy_pass_and_fail" time="0.214" />
+    <testcase classname="tests.test_doctor" name="test_adapters_pass_and_fail" time="0.380" />
+    <testcase classname="tests.test_doctor" name="test_manifest_old_missing_current" time="0.133" />
+    <testcase classname="tests.test_doctor" name="test_names_pass_and_collisions" time="0.139" />
+    <testcase classname="tests.test_doctor" name="test_run_checks_all_ok_with_injection" time="0.384" />
+    <testcase classname="tests.test_doctor" name="test_cli_output_and_exit_codes" time="0.477" />
+    <testcase classname="tests.test_doctor" name="test_lang_python_checks" time="0.131" />
+    <testcase classname="tests.test_doctor" name="test_lang_node_checks" time="0.131" />
+    <testcase classname="tests.test_doctor" name="test_skill_bundle_reports_auxiliary_files_and_real_policy" time="0.005" />
+    <testcase classname="tests.test_document_intake" name="test_shell_retains_feedback_and_commit_stays_strict" time="1.216" />
+    <testcase classname="tests.test_document_intake" name="test_private_zip_is_preserved_and_reused" time="0.333" />
+    <testcase classname="tests.test_document_intake" name="test_rejected_zip_keeps_destination_empty" time="0.101" />
+    <testcase classname="tests.test_envcheck" name="test_lock_ok_then_stale" time="0.551" />
+    <testcase classname="tests.test_envcheck" name="test_skipped_without_lock" time="0.002" />
+    <testcase classname="tests.test_envcheck" name="test_skipped_without_venv" time="0.111" />
+    <testcase classname="tests.test_envcheck" name="test_env_ok_then_drift" time="0.846" />
+    <testcase classname="tests.test_envcheck" name="test_uv_missing_is_skipped" time="0.120" />
+    <testcase classname="tests.test_feedback" name="test_local_policy_and_scope" time="0.910" />
+    <testcase classname="tests.test_feedback" name="test_adopted_folder_shares_drafts_with_children" time="0.019" />
+    <testcase classname="tests.test_feedback" name="test_agent_receives_only_selected_input" time="0.003" />
+    <testcase classname="tests.test_feedback" name="test_background_entry_isolated_from_consumer_modules" time="0.027" />
+    <testcase classname="tests.test_feedback_send" name="test_sends_preview_and_reuses_receipt" time="0.002" />
+    <testcase classname="tests.test_feedback_send" name="test_recovery_after_missing_receipt_does_not_repost" time="0.003" />
+    <testcase classname="tests.test_feedback_send" name="test_denies_wrong_approval_and_unknown_scope_offline" time="0.001" />
+    <testcase classname="tests.test_feedback_send" name="test_read_error_preserves_draft" time="0.001" />
+    <testcase classname="tests.test_feedback_send" name="test_never_adopts_foreign_receipt[https://example.org/example/project/issues/7]" time="0.002" />
+    <testcase classname="tests.test_feedback_send" name="test_never_adopts_foreign_receipt[https://github.com/example/other/issues/7]" time="0.002" />
+    <testcase classname="tests.test_feedback_send" name="test_create_timeout_is_ambiguous" time="0.002" />
+    <testcase classname="tests.test_feedback_send" name="test_confirmed_create_denial_can_retry_after_permission_grant" time="0.002" />
+    <testcase classname="tests.test_feedback_send" name="test_unavailable_channel_retains_shareable_export[no-cli]" time="0.001" />
+    <testcase classname="tests.test_feedback_send" name="test_unavailable_channel_retains_shareable_export[disabled]" time="0.001" />
+    <testcase classname="tests.test_file_size" name="test_python_files_stay_within_limit" time="0.157" />
+    <testcase classname="tests.test_fitness_checks" name="test_required_file_rechecked_before_receipt[new]" time="28.338" />
+    <testcase classname="tests.test_fitness_checks" name="test_required_file_rechecked_before_receipt[existing]" time="35.005" />
+    <testcase classname="tests.test_fitness_checks" name="test_joint_candidate_and_release_reject_skipped_constraint" time="26.283" />
+    <testcase classname="tests.test_fitness_checks" name="test_node_fitness_rejects_filtered_green_result" time="0.753" />
+    <testcase classname="tests.test_flow_skills" name="test_generated_for_both_agents[kickoff-repo]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_generated_for_both_agents[kickoff-template]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_generated_for_both_agents[add-node-repo]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_generated_for_both_agents[add-node-template]" time="0.002" />
+    <testcase classname="tests.test_flow_skills" name="test_generated_for_both_agents[handoff-repo]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_generated_for_both_agents[handoff-template]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_generated_for_both_agents[accept-repo]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_generated_for_both_agents[accept-template]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_generated_for_both_agents[integrate-repo]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_generated_for_both_agents[integrate-template]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_generated_for_both_agents[release-repo]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_generated_for_both_agents[release-template]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_generated_for_both_agents[rollback-repo]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_generated_for_both_agents[rollback-template]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_manual_policy[kickoff]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_manual_policy[add-node]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_manual_policy[handoff]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_manual_policy[accept]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_manual_policy[integrate]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_manual_policy[release]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_manual_policy[rollback]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_source_within_limit[kickoff]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_source_within_limit[add-node]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_source_within_limit[handoff]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_source_within_limit[accept]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_source_within_limit[integrate]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_source_within_limit[release]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_source_within_limit[rollback]" time="0.001" />
+    <testcase classname="tests.test_flow_skills" name="test_commands_in_bodies_exist" time="0.315" />
+    <testcase classname="tests.test_flow_skills" name="test_diagram_reuse_checks_tool_inputs_and_outputs" time="0.884" />
+    <testcase classname="tests.test_git_assist" name="test_checkpoint_rejects_outside_changes" time="5.654" />
+    <testcase classname="tests.test_git_assist" name="test_checkpoint_rejects_bad_message" time="5.789" />
+    <testcase classname="tests.test_git_assist" name="test_checkpoint_commits_and_verifies" time="5.507" />
+    <testcase classname="tests.test_git_assist" name="test_checkpoint_needs_checked_out_branch" time="5.953" />
+    <testcase classname="tests.test_git_assist" name="test_tag_accepts_valid_names[domains/billing/v1.2.0]" time="4.915" />
+    <testcase classname="tests.test_git_assist" name="test_tag_accepts_valid_names[kernel/v0.1.0]" time="7.057" />
+    <testcase classname="tests.test_git_assist" name="test_tag_accepts_valid_names[release/v0.2.1]" time="4.724" />
+    <testcase classname="tests.test_git_assist" name="test_tag_accepts_valid_names[skeleton/3dad864]" time="5.062" />
+    <testcase classname="tests.test_git_assist" name="test_tag_rejects_bad_names[v1.0.0]" time="4.302" />
+    <testcase classname="tests.test_git_assist" name="test_tag_rejects_bad_names[domains/billing/1.2.0]" time="4.180" />
+    <testcase classname="tests.test_git_assist" name="test_tag_rejects_bad_names[release/1.0]" time="4.596" />
+    <testcase classname="tests.test_git_assist" name="test_tag_rejects_bad_names[skeleton/XYZ]" time="4.126" />
+    <testcase classname="tests.test_git_assist" name="test_tag_rejects_bad_names[Domains/v1.0.0]" time="6.049" />
+    <testcase classname="tests.test_git_assist" name="test_tag_rejects_duplicate" time="10.592" />
+    <testcase classname="tests.test_git_assist" name="test_push_plan_is_offline" time="14.335" />
+    <testcase classname="tests.test_git_assist" name="test_push_without_yes_does_not_push" time="9.649" />
+    <testcase classname="tests.test_git_assist" name="test_push_with_yes_pushes_plainly" time="8.930" />
+    <testcase classname="tests.test_git_assist" name="test_source_has_no_forced_push" time="0.002" />
+    <testcase classname="tests.test_git_assist" name="test_tidy_removes_merged_keeps_unmerged" time="6.908" />
+    <testcase classname="tests.test_git_assist" name="test_tidy_keeps_dirty_worktree" time="4.210" />
+    <testcase classname="tests.test_git_assist" name="test_tidy_keeps_clean_active_worktree" time="4.852" />
+    <testcase classname="tests.test_git_assist" name="test_tidy_does_not_accept_manual_merge_without_receipt" time="4.619" />
+    <testcase classname="tests.test_git_assist" name="test_tidy_removes_only_empty_ticket_container" time="0.015" />
+    <testcase classname="tests.test_git_assist_merge" name="test_integrate_into_integ_and_main" time="9.804" />
+    <testcase classname="tests.test_git_assist_merge" name="test_integrate_reverts_when_node_has_no_tests" time="5.062" />
+    <testcase classname="tests.test_git_assist_merge" name="test_integrate_conflict_leaves_integ_unchanged" time="5.073" />
+    <testcase classname="tests.test_git_assist_merge" name="test_integrate_reverts_on_test_failure" time="5.001" />
+    <testcase classname="tests.test_git_assist_merge" name="test_pending_acceptance_tests_do_not_block_node_merge" time="5.938" />
+    <testcase classname="tests.test_git_assist_merge" name="test_sync_merges_main_into_feat" time="4.516" />
+    <testcase classname="tests.test_git_assist_merge" name="test_sync_conflict_aborts" time="4.329" />
+    <testcase classname="tests.test_git_assist_merge" name="test_sync_regenerates_generated_conflict" time="4.896" />
+    <testcase classname="tests.test_git_assist_merge" name="test_sync_mixed_conflict_still_aborts" time="4.706" />
+    <testcase classname="tests.test_git_assist_merge" name="test_integrate_rejects_generated_file_written_by_node" time="4.177" />
+    <testcase classname="tests.test_git_cli" name="test_root_after_action" time="4.632" />
+    <testcase classname="tests.test_git_cli" name="test_root_before_action" time="4.775" />
+    <testcase classname="tests.test_handoff" name="test_placeholder_blocks_handoff" time="1.173" />
+    <testcase classname="tests.test_handoff" name="test_complete_handoff_passes" time="1.085" />
+    <testcase classname="tests.test_handoff" name="test_failing_tests_block_handoff" time="1.110" />
+    <testcase classname="tests.test_handoff" name="test_modules_prefix_accepted" time="1.821" />
+    <testcase classname="tests.test_handoff" name="test_script_runs_standalone" time="0.987" />
+    <testcase classname="tests.test_init" name="test_scripts_pass[args0]" time="1.035" />
+    <testcase classname="tests.test_init" name="test_scripts_pass[args1]" time="0.225" />
+    <testcase classname="tests.test_init" name="test_scripts_pass[args2]" time="0.109" />
+    <testcase classname="tests.test_init" name="test_vendor_check_passes" time="0.043" />
+    <testcase classname="tests.test_init" name="test_placeholders_replaced" time="0.001" />
+    <testcase classname="tests.test_init" name="test_underscore_templates_kept_verbatim" time="0.001" />
+    <testcase classname="tests.test_init" name="test_manifest" time="0.056" />
+    <testcase classname="tests.test_init" name="test_no_codex_hooks_and_git" time="0.009" />
+    <testcase classname="tests.test_init" name="test_non_empty_dir_rejected" time="0.027" />
+    <testcase classname="tests.test_init" name="test_merge_files_have_base" time="0.023" />
+    <testcase classname="tests.test_init" name="test_gitignore_has_backup" time="0.001" />
+    <testcase classname="tests.test_init" name="test_all_git_hooks_are_executable" time="0.001" />
+    <testcase classname="tests.test_init" name="test_manifest_options_without_lang" time="0.001" />
+    <testcase classname="tests.test_init" name="test_init_unknown_lang" time="0.023" />
+    <testcase classname="tests.test_init" name="test_init_with_lang" time="0.595" />
+    <testcase classname="tests.test_init" name="test_init_lang_needs_slug_for_chinese_dir" time="0.644" />
+    <testcase classname="tests.test_init" name="test_init_lang_hints_install_before_next_steps[python-uv sync]" time="1.088" />
+    <testcase classname="tests.test_init" name="test_init_lang_hints_install_before_next_steps[node-npm install]" time="1.103" />
+    <testcase classname="tests.test_intake" name="test_scan_and_unknown_actor_are_read_only" time="1.088" />
+    <testcase classname="tests.test_intake" name="test_same_bytes_are_shared_but_source_and_versions_remain_distinct" time="4.486" />
+    <testcase classname="tests.test_intake" name="test_linked_root_and_nested_regions_use_private_independent_domains" time="5.530" />
+    <testcase classname="tests.test_intake" name="test_legacy_receipt_and_new_collision_rejection" time="1.384" />
+    <testcase classname="tests.test_intake" name="test_old_writer_cannot_publish_after_transfer_and_final_lock_blocks_transfer" time="37.562" />
+    <testcase classname="tests.test_intake_publication" name="test_region_host_git_placeholder_and_nested_repositories" time="0.013" />
+    <testcase classname="tests.test_intake_publication" name="test_mixed_zip_and_publication_replay" time="9.577" />
+    <testcase classname="tests.test_intake_publication" name="test_scan_guides_classification_permission_and_remaining_topics[classified]" time="8.091" />
+    <testcase classname="tests.test_intake_publication" name="test_scan_guides_classification_permission_and_remaining_topics[pending]" time="8.275" />
+    <testcase classname="tests.test_lang_node" name="test_init_fills_commands_and_passes_checks" time="15.470" />
+    <testcase classname="tests.test_lang_node" name="test_no_nodes_run_tests_and_lint_pass" time="1.423" />
+    <testcase classname="tests.test_lang_node" name="test_nodes_registered_in_workspaces" time="8.494" />
+    <testcase classname="tests.test_lang_node" name="test_run_tests_counts_and_single_node" time="1.566" />
+    <testcase classname="tests.test_lang_node" name="test_typecheck_lint_and_checks" time="2.370" />
+    <testcase classname="tests.test_lang_node" name="test_cross_node_import" time="0.526" />
+    <testcase classname="tests.test_lang_node" name="test_deps_check_reports_lock_drift" time="0.887" />
+    <testcase classname="tests.test_lang_node" name="test_plan_appends_workspace" time="0.002" />
+    <testcase classname="tests.test_lang_node" name="test_plan_rejects_duplicate_and_missing_workspaces" time="0.003" />
+    <testcase classname="tests.test_lang_node" name="test_node_registered" time="0.001" />
+    <testcase classname="tests.test_lang_node" name="test_post_warns_without_npm" time="0.002" />
+    <testcase classname="tests.test_lang_overlays" name="test_ledger_and_gitignore_contain_all_base_lines[docs/tech-stack.md-node]" time="0.002" />
+    <testcase classname="tests.test_lang_overlays" name="test_ledger_and_gitignore_contain_all_base_lines[docs/tech-stack.md-python]" time="0.002" />
+    <testcase classname="tests.test_lang_overlays" name="test_ledger_and_gitignore_contain_all_base_lines[.gitignore-node]" time="0.001" />
+    <testcase classname="tests.test_lang_overlays" name="test_ledger_and_gitignore_contain_all_base_lines[.gitignore-python]" time="0.001" />
+    <testcase classname="tests.test_lang_overlays" name="test_agents_differs_only_in_commands_section[node]" time="0.002" />
+    <testcase classname="tests.test_lang_overlays" name="test_agents_differs_only_in_commands_section[python]" time="0.001" />
+    <testcase classname="tests.test_lang_python" name="test_init_fills_commands_and_passes_checks" time="5.393" />
+    <testcase classname="tests.test_lang_python" name="test_no_nodes_sync_and_run_tests_pass" time="0.973" />
+    <testcase classname="tests.test_lang_python" name="test_nodes_registered_in_packages" time="3.173" />
+    <testcase classname="tests.test_lang_python" name="test_run_tests_counts_and_single_node" time="1.502" />
+    <testcase classname="tests.test_lang_python" name="test_nested_node_importable" time="0.109" />
+    <testcase classname="tests.test_lang_python" name="test_ruff_clean" time="0.261" />
+    <testcase classname="tests.test_lang_python" name="test_docs_and_deps_checks_after_nodes" time="0.519" />
+    <testcase classname="tests.test_lang_python" name="test_plan_inserts_before_closing_bracket" time="0.002" />
+    <testcase classname="tests.test_lang_python" name="test_plan_into_empty_list" time="0.002" />
+    <testcase classname="tests.test_lang_python" name="test_plan_rejects_duplicate_and_missing_section" time="0.004" />
+    <testcase classname="tests.test_lang_python" name="test_python_registered" time="0.001" />
+    <testcase classname="tests.test_lang_python" name="test_post_warns_without_uv" time="0.002" />
+    <testcase classname="tests.test_lint_structure" name="test_seed_template_passes" time="0.353" />
+    <testcase classname="tests.test_lint_structure" name="test_complete_node_passes" time="0.335" />
+    <testcase classname="tests.test_lint_structure" name="test_changelog_without_version_heading" time="0.356" />
+    <testcase classname="tests.test_lint_structure" name="test_handoff_missing_heading" time="0.328" />
+    <testcase classname="tests.test_lint_structure" name="test_state_missing_heading" time="0.332" />
+    <testcase classname="tests.test_lint_structure" name="test_init_project_passes" time="0.787" />
+    <testcase classname="tests.test_manifest" name="test_managed[toolkit/scripts/docs_lint.py]" time="0.001" />
+    <testcase classname="tests.test_manifest" name="test_managed[toolkit/generated/skills.json]" time="0.001" />
+    <testcase classname="tests.test_manifest" name="test_managed[.claude/skills/devkit-split/SKILL.md]" time="0.001" />
+    <testcase classname="tests.test_manifest" name="test_managed[.claude/agents/devkit-reviewer.md]" time="0.001" />
+    <testcase classname="tests.test_manifest" name="test_managed[.agents/skills/devkit-split/SKILL.md]" time="0.001" />
+    <testcase classname="tests.test_manifest" name="test_managed[githooks/pre-commit]" time="0.001" />
+    <testcase classname="tests.test_manifest" name="test_managed[.claude/settings.json]" time="0.001" />
+    <testcase classname="tests.test_manifest" name="test_managed[docs/agents/skills.md]" time="0.001" />
+    <testcase classname="tests.test_manifest" name="test_merge[docs/NAMING.md]" time="0.001" />
+    <testcase classname="tests.test_manifest" name="test_merge[docs/STYLE.md]" time="0.001" />
+    <testcase classname="tests.test_manifest" name="test_merge[.gitignore]" time="0.001" />
+    <testcase classname="tests.test_manifest" name="test_merge[toolkit/agents.toml]" time="0.001" />
+    <testcase classname="tests.test_manifest" name="test_merge[toolkit/skills/foo/SKILL.md]" time="0.002" />
+    <testcase classname="tests.test_manifest" name="test_merge[toolkit/agents/foo.md]" time="0.001" />
+    <testcase classname="tests.test_manifest" name="test_scaffold[AGENTS.md]" time="0.001" />
+    <testcase classname="tests.test_manifest" name="test_scaffold[CLAUDE.md]" time="0.001" />
+    <testcase classname="tests.test_manifest" name="test_scaffold[docs/architecture/tree.md]" time="0.001" />
+    <testcase classname="tests.test_manifest" name="test_scaffold[modules/_node-template/AGENTS.md]" time="0.001" />
+    <testcase classname="tests.test_manifest" name="test_scaffold[docs/manual/index.md]" time="0.001" />
+    <testcase classname="tests.test_manifest" name="test_manifest_excludes_devkit_dir" time="0.004" />
+    <testcase classname="tests.test_manifest" name="test_base_roundtrip" time="0.002" />
+    <testcase classname="tests.test_nodes" name="test_add_domain" time="1.320" />
+    <testcase classname="tests.test_nodes" name="test_second_node_appends_rows" time="0.852" />
+    <testcase classname="tests.test_nodes" name="test_bad_path_or_type_rejected[shells/cli-\u9886\u57df]" time="0.827" />
+    <testcase classname="tests.test_nodes" name="test_bad_path_or_type_rejected[domains/Billing-\u9886\u57df]" time="0.795" />
+    <testcase classname="tests.test_nodes" name="test_bad_path_or_type_rejected[domains-\u9886\u57df]" time="0.824" />
+    <testcase classname="tests.test_nodes" name="test_bad_path_or_type_rejected[domains/a_b-\u9886\u57df]" time="0.836" />
+    <testcase classname="tests.test_nodes" name="test_bad_path_or_type_rejected[kernel-\u5916\u58f3]" time="0.815" />
+    <testcase classname="tests.test_nodes" name="test_bad_uses_rejected" time="0.803" />
+    <testcase classname="tests.test_nodes" name="test_duplicate_rejected" time="1.047" />
+    <testcase classname="tests.test_nodes" name="test_check_failure_reported_without_rollback" time="0.655" />
+    <testcase classname="tests.test_nodes" name="test_seed_row_in_template_tree_is_replaced_not_duplicated" time="1.498" />
+    <testcase classname="tests.test_nodes" name="test_uses_can_be_repeated" time="1.213" />
+    <testcase classname="tests.test_nodes" name="test_agents_and_spec_filled" time="0.669" />
+    <testcase classname="tests.test_nodes" name="test_spec_interface_none_without_contracts" time="0.689" />
+    <testcase classname="tests.test_nodes_lang" name="test_placeholders_and_registrar" time="0.744" />
+    <testcase classname="tests.test_nodes_lang" name="test_plan_error_writes_nothing" time="0.859" />
+    <testcase classname="tests.test_nodes_lang" name="test_name_placeholder_without_slug_errors" time="0.785" />
+    <testcase classname="tests.test_nodes_lang" name="test_lang_without_slug_is_rejected" time="0.513" />
+    <testcase classname="tests.test_nodes_lang" name="test_child_node_is_registered_in_parent_index" time="0.845" />
+    <testcase classname="tests.test_ownership" name="test_rejects_invalid_binding[../x]" time="0.001" />
+    <testcase classname="tests.test_ownership" name="test_rejects_invalid_binding[a/../b]" time="0.001" />
+    <testcase classname="tests.test_ownership" name="test_rejects_invalid_binding[/x]" time="0.001" />
+    <testcase classname="tests.test_ownership" name="test_rejects_invalid_binding[a//b]" time="0.001" />
+    <testcase classname="tests.test_ownership" name="test_rejects_invalid_binding[contracts/api]" time="0.001" />
+    <testcase classname="tests.test_ownership" name="test_rejects_invalid_binding[.git/test]" time="0.001" />
+    <testcase classname="tests.test_ownership" name="test_rejects_invalid_binding[toolkit/scripts]" time="0.001" />
+    <testcase classname="tests.test_ownership" name="test_overlaps_and_prefixes" time="0.001" />
+    <testcase classname="tests.test_ownership" name="test_spawn_needs_exact_baseline_even_with_force" time="4.226" />
+    <testcase classname="tests.test_ownership" name="test_existing_symlink_cannot_escape_an_approved_write_area" time="3.828" />
+    <testcase classname="tests.test_ownership" name="test_region_cannot_drop_the_main_ownership_policy" time="4.099" />
+    <testcase classname="tests.test_ownership" name="test_commit_and_receive_legacy_paths" time="8.336" />
+    <testcase classname="tests.test_ownership" name="test_symlink_in_binding_is_rejected" time="0.352" />
+    <testcase classname="tests.test_ownership" name="test_release_rechecks_approved_journey_even_when_excluded_by_testpaths" time="3.733" />
+    <testcase classname="tests.test_ownership" name="test_release_and_rollback_legacy_source_after_move[False]" time="8.241" />
+    <testcase classname="tests.test_ownership" name="test_release_and_rollback_legacy_source_after_move[True]" time="8.026" />
+    <testcase classname="tests.test_packaging" name="test_wheel_and_sdist_contain_templates" time="3.443" />
+    <testcase classname="tests.test_packaging" name="test_release_checksums" time="0.006" />
+    <testcase classname="tests.test_packaging" name="test_build_preserves_nonempty_output" time="0.090" />
+    <testcase classname="tests.test_packaging" name="test_failed_build_leaves_no_partial_output" time="0.086" />
+    <testcase classname="tests.test_packaging" name="test_zipapp_initializes_and_lints" time="3.014" />
+    <testcase classname="tests.test_packaging" name="test_wheel_installs_and_runs" time="0.947" />
+    <testcase classname="tests.test_project_inbox" name="test_init_visible_before_commit_and_after_fresh_checkout" time="2.209" />
+    <testcase classname="tests.test_project_inbox" name="test_receive_and_expand_multiple_origins" time="8.679" />
+    <testcase classname="tests.test_project_inbox" name="test_custom_committed_inbox_precedes_template" time="1.364" />
+    <testcase classname="tests.test_project_inbox" name="test_adopt_detects_incompatible_paths_before_mutation[docs/research/raw-False]" time="0.340" />
+    <testcase classname="tests.test_project_inbox" name="test_adopt_detects_incompatible_paths_before_mutation[docs/research/extracted/.gitignore-True]" time="0.418" />
+    <testcase classname="tests.test_project_inbox" name="test_restore_requires_privacy_before_any_write[rel0]" time="0.300" />
+    <testcase classname="tests.test_project_inbox" name="test_restore_requires_privacy_before_any_write[rel1]" time="0.296" />
+    <testcase classname="tests.test_project_program" name="test_slot_python_in_uv_trampoline[short]" time="0.001" />
+    <testcase classname="tests.test_project_program" name="test_slot_python_in_uv_trampoline[slot1]" time="0.001" />
+    <testcase classname="tests.test_project_program" name="test_slot_python_in_uv_trampoline[with spaces]" time="0.001" />
+    <testcase classname="tests.test_project_program" name="test_slot_python_in_uv_trampoline[owner's project]" time="0.001" />
+    <testcase classname="tests.test_project_program" name="test_slot_python_in_uv_trampoline[literal-$HOME]" time="0.001" />
+    <testcase classname="tests.test_project_program" name="test_normal_launch_binds_registered_sources_and_keeps_other_choices" time="0.671" />
+    <testcase classname="tests.test_project_program" name="test_normal_launch_hides_last_stale_copy_after_disabling" time="0.002" />
+    <testcase classname="tests.test_project_roles" name="test_effective_uses_rules_not_only_existing_files" time="0.379" />
+    <testcase classname="tests.test_project_roles" name="test_adopt_preserves_custom_and_checks_retired" time="0.934" />
+    <testcase classname="tests.test_project_roles" name="test_adopted_role_participates_in_upgrade_and_keeps_user_deletion" time="2.469" />
+    <testcase classname="tests.test_r2_iteration" name="test_private_iteration_and_fresh_clone" time="52.794" />
+    <testcase classname="tests.test_r2_iteration" name="test_idle_unselected_and_unmerged_branches[False]" time="55.004" />
+    <testcase classname="tests.test_r2_iteration" name="test_idle_unselected_and_unmerged_branches[True]" time="53.852" />
+    <testcase classname="tests.test_r2_iteration" name="test_actual_behavior_change_with_identical_public_docs_and_tests" time="21.739" />
+    <testcase classname="tests.test_r2_iteration" name="test_area_candidate_replays_private_implementation_and_preserves_unknown_sources[test_receipt]" time="61.538" />
+    <testcase classname="tests.test_r2_iteration" name="test_area_candidate_replays_private_implementation_and_preserves_unknown_sources[test_missing_named_boundary]" time="42.354" />
+    <testcase classname="tests.test_r2_iteration" name="test_unconfirmed_private_source_cannot_change_public_semantics" time="32.181" />
+    <testcase classname="tests.test_r2_named_identity" name="test_exact_public_boundary[duplicate]" time="43.032" />
+    <testcase classname="tests.test_r2_named_identity" name="test_exact_public_boundary[valid]" time="54.807" />
+    <testcase classname="tests.test_r2_named_identity" name="test_exact_public_boundary[skip]" time="42.420" />
+    <testcase classname="tests.test_r2_named_identity" name="test_exact_public_boundary[xfail]" time="42.933" />
+    <testcase classname="tests.test_r2_private_revisions" name="test_two_reviewed_private_revisions_and_idle_dispatch" time="137.165" />
+    <testcase classname="tests.test_r2_private_revisions" name="test_existing_local_appendix_recovers_without_global_reapproval" time="66.499" />
+    <testcase classname="tests.test_r2_public_oracle" name="test_joint_scope_must_authorize_publicly_reachable_helper" time="43.988" />
+    <testcase classname="tests.test_r2_public_oracle" name="test_cross_entry_prose_cannot_become_an_effective_local_spec" time="38.464" />
+    <testcase classname="tests.test_r2_public_oracle" name="test_scoped_review_preserves_entire_public_decision_and_evidence" time="45.175" />
+    <testcase classname="tests.test_r2_tickets" name="test_missing_result_blocks_first_and_reused_area[False]" time="32.885" />
+    <testcase classname="tests.test_r2_tickets" name="test_missing_result_blocks_first_and_reused_area[True]" time="33.090" />
+    <testcase classname="tests.test_r2_tickets" name="test_complete_graph_and_partial_candidate" time="52.328" />
+    <testcase classname="tests.test_r2_tickets" name="test_cycle_is_not_dispatchable" time="30.579" />
+    <testcase classname="tests.test_r2_tickets" name="test_new_unmapped_cannot_close_cross_area_by_direct_integrate" time="4.739" />
+    <testcase classname="tests.test_r2_tickets" name="test_directory_policy_and_contract_only_is_not_implementation" time="39.233" />
+    <testcase classname="tests.test_r2_tickets" name="test_draft_tracker_state_is_not_authority[first]" time="37.805" />
+    <testcase classname="tests.test_r2_tickets" name="test_draft_tracker_state_is_not_authority[reuse]" time="39.602" />
+    <testcase classname="tests.test_r2_tickets" name="test_draft_tracker_state_is_not_authority[close]" time="41.357" />
+    <testcase classname="tests.test_recovery_requirements" name="test_fixed_requirements_precede_every_design_decision" time="30.332" />
+    <testcase classname="tests.test_release_acceptance" name="test_release_requires_executed_integration_cases[missing]" time="0.900" />
+    <testcase classname="tests.test_release_acceptance" name="test_release_requires_executed_integration_cases[empty]" time="1.266" />
+    <testcase classname="tests.test_release_acceptance" name="test_release_requires_executed_integration_cases[skip]" time="1.238" />
+    <testcase classname="tests.test_release_acceptance" name="test_release_requires_executed_integration_cases[fail]" time="1.344" />
+    <testcase classname="tests.test_release_acceptance" name="test_pytest_addopts_outside_shared_suite_cannot_satisfy_release" time="1.371" />
+    <testcase classname="tests.test_release_acceptance" name="test_shared_node_cases_drive_default_tests_and_release" time="5.268" />
+    <testcase classname="tests.test_release_acceptance" name="test_merge_keeps_original_tip_on_empty_scope_then_accepts_exclusion_only" time="2.546" />
+    <testcase classname="tests.test_release_acceptance" name="test_release_runs_its_shared_suite_after_legitimate_empty_unit_phase" time="2.781" />
+    <testcase classname="tests.test_release_acceptance" name="test_cli_excludes_outside_addopts_and_distinguishes_collect_only" time="2.245" />
+    <testcase classname="tests.test_release_acceptance" name="test_scoped_merge_requires_actual_pass_across_bound_directories" time="2.155" />
+    <testcase classname="tests.test_release_acceptance" name="test_scoped_merge_refuses_unparseable_node_junit" time="0.558" />
+    <testcase classname="tests.test_release_acceptance" name="test_cli_nodeid_excludes_same_file_injected_cases[test_fn-1]" time="0.937" />
+    <testcase classname="tests.test_release_acceptance" name="test_cli_nodeid_excludes_same_file_injected_cases[TestGroup-2]" time="0.915" />
+    <testcase classname="tests.test_release_acceptance" name="test_cli_nodeid_excludes_same_file_injected_cases[TestGroup::test_param[1]-1]" time="0.895" />
+    <testcase classname="tests.test_release_acceptance" name="test_cli_explicit_path_does_not_import_outside_addopts_file" time="0.850" />
+    <testcase classname="tests.test_release_notes" name="test_version_notes_are_repeatable_and_use_candidate" time="1.447" />
+    <testcase classname="tests.test_release_rollback" name="test_lockfile_roundtrip" time="0.001" />
+    <testcase classname="tests.test_release_rollback" name="test_release_plan_without_yes_writes_nothing" time="1.272" />
+    <testcase classname="tests.test_release_rollback" name="test_release_with_yes" time="1.372" />
+    <testcase classname="tests.test_release_rollback" name="test_release_refused_when_tests_fail" time="1.342" />
+    <testcase classname="tests.test_release_rollback" name="test_release_refused_off_main_or_dirty" time="0.208" />
+    <testcase classname="tests.test_release_rollback" name="test_release_refused_when_node_tag_points_elsewhere" time="2.573" />
+    <testcase classname="tests.test_release_rollback" name="test_discover_nodes_skips_integration_and_templates" time="0.158" />
+    <testcase classname="tests.test_release_rollback" name="test_rollback_alone_refused_with_closure" time="2.660" />
+    <testcase classname="tests.test_release_rollback" name="test_rollback_with_closure_restores_release" time="4.503" />
+    <testcase classname="tests.test_release_rollback" name="test_rollback_gate_failure_writes_no_lock" time="4.180" />
+    <testcase classname="tests.test_release_rollback" name="test_rollback_unknown_version_refused" time="1.415" />
+    <testcase classname="tests.test_release_rollback" name="test_no_checkout_path_restore_or_force[release.py]" time="0.002" />
+    <testcase classname="tests.test_release_rollback" name="test_no_checkout_path_restore_or_force[rollback.py]" time="0.002" />
+    <testcase classname="tests.test_release_rollback" name="test_no_checkout_path_restore_or_force[rollback_plan.py]" time="0.001" />
+    <testcase classname="tests.test_review_scope" name="test_scope_accepts_bound_paths_and_lists_all_layers_in_linked_worktree" time="1.090" />
+    <testcase classname="tests.test_review_scope" name="test_scope_rejects_renames_and_cancellation_using_only_base_ownership" time="0.956" />
+    <testcase classname="tests.test_review_scope" name="test_scope_uses_default_module_path_without_an_ownership_file" time="0.733" />
+    <testcase classname="tests.test_review_scope" name="test_scope_rejects_moving_refs_and_nodes_added_after_base" time="1.029" />
+    <testcase classname="tests.test_review_scope" name="test_scope_rejects_commit_outside_current_history" time="0.657" />
+    <testcase classname="tests.test_role_policy" name="test_independent_hosts_and_bounded_retry" time="0.003" />
+    <testcase classname="tests.test_role_policy" name="test_generated_delegate_uses_registered_role" time="0.111" />
+    <testcase classname="tests.test_run_tests" name="test_failures_are_summarised_within_limit" time="0.579" />
+    <testcase classname="tests.test_run_tests" name="test_full_log_is_written_to_file" time="0.566" />
+    <testcase classname="tests.test_run_tests" name="test_passing_suite" time="0.513" />
+    <testcase classname="tests.test_run_tests" name="test_args_after_double_dash_reach_the_runner" time="0.522" />
+    <testcase classname="tests.test_run_tests" name="test_unparsable_run_reports_tail_and_exit_code[definitely-not-a-command-xyz]" time="0.129" />
+    <testcase classname="tests.test_run_tests" name="test_unparsable_run_reports_tail_and_exit_code[cmd1]" time="0.169" />
+    <testcase classname="tests.test_run_tests" name="test_default_pytest_without_tests_is_a_pass" time="0.541" />
+    <testcase classname="tests.test_run_tests" name="test_explicit_cmd_exit_5_is_not_rewritten" time="0.165" />
+    <testcase classname="tests.test_run_tests" name="test_default_cmd_selection" time="0.006" />
+    <testcase classname="tests.test_run_tests" name="test_explicit_empty_selection_is_not_success[args0]" time="0.816" />
+    <testcase classname="tests.test_run_tests" name="test_explicit_empty_selection_is_not_success[args1]" time="0.762" />
+    <testcase classname="tests.test_run_tests" name="test_explicit_empty_selection_is_not_success[args2]" time="0.774" />
+    <testcase classname="tests.test_run_tests" name="test_explicit_empty_selection_is_not_success[args3]" time="0.835" />
+    <testcase classname="tests.test_run_tests" name="test_invalid_explicit_selection_preserves_pytest_usage_error[args0]" time="0.700" />
+    <testcase classname="tests.test_run_tests" name="test_invalid_explicit_selection_preserves_pytest_usage_error[args1]" time="0.730" />
+    <testcase classname="tests.test_run_tests" name="test_default_python_selection_reports_pass_exclusion_and_true_skip" time="2.463" />
+    <testcase classname="tests.test_run_tests" name="test_pytest_reads_effective_selection_from_env_and_ini" time="1.433" />
+    <testcase classname="tests.test_run_tests" name="test_testmon_requires_explicit_scope_without_impact_selection[argv]" time="0.001">
+      <skipped type="pytest.skip" message="需要实际 pytest-testmon">&lt;review&gt;/checkout/tests/test_run_tests.py:184: 需要实际 pytest-testmon</skipped>
+    </testcase>
+    <testcase classname="tests.test_run_tests" name="test_testmon_requires_explicit_scope_without_impact_selection[env]" time="0.001">
+      <skipped type="pytest.skip" message="需要实际 pytest-testmon">&lt;review&gt;/checkout/tests/test_run_tests.py:184: 需要实际 pytest-testmon</skipped>
+    </testcase>
+    <testcase classname="tests.test_run_tests" name="test_testmon_requires_explicit_scope_without_impact_selection[ini]" time="0.000">
+      <skipped type="pytest.skip" message="需要实际 pytest-testmon">&lt;review&gt;/checkout/tests/test_run_tests.py:184: 需要实际 pytest-testmon</skipped>
+    </testcase>
+    <testcase classname="tests.test_run_tests" name="test_zipapp_runs_pytest_with_the_projects_interpreter" time="2.498" />
+    <testcase classname="tests.test_run_tests" name="test_named_cases_require_the_actual_item" time="0.799" />
+    <testcase classname="tests.test_run_tests_node" name="test_lang_from_manifest_and_files" time="0.005" />
+    <testcase classname="tests.test_run_tests_node" name="test_test_files_skip_hidden_dirs_and_dedupe" time="0.006" />
+    <testcase classname="tests.test_run_tests_node" name="test_default_runs_workspaces_only_without_duplicates" time="0.600" />
+    <testcase classname="tests.test_run_tests_node" name="test_main_merge_excludes_only_pending_acceptance" time="1.146" />
+    <testcase classname="tests.test_run_tests_node" name="test_directory_argument_selects_one_node" time="0.556" />
+    <testcase classname="tests.test_run_tests_node" name="test_failure_reports_count_and_location" time="0.663" />
+    <testcase classname="tests.test_run_tests_node" name="test_no_test_files_passes" time="0.136" />
+    <testcase classname="tests.test_run_tests_node" name="test_parse_junit_node_without_testsuite" time="0.004" />
+    <testcase classname="tests.test_run_tests_node" name="test_explicit_empty_node_directory_and_file_are_unmatched" time="0.589" />
+    <testcase classname="tests.test_run_tests_node" name="test_node_does_not_fall_back_for_a_missing_path" time="0.246" />
+    <testcase classname="tests.test_run_tests_node" name="test_node_name_patterns_distinguish_no_match_from_a_true_skip" time="2.382" />
+    <testcase classname="tests.test_run_tests_node" name="test_node_preserves_invalid_pattern_and_flag_errors" time="0.540" />
+    <testcase classname="tests.test_run_tests_node" name="test_node_exclusion_only_can_remove_all_tests" time="0.162" />
+    <testcase classname="tests.test_run_tests_node" name="test_real_node_test_may_be_named_for_its_source_file" time="0.788" />
+    <testcase classname="tests.test_run_tests_node" name="test_node_preserves_native_option_values_before_test_paths[option0]" time="0.540" />
+    <testcase classname="tests.test_run_tests_node" name="test_node_preserves_native_option_values_before_test_paths[option1]" time="0.788" />
+    <testcase classname="tests.test_run_tests_node" name="test_kit_name_filters_can_follow_path[pattern0]" time="0.933" />
+    <testcase classname="tests.test_run_tests_node" name="test_kit_name_filters_can_follow_path[pattern1]" time="0.898" />
+    <testcase classname="tests.test_skeleton" name="test_dirty_tree_rejected" time="1.003" />
+    <testcase classname="tests.test_skeleton" name="test_failing_tests_no_tag" time="2.126" />
+    <testcase classname="tests.test_skeleton" name="test_pass_creates_tag_and_repeat_skips" time="2.080" />
+    <testcase classname="tests.test_skeleton" name="test_spawn_rejected_without_tag" time="0.726" />
+    <testcase classname="tests.test_skeleton" name="test_spawn_dry_run_only_hints" time="0.732" />
+    <testcase classname="tests.test_skeleton" name="test_ancestor_tag_still_requires_current_running_receipt" time="7.796" />
+    <testcase classname="tests.test_skeleton" name="test_tag_not_on_base_ancestry_does_not_count" time="0.985" />
+    <testcase classname="tests.test_skeleton" name="test_force_cannot_dispatch_approved_but_unverified_design" time="3.297" />
+    <testcase classname="tests.test_skills" name="test_source_decides_prefix" time="0.273" />
+    <testcase classname="tests.test_skills" name="test_missing_source_means_project" time="0.207" />
+    <testcase classname="tests.test_skills" name="test_disabled_not_generated_and_old_output_removed" time="0.385" />
+    <testcase classname="tests.test_skills" name="test_disabled_subagent_output_removed" time="0.337" />
+    <testcase classname="tests.test_skills" name="test_disabled_project_skill_removes_openai_yaml" time="0.198" />
+    <testcase classname="tests.test_skills" name="test_manual_has_openai_yaml_auto_does_not" time="0.219" />
+    <testcase classname="tests.test_skills" name="test_skills_doc_content_and_check" time="0.454" />
+    <testcase classname="tests.test_skills" name="test_new_validates_and_writes_entry" time="0.242" />
+    <testcase classname="tests.test_skills" name="test_remove_refuses_devkit_and_deletes_project" time="0.443" />
+    <testcase classname="tests.test_skills" name="test_enable_disable_roundtrip_keeps_toml" time="0.230" />
+    <testcase classname="tests.test_skills" name="test_prefixed_name_is_accepted" time="1.591" />
+    <testcase classname="tests.test_spawn" name="test_spawn_creates_branch_and_worktree" time="4.000" />
+    <testcase classname="tests.test_spawn" name="test_repeat_spawn_is_rejected" time="4.376" />
+    <testcase classname="tests.test_spawn" name="test_unknown_node_is_rejected" time="0.722" />
+    <testcase classname="tests.test_spawn" name="test_unconfirmed_tree_is_rejected" time="0.924" />
+    <testcase classname="tests.test_spawn" name="test_only_the_leaf_can_get_a_worktree" time="5.514" />
+    <testcase classname="tests.test_spawn" name="test_spawn_with_stale_integration_requires_intentional_base" time="4.547" />
+    <testcase classname="tests.test_spawn" name="test_spawn_rejects_missing_entry_before_creating_branches" time="1.241" />
+    <testcase classname="tests.test_spawn_prompt" name="test_prompt_has_all_items" time="3.991" />
+    <testcase classname="tests.test_spawn_prompt" name="test_engineering_reference_uses_actual_integration_revision" time="1.271" />
+    <testcase classname="tests.test_spawn_prompt" name="test_no_contracts_says_none" time="3.995" />
+    <testcase classname="tests.test_spawn_prompt" name="test_explicit_dependency_and_provider_override_filename" time="0.853" />
+    <testcase classname="tests.test_spawn_prompt" name="test_codex_launch_uses_dispatched_revision" time="1.323" />
+    <testcase classname="tests.test_spawn_prompt" name="test_claude_only_legacy_tier_can_still_dispatch" time="4.107" />
+    <testcase classname="tests.test_template_sync" name="test_convention_docs_match_template[docs/NAMING.md]" time="0.006" />
+    <testcase classname="tests.test_template_sync" name="test_convention_docs_match_template[docs/STYLE.md]" time="0.002" />
+    <testcase classname="tests.test_templates" name="test_slug_from" time="0.001" />
+    <testcase classname="tests.test_templates" name="test_valid_slug" time="0.001" />
+    <testcase classname="tests.test_templates" name="test_available_langs" time="0.005" />
+    <testcase classname="tests.test_templates" name="test_overlay_adds_and_overrides" time="0.168" />
+    <testcase classname="tests.test_templates" name="test_overlay_cannot_override_other_base_file" time="0.170" />
+    <testcase classname="tests.test_templates" name="test_no_lang_is_byte_identical" time="0.257" />
+    <testcase classname="tests.test_templates" name="test_unknown_overlay_dir" time="0.121" />
+    <testcase classname="tests.test_templates" name="test_cli_unknown_lang" time="0.022" />
+    <testcase classname="tests.test_ticket_lanes" name="test_conflicts_require_serial_dispatch[paths]" time="0.014" />
+    <testcase classname="tests.test_ticket_lanes" name="test_conflicts_require_serial_dispatch[interfaces]" time="0.002" />
+    <testcase classname="tests.test_ticket_lanes" name="test_conflicts_require_serial_dispatch[states]" time="0.003" />
+    <testcase classname="tests.test_ticket_lanes" name="test_conflicts_require_serial_dispatch[resources]" time="0.003" />
+    <testcase classname="tests.test_ticket_lanes" name="test_conflicts_require_serial_dispatch[behaviors]" time="0.002" />
+    <testcase classname="tests.test_ticket_lanes" name="test_two_writers_and_joint_delivery" time="114.923" />
+    <testcase classname="tests.test_ticket_lanes" name="test_legacy_writer_handoff_on_new_infrastructure" time="83.244" />
+    <testcase classname="tests.test_tree" name="test_valid_tree_passes_and_generates_diagram" time="0.442" />
+    <testcase classname="tests.test_tree" name="test_rule_violation_is_blocked[domain-to-domain]" time="0.241" />
+    <testcase classname="tests.test_tree" name="test_rule_violation_is_blocked[shell-depended-on]" time="0.288" />
+    <testcase classname="tests.test_tree" name="test_rule_violation_is_blocked[cycle]" time="0.289" />
+    <testcase classname="tests.test_tree" name="test_rule_violation_is_blocked[unknown-dependency]" time="0.293" />
+    <testcase classname="tests.test_update" name="test_official_targets_pin_once_and_reject_substitution" time="0.002" />
+    <testcase classname="tests.test_update" name="test_host_preserves_marked_customizations_and_other_owner" time="0.059" />
+    <testcase classname="tests.test_update" name="test_regions_defer_live_work_and_compare_and_swap" time="55.212" />
+    <testcase classname="tests.test_update" name="test_unknown_public_branch_rejected_before_template_stage" time="0.051">
+      <failure message="subprocess.CalledProcessError: Command '['git', 'commit', '-qm', 'template']' returned non-zero exit status 128.">tmp_path = PosixPath('&lt;review&gt;/suite/tmp/pytest-of-user/pytest-0/test_unknown_public_branch_rej0')
+
+    def test_unknown_public_branch_rejected_before_template_stage(tmp_path):
+        root = tmp_path / "work"
+        root.mkdir()
+        git(root, "init", "-b", "discussion/intake")
+        put(root, ".devkit/manifest.json", "{}")
+&gt;       initial = commit(root, "template")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_update.py:130:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/brownfield_fixture.py:19: in commit
+    git(root, "commit", "-qm", message)
+tests/brownfield_fixture.py:8: in git
+    return subprocess.check_output(["git", *args], cwd=root, text=True).strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../../share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+input = None, capture_output = False, timeout = None, check = True
+popenargs = (['git', 'commit', '-qm', 'template'],)
+kwargs = {'stdout': -1, 'cwd': PosixPath('&lt;review&gt;/suite/tmp/pytest-of-user/pytest-0/test_unknown_public_branch_rej0/work'), 'text': True}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output &amp; stderr attributes if those streams
+        were captured.
+
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+&gt;               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', 'commit', '-qm', 'template']' returned non-zero exit status 128.
+
+../../../../../share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/subprocess.py:577: CalledProcessError</failure>
+    </testcase>
+    <testcase classname="tests.test_update" name="test_unified_direction_precedes_confirmation_and_failure_receipt[mode0]" time="0.056" />
+    <testcase classname="tests.test_update" name="test_unified_direction_precedes_confirmation_and_failure_receipt[mode1]" time="0.057" />
+    <testcase classname="tests.test_update" name="test_unified_direction_precedes_confirmation_and_failure_receipt[mode2]" time="0.053" />
+    <testcase classname="tests.test_update" name="test_unified_direction_precedes_confirmation_and_failure_receipt[mode3]" time="0.062" />
+    <testcase classname="tests.test_update" name="test_unified_direction_precedes_confirmation_and_failure_receipt[mode4]" time="0.080" />
+    <testcase classname="tests.test_update_recovery" name="test_restore_crosses_retries_and_refuses_manual_edits" time="0.016" />
+    <testcase classname="tests.test_update_recovery" name="test_removed_or_unmarked_hooks_and_deleted_role_stay_removed" time="0.037" />
+    <testcase classname="tests.test_update_recovery" name="test_git_and_wheel_static_preview_never_runs_a_candidate_backend" time="0.151" />
+    <testcase classname="tests.test_update_recovery" name="test_legacy_candidate_cannot_follow_unchanged_baseline_symlink" time="0.003" />
+    <testcase classname="tests.test_update_recovery" name="test_two_lane_acceptance_requires_exact_lease_not_only_same_commit" time="0.385" />
+    <testcase classname="tests.test_update_recovery" name="test_joint_restore_rechecks_branch_and_dispatch_after_confirmation" time="0.857" />
+    <testcase classname="tests.test_update_recovery" name="test_joint_retry_and_cli_restore_require_original_branch[--resume]" time="0.322" />
+    <testcase classname="tests.test_update_recovery" name="test_joint_retry_and_cli_restore_require_original_branch[--restore-cli]" time="0.307" />
+    <testcase classname="tests.test_upgrade" name="test_failed_post_upgrade_check_reaches_cli" time="7.071" />
+    <testcase classname="tests.test_upgrade" name="test_merge3" time="0.028" />
+    <testcase classname="tests.test_upgrade" name="test_no_change_upgrade" time="3.640" />
+    <testcase classname="tests.test_upgrade" name="test_managed_unchanged_overwritten" time="1.764" />
+    <testcase classname="tests.test_upgrade" name="test_managed_modified_gets_new" time="1.865" />
+    <testcase classname="tests.test_upgrade" name="test_modified_and_template_unchanged_untouched" time="1.815" />
+    <testcase classname="tests.test_upgrade" name="test_merge_clean" time="1.822" />
+    <testcase classname="tests.test_upgrade" name="test_merge_conflict" time="1.917" />
+    <testcase classname="tests.test_upgrade" name="test_scaffold_never_touched" time="1.805" />
+    <testcase classname="tests.test_upgrade" name="test_new_files_created" time="1.781" />
+    <testcase classname="tests.test_upgrade" name="test_removed_managed_files" time="1.796" />
+    <testcase classname="tests.test_upgrade" name="test_dry_run_changes_nothing" time="1.950" />
+    <testcase classname="tests.test_upgrade" name="test_cli_returns_1_on_manual" time="3.511" />
+    <testcase classname="tests.test_upgrade" name="test_backup_and_manifest" time="1.770" />
+    <testcase classname="tests.test_upgrade" name="test_alpha_upgrade_stops_before_stable_migrations" time="0.001" />
+    <testcase classname="tests.test_upgrade" name="test_migration_runs_once_in_range" time="3.415" />
+    <testcase classname="tests.test_upgrade" name="test_lang_overlay_upgrade" time="2.125" />
+    <testcase classname="tests.test_upgrade" name="test_engineering_rule_upgrade_preserves_project_conflict" time="2.009" />
+    <testcase classname="tests.test_upgrade" name="test_register_new_manuals_without_replacing_index[False]" time="1.734" />
+    <testcase classname="tests.test_upgrade" name="test_register_new_manuals_without_replacing_index[True]" time="1.801" />
+    <testcase classname="tests.test_upgrade_compat" name="test_newer_template_rejects_all_proven_writers[extra0]" time="1.175" />
+    <testcase classname="tests.test_upgrade_compat" name="test_newer_template_rejects_all_proven_writers[extra1]" time="0.550" />
+    <testcase classname="tests.test_upgrade_compat" name="test_newer_template_rejects_all_proven_writers[extra2]" time="0.552" />
+    <testcase classname="tests.test_upgrade_compat" name="test_newer_template_rejects_all_proven_writers[extra3]" time="0.484" />
+    <testcase classname="tests.test_upgrade_compat" name="test_newer_template_rejects_all_proven_writers[extra4]" time="0.475" />
+    <testcase classname="tests.test_upgrade_compat" name="test_newer_template_rejects_all_proven_writers[extra5]" time="0.478" />
+    <testcase classname="tests.test_upgrade_compat" name="test_newer_template_rejects_all_proven_writers[extra6]" time="0.485" />
+    <testcase classname="tests.test_upgrade_compat" name="test_supported_version_direction_and_unknown_manifest" time="0.002" />
+    <testcase classname="tests.test_upgrade_compat" name="test_apply_rechecks_confirmation_and_preserves_files" time="1.409" />
+    <testcase classname="tests.test_upgrade_compat" name="test_local_receipt_is_bound_to_branch_and_restores_original_source" time="4.411" />
+    <testcase classname="tests.test_upgrade_compat" name="test_local_source_only_preview_and_confirmed_noop" time="7.529" />
+    <testcase classname="tests.test_upgrade_compat" name="test_navigation_review_preserves_local_rules_and_deleted_guide" time="3.660" />
+    <testcase classname="tests.test_upstream_skills" name="test_upstream_bytes_and_template_match_pinned_inventory" time="0.638" />
+    <testcase classname="tests.test_upstream_skills" name="test_both_host_adapters_install_complete_bundles" time="0.887" />
+    <testcase classname="tests.test_upstream_skills" name="test_skill_toggle_preserves_existing_host_skill[host0]" time="1.296" />
+    <testcase classname="tests.test_upstream_skills" name="test_skill_toggle_preserves_existing_host_skill[host1]" time="1.297" />
+    <testcase classname="tests.test_upstream_skills" name="test_adopt_collision_leaves_project_alone" time="0.396" />
+    <testcase classname="tests.test_upstream_skills" name="test_upgrade_refreshes_pristine_skills_and_detects_foreign_files" time="4.042" />
+    <testcase classname="tests.test_upstream_skills" name="test_generation_refuses_missing_upstream_reference" time="0.721" />
+    <testcase classname="tests.test_upstream_skills" name="test_codex_config_preserves_unrelated_selections" time="0.001" />
+    <testcase classname="tests.test_upstream_skills" name="test_manual_conflicting_upstream_policy_is_not_silently_enabled" time="0.585" />
+    <testcase classname="tests.test_upstream_skills" name="test_known_different_name_conflict_is_scoped_to_the_requested_path" time="0.001" />
+    <testcase classname="tests.test_upstream_skills" name="test_inspect_distinguishes_registry_from_generated_entry" time="0.998" />
+    <testcase classname="tests.test_upstream_skills" name="test_native_unconfigured_host_accepts_one_session_exclusion" time="0.595" />
+    <testcase classname="tests.test_vendor" name="test_vendor_then_check_passes" time="0.088" />
+    <testcase classname="tests.test_vendor" name="test_check_lists_changed_and_missing" time="0.090" />
+    <testcase classname="tests.test_vendor" name="test_runtime_sources_exclude_init" time="0.011" />
+    <testcase classname="tests.test_vendor" name="test_this_repo_copy_is_current" time="0.094" />
+  </testsuite>
+</testsuites>

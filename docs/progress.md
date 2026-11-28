@@ -1,6 +1,5 @@
 # 进度
-a14 产品 `8de779cd1d24b754a54c325a9055aa5b02e96047` 从已接回 a13 的 main 开始。真实跨进程借还、增量纠偏、在途保护、升级恢复与普通入口冷接手均已运行。全量 618 过、1 败、3 跳，隔离 Git 身份的单项对照已定位原因，标签和草稿暂缓。[逐项验收、安装与余项](requirements/changes/add-architecture-evolution/acceptance.md)
-
+a14 产品 `8de779cd1d24b754a54c325a9055aa5b02e96047` 从已接回 a13 的 main 开始。真实跨进程借还、增量纠偏、在途保护、升级恢复与普通入口冷接手均已运行。追加全量 619 过、0 败、3 跳，三个可选用例另测通过，首次失败保留。[网页逐例证据](handoff/architecture-review/INDEX.md)。[逐项验收、安装与余项](requirements/changes/add-architecture-evolution/acceptance.md)
 
 - 状态：有效
 - 更新：2026-11-28

@@ -1,0 +1,11 @@
+{
+  "revision": "8de779cd1d24b754a54c325a9055aa5b02e96047",
+  "package_members_each": 414,
+  "pyz_entry_matches": true,
+  "sha256": {
+    "SHA256SUMS": "96285f1aa990d068c2de6f6b4f88998abfebf9cd89890809b15f8eaf3d588fdd",
+    "devkit-0.2.0a14-py3-none-any.whl": "b0446eaa7e1df616709f05726b0657d8a6b2cfd516a52dcb5a9b6662b051e3f3",
+    "devkit-0.2.0a14.tar.gz": "ffd16ae819b76b535baac8f5b2d0c40ae90a6da6b3cf81b6944d1e4ff9d573e0",
+    "devkit.pyz": "3afb2b0b0082fa66e70b9ee2b3ffa096ade122256d1873a3708e2c89866487d3"
+  }
+}

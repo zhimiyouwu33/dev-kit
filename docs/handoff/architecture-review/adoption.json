@@ -1,0 +1,67 @@
+{
+  "product": "8de779cd1d24b754a54c325a9055aa5b02e96047",
+  "previous": "e0abd701a991922baaac1949547ad957b7a0fff9",
+  "fixture_head": "ec10fadc5e0a10073330a0a40a1f06e31103e093",
+  "manifest_version": "0.2.0a14",
+  "source": "isolated copy of earlier upgraded audio fixture; no model call",
+  "initial_upgrade_hint": "项目自有导航与候选片段不同，可由项目写者按需合入：AGENTS.md（工作入口与收尾）、docs/agents/guide.md（自然语言接手与方法选择）、docs/manual/continuity.md（用日常语言开始）",
+  "paths": {
+    "docs/decisions/_template.md": {
+      "post_upgrade_sha256": "a2841852f98254a235388b6e06273b07f507ca32f041ce118af266969332c804",
+      "identical_to_a13_template": true,
+      "ownership": "scaffold",
+      "a14_sha256": "e87f3c5894434a9291ef58ed1fae75e5477d1fdeb7dff9458fdd948e1b0ff2b0"
+    },
+    "docs/decisions/_tech-selection-template.md": {
+      "post_upgrade_sha256": "1c1d405b74ea73e57b7861a5b998ec2b74395c26cab55d545d790505cf0407b7",
+      "identical_to_a13_template": true,
+      "ownership": "scaffold",
+      "a14_sha256": "bf0a882434a7b1b59085c55691858111732e366462036894c5f75bb443fa8efe"
+    },
+    "modules/_node-template/decisions/_template.md": {
+      "post_upgrade_sha256": "65066116a44858e48e08b455d2aa0d7f78d8a279a4e7060a710d98cb6cd62617",
+      "identical_to_a13_template": true,
+      "ownership": "scaffold",
+      "a14_sha256": "c7b3c57164756be50b073229aceafb3f62939ccf251a1a89a2e01cca7cc5677f"
+    },
+    "modules/archive/decisions/_template.md": {
+      "post_upgrade_sha256": "65066116a44858e48e08b455d2aa0d7f78d8a279a4e7060a710d98cb6cd62617",
+      "identical_to_a13_template": true,
+      "ownership": "node-owned",
+      "a14_sha256": "c7b3c57164756be50b073229aceafb3f62939ccf251a1a89a2e01cca7cc5677f"
+    },
+    "docs/manual/continuity.md": {
+      "post_upgrade_sha256": "9dd1a117a36fd3cb18a9c1b9af855ed152886f7ce4d6686c969511716fa0f057",
+      "identical_to_a13_template": true,
+      "ownership": "scaffold",
+      "a14_sha256": "5f9b35d639ba82684174788726bd4008b0e760f97584d5e97beebe5f9e1bd591"
+    },
+    "docs/manual/how-to.md": {
+      "post_upgrade_sha256": "abd66b670d29dd81a34c53dd24a2490758b1964e4e95fbe555430cdea39518b8",
+      "identical_to_a13_template": false,
+      "ownership": "scaffold",
+      "a14_sha256": "9dad04364277ec44362c1a6396f603a7a218f1fddb15f969358a78b33a4ef78a"
+    }
+  },
+  "before_manual_adoption": {
+    "intro_links": false,
+    "has_target": false,
+    "howto_links": false
+  },
+  "after_old_manual_intro_only": {
+    "intro_links": true,
+    "has_target": false,
+    "howto_links": false
+  },
+  "preview_after_intro_only": [
+    "项目自有导航与候选片段不同，可由项目写者按需合入：AGENTS.md（工作入口与收尾）、docs/agents/guide.md（自然语言接手与方法选择）"
+  ],
+  "after_extended_checklist": {
+    "intro_links": true,
+    "has_target": true,
+    "howto_links": true
+  },
+  "templates_verified": 4,
+  "custom_clauses_retained": true,
+  "synthetic_history_preserved_sha256": "983caf0831425af38543ef87bb7cbcd054126b455ec0980b018894cc4e51636e"
+}

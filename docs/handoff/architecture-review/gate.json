@@ -1,0 +1,76 @@
+{
+  "preflight": {
+    "fixed_head": "8de779cd1d24b754a54c325a9055aa5b02e96047",
+    "dirty_status_bytes": 0,
+    "collected_cases": 622,
+    "git_author": "Fixture <fixture@example.invalid> 1795874965 -0800",
+    "git_committer": "Fixture <fixture@example.invalid> 1795874965 -0800",
+    "pytest_addopts": "",
+    "pytest_plugins": "",
+    "node_options": "",
+    "isolation": "HOME/XDG/CODEX/TMP; pinned checkout .venv and Node 24.16; preinstalled uv cache reused"
+  },
+  "versions": [
+    "Python 3.13.13",
+    "pytest 9.2.0",
+    "v24.16.0"
+  ],
+  "lock": "Resolved 8 packages in 4ms",
+  "environment": "('ok', '环境与锁文件一致')",
+  "start": "Preflight passed; starting the single additional full run at 2026-11-28T14:09:25Z.",
+  "command": "timeout -k 5s 3000s .venv/bin/python toolkit/scripts/run_tests.py",
+  "exit_code": 0,
+  "runner": "测试：通过（通过 619，失败 0，错误 0，跳过 3，用时 2646.0s，退出码 0）",
+  "raw_junit_sha256": "3c43dd469cb425420c11587958d8b9f4e40d2b8e59d972b9a39979e148982014",
+  "raw_output_sha256": "63e01bdbf91346ffab7f66507ec6dcc3639cf111da3ba18261aa369c7672c4bb",
+  "initial_preflight_failures": "Earlier preflight attempts stopped before the full runner. PATH, tool resolution and the collection check were corrected. Three temporary local tool-resolution files were narrowed to an allowlist; they are excluded from shared evidence.",
+  "case_comparison": {
+    "same_ids": true,
+    "first_only": [],
+    "second_only": [],
+    "changed": [
+      {
+        "classname": "tests.test_update",
+        "name": "test_unknown_public_branch_rejected_before_template_stage",
+        "before": "failure",
+        "after": "passed"
+      }
+    ],
+    "current_skips": [
+      "test_testmon_requires_explicit_scope_without_impact_selection[argv]",
+      "test_testmon_requires_explicit_scope_without_impact_selection[env]",
+      "test_testmon_requires_explicit_scope_without_impact_selection[ini]"
+    ]
+  },
+  "live_runner": {
+    "pid": 2663955,
+    "fixed_checkout": "<review>/checkout",
+    "interpreter_executable": "<home>/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/bin/python3.13",
+    "selected_environment": {
+      "HOME": "<review>/closeout-suite-run/home",
+      "TMPDIR": "<review>/closeout-suite-run/tmp",
+      "CODEX_HOME": "<review>/closeout-suite-run/codex",
+      "PYTEST_ADDOPTS": "",
+      "PYTEST_PLUGINS": "",
+      "NODE_OPTIONS": "",
+      "PYTEST_DISABLE_PLUGIN_AUTOLOAD": null,
+      "GIT_AUTHOR_NAME": "Fixture",
+      "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
+      "GIT_COMMITTER_NAME": "Fixture",
+      "GIT_COMMITTER_EMAIL": "fixture@example.invalid"
+    },
+    "tool_paths": {
+      "uv": "<home>/.local/bin/uv",
+      "python": "<review>/checkout/.venv/bin/python",
+      "node": "<home>/.nvm/versions/node/v24.16.0/bin/node",
+      "npm": "<home>/.nvm/versions/node/v24.16.0/bin/npm",
+      "codex": "<home>/.nvm/versions/node/v24.16.0/bin/codex",
+      "git": "/usr/bin/git",
+      "rtk": "<home>/.local/bin/rtk"
+    },
+    "plugins_and_pytest": {
+      "pytest": "9.2.0",
+      "installed_pytest11": []
+    }
+  }
+}

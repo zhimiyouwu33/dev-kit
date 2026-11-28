@@ -38,6 +38,8 @@ expected=$(awk '$2 == "devkit-0.2.0a10-py3-none-any.whl" {print $1}' "$artifacts
 4. 用 `"$slot/bin/devkit" brief --inspect --root "$project"` 核对简报指向实际指南，在新会话按项目规则接手。重跑预览可检查原文差异，项目选择了等效措辞时仍可能收到文案对照提示。
 
 
+a13 项目采用固定 a14 时，另核对三份 ADR 模板、已建区域副本及架构验证章节的两个链接。固定制品的预览只比较指定导航片段，逐项采用和复核见[a14 现有项目清单](../requirements/changes/add-architecture-evolution/acceptance.md#a13-现有项目采用清单)。
+
 ## 补齐项目初始化目录
 
 已有项目在项目根运行专用入口的 `update --dry-run` 查看预览，再用 `update` 按提示确认。也可用专用绝对路径执行 `devkit upgrade --root "$project" --dry-run`，再改用 `--apply` 确认。局部升级用新模板对比现状并生成回执，可以补建本版新增目录。只有首次接入现有业务仓库才使用 `adopt`；新建空项目用 `init`。

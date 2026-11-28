@@ -6,6 +6,8 @@
 
 产品版本为 `0.2.0a14`。从开工时 GitHub main 的完整 a13 接手提交 `4b3dea3f4cf4e4cdd9ade07792c865a040d53029` 开始。GitHub 远端是 upstream，本机 origin 是早期本地仓；开发在独立任务分支完成。[固定产品](https://github.com/zhimiyouwu33/workflow-kit/commit/8de779cd1d24b754a54c325a9055aa5b02e96047)、[相对施工基点的完整差异](https://github.com/zhimiyouwu33/workflow-kit/compare/4b3dea3f4cf4e4cdd9ade07792c865a040d53029...8de779cd1d24b754a54c325a9055aa5b02e96047)
 
+固定产品已通过追加本地门禁，619 通过、3 项可选插件跳过，退出 0。独立审核可从[逐例证据入口](../../../handoff/architecture-review/INDEX.md)直接读取两次全量和纠偏原件。升级 a13 项目须另行采用[三份 ADR 模板和架构验证章节](#a13-现有项目采用清单)。
+
 ## 本轮交付
 
 | 项 | 处置与权威位置 |
@@ -17,7 +19,7 @@
 | E05 | 可选 layout.fitness_tests 固定测试文件和新版指纹，按范围解析 JUnit，拒绝失败、无通过项、跳过、已测 Python/Node 筛选。多个运行入口复用严格检查。未声明时沿原指纹。 |
 | E06 | 独审、交接与阶段验收追查信号所指的具体根因，向负责人交代哪张票暂停、哪项可继续和放行条件。 |
 | E07 | 提案先容纳新事实。核实际指纹后，用后继 ADR、契约、SPEC、原有批准与运行回执接回获准变化。没有解除在途写权或自动转签。 |
-| E08 | 参考产品、原型和已实现行为按来源核对用户流程和对象。模拟确认与运行事实分别记录。行业材料和数据库均留在验收样例；没有新增浏览器或行业依赖。 |
+| E08 | 参考产品、原型和已实现行为按来源核对用户流程和对象。模拟确认与运行事实分别记录。行业材料和数据库均留在验收样例；没有新增浏览器或行业依赖。实际 Web 前端需求恢复未验，等待获准的真实项目核验。 |
 
 [工程规则](../../../engineering.md#架构咨询与持续复核)、[用户操作](../../../manual/continuity.md#在项目中验证架构决定)、[Agent 导航](../../../agents/guide.md)、[专业方法与准入](research.md)、[独立设计意见与首版驳回](review.md)
 
@@ -35,7 +37,7 @@
 | A07 | 新柜台不同器材复用旧号实际被拒；独立顾问从固定实现另查到同号同物会收到别人的成功回执。根因是发号范围改变。首个诊断输入及其祖先保存在 independent-input.bundle；最终失败提交 df4422fbc625e31d45de668fd24e96d83f951f65 可复验。 |
 | A08 | 保留单柜台 ADR，模拟负责人批准后继决定，回执身份由柜台和本地号共同确定，库存仍由同一事务维护。将可溯源旧库迁移为 A，保留快照，旧 CLI 实际读回。产生 B 写入后需要停写保全，逆迁移未演练。 |
 | A09 | T4 在新批准后从 36d46d9c 派发，pilot/migration f2392587 接回。跨柜台同号、重发、借还、历史、库存约束通过。新旧数据库留在包内供独立查询。 |
-| A10 | T3 显式停写后写者核验失败，尝试接旧成果被拒。另用同一修订基点点名 T3 和 T4，旧票拒绝、后继 ready。T2 在原派发和原写者下完成本区文字修改，停在原分支；未证明它已合入新主线。 |
+| A10 | T3 显式停写后写者核验失败，尝试接旧成果被拒。另用同一修订基点点名 T3 和 T4，旧票拒绝、后继 ready。T2 在原派发和原写者下完成本区文字修改，停在原分支；复核时，修正提交 d7b414f 仍未进入纠偏后的样例主线 9ff9957，主线文案仍有原错字。无关票接回新主线待真实项目验证。 |
 | A11 | 最终项目 9ff995762c311cbf671de7b327c0bca49f1d3323 的 STATE、有效 SPEC、契约、后继 ADR 及原票均可从 bundle 冷克隆查到。首次原型或代码存在只提供现状证据，进入目标依据另有明确的模拟批准。 |
 
 从 ZIP 中的 journey-evidence.zip 查看分阶段命令、33 份逐例 JUnit、项目 Git bundle、逐票回执和三份数据库。50 个 CLI 或业务观察命令中包含预期拒绝。JUnit 累计 44 次通过观察、3 次预设失败、0 跳过和 0 错误；同一行为会因骨架、候选或交付复验重复计数。首版独审发现 Node 环境筛选能掩盖必失败的用例；修订前后证据分开。
@@ -64,11 +66,20 @@ uv pip install --python "$slot/bin/python" artifacts/devkit-0.2.0a14-py3-none-an
 
 wheel、sdist、pyz 各 414 个包文件已对照固定 Git 对象逐字节核实；pyz 启动入口也匹配。wheel、固定 Git 安装、sdist 和 pyz 各自完成 init、严格 lint 与生成核对。首版包只作驳回记录，安装以 artifacts/SHA256SUMS 和 identity.json 为准。
 
-## 固定产品门禁
+## a13 现有项目采用清单
 
-Linux 隔离检出 `8de779cd1d24b754a54c325a9055aa5b02e96047` 的唯一一次全量命令为 `timeout -k 5s 3000s .venv/bin/python toolkit/scripts/run_tests.py`。2558.7 秒，618 通过、1 失败、0 错误、3 跳过，无 pytest 警告，退出 1。失败项 `tests/test_update.py::test_unknown_public_branch_rejected_before_template_stage` 在创建夹具提交时收到 Git 128，隔离 HOME 缺作者身份，还未进入公开分支的写者保护断言。该文件与 a13 接手基点相同。
+固定 a14 wheel 会保留项目自有模板。实际从 a13 升级的项目已显示 a14，三份 ADR 模板和已有 archive 区域内的模板仍逐字节等于 a13。原升级报告仅列出 AGENTS、指南和协作手册的导航差额，没有点名这些 ADR 模板。此处补充固定版本的人工采用步骤，适用于该 wheel 及其已安装的旧版提示。
 
-保留原工作树和日志，只重跑这个用例。没有 Git 身份时同处失败；只在进程环境提供合成作者和提交者后，1 项通过、无跳过，退出 0。另在带 pytest-testmon 的环境让全量跳过的三个参数实例实际通过。以上各组分别记录，不能把定向通过算作整套零失败。本轮全量窗口已用完，标签与预发布草稿暂缓。下次须先在同一隔离环境用 `git var GIT_AUTHOR_IDENT` 和 `git var GIT_COMMITTER_IDENT` 验证合成身份，再获准对同一固定产品运行完整门禁。无需改动项目配置或共享 Git 身份。在准备下一个窗口的隔离 shell 内可用以下环境，通过两条身份预检后再启动该次获准运行。
+1. 保留原槽与工单基点。按[旧项目导航采用步骤](../../../manual/update.md#已有项目采用任务导航)在仓外用固定 a14 槽初始化同选项的参照项目。用项目写者核对每个差异；可保留自有条款，也可以在适用处采用本项目的等效写法。
+2. 对照参照内的 `docs/decisions/_template.md`、`docs/decisions/_tech-selection-template.md`、`modules/_node-template/decisions/_template.md`。按需合入“重大决定的核验”，区分采纳、实现和证据，记录反例、顾问意见以及仅准实验或已准施工。区域母模板用于以后新增的区域。对已有区域，由各写者单独核对本区 `decisions/_template.md`；旧版实例不会随母模板更新。已签 ADR 和在途工单沿原批准记录处理。
+3. 在 `docs/manual/continuity.md` 同时核对“用日常语言开始”的指向和“在项目中验证架构决定”的完整正文。使用 `docs/manual/how-to.md` 作为操作入口的项目，也核对“按任务找资料与方法”末尾的跨页链接。逐一打开页内、跨页两个链接，确认它们抵达含真实运行、反例与纠偏步骤的同一章节。
+4. 在隔离副本只采用旧手册点名的日常语言段后，重新 `update --dry-run` 已不再提示 continuity，目标章节仍缺失。按以上清单补齐，两处链接均有目标，三个母模板及一份区域实例均保留自有条款，已存决定样本字节一致。项目采用差异随各自 Git 记录提交。[逐路径摘要与采用前后观察](../../../handoff/architecture-review/adoption.json)
+
+## 原全量窗口与诊断
+
+Linux 隔离检出 `8de779cd1d24b754a54c325a9055aa5b02e96047` 的首轮全量命令为 `timeout -k 5s 3000s .venv/bin/python toolkit/scripts/run_tests.py`。2558.7 秒，618 通过、1 失败、0 错误、3 跳过，无 pytest 警告，退出 1。失败项 `tests/test_update.py::test_unknown_public_branch_rejected_before_template_stage` 在创建夹具提交时收到 Git 128，隔离 HOME 缺作者身份，还未进入公开分支的写者保护断言。该文件在 a13 产品与本固定产品均为 Git blob `8735fa8498b21c86285e80fe6aa3d6dcf7b13e12`。
+
+保留原工作树和日志，只重跑这个用例。没有 Git 身份时同处失败；只在进程环境提供合成作者和提交者后，1 项通过、无跳过，退出 0。另在带 pytest-testmon 的环境让全量跳过的三个参数实例实际通过。以上各组分别记录，不能把定向通过算作整套零失败。首轮窗口用完时，标签与预发布草稿暂缓。所有者另行授权同一固定产品一次最长 3000 秒的窗口。以下进程级设置用于隔离测试，运行前须在相同环境通过两条身份预检。
 
 ```sh
 export GIT_AUTHOR_NAME=Fixture GIT_AUTHOR_EMAIL=fixture@example.invalid
@@ -82,4 +93,15 @@ git var GIT_AUTHOR_IDENT && git var GIT_COMMITTER_IDENT
 
 [可下载的共享证据及四件制品](../../../handoff/architecture-evolution.zip)。ZIP 的 SHA-256 为 `77db58be66771dbd99e84792fc7ad2e062bb03183e313c68e0a9cfc813d7064a`。外层清单覆盖 43 件材料，内层工程旅程与具名升级试验各有独立清单。包含全量 622 个逐例结果及首次失败的定向对照。原始私有宿主日志保存在本机，模型用量、脱敏答卷、评审与程序回执可在离线包复核。
 
-独立分支已收到[含全部制品与验收证据的提交](https://github.com/zhimiyouwu33/workflow-kit/commit/dce6662a7101a6cd11a66b404f702db21fc466fe)。按该提交从 GitHub 取得 ZIP 对象 `250a2cb8065da806a1876b562fd41eda703c7fb4`，重算外层 43 项，且包中四件制品与本地固定制品逐字节相同。该产品 SHA 的远端 check-runs 为 0。核对时 main 仍为 `4b3dea3f4cf4e4cdd9ade07792c865a040d53029`，未建 a14 标签或发布草稿。
+独立分支已收到[含全部制品与验收证据的提交](https://github.com/zhimiyouwu33/workflow-kit/commit/dce6662a7101a6cd11a66b404f702db21fc466fe)。按该提交从 GitHub 取得 ZIP 对象 `250a2cb8065da806a1876b562fd41eda703c7fb4`，重算外层 43 项，且包中四件制品与本地固定制品逐字节相同。该产品 SHA 的远端 check-runs 为 0。首轮交接时 main 为 `4b3dea3f4cf4e4cdd9ade07792c865a040d53029`，当时未建 a14 标签或发布草稿。
+
+
+## 追加验证与审核范围
+
+2026-11-28，独立测试员在同一干净产品提交和已锁定的 Python 3.13.13 环境中执行一次无参全量。独立 HOME、XDG、Codex 及临时目录中完成身份预检，用原安装缓存和固定 Node 24.16.0，pytest 9.2.0 未安装可选 testmon。预检收集 622 项，pytest 与 Node 的测试筛选环境变量为空。此前准备预检在进入测试运行器前停止，本次只消耗一个追加窗口。三个临时工具路径记录曾带入宿主环境，已在本机清理，公开证据仅含白名单字段。
+
+`timeout -k 5s 3000s .venv/bin/python toolkit/scripts/run_tests.py` 自然退出 0。JUnit 记录 619 通过、0 失败、0 错误、3 跳过，2646.0 秒，pytest 无警告。前后 622 个用例身份相同，仅一个用例由失败变为通过。三个跳过项仍是原插件参数，沿用同一产品另测三项通过的回执。原失败与 Git 身份对照均可直接从[网页审核目录](../../../handoff/architecture-review/INDEX.md)读取。
+
+网页独审已核远端父链、实际源码差异、fitness_tests 指纹和运行门禁、ADR 模板、升级分类，亦独立重现原夹具的无身份失败和进程级身份成功。追加全量、存量采用差额及新的交付核验是本次本地和 GitHub 实测。精简材料放在原 handoff 目录下，供按文件审阅和离线核验。原源码、制品、首次证据包及其历史签收均保留。A01、A13、A15 仍部分；A10 未接回纠偏后的新主线，E08 尚缺真实 Web 前端需求恢复验收。
+
+[精简独审包](../../../handoff/architecture-review/evidence.zip) 共 93,281 字节，SHA-256 为 `eee161ec5f644c458868eeb995a8a68b814187664c0d5f62ea37db181ecf426a`。解包校验清单覆盖 82 件材料。两份完整逐例 XML 也可直接按行读取。

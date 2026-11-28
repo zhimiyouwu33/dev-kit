@@ -57,6 +57,7 @@
 | docs/research/industry-landscape.md | 业界现成项目与方法，附链接 | 做选型或借鉴现成方案时 | 有效 | 2026-11-24 |
 | docs/roadmap.md | 七个阶段及退出标准 | 开工前必读；每个阶段结束时 | 草稿 | 2026-11-24 |
 | docs/progress.md | 当前阶段、下一步、已确认的决定 | 每次会话开始和结束时 | 有效 | 2026-11-24 |
+| docs/handoff/architecture-review/ | a14 可逐文件读取的独审证据 | 复核两次全量、升级缺口与草稿时 | 有效 | 2026-11-28 |
 | docs/handoff/architecture-evolution.zip | a14 固定制品与共享验收原件 | 复核连续旅程、升级、宿主和逐例结果时 | 有效 | 2026-11-28 |
 | docs/handoff/discovery-review.zip | 独审差额的可共享原件 | 复核宿主、跨流程样本、升级、接手与测试时 | 有效 | 2026-11-28 |
 | docs/handoff/solution-discovery.zip | a12 逐例验收与隔离探针 | 复算全量、宿主及方法证据时 | 有效 | 2026-11-28 |

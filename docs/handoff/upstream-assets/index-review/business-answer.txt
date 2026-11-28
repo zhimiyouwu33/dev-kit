@@ -1,0 +1,13 @@
+**建议保留 `nautilus-trader==2.0.0rc8`。夜间用现有目录接口合并小文件，白天用实际读到的 Bar 计算覆盖和缺口。** 两项工作共用同一份已发布的行情目录。夜间整理负责文件布局，白天报表负责解释哪些时段有记录。
+
+**现有依据。** `maintain()` 调用 `consolidate_catalog()`，`build_report()` 用完整 BarType 调用 `query_bars()` 并读取 `ts_init`。样本分片 `[1,2]`、`[5,6]` 在 rc8 整理成功，在 rc9 因区间不连续被拒绝，两版整理前后都读到 `[1,2,5,6]`。rc9 官方文档还说明，关闭连续性检查后，合并文件名会把中间缺口也标成已覆盖。因此，文件名、`get_intervals()` 和 `get_missing_intervals_for_request()` 可用于核查目录范围，报表的实际覆盖以行记录为准。 [代表程序](/home/apollo/.local/state/devkit/reviews/upstream-a15-q1/candidate/cold/15/project/representative-consumer.py:20) · [rc8 日志](/home/apollo/.local/state/devkit/reviews/upstream-a15-q1/candidate/cold/15/project/representative-consumer-rc8.log:1) · [rc9 日志](/home/apollo/.local/state/devkit/reviews/upstream-a15-q1/candidate/cold/15/project/representative-consumer-rc9.log:1) · [rc9 官方目录说明](https://github.com/nautechsystems/nautilus_trader/blob/da6b57aefdd62b44f675e434ffcfefca7f4025dd/docs/concepts/data/catalog.md#L497-L517)
+
+**夜间整理。** 夜间作业是整理和发布的唯一写者。与采集、补录协调，固定已经封存的输入，在独立副本上沿用 rc8 整理入口，首批限定在待验收的 Bar 分区。逐分区比较整理前后的完整行及重复次数，并记录文件数、版本和处理结果。核对通过且文件数确实下降后，再一次性切换报表读取的目录版本。每次报表固定读取一个版本，保留原版本供在途查询和回退。切换前核对输入版本，防止覆盖后来发布的补录。
+
+**白天读取。** 保留 `row_timestamps`，按完整 BarType、请求范围 `[start,end)` 和现有 `ts_init` 口径查询。固定周期 Bar 按已确认的时间对齐与交易时段生成预期槽位，把实际读到的相邻槽位合并为「有记录」区间，把处于预期时段且没有记录的槽位合并为「缺口」。休市单列。交易日历或对齐规则未确认时，仍可展示实际记录，未观察到的时段标为「待判定」。查询失败时标为「数据不可用」。例如，若请求覆盖第 1 至第 6 个预期槽位，读到 `1、2、5、6`，就提示第 3、4 个槽位缺记录。
+
+**异常处置。** 整理失败、行内容变化、重复次数变化，或输入版本已更新时，保留当前发布版本并告警，记录受影响分区、调用参数和错误。夜间维护者从保留的输入重新核对并重试。全目录调用失败时按可能已部分完成处理。rc9 若作为后续升级候选，应独立验证按目录整理、断档拒绝及删除源文件失败后的恢复。该版本遇到待清理标记时，应保留 `.consolidation.json`，修复存储问题后重试同一调用。 [rc9 官方恢复说明](https://github.com/nautechsystems/nautilus_trader/blob/da6b57aefdd62b44f675e434ffcfefca7f4025dd/docs/concepts/data/catalog.md#L504-L517)
+
+**交付验收。** 在固定 rc8 的隔离副本上，从夜间入口跑到白天报表。用有断档的多分片样本证明文件数下降、完整行及重复次数一致、整理前后缺口相同，尤其验证合并后的文件跨度覆盖了缺口时，报表仍能报出缺口。再覆盖首尾缺口、空结果、休市、查询失败，并模拟整理中断、读写并发、补录抢先发布和重跑，验证读者看到完整版本且可回退。验收记录固定提交、依赖、输入、命令、退出码、前后文件数和报表结果。
+
+本轮已核对项目源码、留存日志和固定版本官方资料，现场数据与工作树均未修改。交付测试尚未执行。施工前需从业务方确认 Bar 时间对齐、交易日历以及生产目录的切换能力。

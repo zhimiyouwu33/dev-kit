@@ -4,6 +4,8 @@
 - 更新：2026-11-28
 - 负责：Kit 总包
 
+网页主审提出的三项差额、修补后的受测源码与制品单列于[纠偏签收候选](../../../handoff/upstream-assets/index-review/INDEX.md)。下文保留首次受测产品与原始验收矩阵。
+
 可在新工作区接收一份实际的 NautilusTrader 资产，离线查两个固定版本，带着已同步的原件、索引和研究继续维护，再将后继修订接回。固定交付 wheel SHA-256 为 `1941d62d7ff1ba94edb9973eff2dc10200ef3e56d27d3d8ae905c1a71c653d54`，源码包为 `4994a630b2fae3c8b322fdbdf3937e1a8e7584f632e08b441e885b2667ae584b`，pyz 为 `9ca3a4a3570ac6770c4432d1348a4aeb404bee9d44c6f1c41d1781013d93d1b6`。先看[移交说明和下载目录](../../../handoff/upstream-assets/INDEX.md)。复核下表时，路径相对于[共享验证原件](../../../handoff/upstream-assets/evidence.zip)解压目录。
 
 ## 版本和范围

@@ -1,6 +1,6 @@
 # 在新项目接手 NautilusTrader 技术资产
 
-把本目录的 kit-release.zip、nautilus-trader.zip 和 nautilus-successor.zip 带到新工作区。首次接入后即可离线检索 RC8、RC9 的开发文档、API 参考、示例、接口存根和已做过的版本研究。Linux x86_64 上的真实运行探针对照及其解释随资产同行。项目采用关系由项目自己的 SPEC、技术台账和工单维护。
+本页记录首次交付。当前移交使用 [Q1 修补程序和固定回执](index-review/INDEX.md) 中的 kit-release.zip，搭配本目录的 nautilus-trader.zip 和 nautilus-successor.zip。首次接入后即可离线检索 RC8、RC9 的开发文档、API 参考、示例、接口存根和已做过的版本研究。Linux x86_64 上的真实运行探针对照及其解释随资产同行。项目采用关系由项目自己的 SPEC、技术台账和工单维护。
 
 ## 核对制品和项目
 

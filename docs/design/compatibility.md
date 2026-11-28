@@ -68,3 +68,5 @@
 ## a12 的单次会话与冷接手
 
 2026-11-27，Codex CLI 0.172.0。原生 config/read 在无技能设置时返回 null。修订产品 07e42be 的默认、指定会话和重新启动三次原生清单核对了同名且触发不同、同名不同正文、异名冲突和无关项。单进程设置回读和真实绑定入口选择均通过。显式领域建模在无远端隔离副本仅产生获准的 GLOSSARY.md。Claude Code 2.1.332 的只读会话能找到项目手动规则，未实测相同覆盖机制。[逐项证据](../requirements/changes/add-solution-discovery/acceptance.md)
+
+2026-11-28，后继候选在相同 Codex CLI 的真实交互入口与 exec 中，无选择参数启动。项目原版 TDD 与一个无关全局技能可见；同名用户版和登记的异名项受限，点名领域技能可加载项目原版。直接重开 Codex 回读到原全局清单。目录由本地传输夹具观察。[原始输入差异与后继验收](../requirements/changes/add-solution-discovery/followup.md)

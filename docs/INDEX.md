@@ -5,7 +5,8 @@
 
 | 路径 | 一句话 | 何时读 | 状态 | 更新 |
 |---|---|---|---|---|
-| docs/requirements/changes/add-solution-discovery/ | 通用领域发现与导航 | 审核方案、验证候选与接手时 | 有效 | 2026-11-27 |
+| docs/requirements/changes/add-solution-discovery/ | 通用领域发现与导航 | 审核方案及原始验收时 | 有效 | 2026-11-28 |
+| docs/requirements/changes/add-solution-discovery/followup.md | 网页独审差额与后继候选 | 核实五项差额、定向验证和余项时 | 有效 | 2026-11-28 |
 | docs/requirements/changes/add-project-inbox/ | 项目级外来资料目录补充任务、存储规则与验收 | 查新建、接入和升级项目的投递入口时 | 有效 | 2026-11-27 |
 | docs/requirements/changes/fix-update-compat/acceptance.md | NLY 更新兼容性、固定制品、现场回执和采用步骤 | 核验防降级、工作树权限或宿主角色时 | 有效 | 2026-11-27 |
 | docs/requirements/changes/fix-update-compat/ | NLY 维修现场、批准方案与施工单 | 核对维修基线和原始故障时 | 有效 | 2026-11-27 |
@@ -54,6 +55,7 @@
 | docs/research/industry-landscape.md | 业界现成项目与方法，附链接 | 做选型或借鉴现成方案时 | 有效 | 2026-11-24 |
 | docs/roadmap.md | 七个阶段及退出标准 | 开工前必读；每个阶段结束时 | 草稿 | 2026-11-24 |
 | docs/progress.md | 当前阶段、下一步、已确认的决定 | 每次会话开始和结束时 | 有效 | 2026-11-24 |
+| docs/handoff/discovery-review.zip | 独审差额的可共享原件 | 复核宿主、跨流程样本、升级、接手与测试时 | 有效 | 2026-11-28 |
 | docs/handoff/solution-discovery.zip | a12 逐例验收与隔离探针 | 复算全量、宿主及方法证据时 | 有效 | 2026-11-28 |
 | docs/handoff/acceptance.zip | a5 逐项验收与方法对照原件 | 查验收表所引命令与产物时 | 有效 | 2026-11-27 |
 | docs/handoff/curation.md | a7 固定制品、a6 历史制品与审查入口 | 独审本地候选、验收或接回时 | 有效 | 2026-11-27 |

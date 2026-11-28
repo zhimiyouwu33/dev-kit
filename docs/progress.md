@@ -1,5 +1,5 @@
 # 进度
-a14 产品 `8de779cd1d24b754a54c325a9055aa5b02e96047` 从已接回 a13 的 main 开始。真实跨进程借还、增量纠偏、在途保护、升级恢复与普通入口冷接手均已运行。追加全量 619 过、0 败、3 跳，三个可选用例另测通过，首次失败保留。注释标签 `v0.2.0a14` 与预发布草稿已建，四件附件回下载核对一致。[网页逐例证据](handoff/architecture-review/INDEX.md)。[逐项验收、安装与余项](requirements/changes/add-architecture-evolution/acceptance.md)
+WK-UPSTREAM-01 本地候选 `0.2.0a15` 固定于 `86b58d3d51572a38891f66ccdd85514508d7e510`。独立评审确认 A01–A14 在声明范围内无核心阻断；最终定向 51 项及可选插件 3 项通过。固定产品全量仍待结果，远端分支尚未推送。[A01–A15、独立审核及全量入口](requirements/changes/add-upstream/acceptance.md)，[可下载资产及安装包](handoff/upstream-assets/INDEX.md)。
 
 - 状态：有效
 - 更新：2026-11-28

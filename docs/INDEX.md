@@ -5,6 +5,7 @@
 
 | 路径 | 一句话 | 何时读 | 状态 | 更新 |
 |---|---|---|---|---|
+| docs/requirements/changes/add-architecture-evolution/acceptance.md | a14 固定产品与连续开发验收 | 安装、回退及独立审核时 | 有效 | 2026-11-28 |
 | docs/requirements/changes/add-architecture-evolution/ | 持续架构参谋、骨架和纠偏 | 核对 a14 依据和验收时 | 有效 | 2026-11-28 |
 | docs/requirements/changes/add-solution-discovery/ | 通用领域发现与导航 | 审核方案及原始验收时 | 有效 | 2026-11-28 |
 | docs/requirements/changes/add-solution-discovery/followup.md | 网页独审差额与后继候选 | 核实五项差额、定向验证和余项时 | 有效 | 2026-11-28 |
@@ -56,6 +57,7 @@
 | docs/research/industry-landscape.md | 业界现成项目与方法，附链接 | 做选型或借鉴现成方案时 | 有效 | 2026-11-24 |
 | docs/roadmap.md | 七个阶段及退出标准 | 开工前必读；每个阶段结束时 | 草稿 | 2026-11-24 |
 | docs/progress.md | 当前阶段、下一步、已确认的决定 | 每次会话开始和结束时 | 有效 | 2026-11-24 |
+| docs/handoff/architecture-evolution.zip | a14 固定制品与共享验收原件 | 复核连续旅程、升级、宿主和逐例结果时 | 有效 | 2026-11-28 |
 | docs/handoff/discovery-review.zip | 独审差额的可共享原件 | 复核宿主、跨流程样本、升级、接手与测试时 | 有效 | 2026-11-28 |
 | docs/handoff/solution-discovery.zip | a12 逐例验收与隔离探针 | 复算全量、宿主及方法证据时 | 有效 | 2026-11-28 |
 | docs/handoff/acceptance.zip | a5 逐项验收与方法对照原件 | 查验收表所引命令与产物时 | 有效 | 2026-11-27 |

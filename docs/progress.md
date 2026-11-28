@@ -1,5 +1,5 @@
 # 进度
-本轮 a14 从已接回 a13 的主线开始，产品范围和连续验证见[架构演进工单](requirements/changes/add-architecture-evolution/tasks.md)。
+a14 产品 `8de779cd1d24b754a54c325a9055aa5b02e96047` 从已接回 a13 的 main 开始。真实跨进程借还、增量纠偏、在途保护、升级恢复与普通入口冷接手均已运行。全量 618 过、1 败、3 跳，隔离 Git 身份的单项对照已定位原因，标签和草稿暂缓。[逐项验收、安装与余项](requirements/changes/add-architecture-evolution/acceptance.md)
 
 
 - 状态：有效
@@ -35,7 +35,7 @@ a5 的功能基点为 `ec72adf`。该候选在 Linux 隔离环境通过全量 53
 ## 恢复工作
 
 1. 核对本机仓库根、分支、HEAD、未提交文件及工作树写者；发布和远端动作由负责人确认。
-2. 本分支从 [a12 接手记录](requirements/changes/add-solution-discovery/acceptance.md)定位产品与验证父链；其他任务按负责人确认的固定提交接手。开发分支可移动。收尾材料与证据见[核查入口](handoff/verification.md)。历史 P6 见[归档变更单](requirements/changes/archive/fix-workflow/proposal.md)。
+2. 本分支从 [a14 接手记录](requirements/changes/add-architecture-evolution/acceptance.md)定位产品与验证父链；其他任务按负责人确认的固定提交接手。开发分支可移动。收尾材料与证据见[核查入口](handoff/verification.md)。历史 P6 见[归档变更单](requirements/changes/archive/fix-workflow/proposal.md)。
 3. 不把 Kit 夹具结果当作 NLY 或真实业务项目验收；参见[隔离试点操作单](manual/how-to.md#nly-隔离试点操作单)。
 
 ## 已确认的决定

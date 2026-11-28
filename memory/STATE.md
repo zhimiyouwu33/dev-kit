@@ -1,12 +1,12 @@
 # 当前接手状态
-a14 架构演进的产品基点为 4b3dea3f，进展与验收见 docs/requirements/changes/add-architecture-evolution/。
+当前任务分支 `change/toolkit/add-architecture-evolution` 从 a13 完整接手 `4b3dea3f` 派生。固定产品为 `8de779cd1d24b754a54c325a9055aa5b02e96047`。普通入口主样例冷接手 6/6。全量 618 过、1 败、3 跳，缺 Git 身份的失败用例已作正反对照；待另获一次全量窗口。核对项目实际入口后，用[逐项验收](../docs/requirements/changes/add-architecture-evolution/acceptance.md)定位安装、升级、运行反例及尚待验证的条件。
 
 
 - 更新：2026-11-28
 - a12 独审差额后继产品 `e0abd70`。先读[差额签收与接手](../docs/requirements/changes/add-solution-discovery/followup.md)，普通启动、旧项目采用、宿主原始输入与跨流程样例均有证据。远端仅独立分支，a12 标签和草稿仍指原产品。
-- 当前任务分支 `change/toolkit/add-solution-discovery` 以 a11 完整接手提交 `0f47244` 为基点。a12 产品 `07e42be` 已通过打包、定向及全量（612 通过、3 跳过），标签已固定，预发布草稿 461415822 的四个附件已下载核对，待远端独审。宿主实测、条件及独审见[候选验收](../docs/requirements/changes/add-solution-discovery/acceptance.md)。
+- 历史 a12/a13 任务分支 `change/toolkit/add-solution-discovery` 以 a11 完整接手提交 `0f47244` 为基点。a12 产品 `07e42be` 已通过打包、定向及全量（612 通过、3 跳过），标签已固定，预发布草稿 461415822 的四个附件已下载核对，待远端独审。宿主实测、条件及独审见[候选验收](../docs/requirements/changes/add-solution-discovery/acceptance.md)。
 - 上一工作树接续 a10 本地验收提交 `3f7c0b6`。项目资料目录已在 a11 产品 `1708816f22c3d42669d6edb132b17fa798081eb8` 实现。远端候选制品已回下载，NLY 专用槽和项目模板已更新，完整套件与正式发布待验。见[施工单与实装结果](../docs/requirements/changes/add-project-inbox/tasks.md)。
-- 当前维修线 `change/toolkit/fix-update-compat` 从 a9 完整接手 `906ce3a` 派生。两票已实施。本地固定产品 `c00d907a4f8cfef81863c33dd1fe23c7f47a6974`，最终候选 108 项定向、12 项 R2 与实际宿主通过，无参全量待验。见[维修验收与现场采用步骤](../docs/requirements/changes/fix-update-compat/acceptance.md)。
+- 历史 a10 维修线 `change/toolkit/fix-update-compat` 从 a9 完整接手 `906ce3a` 派生。两票已实施。本地固定产品 `c00d907a4f8cfef81863c33dd1fe23c7f47a6974`，最终候选 108 项定向、12 项 R2 与实际宿主通过，无参全量待验。见[维修验收与现场采用步骤](../docs/requirements/changes/fix-update-compat/acceptance.md)。
 - WK-WORKFLOW-EVOLUTION-01 方案 `b1b593c` 独立审核通过，条件施工完成。
 - 本地候选产品 `0.2.0a9`：`62cb555955eb130809f10116e4f04f116453756a`。
 - 定向 61、负例控制 5、真实插件 3、R2 12 项通过；制品逐文件一致，安装、升级和回退通过。

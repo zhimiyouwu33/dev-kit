@@ -15,8 +15,12 @@
 
 对同类已登记工具，实际运行成本低的原生项目测试优先。没有建立跨语言分析器。Import Linter、Grimp 或 Biome 只在项目已经批准并能判定相应约束时使用。架构参谋复用现有 Codex / Claude 技能与只读 reviewer；无逐轮新增模型调用。新上游整包均未在本轮同条件执行，调查无法证明其在所有项目缺乏独有收益。更新来源时需复核许可、依赖、触发、实际产物及退出成本。
 
+## 本轮实际使用范围
+
+连续试验调用 Kit 既有 reviewer、项目绑定的 Codex、设计验证、原生 pytest/JUnit 和正式工单。独审产生了两个可复现的反例，包括同号同物回放到错误柜台，以及 Node 用例筛选掩盖失败。可见收益归于这两次独立检查。Matt 原件的完整性和已采用项目的选择行为有验证，本轮没有将七项技能逐项作为独立处理组运行。上列其他成熟方法用于修订现有咨询、验证和回接步骤。没有增加需逐轮支付的宿主调用或新收录的上游技能。完整上游若要取得正式采用资格，仍可按相同输入检验其独有收益。
+
 ## 骨架、实验与质量场景
 
-- Walking Skeleton 最小贯通关键连接；Tracer Bullet 用可演进实现取得端到端反馈；技术 spike 以单个未知与停止条件为界。界面原型适合校准用户流程，其模拟状态不能证明持久化。案例用跨进程数据库观察区分这些证据。[Cockburn](https://alistaircockburn.com/de/Bio)、[Hunt 与 Thomas](https://media.pragprog.com/articles/other-published-articles/ArtInProgramming.pdf)、[Agile Alliance](https://agilealliance.org/glossary/xp/)
+- Walking Skeleton 最小贯通关键连接；Tracer Bullet 用可演进实现取得端到端反馈；技术 spike 以单个未知与停止条件为界。界面原型适合校准用户流程，其模拟状态不能证明持久化。案例用跨进程数据库观察区分这些证据。[Cockburn](https://www.alistaircockburn.com/Bio)、[Hunt 与 Thomas](https://media.pragprog.com/articles/other-published-articles/ArtInProgramming.pdf)、[Agile Alliance](https://agilealliance.org/glossary/xp/)
 - QAW 从利益相关者恢复并排列质量场景，ADD 用驱动因素选择设计，ATAM 用已有方案分析权衡与风险。分别用于发现、形成与评估，普通小修跳过。借鉴方法，不要求举行完整研讨，也没有引入软件依赖。[SEI QAW](https://www.sei.cmu.edu/library/quality-attribute-workshops-qaws-third-edition/)、[ADD](https://www.sei.cmu.edu/library/attribute-driven-design-add-version-20/)、[ATAM](https://www.sei.cmu.edu/library/atam-method-for-architecture-evaluation/)
 - Evolutionary Architecture 以增量变化和可复查的目标约束评估设计。Fitness Function 用项目已有检查衡量一个明确目标。项目写者维护检查与例外，顾问负责验证反例和适用条件。[作者站](https://evolutionaryarchitecture.com/)、[Fitness Function Katas](https://evolutionaryarchitecture.com/ffkatas/)

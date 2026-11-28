@@ -92,3 +92,11 @@ ff53dd926239b5eedaa53c15288737389ef77fa32949458f83ef9010b8fcb82d  SHA256SUMS
 追加窗口在 `07e42bea8f0bcd9ed32cc50ee085c7c65070f826` 的独立检出执行同一无参数命令，UTC 2026-11-28 07:56:50 至 08:34:46，自然退出 0，612 通过、0 失败、0 错误、3 跳过，pytest 未报告警告。runner 用时 2274.1 秒。起止 HEAD 一致，工作树干净。三项跳过为上文的可选插件用例。原始完整 JUnit SHA-256 为 `8732468d913c77ef708f63c5b7ba48bbcb30b05592323fa10da35b0dda7e1516`。两个窗口的命令均为 `rtk proxy timeout -k 5s 3000s .venv/bin/python toolkit/scripts/run_tests.py`。测试员为 Codex testagent，固定配置 gpt-6-luna/high，实际子轮路由未取得。
 
 [可共享验收原件](../../../handoff/solution-discovery.zip) 包含首轮、最终、定向和可选环境的逐例 JUnit、两类宿主发现回读、两个领域的可复验探针、产品身份与 SHA256SUMS。XML 已移除主机名并缩短跳过原因中的本地测试路径，每个用例及结果保留。证据包 SHA-256 为 `ae81985730a6d15ca565e049f6ef0f142d819c3ca8667ae4f0ba6b3eb6e37744`。
+
+## 远端交接
+
+独立任务分支已收到[固定验收提交](https://github.com/zhimiyouwu33/workflow-kit/commit/eeab0244adbaa97447288653397ecad88caf89c5)。远端注解标签 `v0.2.0a12` 的对象为 `ed2a695d617bb4acc8efe81a262b2ac087fcebb4`，解引用到本页固定产品。交接时 main 仍为 `0f472441aa37a5251ab07a23e90eb7758f6028c8`。
+
+GitHub 返回草稿 ID `461415822`，draft 与 prerelease 均为 true，目标提交与标签一致。具备仓库草稿访问权的审核者可以下载 wheel、sdist、pyz 和 SHA256SUMS。四个附件均显示 uploaded，已重新下载并逐字节对比本地制品，清单中三项 SHA-256 全部吻合。清单自身 SHA-256 为 `ff53dd926239b5eedaa53c15288737389ef77fa32949458f83ef9010b8fcb82d`。[预发布草稿与附件](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/untagged-2647fe02574c47bcb0af)
+
+固定产品的 GitHub check-runs 回读为 0。远端审核可从本页 A01–A14 的限制、逐例证据和安装回退步骤开始，主线接回及发布由负责人另行决定。

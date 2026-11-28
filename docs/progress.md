@@ -4,7 +4,7 @@
 - 更新：2026-11-28
 - 维护：接手 Agent 每次会话结束前覆盖更新，保持在 60 行以内；历史细节写进 git 提交信息
 
-WK-SOLUTION-DISCOVERY-01 的 a12 产品固定于 `07e42be`。25 项定向、实际制品安装恢复及 Codex 原生会话通过；跨域与盲评保留部分结果。固定产品全量 612 通过、3 个可选用例跳过，这三项在插件环境另行通过。[逐项验收与接手](requirements/changes/add-solution-discovery/acceptance.md)。
+WK-SOLUTION-DISCOVERY-01 的 a12 产品标签 `v0.2.0a12` 固定于 `07e42be`，已交独立分支及预发布草稿，四个附件下载比对通过。25 项定向、实际制品安装恢复及 Codex 原生会话通过；跨域与盲评保留部分结果。固定产品全量 612 通过、3 个可选用例跳过，这三项在插件环境另行通过。[逐项验收与接手](requirements/changes/add-solution-discovery/acceptance.md)。
 
 WK-PROJECT-INBOX-01 已完成 a11 固定候选交付并实装 NLY。远端标签 `v0.2.0a11` 指向产品 `1708816f22c3d42669d6edb132b17fa798081eb8`。109 项定向通过，完整套件待验。目录初始化、恢复及真实项目核验见[项目资料目录施工单](requirements/changes/add-project-inbox/tasks.md)。
 

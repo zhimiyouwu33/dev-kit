@@ -286,6 +286,8 @@ def test_apply_rechecks_confirmation_and_preserves_files(proj, monkeypatch, tmp_
     monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
     marker = proj / ".devkit/manifest.json"
     target = manifest(proj)
+    target["template_version"] = "0.2.0a9"
+    marker.write_text(json.dumps(target))
     target["template_version"] = "9.0"
 
     def replace_during_confirmation(_):

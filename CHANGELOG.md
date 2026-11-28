@@ -177,3 +177,7 @@ uv tool install --reinstall ./devkit-0.2.0a4-py3-none-any.whl
 ## [0.1.0]
 
 首个正式版本提供新项目创建、既有项目接入、升级预览及自检。安装步骤见[快速开始](docs/manual/quickstart.md)。
+
+## 0.2.0a15 候选
+
+新增按共享清单导出、校验接入、查询和比较固定技术资产。继续维护与分叉接回见[操作指南](docs/manual/upstream.md)。

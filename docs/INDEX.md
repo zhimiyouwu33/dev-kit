@@ -84,3 +84,5 @@
 | docs/requirements/changes/add-upstream/proposal.md | 上游技术资产范围与格式裁决 | 接手 WK-UPSTREAM-01 时 | 草稿 | 2026-11-28 |
 | docs/requirements/changes/add-upstream/delta.md | 上游技术资产相对 a14 的差额 | 接手 WK-UPSTREAM-01 时 | 草稿 | 2026-11-28 |
 | docs/requirements/changes/add-upstream/tasks.md | 上游技术资产派发和事前验收 | 接手 WK-UPSTREAM-01 时 | 草稿 | 2026-11-28 |
+| docs/manual/upstream.md | 第三方资产的版本、接入与续维护 | 查询、验证或移交上游能力时 | 有效 | 2026-11-28 |
+| docs/decisions/0031-select-upstream-assets.md | 上游资产便携格式及候选依据 | 复核跨项目共享选择时 | 有效 | 2026-11-28 |

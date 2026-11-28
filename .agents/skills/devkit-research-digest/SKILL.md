@@ -1,6 +1,6 @@
 ---
 name: devkit-research-digest
-description: "收到文件、资料目录或压缩包，或用户要求整理收件时使用。按项目和区域保全原件，基于内容分类，经授权共享摘要。复杂历史恢复接续 Brownfield。"
+description: "查询已采用技术的版本与接口、检查更新影响、移交或续维护上游资产，以及整理投递件时使用。按项目和区域保全原件，基于内容分类，经授权共享摘要。复杂历史恢复接续 Brownfield。"
 ---
 <!-- 由 toolkit/scripts/gen_adapters.py 生成，请修改 toolkit/ 下的源文件，不要直接改这里 -->
 # 资料收件
@@ -18,3 +18,7 @@ description: "收到文件、资料目录或压缩包，或用户要求整理收
 5. 只有资料影响有效需求、公共设计或工程规范时，转交 change-intake。恢复多版历史时转交 brownfield，列出完整覆盖单位与检查点。其余收件到索引即结束，报告已归档内容和可查入口。
 
 同目录 receive_zip.py 保留 a5 显式私有 ZIP 工作方式。用户既有 research/raw、extracted 和 notes 模板可继续引用；共享索引只列许可公开的资料。
+
+## 已采用的第三方技术
+
+用户询问依赖版本、既有原生接口、更新影响、移交上游资料或继续维护时，先查项目技术台账、SPEC 的固定引用及 `devkit asset show`。有固定共享包时按 docs/manual/upstream.md 核准摘要、预览、接入、复验或导出后继；本项目采用和运行结论保留在原票。

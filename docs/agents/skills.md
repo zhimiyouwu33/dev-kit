@@ -17,7 +17,7 @@
 | devkit-manual | devkit | 自动 | standard | /devkit-manual | $devkit-manual | 维护说明书。 |
 | devkit-index-keeper | devkit | 自动 | light | /devkit-index-keeper | $devkit-index-keeper | 维护文档索引。 |
 | devkit-diagram | devkit | 自动 | light | /devkit-diagram | $devkit-diagram | 生成或更新架构图和流程图。 |
-| devkit-research-digest | devkit | 自动 | light | /devkit-research-digest | $devkit-research-digest | 收到文件、资料目录或压缩包，或用户要求整理收件时使用。 |
+| devkit-research-digest | devkit | 自动 | light | /devkit-research-digest | $devkit-research-digest | 查询已采用技术的版本与接口、检查更新影响、移交或续维护上游资产，以及整理投递件时使用。 |
 | devkit-brownfield | devkit | 只许手动 | standard | /devkit-brownfield | $devkit-brownfield | 从指定存量项目恢复可信施工蓝图。 |
 | devkit-kickoff | devkit | 自动 | standard | /devkit-kickoff | $devkit-kickoff | 评估架构方向、骨架是否够用、存量系统重大设计或启动新项目时先发现领域活动、调查实际依据并核对未知决定。 |
 | devkit-add-node | devkit | 自动 | standard | /devkit-add-node | $devkit-add-node | 项目已有拆分树后新增一个节点（领域、外壳、横切等）：运行 devkit node add，补 SPEC 与契约草案，把拆分树状态改回待确认并请用户确认。 |

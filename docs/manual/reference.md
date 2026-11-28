@@ -93,3 +93,5 @@
 ## 文件分类
 
 文件分 managed、merge、scaffold 三类，决定升级时的处理方式，定义见 [ADR 0017](../decisions/0017-define-file-classes-and-upgrade.md)。
+
+外部依赖已选定后，查询版本、导出、离线接入及接回后继见[技术资产](upstream.md)。

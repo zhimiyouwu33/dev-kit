@@ -208,3 +208,7 @@ R2 固定基点上的四项修复见[区域交付验收](changes/fix-delivery/de
 通用领域发现、整体方案比较、任务导航、宿主隔离与按需收尾按 [WK-SOLUTION-DISCOVERY-01](changes/add-solution-discovery/delta.md) 的 R01–R11 执行。
 
 持续架构参谋与设计演进由所有者在 WK-ARCHITECTURE-EVOLUTION-01 授权。E01–E08 的范围、旧决定保护和实际验收以[本轮差额](changes/add-architecture-evolution/delta.md)为准。
+
+## 上游技术资产
+
+项目按[WK-UPSTREAM-01](../research/upstream-task.md)维护可离线移交的共享资产，采用版本、消费者与真实运行按项目留存。格式和权限见 [ADR 0031](../decisions/0031-select-upstream-assets.md)。

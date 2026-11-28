@@ -9,7 +9,7 @@
 - 已验证：真实 NT RC8/RC9 安装、消费者行为、A→B→A、分叉合并和两领域独立工单
 - 独立评审：A01–A14 在本机代表工作区及 Linux 试验边界内通过
 - 定向回归：51 过、0 败、0 跳；可选 pytest-testmon 另测 3 过
-- 待核：远端任务分支与网页主审状态见交付回执；正式发布另行确认
+- 待核：GitHub 任务分支已提交并回读核验；网页主审和正式发布仍待各自流程
 - 接手入口：[逐项验收](../docs/requirements/changes/add-upstream/acceptance.md)，[资产交付目录](../docs/handoff/upstream-assets/INDEX.md)
 - 固定产品全量 649 项通过、0 失败、0 错误、3 项可选插件跳过；逐例 JUnit 和可选插件复验已归档
 

@@ -70,3 +70,11 @@ NT 的运行复验见包内 README.md、replay.py；离线运行探针须预置�
 产品原始 Git 提交链也在 evidence.zip 的 source/product.bundle。含 main 基点的检出可用 `git bundle verify /path/to/product.bundle`，再以 `git fetch /path/to/product.bundle HEAD` 取得固定产品并核对 FETCH_HEAD。该包以 main 的 9dfad476 为前置。
 
 最终无参全量共 652 项，用时 2344.5 秒，649 项通过、0 失败、0 错误、3 项可选插件跳过，退出 0。可在[全量 JUnit](../../../handoff/upstream-assets/regression.xml)查看逐例结果。测试员独立核对运行环境与实际退出。定向与可选插件结果均另列，未计入全量通过数。
+
+## 远端任务分支
+
+已提交至私有仓库的 change/toolkit/wk-a15 分支。GitHub 上可直接阅读[受测产品源码](https://github.com/zhimiyouwu33/workflow-kit/tree/5983ddb3b3b7c186efb1933e55eef10ab5f77ffa)及[完整交付目录](https://github.com/zhimiyouwu33/workflow-kit/tree/bd70244cf6ce6d6056cd4ef7cbfe0bda32528d96/docs/handoff/upstream-assets)。核验时 main 为 9dfad476，a15 正式发布及网页主审仍待对应流程。
+
+本机 HTTPS 缺有效 Git 凭据，SSH 身份对该私有仓库无权。获授权的 GitHub 应用分九次提交，逐次对上完全相同的 Git 树。GitHub 给提交分配了自己的作者与时间，产生另一组提交号。受测源码本地 86b58d3 对应远端 5983ddb，完整交付本地 603bc70 对应远端 bd70244，两端交付树同为 `f250bb3e106839dd4f3ecbc10865e03bb248de0e`。每对完整 SHA、树及原始提交对象见[传输回执](../../../handoff/upstream-assets/transport.json)。
+
+从远端固定提交实际回下载 NT 首版 6,594,872 字节、后继 6,595,399 字节及 Kit 制品包 1,693,399 字节，三件 SHA-256 均与 checksums.txt 一致。另从该提交回读证据 ZIP、第二对象的两件 ZIP、全量与定向 JUnit、机器回执，六份内容均与本地一致。

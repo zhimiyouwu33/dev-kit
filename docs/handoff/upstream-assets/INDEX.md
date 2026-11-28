@@ -11,6 +11,7 @@
 | [review-successor.zip](review-successor.zip) | 第二对象的跨项目后继 |
 | [kit-release.zip](kit-release.zip) | 固定产品的 wheel、源码包、pyz 及 SHA256SUMS |
 | [evidence.zip](evidence.zip) | 两个 wheel 的运行日志、84 步跨区记录、宿主首答、JUnit 和复验脚本 |
+| [transport.json](transport.json) | 九个提交的本地与 GitHub 树对应、原提交对象及远端逐件回读 |
 | [receipt.json](receipt.json) | 受测源码、制品、资产谱系、双领域合同和冷测的机器可读回执 |
 | [checksums.txt](checksums.txt) | 对照可信固定提交，逐个校验供移交的 ZIP 文件 |
 | [regression.xml](regression.xml) | 最终产品全量 JUnit，可直接复核每项结果和跳过原因 |

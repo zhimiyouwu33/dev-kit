@@ -1,5 +1,6 @@
 """Verify a project slot against its original wheel, independently of PATH."""
 
+import argparse
 import base64
 import csv
 import json
@@ -111,14 +112,14 @@ def launch(binding, argv):
         or digest(python) != binding["python_sha"]
     ):
         raise ValueError("项目、程序或来源已改变，请核对后重新绑定")
-    skills = []
-    if argv[:1] == ["codex"] and "--skills" in argv:
-        index = argv.index("--skills")
-        skills = argv[index + 1 :]
-        argv = argv[:index]
-        if not skills:
-            raise ValueError("--skills 需要至少一个项目技能名")
-    if argv not in (["doctor"], ["update"], ["update", "--dry-run"], ["codex"], ["codex", "exec"]):
+    codex_args = None
+    if argv[:1] == ["codex"]:
+        parser = argparse.ArgumentParser(prog="项目入口 codex", allow_abbrev=False)
+        parser.add_argument("action", nargs="?", choices=["exec"])
+        parser.add_argument("--skills", nargs="+", default=[])
+        parser.add_argument("--exclude-path", action="append", default=[])
+        codex_args = parser.parse_args(argv[1:])
+    elif argv not in (["doctor"], ["update"], ["update", "--dry-run"]):
         raise ValueError("用法：项目入口 doctor | update [--dry-run] | codex [exec]")
     print(f"{root} · {entry} · {version} · {source.url} · SHA-256 {source.pin}", flush=True)
     os.chdir(root)
@@ -127,7 +128,7 @@ def launch(binding, argv):
     os.environ.pop("PYTHONHOME", None)
     os.environ["VIRTUAL_ENV"] = str(slot)
     os.environ["CODEX_HOME"] = binding["codex_home"]
-    if argv[0] == "codex":
+    if codex_args is not None:
         from devkit.core import project_roles
         from devkit.core.upgrade_plan import effective_version
         from devkit.migrations import version_key
@@ -142,17 +143,17 @@ def launch(binding, argv):
         codex = shutil.which("codex")
         if not codex:
             raise ValueError("找不到 Codex")
-        options = ["exec", "-C", str(root), "-"] if argv[1:] else ["-C", str(root)]
+        options = ["exec", "-C", str(root), "-"] if codex_args.action else ["-C", str(root)]
         overrides = [
             "-c",
             "allow_login_shell=false",
             "-c",
             "shell_environment_policy.set.PATH=" + json.dumps(os.environ["PATH"]),
         ]
-        if skills:
+        if codex_args.skills or codex_args.exclude_path:
             from devkit.core.codex_skills import config_for
 
-            overrides += ["-c", config_for(root, skills)]
+            overrides += ["-c", config_for(root, codex_args.skills, codex_args.exclude_path)]
         os.execv(codex, [codex, "--no-daemon", *overrides, *options])
     args = ["doctor"] if argv == ["doctor"] else ["upgrade", "--dry-run" if "--dry-run" in argv else "--apply"]
     os.execv(python, [str(python), "-IB", str(entry), *args, "--root", str(root)])

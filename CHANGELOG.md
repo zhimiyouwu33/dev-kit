@@ -2,7 +2,7 @@
 
 ## [0.2.0a17] 本地候选
 
-WK-PROJECT-ENTRY-01 为普通终端和新会话增加按工作树选择的 devkit 入口。账户一次配置，各项目独立采用、升级与恢复。[使用与核验](docs/manual/update.md)
+WK-PROJECT-ENTRY-01 为普通终端和新会话增加按工作树选择的 devkit 入口。账户一次配置，各项目独立采用、升级与恢复。修补后的日常入口会在跨工作树写入前停止；跨项目 doctor 和资产查询使用目标绑定。[使用与核验](docs/manual/update.md)
 
 ## [0.2.0a16]
 

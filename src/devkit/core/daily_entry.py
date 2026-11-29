@@ -1,5 +1,6 @@
 """Route the daily command to the verified project, dispatch or shared program."""
 
+import argparse
 import json
 import os
 import shutil
@@ -63,9 +64,52 @@ def selected(root, records):
     return local["active"]
 
 
+def discovery_call(argv):
+    # --d is ambiguous with --dry-run. Every longer prefix of --discover is unique.
+    return argv[:1] == ["update"] and any("--discover".startswith(arg) and arg.startswith("--di") for arg in argv[1:])
+
+
+def command_root(argv, cwd_root, records):
+    if argv[:1] == ["codex"] or not any(arg.partition("=")[0] in ("--r", "--ro", "--roo", "--root") for arg in argv):
+        return cwd_root, argv
+    # Read only routing options. Help and the rest of the command belong to the selected wheel.
+    probe = argparse.ArgumentParser(add_help=False)
+    probe.add_argument("--root")
+    command = argv[0]
+    if command in ("test", "git"):
+        if command == "test":
+            probe.add_argument("--cmd")
+            probe.add_argument("--junit")
+        probe.add_argument("rest", nargs=argparse.REMAINDER)
+    options, _ = probe.parse_known_args(argv[1:])
+    target = options.root
+    if command == "git":
+        # The historical git adapter extracts literal pairs even in its action remainder.
+        rest = iter(options.rest)
+        for option in rest:
+            if option == "--root":
+                target = next(rest, target)
+    if target is None or discovery_call(argv):
+        return cwd_root, argv
+    directory = Path(target).resolve()
+    target_root = managed_root(directory, records)
+    # The unified updater can find a managed parent beyond a nested, unmanaged Git checkout.
+    if command == "update" and cwd_root is None and target_root is None:
+        target_root = update_regions.project(directory)
+    if cwd_root == target_root:
+        return cwd_root, argv
+    if target_root and (command == "doctor" or (command == "asset" and argv[1:2] in (["show"], ["find"], ["compare"]))):
+        # Older asset commands reject '..'. Pass the verified directory, retaining cwd for other arguments.
+        end = argv.index("--") if "--" in argv else len(argv)
+        return target_root, [*argv[:end], "--root", str(directory), *argv[end:]]
+    raise ValueError(
+        f"跨工作树 --root：当前 {Path.cwd()}，目标 {target}。请进入目标项目再执行，或使用已核验控制槽的绝对路径"
+    )
+
+
 def route(path, shared, output, argv):
     records = load(path)
-    root = managed_root(Path.cwd(), records)
+    root, argv = command_root(argv, managed_root(Path.cwd(), records), records)
     if root is None:
         if argv[:1] in (["update"], ["doctor"]):
             os.environ["PATH"] = str(shared.parent) + os.pathsep + os.environ.get("PATH", "")
@@ -87,7 +131,7 @@ def route(path, shared, output, argv):
     if argv[:1] == ["update"]:
         # The unified updater validates the original uv-managed account installation on PATH.
         os.environ["PATH"] = str(shared.parent) + os.pathsep + os.environ.get("PATH", "")
-        if "--discover" in argv:
+        if discovery_call(argv):
             from devkit.migrations import version_key
 
             if version_key(version) >= version_key("0.2.0a16"):

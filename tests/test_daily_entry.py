@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import shlex
 import shutil
 import subprocess
@@ -155,6 +156,53 @@ def test_installed_daily_entry_journey(tmp_path, monkeypatch):
     assert shell("devkit --version", cwd=a).stdout.strip() == f"devkit {__version__}"
     assert shell("devkit --version", cwd=b).stdout.strip() == expected[1]
     assert shell("devkit --version", cwd=task).stdout.strip() == expected[0]
+    manifest = b / ".devkit/manifest.json"
+    registry = daily.parent / ".devkit-entries.json"
+    account = tmp_path / "account-tools/devkit/uv-receipt.toml"
+    state = tmp_path / "XDG_STATE_HOME/devkit/update"
+
+    def snapshot():
+        return (manifest.read_bytes(), registry.read_bytes(), account.read_bytes(), sorted(state.glob("run-*")))
+
+    own_help = call(cli[second], "update", "--root", ".", "--help", cwd=b)
+    assert call(daily, "update", "--root", ".", "--help", cwd=b).stdout == own_help.stdout
+    before = snapshot()
+    for cwd in (a, tmp_path):
+        rel = os.path.relpath(b, cwd)
+        for argv in (
+            ["upgrade", "--root", rel, "--apply"],
+            ["upgrade", f"--roo={rel}", "--apply"],
+            ["asset", "receive", "absent.zip", "--sha256", "0" * 64, "--apply", "--root", rel],
+            ["update", "--root", rel, "--yes"],
+            ["update", "--restore-cli", "absent", "--apply", "--root", rel],
+            ["git", "checkpoint", "--root", rel],
+        ):
+            prefix = ["rtk", "proxy"] if shutil.which("rtk") else []
+            blocked = call(*prefix, daily, *argv, cwd=cwd, ok=False, stdin="y\n")
+            assert blocked.returncode == 1 and "跨工作树 --root" in blocked.stderr and not blocked.stdout
+        report = call(daily, "doctor", "--root", rel, cwd=cwd, ok=False)
+        assert str(cli[second]) in report.stderr and str(b) in report.stderr
+        assets = call(daily, "asset", "show", f"--root={rel}", cwd=cwd)
+        assert assets.stdout == call(cli[second], "asset", "show", "--root", b, cwd=b).stdout
+    info = json.loads(call(daily, "update", "--discover", "--json", "--repository", REPO, "--root", b, cwd=a).stdout)
+    assert info["running"]["version"] == __version__ and info["project"]["value"]["template_version"] == second
+    assert info["project"]["value"]["launcher_binding"]["status"] == "unknown"
+    short = call(daily, "update", "--disc", "--json", "--repository", REPO, "--root", b, cwd=a)
+    assert json.loads(short.stdout)["project"] == info["project"]
+    nested = b / "nested"
+    call("git", "init", "-q", nested)
+    blocked = call(daily, "update", "--root", nested, "--yes", cwd=tmp_path, ok=False)
+    assert blocked.returncode == 1 and "跨工作树 --root" in blocked.stderr
+    call(control, "upgrade", "--root", b, "--dry-run", cwd=a)
+    assert snapshot() == before
+    assert call(shared, "--version").stdout.strip() == expected[1]
+    saved = other.read_bytes()
+    other.write_bytes(saved + b"# changed\n")
+    broken_read = call(daily, "asset", "show", "--root", b, cwd=a, ok=False)
+    assert broken_read.returncode == 1 and "launcher 已变化" in broken_read.stderr
+    broken_help = call(daily, "doctor", "--root", b, "--help", cwd=a, ok=False)
+    assert broken_help.returncode == 1 and "launcher 已变化" in broken_help.stderr
+    other.write_bytes(saved)
     assert select(task, new, "--apply", ok=False).returncode == 1
     original_launcher = new.read_bytes()
     new.write_bytes(original_launcher + b"#changed\n")

@@ -1,5 +1,7 @@
 # 当前接手状态
 
+WK-PROJECT-ENTRY-01 在 wk-a17 独立施工，a16 仍是最新已签收候选。[日常入口验收](../docs/requirements/changes/fix-project-entry/tasks.md)。
+
 WK-RELEASE-LIFECYCLE-01 已整体签收并接回 main，Q1、Q2 关闭。最新已签收候选为 0.2.0a16，产品 `3b2aa22e1960f786500c169321e7918cc53558d4`，接回点 `f997f6075bc7a6791d46c1f07c373e22b3898d5f`。沿用固定产品全量 679 项通过及 3 项可选插件另测通过的证据。a15、a16 正式发布余项独立保留。[签收回执、安装与升级](../docs/handoff/release-lifecycle/scope.md)。
 
 - 更新：2026-11-29

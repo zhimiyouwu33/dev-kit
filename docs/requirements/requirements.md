@@ -20,6 +20,8 @@
 
 「可部署」只指 devkit 自身的制品。目标项目由 devkit 管到 `release.lock`、tag、变更记录与人工确认，构建与部署交给语言模板生成的 CI。
 
+项目日常 devkit 选择当前工作树已核验的程序，项目外沿用共享 CLI，升级与回退须保全原派发入口。详见[入口契约](changes/fix-project-entry/delta.md)。
+
 ## Codex 实验线的验收增量
 
 以 P5 标签 `v0.1.0` 为对照，实验线单独推送。A2/K3 增验重复接入保留项目身份和升级基线，B2/C1 增验实际工作树含节点，C3/F4 增验当前提交的共同测试确实运行并通过。F9/K9 用一次跨区工作包和 README 首次安装建项目验收。详见[工作流变更单](changes/archive/fix-workflow/proposal.md)。

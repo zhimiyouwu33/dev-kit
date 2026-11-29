@@ -18,8 +18,8 @@ def scope_review(root, folder=CHANGE):
     return commit(root, "docs: independently classify exact regional increment")
 
 
-def sample(tmp_path, *, local=True):
-    p = Pilot(tmp_path / "pilot", "existing", [sys.executable, "-B", "-m", "devkit"])
+def sample(tmp_path, *, local=True, command=None):
+    p = Pilot(tmp_path / "pilot", "existing", command or [sys.executable, "-B", "-m", "devkit"])
     p.setup()
     p.draft()
     root = p.root

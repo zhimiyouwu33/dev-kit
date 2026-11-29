@@ -94,8 +94,8 @@ def root_identity(root):
     return [st.st_dev, st.st_ino]
 
 
-def launch(binding, argv):
-    """Called from the previously pinned wheel by the user-owned launcher."""
+def verify_binding(binding):
+    """Verify the same project, interpreter, entry and wheel for both entry modes."""
     root = Path(binding["root"])
     slot = Path(binding["slot"])
     entry = slot / "bin/devkit"
@@ -112,14 +112,17 @@ def launch(binding, argv):
         or digest(python) != binding["python_sha"]
     ):
         raise ValueError("项目、程序或来源已改变，请核对后重新绑定")
+    return root, entry, python, version, source
+
+
+def launch(binding, argv):
+    """Called from the previously pinned wheel by the user-owned launcher."""
+    root, entry, python, version, source = verify_binding(binding)
+    slot = entry.parent.parent
     discovery_args = None
     codex_args = None
     if argv[:1] == ["codex"]:
-        parser = argparse.ArgumentParser(prog="项目入口 codex", allow_abbrev=False)
-        parser.add_argument("action", nargs="?", choices=["exec"])
-        parser.add_argument("--skills", nargs="+", default=[])
-        parser.add_argument("--exclude-path", action="append", default=[])
-        codex_args = parser.parse_args(argv[1:])
+        codex_args = parse_codex(argv[1:])
     elif argv[:2] == ["update", "--discover"]:
         parser = argparse.ArgumentParser(prog="项目入口 update --discover", allow_abbrev=False)
         parser.add_argument("--repository", type=Path)
@@ -152,36 +155,48 @@ def launch(binding, argv):
         code = "from devkit.core.release_project import discover_bound; discover_bound()"
         os.execv(python, [str(python), "-IB", "-c", code, str(entry), json.dumps(verified), *discovery_args])
     if codex_args is not None:
-        from devkit.core import codex_skills, project_roles
-        from devkit.core.upgrade_plan import effective_version
-        from devkit.migrations import version_key
-        from devkit.runtime.gen_adapters_build import load_config
-
-        have = effective_version(json.loads((root / ".devkit/manifest.json").read_text()))
-        if version_key(have) != version_key(version):
-            raise ValueError(f"项目模板 {have} 与槽位 {version} 不同，请先核对项目更新")
-        config, listing = project_roles.state(root, skills=True)
-        _, issues = project_roles.effective(root, config)
-        if issues:
-            raise ValueError("角色不一致，暂缓 Kit 会话；先用项目入口 doctor 核对：" + "；".join(issues))
-        codex = shutil.which("codex")
-        if not codex:
-            raise ValueError("找不到 Codex")
-        options = ["exec", "-C", str(root), "-"] if codex_args.action else ["-C", str(root)]
-        overrides = [
-            "-c",
-            "allow_login_shell=false",
-            "-c",
-            "shell_environment_policy.set.PATH=" + json.dumps(os.environ["PATH"]),
-        ]
-        selection = codex_skills.project_config(
-            root, load_config(root / "toolkit"), config, listing, codex_args.skills, codex_args.exclude_path
-        )
-        if selection:
-            overrides += ["-c", selection]
-        os.execv(codex, [codex, "--no-daemon", *overrides, *options])
+        launch_codex(root, version, codex_args)
     args = ["doctor"] if argv == ["doctor"] else ["upgrade", "--dry-run" if "--dry-run" in argv else "--apply"]
     os.execv(python, [str(python), "-IB", str(entry), *args, "--root", str(root)])
+
+
+def parse_codex(argv):
+    parser = argparse.ArgumentParser(prog="项目入口 codex", allow_abbrev=False)
+    parser.add_argument("action", nargs="?", choices=["exec"])
+    parser.add_argument("--skills", nargs="+", default=[])
+    parser.add_argument("--exclude-path", action="append", default=[])
+    return parser.parse_args(argv)
+
+
+def launch_codex(root, version, codex_args):
+    from devkit.core import codex_skills, project_roles
+    from devkit.core.upgrade_plan import effective_version
+    from devkit.migrations import version_key
+    from devkit.runtime.gen_adapters_build import load_config
+
+    have = effective_version(json.loads((root / ".devkit/manifest.json").read_text()))
+    if version_key(have) != version_key(version):
+        raise ValueError(f"项目模板 {have} 与槽位 {version} 不同，请先核对项目更新")
+    config, listing = project_roles.state(root, skills=True)
+    _, issues = project_roles.effective(root, config)
+    if issues:
+        raise ValueError("角色不一致，暂缓 Kit 会话；先用项目入口 doctor 核对：" + "；".join(issues))
+    codex = shutil.which("codex")
+    if not codex:
+        raise ValueError("找不到 Codex")
+    options = ["exec", "-C", str(root), "-"] if codex_args.action else ["-C", str(root)]
+    overrides = [
+        "-c",
+        "allow_login_shell=false",
+        "-c",
+        "shell_environment_policy.set.PATH=" + json.dumps(os.environ["PATH"]),
+    ]
+    selection = codex_skills.project_config(
+        root, load_config(root / "toolkit"), config, listing, codex_args.skills, codex_args.exclude_path
+    )
+    if selection:
+        overrides += ["-c", selection]
+    os.execv(codex, [codex, "--no-daemon", *overrides, *options])
 
 
 def create_launcher(root, output, sha256):
@@ -229,3 +244,8 @@ except Exception as exc:
         stream.write(script)
     output.chmod(0o700)
     return output
+
+
+if __name__ == "__main__":
+    # Prepare a daily Agent session with the selected slot's own roles and dependencies.
+    launch_codex(Path(sys.argv[1]), __version__, parse_codex(sys.argv[2:]))

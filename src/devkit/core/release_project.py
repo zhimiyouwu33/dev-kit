@@ -43,12 +43,21 @@ def project(start, launcher=None):
     }
 
 
-def discover_bound():
+def discover_bound(verified_root=None):
     """Enter discovery in the verified slot, after the pinned launcher has entered its root."""
     from devkit.cli import build_parser
 
     _, entry, binding, *argv = sys.argv
     sys.argv = [entry, *argv]
     args = build_parser().parse_args(argv)
-    args.launcher_binding = json.loads(binding)
+    if (
+        verified_root is None
+        or observation(lambda: project(args.root or Path.cwd()).get("root")).get("value") == verified_root
+    ):
+        args.launcher_binding = json.loads(binding)
     raise SystemExit(args.func(args))
+
+
+if __name__ == "__main__":
+    # Run in the target wheel, including a16, using the attested worktree from the daily entry.
+    discover_bound(sys.argv.pop(1))

@@ -5,6 +5,23 @@
 
 从 v0.2.0a5 起可用 `devkit update` 统一更新。a4 已有的 `devkit upgrade` 用于项目模板。先核对实际执行的 `command -v devkit` 与 `devkit --version`。统一更新面向 uv 管理的安装。本机程序、项目模板、宿主配置及区域分别显示更新结果。
 
+## 工作树日常入口（a17）
+
+先在账户自有的持久独立控制槽安装已核验的 a17 或兼容后继 wheel。控制槽负责选择，业务项目可以继续用此前的固定 launcher 和原 wheel。以下示例中的 control 是控制槽内 devkit 的绝对路径，shared 是采用前查得的账户共享 devkit 绝对路径。
+
+```bash
+neutral="$HOME/.local/share/devkit/entry/bin"
+"$control" entry install --shared "$shared" --output "$neutral/devkit"
+```
+
+一次性将 `export PATH="$HOME/.local/share/devkit/entry/bin:$PATH"` 加入账户实际使用的终端启动配置，让新终端和启动 Agent 的父进程都能找到这个目录。优先复用已经位于共享 CLI 之前的自有 PATH 目录，也可直接在其中创建入口。用新终端的 `command -v devkit` 核对，移走遮蔽它的个人别名须由账户所有者处理。项目独立槽继续留在原位置。
+
+1. 每个工作树首次采用时，按本页固定 launcher 步骤核对 wheel、项目与安装位置。运行 `"$control" entry select --root "$project" --launcher "$launcher"` 预览；取得项目写者授权后，加 `--apply` 保存。登记文件 `.devkit-entries.json` 位于日常入口旁。若控制环境的 PATH 不同，给 select 加 `--entry "$neutral/devkit"`。
+2. 每次升级先保留原槽和原 launcher，再从新槽对当前工作树运行 `upgrade --dry-run`、`upgrade --apply`，保留模板回执，处理人工项。在新槽创建固定 launcher。运行 `"$control" entry select --root "$project" --previous "$launcher" --launcher "$next_launcher"` 查看切换，获准后加 `--apply`。检查须通过，模板和日常绑定分别生效。模板已推进、入口尚未切换时，可用控制槽或专用槽绝对路径完成切换或恢复。
+3. 在新终端进入项目，运行 `devkit --version`、`rtk proxy devkit --version`、`devkit doctor` 及项目使用的 `devkit asset show`。换到另一个项目及项目外核对版本。新开 `devkit codex` 会话，再在会话中核实。普通命令按调用目录传参；日常 `devkit update` 是所选 CLI 的原命令。固定 launcher 的 `update` 仍用于局部模板升级。
+4. 在途工作树按派发凭证选择已登记的原程序，保留派发基点、原槽、wheel 和脚本。旧派发来源未知时按原票核对并通过固定入口续作。独立工作的工作树单独登记。切换失败先看具体错误和原记录。
+5. 回退时从专用槽按原回执执行 `update --restore-template 回执 --root "$project" --apply`，再按第 2 步反向指定当前和原 launcher 切回。新终端重复第 3 步。停用整个账户入口时，从账户启动配置移除中性目录并重新打开终端，共享 CLI 仍位于初次记录的位置。
+
 ## 查当前版本、候选与项目绑定
 
 a16 起在目标项目用 `devkit update --discover --root .`。加 `--json` 读取结构化结果。查询单独列出当前程序、项目模板及采用、跟踪策略、正式发布的稳定和预发行版本、签收候选和 main。使用明确可信的 Kit 完整检出时可加 `--repository /绝对路径/Kit` 离线核对该检出提交中的登记。此结果有固定观察范围；远端状态需另行在线核实。

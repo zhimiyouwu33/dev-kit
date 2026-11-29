@@ -47,8 +47,8 @@ needs = ["T1:result"]
     confirm_book(r)
 
 
-def prepare(tmp_path, *, wrong=False, cycle=False):
-    p = sample(tmp_path)
+def prepare(tmp_path, *, wrong=False, cycle=False, command=None):
+    p = sample(tmp_path, command=command)
     r = p.root
     book(r, "0" * 40 if wrong else git(r, "rev-parse", "HEAD:rates/price.py"), cycle=cycle)
     path = r / "docs/architecture/layout.toml"

@@ -81,6 +81,8 @@ def execute(args) -> int:
         "AGENTS.md、区域指引与自有手册由项目维护，可与同版本临时 init 的说明对照合入。"
         "宿主角色和技能请在新会话核实，并运行项目专用 CLI 的 doctor。"
     )
+    if not result.manual and result.checks_ok:
+        print("已采用日常入口时，请从控制槽用 entry select 核对并切换绑定，再在新终端检查版本和 doctor。")
     if result.manual:
         print("需要人工处理：对比 .new / .merge 文件，处理后删除（提交前检查会拦截）", file=sys.stderr)
     if not result.checks_ok:

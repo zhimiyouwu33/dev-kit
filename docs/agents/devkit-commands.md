@@ -332,6 +332,37 @@
 | `--root` | 项目根目录（默认自动查找） | 无 |
 | `--home` | 用户主目录（默认 ~） | 无 |
 
+## devkit entry
+
+用途：配置按工作树选择固定程序的日常入口。
+
+用法：`devkit entry [-h] {install,select} ...`
+
+### devkit entry install
+
+用途：在自有目录创建账户日常入口。
+
+用法：`devkit entry install [-h] --output OUTPUT --shared SHARED`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--output` | 尚不存在的 devkit 路径 | 必填 |
+| `--shared` | 项目之外使用的共享 devkit 路径 | 必填 |
+
+### devkit entry select
+
+用途：检查并预览工作树入口，明确确认后切换。
+
+用法：`devkit entry select [-h] [--entry ENTRY] --root ROOT --launcher LAUNCHER [--previous PREVIOUS] [--apply]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--entry` | 已安装的日常入口，默认取 PATH 中的 devkit | 无 |
+| `--root` |  | 必填 |
+| `--launcher` | 已校验的目标固定 launcher | 必填 |
+| `--previous` | 切换时明确指定当前绑定的 launcher | 无 |
+| `--apply` | 获准后保存本工作树的日常入口 | 关 |
+
 ## devkit feedback
 
 用途：本地记录反馈、独立整理、预览并提交 Issue。

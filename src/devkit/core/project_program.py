@@ -112,7 +112,7 @@ def launch(binding, argv):
         or digest(python) != binding["python_sha"]
     ):
         raise ValueError("项目、程序或来源已改变，请核对后重新绑定")
-    discovery = None
+    discovery_args = None
     codex_args = None
     if argv[:1] == ["codex"]:
         parser = argparse.ArgumentParser(prog="项目入口 codex", allow_abbrev=False)
@@ -124,16 +124,19 @@ def launch(binding, argv):
         parser = argparse.ArgumentParser(prog="项目入口 update --discover", allow_abbrev=False)
         parser.add_argument("--repository", type=Path)
         parser.add_argument("--json", action="store_true")
-        discovery = parser.parse_args(argv[2:])
-        if discovery.repository:
-            discovery.repository = str(discovery.repository.resolve(strict=True))
+        options = parser.parse_args(argv[2:])
+        discovery_args = ["update", "--discover", "--root", str(root)]
+        if options.repository:
+            discovery_args.extend(["--repository", str(options.repository.resolve(strict=True))])
+        if options.json:
+            discovery_args.append("--json")
     elif argv not in (["doctor"], ["update"], ["update", "--dry-run"]):
         raise ValueError(
             "用法：项目入口 doctor | update [--dry-run] | update --discover [--json] [--repository Kit] | codex [exec]"
         )
     print(
         f"{root} · {entry} · {version} · {source.url} · SHA-256 {source.pin}",
-        file=sys.stderr if discovery else sys.stdout,
+        file=sys.stderr if discovery_args else sys.stdout,
         flush=True,
     )
     launcher = str(Path(sys.argv[0]).absolute())
@@ -143,13 +146,11 @@ def launch(binding, argv):
     os.environ.pop("PYTHONHOME", None)
     os.environ["VIRTUAL_ENV"] = str(slot)
     os.environ["CODEX_HOME"] = binding["codex_home"]
-    if discovery:
+    if discovery_args:
         # Transfer only the identity checked above to the isolated slot interpreter.
         verified = dict(status="verified", launcher=launcher, slot=str(slot), version=version, source=source.record())
         code = "from devkit.core.release_project import discover_bound; discover_bound()"
-        os.execv(
-            python, [str(python), "-IB", "-c", code, str(entry), json.dumps(vars(discovery)), json.dumps(verified)]
-        )
+        os.execv(python, [str(python), "-IB", "-c", code, str(entry), json.dumps(verified), *discovery_args])
     if codex_args is not None:
         from devkit.core import codex_skills, project_roles
         from devkit.core.upgrade_plan import effective_version

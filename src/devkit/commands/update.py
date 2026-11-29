@@ -54,7 +54,7 @@ def run(args: argparse.Namespace):
                 )
             ):
                 raise ValueError("--discover 仅接受 --root、--repository 和 --json")
-            return discover(args)
+            return discover(args, getattr(args, "launcher_binding", None))
         if args.json:
             raise ValueError("--json 需要 --discover")
         if args.repository and (args.restore_cli or args.restore_template):

@@ -4,7 +4,6 @@ import json
 import os
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 
 from devkit.core import update_regions as regions
 from devkit.core.manifest import MANIFEST, project_path
@@ -46,11 +45,10 @@ def project(start, launcher=None):
 
 def discover_bound():
     """Enter discovery in the verified slot, after the pinned launcher has entered its root."""
-    from devkit.core.release_discovery import discover
+    from devkit.cli import build_parser
 
-    _, entry, options, binding = sys.argv
-    sys.argv[0] = entry
-    args = SimpleNamespace(**json.loads(options), root=Path.cwd())
-    if args.repository:
-        args.repository = Path(args.repository)
-    raise SystemExit(discover(args, json.loads(binding)))
+    _, entry, binding, *argv = sys.argv
+    sys.argv = [entry, *argv]
+    args = build_parser().parse_args(argv)
+    args.launcher_binding = json.loads(binding)
+    raise SystemExit(args.func(args))

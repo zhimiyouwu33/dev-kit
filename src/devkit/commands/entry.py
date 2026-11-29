@@ -3,7 +3,7 @@
 import sys
 from pathlib import Path
 
-from devkit.core import daily_entry
+from devkit.core import daily_entry, entry_registry
 
 
 def register(subparsers):
@@ -24,9 +24,9 @@ def register(subparsers):
 def run(args):
     try:
         if args.action == "install":
-            print(daily_entry.install(args.output, args.shared))
+            print(entry_registry.install(args.output, args.shared))
         else:
-            daily_entry.select(args.root, args.launcher, args.previous, args.apply, args.entry)
+            entry_registry.select(args.root, args.launcher, args.previous, args.apply, args.entry)
     except daily_entry.ERRORS as exc:
         print(f"日常入口受阻：{exc}", file=sys.stderr)
         return 1

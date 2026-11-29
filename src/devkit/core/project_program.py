@@ -118,12 +118,8 @@ def verify_binding(binding):
 def launch(binding, argv):
     """Called from the previously pinned wheel by the user-owned launcher."""
     root, entry, python, version, source = verify_binding(binding)
-    slot = entry.parent.parent
     discovery_args = None
-    codex_args = None
-    if argv[:1] == ["codex"]:
-        codex_args = parse_codex(argv[1:])
-    elif argv[:2] == ["update", "--discover"]:
+    if argv[:2] == ["update", "--discover"]:
         parser = argparse.ArgumentParser(prog="项目入口 update --discover", allow_abbrev=False)
         parser.add_argument("--repository", type=Path)
         parser.add_argument("--json", action="store_true")
@@ -133,7 +129,7 @@ def launch(binding, argv):
             discovery_args.extend(["--repository", str(options.repository.resolve(strict=True))])
         if options.json:
             discovery_args.append("--json")
-    elif argv not in (["doctor"], ["update"], ["update", "--dry-run"]):
+    elif argv[:1] != ["codex"] and argv not in (["doctor"], ["update"], ["update", "--dry-run"]):
         raise ValueError(
             "用法：项目入口 doctor | update [--dry-run] | update --discover [--json] [--repository Kit] | codex [exec]"
         )
@@ -147,15 +143,17 @@ def launch(binding, argv):
     os.environ["PATH"] = str(entry.parent) + os.pathsep + os.environ.get("PATH", "")
     os.environ.pop("PYTHONPATH", None)
     os.environ.pop("PYTHONHOME", None)
-    os.environ["VIRTUAL_ENV"] = str(slot)
+    os.environ["VIRTUAL_ENV"] = str(entry.parent.parent)
     os.environ["CODEX_HOME"] = binding["codex_home"]
     if discovery_args:
         # Transfer only the identity checked above to the isolated slot interpreter.
-        verified = dict(status="verified", launcher=launcher, slot=str(slot), version=version, source=source.record())
+        verified = dict(
+            status="verified", launcher=launcher, slot=str(entry.parent.parent), version=version, source=source.record()
+        )
         code = "from devkit.core.release_project import discover_bound; discover_bound()"
         os.execv(python, [str(python), "-IB", "-c", code, str(entry), json.dumps(verified), *discovery_args])
-    if codex_args is not None:
-        launch_codex(root, version, codex_args)
+    if argv[:1] == ["codex"]:
+        launch_codex(root, version, parse_codex(argv[1:]))
     args = ["doctor"] if argv == ["doctor"] else ["upgrade", "--dry-run" if "--dry-run" in argv else "--apply"]
     os.execv(python, [str(python), "-IB", str(entry), *args, "--root", str(root)])
 

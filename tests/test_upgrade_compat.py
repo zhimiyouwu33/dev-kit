@@ -148,7 +148,7 @@ def test_navigation_review_preserves_local_rules_and_deleted_guide(proj, capsys)
     before = tree_hash(proj)
     report = describe(plan_upgrade(proj))
     assert set(report["navigation"]) == {
-        "docs/agents/guide.md（自然语言接手与方法选择）",
+        "docs/agents/guide.md（版本发现：是不是最新）",
         "docs/manual/continuity.md（用日常语言开始）",
     }
     assert not report["manual"] and not report["writes"]
@@ -158,3 +158,21 @@ def test_navigation_review_preserves_local_rules_and_deleted_guide(proj, capsys)
     assert tree_hash(proj) == before
     guide.write_bytes(original)
     assert describe(plan_upgrade(proj))["navigation"] == ["docs/manual/continuity.md（用日常语言开始）"]
+
+
+def test_only_missing_version_navigation_is_offered_per_file(proj):
+    from devkit.core.upgrade import plan_upgrade
+    from devkit.core.upgrade_worker import describe
+
+    files = ("AGENTS.md", "docs/agents/guide.md")
+    originals = {name: (proj / name).read_text() for name in files}
+    for name, original in originals.items():
+        (proj / name).write_text("\n".join(line for line in original.split("\n") if "是不是最新" not in line))
+    for index, name in enumerate(files):
+        before = tree_hash(proj)
+        report = describe(plan_upgrade(proj))
+        assert {row.split("（")[0] for row in report["navigation"]} == set(files[index:])
+        assert all("版本发现" in row for row in report["navigation"])
+        assert not report["writes"] and before == tree_hash(proj)
+        (proj / name).write_text(originals[name] + "\n本项目另有约定。\n")
+    assert describe(plan_upgrade(proj))["navigation"] == []

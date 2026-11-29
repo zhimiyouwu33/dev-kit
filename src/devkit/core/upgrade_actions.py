@@ -38,6 +38,11 @@ def navigation_hint(rel: str, template: bytes, current: bytes | None) -> str | N
     if not title or template == current:
         return None
     target = template.replace(b"\r\n", b"\n")
+    local = (current or b"").replace(b"\r\n", b"\n")
+    if rel in {"AGENTS.md", "docs/agents/guide.md"}:
+        for line in target.splitlines():
+            if "是不是最新".encode() in line and line not in local:
+                return f"{rel}（版本发现：是不是最新）"
     if rel == "AGENTS.md":
         passages = [
             line
@@ -48,7 +53,6 @@ def navigation_hint(rel: str, template: bytes, current: bytes | None) -> str | N
         heading = f"## {title}\n".encode()
         _, marker, body = target.partition(heading)
         passages = [marker + body.partition(b"\n## ")[0].rstrip()] if marker else []
-    local = (current or b"").replace(b"\r\n", b"\n")
     if any(passage not in local for passage in passages):
         return f"{rel}（{title}）"
     return None

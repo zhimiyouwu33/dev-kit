@@ -39,6 +39,11 @@ def test_offline_discovery_pins_git_and_leaves_project_and_configuration_unchang
     monkeypatch.setattr(Github, "api", lambda *_a, **_kw: pytest.fail("offline invoked GitHub"))
     assert main(["update", "--discover", "--json", "--root", str(project), "--repository", str(repo)]) == 0
     report = json.loads(capsys.readouterr().out)
+    assert report["preference"]["scope"] == report["shared_cli_recommendation"]["scope"] == "shared_cli"
+    assert report["shared_cli_recommendation"]["channel"] == "candidate"
+    assert report["project"]["value"]["launcher_binding"]["status"] == "unknown"
+    assert report["project"]["value"]["tracking_policy"]["status"] == "unknown"
+    assert report["recommendation"]["scope"] == "project" and report["recommendation"]["status"] == "unknown"
     assert report["project"]["value"]["pending_adoption"] == ["README.md"]
     assert report["upstream"]["remote_main"]["status"] == report["upstream"]["releases"]["status"] == "unknown"
     assert report["upstream"]["local_head"]["value"] == git(repo, "rev-parse", "HEAD")

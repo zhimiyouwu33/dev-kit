@@ -13,6 +13,10 @@ a14 或 a15 的旧启动器可继续使用。运行旧项目入口的 `doctor` �
 
 `upgrade --dry-run` 比较所用 CLI 自带模板和当前项目。输出零项说明此次模板内容没有待应用差额。要判断有无新版，请单独查询版本登记与实际远端 Release。首次采用由项目明确选择；个人开发可优先查看已签收适用候选。已有策略、共享槽、在途票和派发启动器的切换均需核准。
 
+同一用户的共享 CLI 更新策略保存在 `$XDG_CONFIG_HOME/devkit/update.json`（默认 `~/.config/devkit/update.json`）。查询结果的 `preference` 和 `shared_cli_recommendation` 属于共享 CLI。项目外的固定启动器逐次验证 wheel 和槽，使用本次候选的启动器执行 `"$launcher" update --discover --json` 可读到 `project.value.launcher_binding` 的实际绑定。控制槽用 `--root` 查询时该字段为未知，请用原项目入口的 `doctor` 补证。模板版本、模板采用来源及待采用文件取自项目清单。Kit 没有为该项目登记自动跟踪线路，报告的 `tracking_policy` 为未知。
+
+旧项目可在正常升级时采用新版查询导航。用新槽执行 `devkit upgrade --root 项目 --dry-run`，查看“版本发现：是不是最新”旁列出的文件。即使模板已升级且文件动作全为零，这项提示也会保留到对应段落采用为止。用新槽在仓外空目录按原项目语言及选项初始化参照，项目写者逐段比较并手工合入 `AGENTS.md` 和 `docs/agents/guide.md`，保留项目约定。再次预览可逐文件核对提示是否消失。旧项目手册缺少查询说明时使用可信 Kit 检出的 `docs/manual/update.md`。仅采用导航可保留原程序槽及模板版本。
+
 选择 `--channel candidate --wheel /持久目录/签收.whl` 以登记摘要核对已取得的签收 wheel；本地登记可加 `--repository /绝对路径/Kit`。采用已发布预发行或稳定版本时，先从对应 Release 下载 wheel，再用 `--channel prerelease --wheel /持久目录/发布.whl` 或 `--channel stable --wheel /持久目录/发布.whl` 核对并预览。已保存的旧 stable 策略仍按原约定使用固定标签提交安装。恢复旧版本用原项目入口和此前保存的模板回执。固定版本需从该版本验收回执取完整提交或可信 wheel 与 SHA，使用 `--channel fixed`。开发分支通过 `--channel experimental --experimental-ref refs/heads/分支名` 明确选取。历史 experimental 的原有来源按原配置解释，先发现、预览目标，核准后才切换到新策略。
 
 ## 项目专用入口（a10）

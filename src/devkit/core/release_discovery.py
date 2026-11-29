@@ -1,7 +1,6 @@
 """Describe installation, project, policy and evidence without applying any change."""
 
 import json
-import os
 import shutil
 import sys
 from pathlib import Path
@@ -9,15 +8,13 @@ from urllib.parse import unquote, urlsplit
 
 from devkit import __version__
 from devkit.core import update_install
-from devkit.core import update_regions as regions
-from devkit.core.manifest import MANIFEST, project_path
 from devkit.core.project_program import wheel_program
 from devkit.core.release_candidates import observation
 from devkit.core.release_origin import Local
 from devkit.core.release_policy import evidence, observed_targets, saved_publication_problem
+from devkit.core.release_project import project
 from devkit.core.update_journal import configuration
 from devkit.core.update_source import EXPERIMENTAL, Source
-from devkit.core.upgrade_plan import effective_version
 
 
 def read_preference():
@@ -41,36 +38,6 @@ def read_preference():
     if channel == "experimental" and "ref" not in data:
         return {"status": "legacy", "path": str(path), **data, "effective_ref": EXPERIMENTAL}
     return {"status": "configured", "path": str(path), **data}
-
-
-def project(start):
-    directory = start.resolve(strict=True)
-    root = next((p for p in (directory, *directory.parents) if project_path(p, MANIFEST).is_file()), None)
-    if root is None:
-        return {"status": "unmanaged", "directory": str(directory)}
-    item = json.loads(project_path(root, MANIFEST).read_text())
-    bind = regions.checkout_identity(root).get("dispatch")
-    binding = None
-    if bind:
-        payload = json.loads(regions.git(root, "cat-file", "blob", bind))
-        binding = {"receipt": bind, "program": payload.get("program"), "ticket": payload.get("ticket")}
-    codex_dir = Path(os.environ.get("CODEX_HOME", str(Path.home() / ".codex")))
-    receipt = codex_dir / "devkit-install.json"
-    claims = json.loads(receipt.read_text()) if receipt.is_file() else {}
-    version = observation(lambda: effective_version(item))
-    return {
-        "status": "managed",
-        "root": str(root),
-        "template_version": version.get("value"),
-        "template_version_evidence": version,
-        "template_source": item.get("update_source"),
-        "pending_adoption": item.get("pending", []),
-        "binding": binding,
-        "codex_receipt": str(receipt) if claims else None,
-        "codex_claims": sorted(
-            key for key, value in claims.items() if isinstance(value, list) and value and value[0] == str(root)
-        ),
-    }
 
 
 def advice(preference, targets):
@@ -125,13 +92,23 @@ def running_program(installed):
     }
 
 
-def discover(args):
+def discover(args, launcher=None):
     installed = observation(lambda: update_install.installed(probe=False).record())
-    policy = observation(read_preference)
-    local_project = observation(lambda: project(args.root or Path.cwd()))
+    policy = observation(read_preference, scope="shared_cli")
+    local_project = observation(lambda: project(args.root or Path.cwd(), launcher))
     upstream = evidence(args.repository)
     running = running_program(installed)
     targets = observed_targets(running, installed, local_project, upstream)
+    shared_advice = {**advice(policy, targets), "scope": "shared_cli"}
+    recommendation = shared_advice
+    if local_project.get("value", {}).get("status") != "unmanaged":
+        recommendation = {
+            "scope": "project",
+            "status": "fixed_launcher" if launcher else "unknown",
+            "reason": "保留本次固定启动器；采用其他制品须核准并另建入口"
+            if launcher
+            else "用该项目原启动器的 doctor 核对绑定，再由写者选择是否采用",
+        }
     report = {
         "schema": 1,
         "running": running,
@@ -140,7 +117,8 @@ def discover(args):
         "preference": policy,
         "upstream": upstream,
         "targets": targets,
-        "recommendation": advice(policy, targets),
+        "shared_cli_recommendation": shared_advice,
+        "recommendation": recommendation,
         "authorization": {
             "applied": False,
             "required": ["明确选择或保留来源", "核对写者、在途与恢复条件", "确认当前更新计划"],
@@ -154,7 +132,7 @@ def discover(args):
 
 
 def describe_source(source):
-    if not source:
+    if not isinstance(source, dict) or not all(source.get(key) for key in ("kind", "url", "pin")):
         return "来源未知"
     identity = "SHA-256" if source["kind"] == "wheel" else "Git 提交"
     return f"{source['url']} · {identity} {source['pin']}"
@@ -174,6 +152,13 @@ def show(report):
             f"项目 {item['root']} · 模板 {item['template_version'] or '未知'}"
             f" · 待采用 {len(item['pending_adoption'])} 项"
         )
+        bound = item["launcher_binding"]
+        if bound["status"] == "verified":
+            print(f"  本次项目启动器 {bound['launcher']} · {bound['version']} · {describe_source(bound['source'])}")
+        else:
+            print(f"  项目启动器未知 · {bound['reason']}")
+        print(f"  项目跟踪策略未知 · {item['tracking_policy']['reason']}")
+        print(f"  模板采用来源 {describe_source(item['template_source'])}")
         if item.get("binding"):
             print(f"  派发绑定 {item['binding']['receipt']}，在途任务沿固定入口")
     else:
@@ -181,9 +166,9 @@ def show(report):
     preference = report["preference"]
     if (item := preference.get("value", {})).get("channel"):
         value = item.get("ref") or item.get("effective_ref")
-        print(f"来源策略 {item['channel']} · {value or describe_source(item.get('source'))}")
+        print(f"共享 CLI 来源策略 {item['channel']} · {value or describe_source(item.get('source'))}")
     else:
-        print(f"来源策略 · {preference.get('reason') or '尚未选择'}")
+        print(f"共享 CLI 来源策略 · {preference.get('reason') or '尚未选择'}")
 
     upstream = report["upstream"]
     if upstream["origin"] == "github" and upstream["remote_main"]["status"] != "verified":
@@ -234,5 +219,6 @@ def show(report):
             print(f"  限制 {'；'.join(limits) if isinstance(limits, list) else limits}")
     recommendation = report["recommendation"]
     if recommendation.get("reason"):
-        print(recommendation["reason"])
+        label = "项目建议" if recommendation["scope"] == "project" else "共享 CLI 建议"
+        print(f"{label} · {recommendation['reason']}")
     print("更新写入需明确确认，并核对项目写者、在途任务和恢复条件。")

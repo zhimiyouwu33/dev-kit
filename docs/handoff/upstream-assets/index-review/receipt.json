@@ -1,0 +1,137 @@
+{
+  "scope": "WK-UPSTREAM-01-Q1",
+  "version": "0.2.0a15",
+  "tested_product": "4bb5bae1ccc40a9a4c722408484497b80e0d2f94",
+  "product_tree": "431eb8e22d1d2fa5dfcfaaa0744d28c6d7f6eff5",
+  "remote_product": "f983de6a878170c3567a948bd0716c7cca058242",
+  "previous_remote_delivery": "7c1eaf1ebe5717030e1595f504e526b739b9eaf9",
+  "a14": "8de779cd1d24b754a54c325a9055aa5b02e96047",
+  "artifacts": {
+    "SHA256SUMS": "3590bab35ad2e56de407010cfba9caf3a4a06d28e7187a789463ab0e790b746f",
+    "devkit-0.2.0a15-py3-none-any.whl": "ba301a57ffc54068c45df21368e128f3e815be410eb81334fe9e0c38304f83ed",
+    "devkit-0.2.0a15.tar.gz": "9d4eca28f7a5fb63569105677aa855187927c5a5624e536164c89d7974242d17",
+    "devkit.pyz": "75fe928dd05a01dafbcf1d9254058459e1663e0b069118a74001c4161d634f94"
+  },
+  "archives": {
+    "evidence.zip": "212d85bc42d788b6f762d3374b265e35aec9c47fac7e1448fe98c520d2be8cf9",
+    "kit-release.zip": "184ba2c9f4d5130556be9bf34622e66fcc19b488f90c434628cd1e3842ab179d"
+  },
+  "gates": {
+    "targeted": {
+      "total": 57,
+      "passed": 57,
+      "skips": [],
+      "failed": [],
+      "seconds": 73.872,
+      "sha256": "9f0257a7e859d1fadf213ea480e03f83412a336a7e97b1fca6b3d128a66690d1"
+    },
+    "optional": {
+      "total": 3,
+      "passed": 3,
+      "skips": [],
+      "failed": [],
+      "seconds": 21.813,
+      "sha256": "3f350d9222edb9bd45a21414ac7e1622b6715ec49362270df9bc0b3e5cb234ff"
+    },
+    "regression": {
+      "total": 658,
+      "passed": 655,
+      "skips": [
+        "tests.test_run_tests::test_testmon_requires_explicit_scope_without_impact_selection[argv]",
+        "tests.test_run_tests::test_testmon_requires_explicit_scope_without_impact_selection[env]",
+        "tests.test_run_tests::test_testmon_requires_explicit_scope_without_impact_selection[ini]"
+      ],
+      "failed": [],
+      "seconds": 2347.583,
+      "sha256": "909eef607e3baa61ee44a9a04250553a194c8823beb6d5da31df5ed6e6363c73"
+    }
+  },
+  "integrity": {
+    "assertions": 87,
+    "passed": 87,
+    "failures": []
+  },
+  "offline": {
+    "base": "0a09c2d28afa20f878f4de43bf3b83e16fb65ecce355ee9bc94165e14c6c0dc5",
+    "successor": "875b22dc63e0c180599126912eab5e8133c2897eca62abd7f0f01a32161b16ef",
+    "fork": "b3cb2ef5e584f4d06180ee0b3f01f301e6b8e4222fe59a93f7ee82f53526a4c8",
+    "merged": "e7b7ac03416bda25c11dc86ff0f1d04de07d1f4ff81fb95c0a6470aaf5762e1a",
+    "second_base": "10261087e2d1e92f644922675c3c5f75095b8b42d36c9756526ae70cded59889",
+    "second_successor": "64936a8177b6f811e551a27cc5c756d6002b5dbd5462354daeb04229917bf542",
+    "commands": 84
+  },
+  "incremental": {
+    "exit": 0,
+    "previous_asset": "nautilus-trader",
+    "old": "d53849b216e20f2c122ca01b4dd0da377638b186",
+    "commit": "da6b57aefdd62b44f675e434ffcfefca7f4025dd",
+    "upstream_files_provided": 154,
+    "reused": 226,
+    "upstream_files_read": 154,
+    "upstream_bytes_read": 4075510,
+    "reused_bytes_read": 1164714,
+    "matching_originals_and_semantic_index": 381,
+    "network": "unshare-net"
+  },
+  "nt": {
+    "archives": {
+      "nautilus-trader.zip": {
+        "sha256": "a10a93bb3a049be96772542334dd6920944ade08bf135d4739cfcc72391ae49c",
+        "revision": "0a09c2d28afa20f878f4de43bf3b83e16fb65ecce355ee9bc94165e14c6c0dc5",
+        "parents": [],
+        "members": 788
+      },
+      "nautilus-successor.zip": {
+        "sha256": "214075a4f02f0f49b8ec11de40033e45ed9b6c6ed8b6f0ae92f1ec08537e788f",
+        "revision": "875b22dc63e0c180599126912eab5e8133c2897eca62abd7f0f01a32161b16ef",
+        "parents": [
+          "0a09c2d28afa20f878f4de43bf3b83e16fb65ecce355ee9bc94165e14c6c0dc5"
+        ],
+        "members": 789
+      }
+    },
+    "versions": {
+      "v2.0.0rc8": {
+        "commit": "d53849b216e20f2c122ca01b4dd0da377638b186",
+        "originals_per_archive": 368,
+        "rows_per_archive": 67879,
+        "uncompressed_index_sha256": "828bb0147f688159266fed20d1a83f3fbffb2aae0786efdf43a6284330fa0c13",
+        "source_bytes": 4882575,
+        "archives_verified": [
+          "nautilus-trader.zip",
+          "nautilus-successor.zip"
+        ]
+      },
+      "v2.0.0rc9": {
+        "commit": "da6b57aefdd62b44f675e434ffcfefca7f4025dd",
+        "originals_per_archive": 380,
+        "rows_per_archive": 71985,
+        "uncompressed_index_sha256": "b9efcb6ffe253b7d8a6a3ff626eda33e52c838c768e617d748d02f1b4a5facbf",
+        "source_bytes": 5240224,
+        "archives_verified": [
+          "nautilus-trader.zip",
+          "nautilus-successor.zip"
+        ]
+      }
+    }
+  },
+  "cold": {
+    "calls": 9,
+    "tokens": {
+      "input_tokens": 591103,
+      "cached_input_tokens": 524288,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 3154,
+      "reasoning_output_tokens": 210,
+      "total_tokens": 594257
+    },
+    "tool_output_bytes": 108581,
+    "project_tree": "eda32831d42f02892a9eb735caed6d3e8f5412e1",
+    "raw_session_sha256": "949d6b6ad4d8ef2e025f60fe1f5ecc8305cfe37d77592731f3f75d27c8e01dd5",
+    "answer_sha256": "44e00206aef3ffcb93956355509fb8c4c0adae63569ccdb02bc8de519a369f53",
+    "host": "Codex gpt-6.2-sol medium",
+    "permission": "read-only tools, network disabled, no developer/operator files visible"
+  },
+  "cold_replayed_original_bytes": 334737,
+  "held": "External web reviewer sign-off; Linux representative projects, no production adoption or CI matrix claim."
+}

@@ -17,6 +17,97 @@
 | `--done` | 确认某个待合并文件已合并（相对项目根） | 无 |
 | `--root` | --done 使用的项目根（默认当前目录） | `.` |
 
+## devkit asset
+
+用途：按需导出、预览接入和查询上游技术资产。
+
+用法：`devkit asset [-h] {pack,receive,show,compare,sync,find} ...`
+
+### devkit asset pack
+
+用途：按共享文件清单导出可复验的 ZIP。
+
+用法：`devkit asset pack [-h] [--parent PARENT] descriptor output`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `descriptor` |  | 必填 |
+| `output` |  | 必填 |
+| `--parent` | 指定父修订，合并分叉时可重复 | 无 |
+
+### devkit asset receive
+
+用途：核对资产包并预览谱系，经确认后接入。
+
+用法：`devkit asset receive [-h] --sha256 SHA256 [--apply] [--keep-fork] [--transfer TRANSFER] [--root ROOT] archive`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `archive` |  | 必填 |
+| `--sha256` |  | 必填 |
+| `--apply` |  | 关 |
+| `--keep-fork` | 允许并存同源分叉 | 关 |
+| `--transfer` | 维护人改变时由接收项目写者记录已核准的交接依据 | 无 |
+| `--root` |  | `.` |
+
+### devkit asset show
+
+用途：列出本项目可用资产或核验并定位固定修订。
+
+用法：`devkit asset show [-h] [--root ROOT] [id] [revision]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `id` |  | 无 |
+| `revision` | 提供修订时逐件校验整个包；日常定位只传 id | 无 |
+| `--root` |  | `.` |
+
+### devkit asset compare
+
+用途：离线核验并比较两个资产修订的固定版本和成员。
+
+用法：`devkit asset compare [-h] [--root ROOT] id before after`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `id` |  | 必填 |
+| `before` |  | 必填 |
+| `after` |  | 必填 |
+| `--root` |  | `.` |
+
+### devkit asset sync
+
+用途：从固定官方 Git 提交同步白名单文档及索引。
+
+用法：`devkit asset sync [-h] --upstream UPSTREAM --commit COMMIT --path PATH --extension EXTENSION [--snapshot SNAPSHOT] [--previous PREVIOUS] [--previous-commit PREVIOUS_COMMIT] repository output`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `repository` |  | 必填 |
+| `output` |  | 必填 |
+| `--upstream` | 与本地 origin 相符的官方 HTTPS URL | 必填 |
+| `--commit` | 完整 Git 提交号 | 必填 |
+| `--path` | 官方文件或目录，可用 PATH=.md,.py 限定类型 | 必填 |
+| `--extension` | 允许的普通文档扩展名，可重复 | 必填 |
+| `--snapshot` | 可选源码快照，每个读取的文件仍按 Git 对象验证 | 无 |
+| `--previous` | 可复用的旧同步输出或已接收修订目录 | 无 |
+| `--previous-commit` | 旧目录有多个索引时指定完整提交号 | 无 |
+
+### devkit asset find
+
+用途：离线检索固定版本并核对命中原件。
+
+用法：`devkit asset find [-h] [--limit LIMIT] [--root ROOT] id revision version query`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `id` |  | 必填 |
+| `revision` |  | 必填 |
+| `version` | 使用 show ID 所列 versions 中的精确标签 | 必填 |
+| `query` |  | 必填 |
+| `--limit` |  | `5` |
+| `--root` |  | `.` |
+
 ## devkit brief
 
 用途：输出会话开始简报（SessionStart hook）。

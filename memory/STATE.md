@@ -1,8 +1,15 @@
 # 当前接手状态
-当前任务分支 `change/toolkit/add-architecture-evolution` 从 a13 完整接手 `4b3dea3f` 派生。固定产品为 `8de779cd1d24b754a54c325a9055aa5b02e96047`。普通入口主样例冷接手 6/6。追加全量 619 过、0 败、3 跳，原失败项转为通过，三个插件用例另测通过。注释标签 `v0.2.0a14` 指向固定产品，草稿 461633894 的四件附件回下载通过。网页复核先读[逐例原件与存量采用结果](../docs/handoff/architecture-review/INDEX.md)。核对项目实际入口后，用[逐项验收](../docs/requirements/changes/add-architecture-evolution/acceptance.md)定位安装、升级、运行反例及尚待验证的条件。
-
 
 - 更新：2026-11-28
+- WK-UPSTREAM-01-Q1 的修补产品本机受测 SHA 为 4bb5bae1ccc40a9a4c722408484497b80e0d2f94，GitHub 同树产品为 f983de6a878170c3567a948bd0716c7cca058242。旧产品与 a14 标签留在既有父链。
+- NT 两个原包沿用。修补后的接收和续维护均拒绝残缺索引，查询隔离缺失或被改的原件。普通业务冷接手的首答与实际工具已归档。
+- 定向 57 过，固定产品无参全量655 项通过、3 项可选插件跳过、0 失败、0 错误，可选插件另测 3 过。断网往返、增量同步、实装及 a14 在途恢复均通过。
+- 由网页主审裁定整体签收。收件与复核见[本轮交付](../docs/handoff/upstream-assets/index-review/INDEX.md)。
+
+## a14 交付及历史接手
+
+当前任务分支 `change/toolkit/add-architecture-evolution` 从 a13 完整接手 `4b3dea3f` 派生。固定产品为 `8de779cd1d24b754a54c325a9055aa5b02e96047`。普通入口主样例冷接手 6/6。追加全量 619 过、0 败、3 跳，原失败项转为通过，三个插件用例另测通过。注释标签 `v0.2.0a14` 指向固定产品，草稿 461633894 的四件附件回下载通过。网页复核先读[逐例原件与存量采用结果](../docs/handoff/architecture-review/INDEX.md)。核对项目实际入口后，用[逐项验收](../docs/requirements/changes/add-architecture-evolution/acceptance.md)定位安装、升级、运行反例及尚待验证的条件。
+
 - a12 独审差额后继产品 `e0abd70`。先读[差额签收与接手](../docs/requirements/changes/add-solution-discovery/followup.md)，普通启动、旧项目采用、宿主原始输入与跨流程样例均有证据。远端仅独立分支，a12 标签和草稿仍指原产品。
 - 历史 a12/a13 任务分支 `change/toolkit/add-solution-discovery` 以 a11 完整接手提交 `0f47244` 为基点。a12 产品 `07e42be` 已通过打包、定向及全量（612 通过、3 跳过），标签已固定，预发布草稿 461415822 的四个附件已下载核对，待远端独审。宿主实测、条件及独审见[候选验收](../docs/requirements/changes/add-solution-discovery/acceptance.md)。
 - 上一工作树接续 a10 本地验收提交 `3f7c0b6`。项目资料目录已在 a11 产品 `1708816f22c3d42669d6edb132b17fa798081eb8` 实现。远端候选制品已回下载，NLY 专用槽和项目模板已更新，完整套件与正式发布待验。见[施工单与实装结果](../docs/requirements/changes/add-project-inbox/tasks.md)。

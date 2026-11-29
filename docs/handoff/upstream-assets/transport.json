@@ -1,0 +1,133 @@
+{
+  "branch": "change/toolkit/wk-a15",
+  "verified_remote_head": "bd70244cf6ce6d6056cd4ef7cbfe0bda32528d96",
+  "main_at_verification": "9dfad476b859e12a7fabfa5d681143e731e1119f",
+  "local_product": "86b58d3d51572a38891f66ccdd85514508d7e510",
+  "remote_product": "5983ddb3b3b7c186efb1933e55eef10ab5f77ffa",
+  "commits": [
+    {
+      "original": "6d1501a3c3a6cb89fe69bfab069f15cd69e407ff",
+      "github": "6fb3e9416588bdb98b0cc4e9a8cae4a17c33ee5d",
+      "tree": "41268adb584f62c74b627a2315a07a9a609f69ff",
+      "original_commit_base64": "dHJlZSA0MTI2OGFkYjU4NGY2MmM3NGI2MjdhMjMxNWEwN2E5YTYwOWY2OWZmCnBhcmVudCA5ZGZhZDQ3NmI4NTllMTJhN2ZhYmZhNWQ2ODExNDNlNzMxZTExMTlmCmF1dGhvciBBcG9sbG8gPEFwb2xsb0BkZXYuY29tPiAxNzk1ODg1NDk2IC0wODAwCmNvbW1pdHRlciBBcG9sbG8gPEFwb2xsb0BkZXYuY29tPiAxNzk1ODg1NDk2IC0wODAwCgpkb2NzKHRvb2xraXQpOiDlm7rlrprkuIrmuLjotYTkuqfku7vliqHjgIHmoLzlvI/oo4HlhrPlkoznm7Lor4TmnaHku7YK"
+    },
+    {
+      "original": "62b8eb27e018ce8a1224b8c28440c02e69d0ead5",
+      "github": "194e09f13516716aebadb21b6ee73b2784c84e18",
+      "tree": "5489f25ac62f408989c3a005a54ae3c589f0b382",
+      "original_commit_base64": "dHJlZSA1NDg5ZjI1YWM2MmY0MDg5ODljM2EwMDVhNTRhZTNjNTg5ZjBiMzgyCnBhcmVudCA2ZDE1MDFhM2MzYTZjYjg5ZmU2OWJmYWIwNjlmMTVjZDY5ZTQwN2ZmCmF1dGhvciBBcG9sbG8gPEFwb2xsb0BkZXYuY29tPiAxNzk1ODg1ODA1IC0wODAwCmNvbW1pdHRlciBBcG9sbG8gPEFwb2xsb0BkZXYuY29tPiAxNzk1ODg1ODA1IC0wODAwCgpmZWF0KHRvb2xraXQpOiDmlK/mjIHlm7rlrprkuIrmuLjotYTkuqfnmoTlr7zlh7rjgIHmoKHpqozlkozlkI7nu6fmjqXlm54K"
+    },
+    {
+      "original": "e96aae01cf4460dcbb46df5b145faf5f23f50629",
+      "github": "071f75cfcc7f10fb89df917b3fa0f0d433d4e2a2",
+      "tree": "527717dde39a9687b3a1eb0780aa93c35cca472b",
+      "original_commit_base64": "dHJlZSA1Mjc3MTdkZGUzOWE5Njg3YjNhMWViMDc4MGFhOTNjMzVjY2E0NzJiCnBhcmVudCA2MmI4ZWIyN2UwMThjZThhMTIyNGI4YzI4NDQwYzAyZTY5ZDBlYWQ1CmF1dGhvciBBcG9sbG8gPEFwb2xsb0BkZXYuY29tPiAxNzk1ODg2NTk1IC0wODAwCmNvbW1pdHRlciBBcG9sbG8gPEFwb2xsb0BkZXYuY29tPiAxNzk1ODg2NTk1IC0wODAwCgpmZWF0KHRvb2xraXQpOiDlkIzmraXlm7rlrprlrpjmlrnotYTmlpnlubblop7ph4/ntKLlvJXvvIzkv67lpI3liIblj4nkuI7ljp/lrZDmjqXlhaXpl6jnpoEK"
+    },
+    {
+      "original": "5a5c383e5c81b599f8d5a9af28493c320378b252",
+      "github": "b03f63ffcd9aaca31eabf853583eaf666bfdcbf7",
+      "tree": "8def692d59d716e5d63ef0db308ae740bb3bedcf",
+      "original_commit_base64": "dHJlZSA4ZGVmNjkyZDU5ZDcxNmU1ZDYzZWYwZGIzMDhhZTc0MGJiM2JlZGNmCnBhcmVudCBlOTZhYWUwMWNmNDQ2MGRjYmI0NmRmNWIxNDVmYWY1ZjIzZjUwNjI5CmF1dGhvciBBcG9sbG8gPEFwb2xsb0BkZXYuY29tPiAxNzk1ODg2ODE0IC0wODAwCmNvbW1pdHRlciBBcG9sbG8gPEFwb2xsb0BkZXYuY29tPiAxNzk1ODg2ODE0IC0wODAwCgpmaXgodG9vbGtpdCk6IOWNh+e6p+aXtueZu+iusOaWsOi1hOS6p+aJi+WGjOW5tuS/neWFqOmhueebrue0ouW8lQo="
+    },
+    {
+      "original": "8b1c21c569749b1bf930c940b76379f9f1735b28",
+      "github": "e757e2382c0554551ad2f4e94d99ee1c1ce0b0eb",
+      "tree": "83114d97f4d6e5c3d26d605ded01c620b8337ef9",
+      "original_commit_base64": "dHJlZSA4MzExNGQ5N2Y0ZDZlNWMzZDI2ZDYwNWRlZDAxYzYyMGI4MzM3ZWY5CnBhcmVudCA1YTVjMzgzZTVjODFiNTk5ZjhkNWE5YWYyODQ5M2MzMjAzNzhiMjUyCmF1dGhvciBBcG9sbG8gPEFwb2xsb0BkZXYuY29tPiAxNzk1ODg4MDcyIC0wODAwCmNvbW1pdHRlciBBcG9sbG8gPEFwb2xsb0BkZXYuY29tPiAxNzk1ODg4MDcyIC0wODAwCgpmaXgodG9vbGtpdCk6IOmqjOivgeaXp+WumOaWuee0ouW8leWujOaVtOaAp+WGjee7p+aJvwo="
+    },
+    {
+      "original": "86b58d3d51572a38891f66ccdd85514508d7e510",
+      "github": "5983ddb3b3b7c186efb1933e55eef10ab5f77ffa",
+      "tree": "8d2dfa5fedd606a0a8cdad75ae7586d27044dda0",
+      "original_commit_base64": "dHJlZSA4ZDJkZmE1ZmVkZDYwNmEwYThjZGFkNzVhZTc1ODZkMjcwNDRkZGEwCnBhcmVudCA4YjFjMjFjNTY5NzQ5YjFiZjkzMGM5NDBiNzYzNzlmOWYxNzM1YjI4CmF1dGhvciBBcG9sbG8gPEFwb2xsb0BkZXYuY29tPiAxNzk1ODg4MTcxIC0wODAwCmNvbW1pdHRlciBBcG9sbG8gPEFwb2xsb0BkZXYuY29tPiAxNzk1ODg4MTcxIC0wODAwCgpyZWZhY3Rvcih0b29sa2l0KTog5L6d5p2l5rqQ6K+75Y+W44CB57Si5byV5qOA57Si5ZKM5aKe6YeP5ZCM5q2l5ouG5YiG5qih5Z2XCg=="
+    },
+    {
+      "original": "0158f533ee48bd6292f21c8be5b87751df2c6eee",
+      "github": "de51d65fe59a7a5051e3f53a9e4363af3c42ac7b",
+      "tree": "d2accaf5473d292b455695e73a7601f8ce387786",
+      "original_commit_base64": "dHJlZSBkMmFjY2FmNTQ3M2QyOTJiNDU1Njk1ZTczYTc2MDFmOGNlMzg3Nzg2CnBhcmVudCA4NmI1OGQzZDUxNTcyYTM4ODkxZjY2Y2NkZDg1NTE0NTA4ZDdlNTEwCmF1dGhvciBBcG9sbG8gPEFwb2xsb0BkZXYuY29tPiAxNzk1ODg4NjM1IC0wODAwCmNvbW1pdHRlciBBcG9sbG8gPEFwb2xsb0BkZXYuY29tPiAxNzk1ODg4NjM1IC0wODAwCgpkb2NzKHRvb2xraXQpOiDkuqTku5jlj4zniYggTlQg5Y6f5Lu244CB5ZCO57un5L+u6K6i5LiO6YCQ6aG554us5a6h5Zue5omnCg=="
+    },
+    {
+      "original": "18055e39a00efca8faf5c468ccaf88647ee1a477",
+      "github": "f121744c09bc4ca4b39677e6faf8a87475b477cd",
+      "tree": "7e7d6f24510396bdb3e3a9c71d31d95e3b6102ef",
+      "original_commit_base64": "dHJlZSA3ZTdkNmYyNDUxMDM5NmJkYjNlM2E5YzcxZDMxZDk1ZTNiNjEwMmVmCnBhcmVudCAwMTU4ZjUzM2VlNDhiZDYyOTJmMjFjOGJlNWI4Nzc1MWRmMmM2ZWVlCmF1dGhvciBBcG9sbG8gPEFwb2xsb0BkZXYuY29tPiAxNzk1ODg4Njk5IC0wODAwCmNvbW1pdHRlciBBcG9sbG8gPEFwb2xsb0BkZXYuY29tPiAxNzk1ODg4Njk5IC0wODAwCgpkb2NzKHRvb2xraXQpOiDnmbvorrDmnKrlj5HluIPnmoQgYTE1IOWuieijheS4juaOpeaJi+S6i+Wungo="
+    },
+    {
+      "original": "603bc70a22866829a57de40b203b5f85cc6a96dc",
+      "github": "bd70244cf6ce6d6056cd4ef7cbfe0bda32528d96",
+      "tree": "f250bb3e106839dd4f3ecbc10865e03bb248de0e",
+      "original_commit_base64": "dHJlZSBmMjUwYmIzZTEwNjgzOWRkNGYzZWNiYzEwODY1ZTAzYmIyNDhkZTBlCnBhcmVudCAxODA1NWUzOWEwMGVmY2E4ZmFmNWM0NjhjY2FmODg2NDdlZTFhNDc3CmF1dGhvciBBcG9sbG8gPEFwb2xsb0BkZXYuY29tPiAxNzk1ODkwNTYzIC0wODAwCmNvbW1pdHRlciBBcG9sbG8gPEFwb2xsb0BkZXYuY29tPiAxNzk1ODkwNTYzIC0wODAwCgpkb2NzKHRvb2xraXQpOiDlm7rlrprmnIDnu4jlhajph4/jgIHlop7ph4/miJDmnKzkuI7lj6/ovazkuqTnmoTpgJDkvovor4Hmja4K"
+    }
+  ],
+  "downloads": [
+    {
+      "path": "docs/handoff/upstream-assets/nautilus-trader.zip",
+      "git_blob": "79fd66498c54cc3caca1d5d1235777bcf5387460",
+      "bytes": 6594872,
+      "method": "pinned raw download",
+      "verified": true,
+      "sha256": "a10a93bb3a049be96772542334dd6920944ade08bf135d4739cfcc72391ae49c"
+    },
+    {
+      "path": "docs/handoff/upstream-assets/nautilus-successor.zip",
+      "git_blob": "5903d4eb882db75f076878d34f0f12f7fda35d92",
+      "bytes": 6595399,
+      "method": "pinned raw download",
+      "verified": true,
+      "sha256": "214075a4f02f0f49b8ec11de40033e45ed9b6c6ed8b6f0ae92f1ec08537e788f"
+    },
+    {
+      "path": "docs/handoff/upstream-assets/kit-release.zip",
+      "git_blob": "6b62303e33e0a87e9785731cc6e4cf63ed31f368",
+      "bytes": 1693399,
+      "method": "pinned raw download",
+      "verified": true,
+      "sha256": "f72312d26a9e1a6accd020b8db5d34e75abc24f485158a3756b4cc5ca4ccc281"
+    },
+    {
+      "path": "docs/handoff/upstream-assets/evidence.zip",
+      "git_blob": "ffa0cdef1f6d497fa30195161a71f4f9fdc293c1",
+      "bytes": 240810,
+      "method": "pinned contents API",
+      "verified": true
+    },
+    {
+      "path": "docs/handoff/upstream-assets/code-review.zip",
+      "git_blob": "0bbb546680b5130c0742b872c8d7fdcc9c5ac197",
+      "bytes": 11671,
+      "method": "pinned contents API",
+      "verified": true
+    },
+    {
+      "path": "docs/handoff/upstream-assets/review-successor.zip",
+      "git_blob": "2d8207c6702fcd99d0098c5213d00fd40501c8bf",
+      "bytes": 12116,
+      "method": "pinned contents API",
+      "verified": true
+    },
+    {
+      "path": "docs/handoff/upstream-assets/regression.xml",
+      "git_blob": "1ae6d468b0f87d0c1fd5735e948dccceba4e081c",
+      "bytes": 72843,
+      "method": "pinned contents API",
+      "verified": true
+    },
+    {
+      "path": "docs/handoff/upstream-assets/targeted.xml",
+      "git_blob": "e2a8284d6dfade52c4e4151cae53cee7ab9b14c0",
+      "bytes": 5650,
+      "method": "pinned contents API",
+      "verified": true
+    },
+    {
+      "path": "docs/handoff/upstream-assets/receipt.json",
+      "git_blob": "bf16ec644835a6ee14cf076b8abf76382100061e",
+      "bytes": 7695,
+      "method": "pinned contents API",
+      "verified": true
+    }
+  ],
+  "source_transport": "Authenticated GitHub Git Database. All nine remote trees matched local trees. GitHub assigned the remote commit metadata. The original product is recoverable from evidence.zip/source/product.bundle.",
+  "original_commit_encoding": "Base64 of the canonical Git commit payload. GitHub commit URL uses github; original is the local verified object ID. Git trees and blobs are shared."
+}

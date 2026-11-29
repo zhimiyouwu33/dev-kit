@@ -186,6 +186,10 @@ def show(report):
         print(f"来源策略 · {preference.get('reason') or '尚未选择'}")
 
     upstream = report["upstream"]
+    if upstream["origin"] == "github" and upstream["remote_main"]["status"] != "verified":
+        print(
+            "远端查询未完成。可从可信 Kit 检出核对有日期的历史记录：devkit update --discover --repository /绝对路径/Kit"
+        )
     for key, label in (("remote_main", "远端 main"), ("local_head", "本地 HEAD"), ("releases", "GitHub Release")):
         state = upstream[key]
         if state["status"] != "not_requested":

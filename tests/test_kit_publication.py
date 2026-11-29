@@ -97,6 +97,22 @@ def test_published_version_cannot_be_reissued_as_another_candidate(approved):
         publication.check_history(base, commit("conflicting historical release"))
 
 
+def test_history_checks_nonwheel_bytes_in_plan_and_pr(approved):
+    row, files, base, commit = approved
+    p = Path(publication.REGISTRY)
+    data = json.loads(p.read_bytes())
+    hashes = {name: hashlib.sha256(raw).hexdigest() for name, raw in files.items()}
+    data["published_observations"] = [
+        dict(tag=row["tag"], version=row["version"], commit=row["commit"], assets={**hashes, "devkit.pyz": "f" * 64})
+    ]
+    p.write_text(json.dumps(data))
+    after = commit("contradict original zipapp")
+    with pytest.raises(ValueError, match="历史摘要"):
+        publication.check_history(base, after)
+    with pytest.raises(ValueError, match="历史摘要"):
+        publication.version_record(row["version"], row["commit"], after)
+
+
 def test_independent_release_readback(approved, tmp_path, monkeypatch):
     row, files, _, _ = approved
     notes = tmp_path / "notes.md"

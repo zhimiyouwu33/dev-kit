@@ -48,6 +48,17 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def verify_manifest_wheel(contents, name, sha256):
+    entries = {}
+    for line in contents.decode("ascii").splitlines():
+        match = re.fullmatch(r"([0-9a-f]{64}) [ *]([^/\\]+)", line)
+        if not match or match[2] in entries:
+            raise ValueError("发布 SHA256SUMS 格式无效或条目重复")
+        entries[match[2]] = match[1]
+    if entries.get(name) != sha256:
+        raise ValueError("发布 SHA256SUMS 中 wheel 条目缺失或摘要不符")
+
+
 def archive_member(archive, name):
     matches = [m for m in archive.infolist() if m.filename == name]
     if len(matches) != 1 or not 0 < matches[0].file_size <= MAX_ARTIFACT:
@@ -136,6 +147,8 @@ def checked_record(record, origin, head):
         for name, expected in assets.items():
             if digest(archive_member(archive, name)) != expected:
                 raise ValueError(f"候选归档成员摘要与登记不同：{name}")
+        if "SHA256SUMS" in assets:
+            verify_manifest_wheel(archive_member(archive, "SHA256SUMS"), record["wheel"], record["sha256"])
         data = archive_member(archive, record["wheel"])
     verify_wheel(origin, product, data, version)
     return assets

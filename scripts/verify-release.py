@@ -10,6 +10,10 @@ import sys
 import zipfile
 from pathlib import Path
 
+# This maintainer command runs from the source checkout, including before uv sync.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from devkit.core.release_history import check_published_identity  # noqa: E402
+
 REPO = "zhimiyouwu33/workflow-kit"
 REGISTRY = "docs/handoff/versions.json"
 
@@ -44,9 +48,7 @@ def check_history(base, current):
         for candidate in after["candidates"]:
             if candidate["status"] != "accepted" or candidate["version"] != observed["version"]:
                 continue
-            wheel_sha = observed.get("assets", {}).get(candidate["wheel"])
-            if candidate["commit"] != observed["commit"] or not wheel_sha or candidate["sha256"] != wheel_sha:
-                raise ValueError("已发布的版本号不能登记给另一候选")
+            check_registered_assets(candidate, observed)
     for old in before["candidates"]:
         matches = [r for r in after["candidates"] if r.get("sha256") == old["sha256"]]
         identity = ("version", "commit", "tree", "artifact_commit", "archive", "archive_sha256", "wheel", "tag")
@@ -81,7 +83,15 @@ def version_record(version, product, revision):
     version_file = git("show", product + ":src/devkit/__init__.py").decode()
     if re.findall(r'^__version__ = "([^"]+)"$', version_file, re.MULTILINE) != [version]:
         raise ValueError("源码版本与批准版本不同")
+    for observed in data.get("published_observations", []):
+        if observed["version"] == version:
+            check_registered_assets(row, observed)
     return row
+
+
+def check_registered_assets(row, historical):
+    digests = {name: hashlib.sha256(body).hexdigest() for name, body in approved_files(row).items()}
+    check_published_identity(row, digests, historical)
 
 
 def approved_files(row):

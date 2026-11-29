@@ -38,10 +38,6 @@ devkit test
 
 `devkit` 命令位于 uv 的工具目录，Shell 找不到时用 `uv tool update-shell` 并重新打开终端。新项目会有 `.devkit/manifest.json`，文档检查应通过，首次测试可以显示零项。随后和 Agent 讨论目标，确认后写入 `docs/architecture/00-overview.md`，再决定是否拆分。已有项目从[接入指南](docs/manual/quickstart.md#接入已有项目)开始。
 
-## 安装稳定版 v0.1.0
-
-需要稳定版时，从 [v0.1.0 私有发布页](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.1.0)下载同版四个文件，在下载目录运行 `shasum -a 256 -c SHA256SUMS`。校验通过后运行 `uv tool install --reinstall ./devkit-0.1.0-py3-none-any.whl`，再用 `devkit --version` 检查版本。单文件入口为 `python3 devkit.pyz --help`。安装和创建项目的完整步骤见[快速开始](docs/manual/quickstart.md)。
-
 ## 历史接手包的启动方式
 
 1. 解压到本地一个空目录，进入该目录，运行 `git init`，再运行 `git add -A && git commit -m "chore: import handoff package"`

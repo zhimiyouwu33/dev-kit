@@ -3,7 +3,7 @@
 import re
 from datetime import date
 
-from devkit.core.release_candidates import EVIDENCE_ERRORS, digest
+from devkit.core.release_candidates import EVIDENCE_ERRORS, digest, verify_manifest_wheel
 from devkit.core.release_origin import object_id
 from devkit.migrations import version_key
 
@@ -38,6 +38,16 @@ def historical_publications(directory):
     return records
 
 
+def check_published_identity(record, digests, historical):
+    if historical.get("status") in {"withdrawn", "revoked", "unknown"}:
+        raise ValueError("该发布版本已撤回或身份未知")
+    expected = historical.get("assets", {})
+    if record["commit"] != historical["commit"] or not (record["wheel"] in expected or "SHA256SUMS" in expected):
+        raise ValueError("已发布的版本号不能登记给另一候选；需要可核对的原发布摘要")
+    if any(digests.get(name) != digest for name, digest in expected.items()):
+        raise ArtifactConflict("已发布版本的制品与历史摘要不同")
+
+
 def apply_history(origin, raw_releases, releases, history):
     by_tag = {item["tag"]: item for item in history}
     asset_lists = {item.get("id"): item.get("assets", []) for item in raw_releases if item.get("id") is not None}
@@ -68,6 +78,10 @@ def verify_history(origin, current, historical, asset_lists):
 
 def verify_assets(origin, current, expected_assets, asset_lists):
     wheel = current["value"]
+    observed = asset_lists.get(current["release_id"], [])
+    if required_assets(current).issubset(expected_assets):
+        if sorted(a["name"] for a in observed) != sorted(expected_assets):
+            raise ValueError("Release 资产缺失、重复或包含未签收的附件")
     for name, expected in expected_assets.items():
         if name == wheel["name"]:
             actual = wheel["sha256"]
@@ -75,9 +89,12 @@ def verify_assets(origin, current, expected_assets, asset_lists):
             matching = [asset for asset in asset_lists.get(current["release_id"], []) if asset.get("name") == name]
             if len(matching) != 1:
                 raise ValueError(f"历史 Release 资产缺失或重复：{name}")
-            actual = digest(origin.asset(matching[0]))
+            data = origin.asset(matching[0])
+            actual = digest(data)
         if actual != expected:
             raise ArtifactConflict(f"Release 资产摘要已变化：{name}")
+        if name == "SHA256SUMS":
+            verify_manifest_wheel(data, wheel["name"], wheel["sha256"])
 
 
 def active_candidates(entries):
@@ -101,6 +118,13 @@ def conflicting_versions(entries):
 
 
 def apply_registry(origin, raw_releases, releases, registry, history):
+    by_tag = {row["tag"]: row for row in history.get("value", [])}
+    for candidate in registry.get("value", []):
+        if candidate["status"] == "verified" and (prior := by_tag.get(candidate["record"]["tag"])):
+            try:
+                check_published_identity(candidate["record"], candidate["assets"], prior)
+            except ValueError as exc:
+                candidate.update(status="unknown", reason=str(exc))
     active = active_candidates(registry.get("value", []))
     ambiguous = conflicting_versions(active)
     invalid = next((item for item in active if item["registration"] not in {"verified", "withdrawn"}), None)

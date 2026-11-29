@@ -17,7 +17,12 @@ from devkit.core.release_origin import REGISTRY, Github, Local
 PACKAGE = "src/devkit/__init__.py"
 V = "0.2.0a15"
 WHEEL = f"devkit-{V}-py3-none-any.whl"
-EXTRAS = {"devkit.pyz": b"zipapp", f"devkit-{V}.tar.gz": b"sdist", "SHA256SUMS": b"original"}
+
+
+def extras(wheel):
+    assets = {"devkit.pyz": b"zipapp", f"devkit-{V}.tar.gz": b"sdist"}
+    sums = "".join(f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in {WHEEL: wheel, **assets}.items())
+    return {**assets, "SHA256SUMS": sums.encode()}
 
 
 def zipped(entries):
@@ -49,7 +54,7 @@ def accepted(tmp_path):
     product = commit(repo, "Kit product")
     tree = git(repo, "rev-parse", f"{product}^{{tree}}")
     data = kit_wheel(V, source)
-    archive = zipped({WHEEL: data, **EXTRAS})
+    archive = zipped({WHEEL: data, **extras(data)})
     sha = hashlib.sha256(data).hexdigest()
     put(repo, "docs/approval.md", f"Signed {product} {sha}\n")
     (repo / "docs/kit.zip").write_bytes(archive)
@@ -192,7 +197,7 @@ def published(version, asset_id, *, pre=False, draft=False):
 
 def attach_extras(row, assets):
     row.setdefault("id", 21)
-    for asset_id, (name, data) in enumerate(EXTRAS.items(), start=20):
+    for asset_id, (name, data) in enumerate(extras(assets[row["assets"][0]["id"]]).items(), start=20):
         row["assets"].append({"name": name, "id": asset_id})
         assets[asset_id] = data
 
@@ -276,7 +281,7 @@ def test_historical_observations_stay_stale_and_detect_changed_assets(accepted, 
             "commit": datum["commit"],
             "release_id": 70,
             "observed": "2026-11-27",
-            "assets": {"SHA256SUMS": hashlib.sha256(b"original").hexdigest()},
+            "assets": {"SHA256SUMS": hashlib.sha256(extras(wheel.read_bytes())["SHA256SUMS"]).hexdigest()},
         }
     ]
     put(repo, REGISTRY, json.dumps(directory))
@@ -291,8 +296,18 @@ def test_historical_observations_stay_stale_and_detect_changed_assets(accepted, 
     monkeypatch.setattr(release_policy, "Github", lambda: Online(repo, [row], assets))
     with pytest.raises(ValueError, match="资产摘要已变化"):
         release_policy.published_source("prerelease")
-    assets[checksums] = b"original"
+    assets[checksums] = extras(wheel.read_bytes())["SHA256SUMS"]
     assert release_policy.published_source("prerelease", wheel)[1].commit == datum["commit"]
+    directory["candidates"] = []
+    put(repo, REGISTRY, json.dumps(directory))
+    commit(repo, "Legacy release with only a historical manifest")
+    assert release_policy.published_source("prerelease", wheel)[1].commit == datum["commit"]
+    with io.BytesIO(assets[1]) as changed:
+        with zipfile.ZipFile(changed, "a") as archive:
+            archive.comment = b"same source, changed distribution"
+        assets[1] = changed.getvalue()
+    with pytest.raises(ValueError, match="SHA256SUMS"):
+        release_policy.published_source("prerelease", wheel)
 
 
 def test_plain_discovery_lists_independent_targets_with_fixed_policy(accepted, tmp_path, monkeypatch, capsys):
@@ -357,6 +372,9 @@ def test_missing_release_extras_preserve_independent_candidate(accepted, monkeyp
     attach_extras(row, assets)
     state = release_policy.evidence()
     assert release_policy.recommended("prerelease", state)["verified_scope"] == "signed_release"
+    row["assets"].append({"id": 99, "name": "unapproved.txt", "state": "uploaded", "size": 1})
+    assert release_policy.recommended("prerelease", release_policy.evidence())["status"] == "unknown"
+    row["assets"].pop()
     assets[20] = b"substituted pyz"
     state = release_policy.evidence()
     assert release_policy.recommended("prerelease", state)["status"] == "unknown"
@@ -369,7 +387,7 @@ def test_conflicting_accepted_records_disable_matching_release_and_candidate(acc
     alternative = kit_wheel(V, source, "Summary: different wheel\n")
     alternate_sha = hashlib.sha256(alternative).hexdigest()
     put(repo, "docs/approval.md", f"Signed {item['commit']} {alternate_sha}")
-    (repo / "docs/kit.zip").write_bytes(zipped({WHEEL: alternative, **EXTRAS}))
+    (repo / "docs/kit.zip").write_bytes(zipped({WHEEL: alternative, **extras(alternative)}))
     artifact = commit(repo, "Different signed wheel")
     other = {**item, "sha256": alternate_sha, "artifact_commit": artifact}
     replace_registry(repo, [item, other])
@@ -473,3 +491,18 @@ def test_discovery_uses_effective_template_contract(accepted, tmp_path, capsys, 
     data = report["project"]["value"]
     assert data["template_version"] == version and data["template_version_evidence"]["status"] == status
     assert report["upstream"]["publication_cache"]["status"] == "not_used"
+
+
+def test_offline_candidate_conflicts_with_recorded_pyz(accepted):
+    repo, item, _ = accepted
+    history = dict(
+        tag=item["tag"],
+        version=V,
+        commit=item["commit"],
+        prerelease=True,
+        observed="2026-11-28",
+        assets={item["wheel"]: item["sha256"], "devkit.pyz": "f" * 64},
+    )
+    replace_registry(repo, [item], [history])
+    observed = release_policy.recommended("candidate", release_policy.evidence(repo))
+    assert observed["status"] == "unknown" and "历史摘要" in observed["reason"]

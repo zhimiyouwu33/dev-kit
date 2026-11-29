@@ -5,7 +5,7 @@ import shlex
 from datetime import UTC, datetime
 from pathlib import Path
 
-from devkit.core.release_candidates import candidates, observation, release_targets
+from devkit.core.release_candidates import candidates, observation
 from devkit.core.release_history import (
     active_candidates,
     apply_history,
@@ -14,6 +14,7 @@ from devkit.core.release_history import (
     historical_publications,
 )
 from devkit.core.release_origin import REGISTRY, Github, Local, version_at
+from devkit.core.release_publications import release_targets
 from devkit.core.update_source import OFFICIAL, Source
 from devkit.migrations import version_key
 

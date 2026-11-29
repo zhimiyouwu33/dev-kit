@@ -58,3 +58,5 @@ Codex 主会话及只读 reviewer 的当前回合记录为 gpt-6.2-astra / high�
 签收的 `0.2.0a17` 产品为 `fc3b5bbef7b1ded087ec23073a5a3deac914bc15`，树为 `c6352a86324299701a99611b3e730f35a9dd999b`，交付提交为 `b26a8843d0668ea99ca29c148eae6aa9c87d8add`。签收 wheel SHA-256 为 `edfec8709774c21da9b0198c2d67f482b0b5d355583388ef4d794865ee7db519`，替代首份 a17 wheel `1fe090d467b7ad05d8253bb32bdb87ae16481c5713c9f756a3ac25c68632e992`。两份制品按各自固定交付提交保留。
 
 接回沿用上述固定产品测试证据。新采用与同版本控制槽切换见[快速开始](../../../manual/quickstart.md)和[工作树日常入口](../../../manual/update.md#工作树日常入口a17)。正式远端发布仍按[发布流程](../../../manual/release.md)单独处理。
+
+main 接回点为 `d0a16dab783bd45f2083f369269c2e58b3767275`，候选登记固定于 `93c526af5566627c9efaa664ad8585a4c722ea01`。逐项比对受测源码、模板、锁文件、构建输入、运行时及测试均无差异。按登记导出原四件制品后，在空的独立槽离线安装签收 wheel，版本查询返回 `devkit 0.2.0a17`，只读版本发现返回上述摘要，候选状态为 `verified`。

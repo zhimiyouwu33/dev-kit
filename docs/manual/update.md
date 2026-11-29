@@ -1,13 +1,13 @@
 # 更新已安装的 Kit
 
 - 状态：有效
-- 更新：2026-11-28
+- 更新：2026-11-29
 
 从 v0.2.0a5 起可用 `devkit update` 统一更新。a4 已有的 `devkit upgrade` 用于项目模板。先核对实际执行的 `command -v devkit` 与 `devkit --version`。统一更新面向 uv 管理的安装。本机程序、项目模板、宿主配置及区域分别显示更新结果。
 
 ## 工作树日常入口（a17）
 
-先在账户自有的持久独立控制槽安装已核验的 a17 或兼容后继 wheel。控制槽负责选择，业务项目可以继续用此前的固定 launcher 和原 wheel。以下示例中的 control 是控制槽内 devkit 的绝对路径，shared 是采用前查得的账户共享 devkit 绝对路径。
+先在账户自有的持久独立控制槽安装已核验的最终签收 a17 wheel。产品提交为 `fc3b5bbef7b1ded087ec23073a5a3deac914bc15`，wheel SHA-256 为 `edfec8709774c21da9b0198c2d67f482b0b5d355583388ef4d794865ee7db519`。首份 a17 wheel `1fe090d467b7ad05d8253bb32bdb87ae16481c5713c9f756a3ac25c68632e992` 已被替代。控制槽负责选择，业务项目可以继续用此前的固定 launcher 和原 wheel。GitHub Release 仍按独立发布门禁处理。以下示例中的 control 是控制槽内 devkit 的绝对路径，shared 是采用前查得的账户共享 devkit 绝对路径。
 
 ```bash
 neutral="$HOME/.local/share/devkit/entry/bin"

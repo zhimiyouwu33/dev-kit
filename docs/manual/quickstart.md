@@ -1,6 +1,6 @@
 # 快速开始
 
-当前已签收候选及固定安装包见[版本登记](../handoff/versions.json)。a16 的下载、SHA-256 和独立槽安装命令见[已签收制品](../handoff/release-lifecycle/scope.md#已签收制品)。
+当前已签收候选及固定安装包见[版本登记](../handoff/versions.json)。a17 最终签收产品、制品摘要和验收范围见[WK-PROJECT-ENTRY-01 最终签收](../requirements/changes/fix-project-entry/tasks.md#最终签收)。正式远端发布仍受发布门禁约束。
 
 - 状态：有效
 - 更新：2026-11-29
@@ -10,16 +10,27 @@
 
 ## 安装
 
-需要 Python 3.12 或更高版本。先从[版本登记](../handoff/versions.json)选适用的已签收候选，或从获准访问的 [GitHub Releases](https://github.com/zhimiyouwu33/workflow-kit/releases)选已发布的稳定或预发行版本。候选用登记的 artifact_commit 取 archive，核实 archive_sha256 后解压。发布件下载同次 Release 的四件附件，与批准回执的摘要逐项核对。下例在已核对的制品目录创建新槽，wheel 应与所选版本一致。
+需要 Python 3.12 或更高版本。a17 可从签收登记取得，正式发布待单独处理。选择已发布的稳定版或预发行版时，从对应发布页下载四件附件，逐项对照批准回执。[GitHub Releases](https://github.com/zhimiyouwu33/workflow-kit/releases)
+
+下面从 Kit 检出目录运行签收核验，把 a17 附件导出到持久目录，再核对内部清单及 wheel 并安装到独立槽。示例使用尚未存在的制品目录和控制槽目录。
 
 ```sh
-sha256sum -c SHA256SUMS &&
-  uv venv --python 3.13 ./kit-slot &&
-  uv pip install --python ./kit-slot/bin/python --no-index ./devkit-*-py3-none-any.whl &&
-  ./kit-slot/bin/devkit --version
+kit=/绝对路径/wk-main
+artifacts="$HOME/.local/share/devkit/artifacts/a17-q1"
+slot="$HOME/.local/share/devkit/control-a17-q1"
+mkdir -p "$HOME/.local/share/devkit/artifacts" &&
+  test ! -e "$artifacts" &&
+  test ! -e "$slot" &&
+  (cd "$kit" && python3 scripts/verify-release.py 0.2.0a17 fc3b5bbef7b1ded087ec23073a5a3deac914bc15 \
+    --registry-ref 93c526af5566627c9efaa664ad8585a4c722ea01 --export "$artifacts") &&
+  (cd "$artifacts" && sha256sum -c SHA256SUMS) &&
+  printf '%s  %s\n' 'edfec8709774c21da9b0198c2d67f482b0b5d355583388ef4d794865ee7db519' "$artifacts/devkit-0.2.0a17-py3-none-any.whl" | sha256sum -c - &&
+  uv venv --python '>=3.12' "$slot" &&
+  uv pip install --python "$slot/bin/python" --no-index "$artifacts/devkit-0.2.0a17-py3-none-any.whl" &&
+  "$slot/bin/devkit" --version
 ```
 
-采用 a17 日常入口时，先在账户配置一次中性目录，再为每个工作树选择已有固定 launcher。之后进入项目即可直接运行 `devkit`。安装前后的核验及升级步骤见[工作树日常入口](update.md#工作树日常入口a17)。
+采用 a17 日常入口时，使用上述新控制槽配置一次中性目录，再为每个工作树选择已有固定 launcher。之后进入项目即可直接运行 `devkit`。首份 a17 使用者的控制槽迁移、项目核验及回退步骤见[工作树日常入口](update.md#工作树日常入口a17)。
 
 有在途任务依赖现有 CLI 时，先用独立控制环境预览升级范围，步骤见[统一更新](update.md#首次使用)。
 

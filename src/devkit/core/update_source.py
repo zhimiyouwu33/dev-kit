@@ -1,7 +1,6 @@
 """Resolve and verify an explicitly selected update source and its immutable target."""
 
 import hashlib
-import json
 import re
 import subprocess
 import tempfile
@@ -92,17 +91,8 @@ class Source:
                 if kind != "blob" or mode not in {"100644", "100755"}:
                     raise ValueError(f"wheel 源码树入口无效：{name}")
                 expected[name.removeprefix("src/")] = blob
-            actual = {}
             with zipfile.ZipFile(self.url) as archive:
-                for name in archive.namelist():
-                    if name.endswith("/") or re.fullmatch(r"devkit-[^/]+\.dist-info/[^/]+", name):
-                        continue
-                    data = archive.read(name)
-                    header = f"blob {len(data)}\0".encode()
-                    algorithm = "sha256" if len(self.commit) == 64 else "sha1"
-                    actual[name] = hashlib.new(algorithm, header + data).hexdigest()
-            if not expected or expected != actual:
-                raise ValueError("wheel 包文件与声明的 Git 提交不同，请核对构建来源")
+                verify_wheel_files(archive, expected, self.commit)
 
     def spec(self):
         if self.kind == "wheel":
@@ -110,6 +100,21 @@ class Source:
                 raise ValueError("wheel SHA-256 与固定目标不一致")
             return self.url
         return "git+" + self.url + "@" + self.pin
+
+
+def verify_wheel_files(archive, expected, commit):
+    actual = {}
+    algorithm = "sha256" if len(commit) == 64 else "sha1"
+    for name in archive.namelist():
+        if name.endswith("/") or re.fullmatch(r"devkit-[^/]+\.dist-info/[^/]+", name):
+            continue
+        if name in actual:
+            raise ValueError(f"wheel 包含重复路径：{name}")
+        data = archive.read(name)
+        header = f"blob {len(data)}\0".encode()
+        actual[name] = hashlib.new(algorithm, header + data).hexdigest()
+    if not expected or expected != actual:
+        raise ValueError("wheel 包文件与声明的 Git 提交不同，请核对构建来源")
 
 
 def select(channel, git_url=None, commit=None, wheel=None, sha256=None, experimental_ref=None):
@@ -130,72 +135,60 @@ def select(channel, git_url=None, commit=None, wheel=None, sha256=None, experime
             raise ValueError("固定来源需要 --commit [--git-url] 或 --wheel 与 --sha256")
         target.spec()
         return target
-    if any((git_url, commit, wheel, sha256)) or channel not in {"stable", "experimental"}:
-        raise ValueError("仅 fixed 来源允许指定提交或制品")
+    if any((git_url, commit, wheel, sha256)) or channel not in {"stable", "prerelease", "experimental"}:
+        raise ValueError("该线路不接受手动指定的提交或制品")
     if channel == "experimental":
-        ref = experimental_ref or EXPERIMENTAL
-        if not ref.startswith("refs/heads/"):
-            raise ValueError("实验线路需为 refs/heads/ 下的完整分支名")
+        ref = experimental_ref
+        if not ref or not ref.startswith("refs/heads/"):
+            raise ValueError("首次或切换实验线路需用 --experimental-ref 指定 refs/heads/ 下的完整分支名")
         run("git", "check-ref-format", ref)
         rows = run("git", "ls-remote", "--exit-code", OFFICIAL, ref).splitlines()
-        matches = [row.split()[0] for row in rows if row.split()[1] == ref]
+        matches = [row.split()[0] for row in rows if len(row.split()) == 2 and row.split()[1] == ref]
         if len(matches) != 1:
             raise ValueError("无法确定官方实验提交")
         return Source("git", OFFICIAL, matches[0])
-    release = json.loads(
-        run(
-            "gh",
-            "release",
-            "view",
-            "--repo",
-            "github.com/zhimiyouwu33/workflow-kit",
-            "--json",
-            "tagName,isDraft,isPrerelease,publishedAt",
-        )
-    )
-    name = release.get("tagName", "")
-    if (
-        not re.fullmatch(r"v\d+\.\d+\.\d+", name)
-        or not release.get("publishedAt")
-        or release.get("isDraft") is not False
-        or release.get("isPrerelease") is not False
-    ):
-        raise ValueError("官方发布页没有标记为已发布的最新稳定版")
-    tag = "refs/tags/" + name
-    tags = dict(
-        reversed(line.split())
-        for line in run("git", "ls-remote", "--exit-code", "--tags", OFFICIAL, tag, tag + "^{}").splitlines()
-    )
-    if tag not in tags:
-        raise ValueError("官方正式发布缺少对应 Git 标签")
-    return Source("git", OFFICIAL, tags.get(tag + "^{}", tags[tag]))
+    from devkit.core.release_policy import published_source
+
+    return published_source(channel)
 
 
 def preference(args, saved, retry):
     fields = (args.git_url, args.commit, args.wheel, args.sha256)
     requested_ref = args.experimental_ref
+    local = getattr(args, "repository", None)
     if retry:
-        if args.channel or requested_ref or any(fields):
+        if args.channel or requested_ref or local or any(fields):
             raise ValueError("重试自动沿用日志固定目标，请移除来源选项")
         return retry.data["choice"], Source(**retry.data["target"])
     channel = args.channel or saved.get("channel")
     if not channel:
-        raise ValueError("首次请明确选择 --channel stable、experimental 或 fixed")
+        raise ValueError("首次请明确选择 --channel stable、prerelease、candidate、fixed 或 experimental")
     if requested_ref and args.channel != "experimental":
         raise ValueError("指定或切换实验线路需要明确提供 --channel experimental")
+    if local and channel != "candidate":
+        raise ValueError("--repository 仅用于 --discover 或 candidate 来源")
     if channel == "fixed" and not any(fields) and saved.get("channel") == channel:
         return saved, Source(**saved["source"])
     if not args.channel and "url" in saved and saved["url"] != OFFICIAL:
         raise ValueError("保存的官方仓与当前程序不同，请明确核对并选择来源")
+    if channel == "candidate":
+        if any((args.git_url, args.commit, args.sha256)):
+            raise ValueError("candidate 的提交和摘要从签收登记核对，仅允许提供 --wheel")
+        from devkit.core.release_policy import candidate_source
+
+        previous = saved if saved.get("channel") == channel else {}
+        return candidate_source(args.wheel, local, previous)
     ref = None
     if channel == "experimental":
-        ref = requested_ref or (saved.get("ref") if saved.get("channel") == channel else None) or EXPERIMENTAL
-    target = select(channel, *fields, experimental_ref=ref)
-    choice = {"channel": channel}
-    if channel != "fixed":
-        choice["url"] = OFFICIAL
-    if channel == "experimental":
-        choice["ref"] = ref
+        if requested_ref:
+            ref = requested_ref
+        elif saved.get("channel") == channel:
+            ref = saved.get("ref") or EXPERIMENTAL
+        target = select(channel, *fields, experimental_ref=ref)
+        if not requested_ref:
+            return saved, target
+        return {"channel": channel, "url": OFFICIAL, "ref": ref}, target
+    target = select(channel, *fields)
     if channel == "fixed":
-        choice["source"] = target.record()
-    return choice, target
+        return {"channel": channel, "source": target.record()}, target
+    return {"channel": channel, "url": OFFICIAL}, target

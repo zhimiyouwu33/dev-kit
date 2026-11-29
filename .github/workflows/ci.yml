@@ -5,6 +5,10 @@ on:
     branches: [main, feat/codex-phase6]
   pull_request:
   workflow_call:
+    inputs:
+      product:
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -18,7 +22,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.product || github.sha }}
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: 比较候选与历史发布身份
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: python3 scripts/verify-release.py --compare-base "$BASE"
       - run: uv sync --frozen
       - run: uv lock --check
       - run: uv run ruff check src tests
@@ -35,6 +47,8 @@ jobs:
         python: ["3.12", "3.14"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.product || github.sha }}
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:

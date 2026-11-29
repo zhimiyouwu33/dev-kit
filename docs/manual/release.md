@@ -27,4 +27,4 @@
 4. 审核者从有私库访问权限的另一环境读回标签和发布状态、实际下载四件附件，逐字节比对签收制品，复核发布说明及可见范围。用发布 wheel 建独立槽，演练项目发现、选择、旧固定与恢复。完成后更新同一登记中的 publication、观察时间、阻断和证据链接；用户入口引用该登记。
 5. 收尾汇报当前各维度状态、证据、实际限制和下一动作。缺少认证时由具有发布权限的账号恢复访问，缺 CI 结果时获取成功的固定产品矩阵；保留原失败记录。一般咨询、普通小修按其直接影响处理。
 
-登记的 commit/tree 固定产品，artifact_commit/archive 定位 ZIP，wheel/sha256 锁定安装件，receipt 或 archive_sha256 固定其余制品。approval_commit/approval 固定签收依据，integrated 为接回提交。tag 与 release_url 是目标位置；publication 表示有日期的观测。首次冻结可登记 pending，主审通过后更新状态。已发布制品如需修补，使用后继版本和新标签。
+登记的 commit/tree 固定产品，artifact_commit/archive 定位 ZIP，wheel/sha256 锁定安装件，receipt 或 archive_sha256 固定其余制品。approval_commit/approval 固定签收依据，integrated 为接回提交。tag 与 release_url 是目标位置；publication 表示有日期的观测。首次冻结可登记 pending，主审通过后更新状态。已发布制品如需修补，使用后继版本和新标签。PR 检查将变更和基点的已登身份逐项对照；本地可运行 `python3 scripts/verify-release.py --compare-base 原基点完整提交`。

@@ -1,20 +1,10 @@
 # devkit
 
-WK-UPSTREAM-01 已通过网页主审并接回 main。a15 的精确安装包、现有项目升级和 NT 独立接入见[签收制品与发布进度](docs/handoff/upstream-assets/publication.md)。
-
-已发布的实验版是 [`v0.2.0a11`](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a11)，稳定版是 `v0.1.0`。a14 为已接回 main 的本地验收候选，预发布草稿、固定制品和实际验证见[候选接手](docs/requirements/changes/add-architecture-evolution/acceptance.md)。历史施工线为 `feat/wk-design-01`，`v0.2.0a3+design.1` 和 `v0.2.0a3+design.2` 是中间 Git 标签，没有对应的 GitHub 发布包。历史更新按版本保留在[更新说明](CHANGELOG.md)。
+查本项目可采用的 Kit 版本，从[版本发现与升级](docs/manual/update.md)开始。已验收候选与固定制品在[版本登记](docs/handoff/versions.json)，稳定版与预发行的实际发布状态由[GitHub Releases](https://github.com/zhimiyouwu33/workflow-kit/releases)核实。访问私库需要仓库权限。
 
 第一次使用从[快速开始](docs/manual/quickstart.md)安装并建项目。遇到具体任务可查[操作指南](docs/manual/how-to.md)，选择技能或委派助手可查[中文调用示例](docs/manual/reference.md#技能怎么选)。两种宿主的确切调用名见[生成的完整清单](docs/agents/skills.md)。Agent 从[接手指南](docs/agents/guide.md)核对任务、写权和宿主入口。
 
-首次安装实验版，或确认使用同一 CLI 的所有项目均可切换版本后，按以下步骤安装。多个项目共用安装时先查[共享 CLI 使用边界](docs/manual/update.md#多个项目共用-cli)。下载需要私有仓库访问权限。
-
-```sh
-download_dir=$(mktemp -d) &&
-  gh release download v0.2.0a11 --repo zhimiyouwu33/workflow-kit --dir "$download_dir" &&
-  (cd "$download_dir" && shasum -a 256 -c SHA256SUMS) &&
-  uv tool install --reinstall "$download_dir/devkit-0.2.0a11-py3-none-any.whl" &&
-  devkit --version
-```
+首次安装从[快速开始](docs/manual/quickstart.md)选择发布件或已签收候选，核对固定制品摘要后安装到独立槽。Kit 维护者按[发布生命周期](docs/manual/release.md)核对接回、授权和发布回读。
 
 CLI 升级不会自动更新已有项目模板；进入项目后先运行 `devkit upgrade --dry-run` 审阅差异，再决定是否应用。完整安装步骤见[快速开始](docs/manual/quickstart.md)，模板更新与回退见[操作指南](docs/manual/how-to.md#升级-cli-与项目模板)。
 
@@ -32,7 +22,7 @@ devkit 是供 Claude Code 和 Codex 共用的项目开发工具包。安装发�
 
 ## 第一个项目
 
-需要 Python 3.12 或以上、Git 和 uv。下面的克隆命令用于开发 Kit 的 main 分支，不是用户安装入口；要安装已发布版本，请使用上面的发布包命令。已经在该分支的干净检出时，可从第三行开始。要复现实验，可在安装前切换到对应提交。开发者在 Kit 仓库可用 `uv tool install --reinstall .` 安装当前检出。
+需要 Python 3.12 或以上、Git 和 uv。下面的克隆命令用于开发 Kit 的 main 分支，不是用户安装入口；要安装已发布版本，请按快速开始核对制品和摘要。已经在该分支的干净检出时，可从第三行开始。要复现实验，可在安装前切换到对应提交。开发者在 Kit 仓库可用 `uv tool install --reinstall .` 安装当前检出。
 
 ```sh
 git clone --branch main --single-branch https://github.com/zhimiyouwu33/workflow-kit.git workflow-kit-codex

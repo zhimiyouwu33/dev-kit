@@ -5,6 +5,16 @@
 
 从 v0.2.0a5 起可用 `devkit update` 统一更新。a4 已有的 `devkit upgrade` 用于项目模板。先核对实际执行的 `command -v devkit` 与 `devkit --version`。统一更新面向 uv 管理的安装。本机程序、项目模板、宿主配置及区域分别显示更新结果。
 
+## 查当前版本、候选与项目绑定
+
+a16 起在目标项目用 `devkit update --discover --root .`。加 `--json` 读取结构化结果。查询单独列出当前程序、项目模板及采用、跟踪策略、正式发布的稳定和预发行版本、签收候选和 main。使用明确可信的 Kit 完整检出时可加 `--repository /绝对路径/Kit` 离线核对该检出提交中的登记。此结果有固定观察范围；远端状态需另行在线核实。
+
+a14 或 a15 的旧启动器可继续使用。运行旧项目入口的 `doctor` 取得槽路径、版本与 wheel 摘要。在可信 a16 Kit 检出用 `uv run --project /绝对路径/Kit devkit update --discover --root /绝对路径/业务项目 --repository /绝对路径/Kit`。此时实际执行查询的是控制槽；核对业务项目启动器和原槽，分别报告。即使控制槽不可用，仍可从有权访问的 Kit main 固定提交读取 `docs/handoff/versions.json`，按 artifact_commit 下载 archive，核对 wheel SHA 和批准入口。旧版固定策略允许发现新候选。
+
+`upgrade --dry-run` 比较所用 CLI 自带模板和当前项目。输出零项说明此次模板内容没有待应用差额。要判断有无新版，请单独查询版本登记与实际远端 Release。首次采用由项目明确选择；个人开发可优先查看已签收适用候选。已有策略、共享槽、在途票和派发启动器的切换均需核准。
+
+选择 `--channel candidate --wheel /持久目录/签收.whl` 以登记摘要核对已取得的签收 wheel；本地登记可加 `--repository /绝对路径/Kit`。选 `--channel prerelease` 或 `--channel stable` 查询相应已发布 Release。恢复旧版本用原项目入口和此前保存的模板回执。固定版本需从该版本验收回执取完整提交或可信 wheel 与 SHA，使用 `--channel fixed`。开发分支通过 `--channel experimental --experimental-ref refs/heads/分支名` 明确选取。历史 experimental 的原有来源按原配置解释，先发现、预览目标，核准后才切换到新策略。
+
 ## 项目专用入口（a10）
 
 在项目外保留固定 wheel、发布校验和以及每版本独立的工具槽。以下变量分别填写已核实的发布目录、目标工作区、尚未使用的新槽和自有目录中的新脚本路径。脚本名称由项目自己选择，例如 nly-kit。
@@ -58,7 +68,7 @@ control_dir=$(mktemp -d) &&
 
 默认只预览。从项目外调用针对本机，在已接入项目的子目录或区域工作树内调用时再核总包与各区。审阅后，在同一命令加 `--apply` 进行一次确认。对已获准执行的非交互环境可使用 `--yes`。安装后从新进程再运行 `command -v devkit` 和 `devkit --version`。
 
-首次选择 `stable`、`experimental` 或 `fixed`。稳定线路通过已登录的 GitHub CLI 读取官方最新正式 Release，再把发布标签解析为完整提交，实验线路默认跟随 `feat/wk-design-01`，也可用 `--channel experimental --experimental-ref refs/heads/分支名` 明确选择并保存官方分支，固定来源绑定完整 Git 提交或经校验的 wheel。以后直接运行 `devkit update` 查看已选线路。切换来源需明确确认。固定 wheel 应同时提供 `--wheel`、`--sha256`、`--git-url` 和 `--commit`。执行前逐文件比对源码与包，只有摘要时可预览。
+首次采用及历史实验分支的迁移见本页“查当前版本、候选与项目绑定”。手动选择固定 wheel 时提供 `--wheel`、`--sha256`、`--git-url` 和 `--commit`。执行前逐文件比对源码与包，只有摘要时可预览。
 
 ## 在途保护与恢复
 

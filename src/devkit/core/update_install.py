@@ -47,7 +47,7 @@ class Installed:
         return asdict(self)
 
 
-def installed(env=None):
+def installed(env=None, *, probe=True):
     env = dict(os.environ if env is None else env)
     entry = shutil.which("devkit", path=env.get("PATH"))
     if not entry:
@@ -65,12 +65,22 @@ def installed(env=None):
     ):
         raise ValueError("uv 安装记录或附加工具与普通 devkit 工具环境不一致")
     py = tool / "bin/python"
-    probe = "import importlib.metadata as m; d=m.distribution('devkit'); print(d.version); print(d.locate_file(''))"
-    version, site = run(str(py), "-IB", "-c", probe, env=env).splitlines()
-    site = Path(site)
+    if probe:
+        command = (
+            "import importlib.metadata as m; d=m.distribution('devkit'); print(d.version); print(d.locate_file(''))"
+        )
+        version, site = run(str(py), "-IB", "-c", command, env=env).splitlines()
+        site = Path(site)
+        (info,) = site.glob("devkit-*.dist-info")
+    else:
+        (info,) = tool.glob("lib/python*/site-packages/devkit-*.dist-info")
+        site = info.parent
+        metadata = Parser().parsestr((info / "METADATA").read_text())
+        version = metadata["Version"]
+        if metadata["Name"] != "devkit" or not version:
+            raise ValueError("安装元数据无法核对程序名和版本")
     if not site.resolve().is_relative_to(tool.resolve()):
         raise ValueError("devkit 安装路径不属于 uv 工具环境")
-    (info,) = site.glob("devkit-*.dist-info")
     direct = json.loads((info / "direct_url.json").read_text())
     url = direct["url"]
     requirement = receipt["requirements"][0]
@@ -108,7 +118,8 @@ def installed(env=None):
     }
     if not files or set(files) != actual_names:
         raise ValueError("实际 devkit 目录与安装记录不一致，请检查额外或缺失的文件")
-    if run(entry, "--version", env={**env, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": ""}) != f"devkit {version}":
+    preview_env = {**env, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": ""}
+    if probe and run(entry, "--version", env=preview_env) != f"devkit {version}":
         raise ValueError("PATH 新进程版本与 uv 工具元数据不一致")
     return Installed(
         str(wanted), version, str(py), source, hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()

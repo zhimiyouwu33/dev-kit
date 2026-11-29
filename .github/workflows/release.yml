@@ -1,16 +1,46 @@
 name: release
 
 on:
-  push:
-    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 已批准的 Kit 版本
+        type: string
+        required: true
+      product:
+        description: 已签收且已打标签的完整产品提交
+        type: string
+        required: true
 
 permissions:
   contents: read
 
+concurrency:
+  group: kit-release-${{ inputs.version }}
+  cancel-in-progress: false
+
 jobs:
+  plan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 核对登记、签收附件和不可变标签
+        env:
+          VERSION: ${{ inputs.version }}
+          PRODUCT: ${{ inputs.product }}
+        run: |
+          python3 scripts/verify-release.py "$VERSION" "$PRODUCT"
+          test "$(git rev-parse "refs/tags/v${VERSION}^{commit}")" = "$PRODUCT"
+
   ci:
-    if: ${{ !github.event.deleted }}
+    needs: plan
     uses: ./.github/workflows/ci.yml
+    with:
+      product: ${{ inputs.product }}
 
   publish:
     needs: ci
@@ -20,24 +50,34 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # Git 安装验收从当前检出按提交拉取
+          fetch-depth: 0
           persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-      - name: 核对标签与包版本
-        run: |
-          version=$(PYTHONPATH=src python3 -c 'from devkit import __version__; print(__version__)')
-          [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ && "$GITHUB_REF_NAME" == "v$version" ]]
-      - name: 构建并验证三种安装方式
-        run: |
-          python3 scripts/build-release.py
-          source_url=$(python3 -c 'from pathlib import Path; print(Path.cwd().as_uri())')
-          bash scripts/check-release.sh dist "git+${source_url}@$(git rev-parse HEAD)" "${GITHUB_REF_NAME#v}"
-      - name: 发布已验收的制品
+      - name: 安装原制品，发布并回读
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          PRODUCT: ${{ inputs.product }}
         run: |
-          remote_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)
-          [[ "$remote_sha" == "$(git rev-parse HEAD)" ]]
-          notes="$RUNNER_TEMP/devkit-release-notes.md"
-          python3 toolkit/skills/release-notes/notes.py draft --version "${GITHUB_REF_NAME#v}" --candidate "$GITHUB_SHA" > "$notes"
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "devkit ${GITHUB_REF_NAME#v}" --notes-file "$notes"
+          set -euo pipefail
+          dist="$RUNNER_TEMP/approved"
+          notes="$RUNNER_TEMP/release-notes.md"
+          tag="v$VERSION"
+          python3 scripts/verify-release.py "$VERSION" "$PRODUCT" --export "$dist"
+          bash scripts/check-release.sh "$dist" "git+file://$PWD@$PRODUCT" "$VERSION"
+          python3 toolkit/skills/release-notes/notes.py draft --version "$VERSION" --candidate "$GITHUB_SHA" > "$notes"
+          options=()
+          [[ "$VERSION" =~ (a|b|rc)[0-9]+$ ]] && options+=(--prerelease)
+          # API 列表同时包含当前发布者可见的草稿；失败时停止。
+          inventory="$RUNNER_TEMP/releases.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$inventory"
+          jq -e --arg tag "$tag" 'all(.[][]; .tag_name != $tag)' "$inventory" >/dev/null
+          remote=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)
+          test "$remote" = "$PRODUCT"
+          gh release create "$tag" "$dist"/* --verify-tag --draft "${options[@]}" --title "devkit $VERSION" --notes-file "$notes"
+          draft="$RUNNER_TEMP/draft-readback"
+          gh release download "$tag" --dir "$draft"
+          diff -qr "$dist" "$draft"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" = "$PRODUCT"
+          gh release edit "$tag" --draft=false
+          python3 scripts/verify-release.py "$VERSION" "$PRODUCT" --readback-notes "$notes"

@@ -10,17 +10,16 @@ WK-UPSTREAM-01 已通过网页主审并接回 main。a15 的精确安装包、�
 
 ## 安装
 
-拿到发布包后，用 Python 3.12 或更高版本运行。已发布的实验版是 `v0.2.0a11`，稳定版是 `v0.1.0`；访问私有仓库和下载附件需要仓库访问权限。下面固定安装 a11。需要核查 a14 的审核者请从[a14 候选接手](../requirements/changes/add-architecture-evolution/acceptance.md)取得草稿访问条件、固定制品和安装步骤。已有安装若供多个项目使用，先核实所有使用方及其在途任务；状态未知时延期替换。见[共享 CLI 使用边界](update.md#多个项目共用-cli)。
+需要 Python 3.12 或更高版本。先从[版本登记](../handoff/versions.json)选适用的已签收候选，或从获准访问的 [GitHub Releases](https://github.com/zhimiyouwu33/workflow-kit/releases)选已发布的稳定或预发行版本。候选用登记的 artifact_commit 取 archive，核实 archive_sha256 后解压。发布件下载同次 Release 的四件附件，与批准回执的摘要逐项核对。下例在已核对的制品目录创建新槽，wheel 应与所选版本一致。
 
 ```sh
-download_dir=$(mktemp -d) &&
-  gh release download v0.2.0a11 --repo zhimiyouwu33/workflow-kit --dir "$download_dir" &&
-  (cd "$download_dir" && shasum -a 256 -c SHA256SUMS) &&
-  uv tool install --reinstall "$download_dir/devkit-0.2.0a11-py3-none-any.whl" &&
-  devkit --version
+sha256sum -c SHA256SUMS &&
+  uv venv --python 3.13 ./kit-slot &&
+  uv pip install --python ./kit-slot/bin/python --no-index ./devkit-*-py3-none-any.whl &&
+  ./kit-slot/bin/devkit --version
 ```
 
-四个附件下载齐全、三件制品校验通过后再安装。已有安装可用同一命令加 `--reinstall` 更新 CLI。也可直接用 `python3 "$download_dir/devkit.pyz" --version` 运行单文件，或用 `pipx install git+https://github.com/zhimiyouwu33/workflow-kit.git@v0.2.0a11` 安装该标签的代码。中间设计标签不是发布版本，应从 GitHub 发布页选已发布版本。
+已有项目的绑定、独立控制槽和离线发现步骤见[更新与回退](update.md)。
 
 有在途任务依赖现有 CLI 时，先用独立控制环境预览升级范围，步骤见[统一更新](update.md#首次使用)。
 

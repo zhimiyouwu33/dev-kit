@@ -18,24 +18,16 @@ from devkit.runtime.region_lock import region_lock
 
 def test_official_targets_pin_once_and_reject_substitution(monkeypatch):
     a, b = "a" * 40, "b" * 40
-    lines = f"{a} refs/tags/v1.2.3\n{b} refs/tags/v1.2.3^{{}}\n{a} refs/tags/v10.0.0a1"
-    published = {"tagName": "v1.2.3", "isDraft": False, "isPrerelease": False, "publishedAt": "2026-11-27"}
-    # A newer semver tag without a GitHub Release is not the stable install.
-    lines += f"\n{a} refs/tags/v20.0.0"
+    from devkit.core import release_policy
 
-    def release_view(*args):
-        if args[0] == "gh":
-            assert args[args.index("--repo") + 1] == "github.com/zhimiyouwu33/workflow-kit"
-            return json.dumps(published)
-        return lines
-
-    monkeypatch.setattr(uv, "run", release_view)
-    stable = uv.select("stable")
-    assert stable.pin == b
+    monkeypatch.setattr(release_policy, "published_source", lambda _: uv.Source("git", uv.OFFICIAL, b))
+    assert uv.select("stable").pin == b
     monkeypatch.setattr(uv, "run", lambda *_: f"{a} {uv.EXPERIMENTAL}")
-    old = uv.select("experimental")
+    with pytest.raises(ValueError, match="指定"):
+        uv.select("experimental")
+    old = uv.select("experimental", experimental_ref=uv.EXPERIMENTAL)
     monkeypatch.setattr(uv, "run", lambda *_: f"{b} {uv.EXPERIMENTAL}")
-    assert old.spec().endswith(a) and uv.select("experimental").pin == b
+    assert old.spec().endswith(a) and uv.select("experimental", experimental_ref=uv.EXPERIMENTAL).pin == b
     with pytest.raises(ValueError):
         uv.select("stable", "file:///tmp/alt", a)
     with pytest.raises(ValueError):

@@ -818,21 +818,24 @@
 
 用途：预览或确认更新本机 Kit、项目及空闲区域。
 
-用法：`devkit update [-h] [--channel {stable,experimental,fixed}] [--experimental-ref EXPERIMENTAL_REF] [--git-url GIT_URL] [--commit COMMIT] [--wheel WHEEL] [--sha256 SHA256] [--root ROOT] [--old-cli OLD_CLI] [--resume RESUME] [--restore-template RESTORE_TEMPLATE] [--restore-cli RESTORE_CLI] [--yes | --apply | --dry-run]`
+用法：`devkit update [-h] [--channel {stable,prerelease,candidate,fixed,experimental}] [--experimental-ref EXPERIMENTAL_REF] [--git-url GIT_URL] [--commit COMMIT] [--wheel WHEEL] [--sha256 SHA256] [--root ROOT] [--repository REPOSITORY] [--json] [--old-cli OLD_CLI] [--resume RESUME] [--restore-template RESTORE_TEMPLATE] [--restore-cli RESTORE_CLI] [--discover | --yes | --apply | --dry-run]`
 
 | 参数 | 说明 | 默认值 |
 |---|---|---|
-| `--channel` | 首次选择或切换来源（可选：stable, experimental, fixed） | 无 |
+| `--channel` | 首次选择或切换来源（可选：stable, prerelease, candidate, fixed, experimental） | 无 |
 | `--experimental-ref` | 指定官方实验分支，例如 refs/heads/feat/wk-design-01 | 无 |
 | `--git-url` | 固定 Git 来源，默认官方仓；本地仓使用 file:///绝对路径 | 无 |
 | `--commit` | 固定 Git 完整提交号 | 无 |
-| `--wheel` | 固定的本地 wheel | 无 |
+| `--wheel` | fixed 或 candidate 使用的持久本地 wheel | 无 |
 | `--sha256` | wheel 的预期 SHA-256 | 无 |
 | `--root` | 从该目录定位项目，默认当前目录 | 无 |
+| `--repository` | 从本地 Kit Git 检出读取候选固定证据 | 无 |
+| `--json` | 以 JSON 输出发现结果 | 关 |
 | `--old-cli` | 在途任务继续使用的独立旧版 uv 工具入口 | 无 |
 | `--resume` | 重试原日志中的固定目标 | 无 |
 | `--restore-template` | 从日志还原上次未提交的模板变更 | 无 |
 | `--restore-cli` | 按日志核验并重装旧 CLI | 无 |
+| `--discover` | 只读查看程序、项目、来源策略和候选证据 | 关 |
 | `--yes` | 确认本次计划、来源选择及安全写入 | 关 |
 | `--apply` | 展示计划后询问一次确认 | 关 |
 | `--dry-run` | 只读预览（默认） | 关 |

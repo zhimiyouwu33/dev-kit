@@ -112,6 +112,7 @@ def launch(binding, argv):
         or digest(python) != binding["python_sha"]
     ):
         raise ValueError("项目、程序或来源已改变，请核对后重新绑定")
+    discovery_args = None
     codex_args = None
     if argv[:1] == ["codex"]:
         parser = argparse.ArgumentParser(prog="项目入口 codex", allow_abbrev=False)
@@ -119,15 +120,33 @@ def launch(binding, argv):
         parser.add_argument("--skills", nargs="+", default=[])
         parser.add_argument("--exclude-path", action="append", default=[])
         codex_args = parser.parse_args(argv[1:])
+    elif argv[:2] == ["update", "--discover"]:
+        parser = argparse.ArgumentParser(prog="项目入口 update --discover", allow_abbrev=False)
+        parser.add_argument("--repository", type=Path)
+        parser.add_argument("--json", action="store_true")
+        options = parser.parse_args(argv[2:])
+        discovery_args = ["update", "--discover"]
+        if options.repository:
+            discovery_args += ["--repository", str(options.repository.resolve(strict=True))]
+        if options.json:
+            discovery_args.append("--json")
     elif argv not in (["doctor"], ["update"], ["update", "--dry-run"]):
-        raise ValueError("用法：项目入口 doctor | update [--dry-run] | codex [exec]")
-    print(f"{root} · {entry} · {version} · {source.url} · SHA-256 {source.pin}", flush=True)
+        raise ValueError(
+            "用法：项目入口 doctor | update [--dry-run] | update --discover [--json] [--repository Kit] | codex [exec]"
+        )
+    print(
+        f"{root} · {entry} · {version} · {source.url} · SHA-256 {source.pin}",
+        file=sys.stderr if discovery_args else sys.stdout,
+        flush=True,
+    )
     os.chdir(root)
     os.environ["PATH"] = str(entry.parent) + os.pathsep + os.environ.get("PATH", "")
     os.environ.pop("PYTHONPATH", None)
     os.environ.pop("PYTHONHOME", None)
     os.environ["VIRTUAL_ENV"] = str(slot)
     os.environ["CODEX_HOME"] = binding["codex_home"]
+    if discovery_args:
+        os.execv(python, [str(python), "-IB", str(entry), *discovery_args, "--root", str(root)])
     if codex_args is not None:
         from devkit.core import codex_skills, project_roles
         from devkit.core.upgrade_plan import effective_version

@@ -2,7 +2,7 @@
 
 ## [0.2.0a16]
 
-WK-RELEASE-LIFECYCLE-01 的 Q1/Q2 修正固定为 a16 候选。共享 CLI 的 stable、fixed 与 experimental 来源策略只管理共享安装；项目启动器绑定、模板版本和项目跟踪策略归项目自身维护者及写者，缺少依据时报告未知。Kit 可查询当前程序、项目、正式发布、已验收候选与 main，并核对候选制品身份；本地快照和受限的远端查询会注明依据与限制。审核分支上的固定制品可下载核验；网页主审签收、获准接回、批准采用及正式 Release 仍待。固定制品和逐项验收见[a16 交付回执](docs/handoff/release-lifecycle/INDEX.md)。
+WK-RELEASE-LIFECYCLE-01 已整体签收并接回 main，Q1、Q2 已关闭。共享 CLI 的 stable、fixed 与 experimental 来源策略只管理共享安装；项目启动器绑定、模板版本和项目跟踪策略归项目自身维护者及写者，缺少依据时报告未知。Kit 可查询当前程序、项目、正式发布、已验收候选与 main，并核对候选制品身份；本地快照和受限的远端查询会注明依据与限制。签收制品可下载核验，各项目按自身写权选择采用。正式 GitHub Release 仍待发布门禁及专项授权。固定制品和逐项验收见[a16 交付回执](docs/handoff/release-lifecycle/INDEX.md)。
 
 获得采用批准后，采用者须核对固定 wheel，并在独立槽重装 CLI；CLI 重装不会自动修改项目模板或项目导航。项目自有 `AGENTS.md` 和 `docs/agents/guide.md` 导航由项目写者审阅后人工逐段采用，模板预览不代替批准。已有在途任务沿用派发时的程序、绑定、基点和写者，迁移前先核对写权。查询、切换与回退步骤见[更新手册](docs/manual/update.md)。
 

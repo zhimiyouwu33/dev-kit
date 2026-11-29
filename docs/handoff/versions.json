@@ -128,14 +128,14 @@
       "version": "0.2.0a16",
       "tag": "v0.2.0a16",
       "wheel": "devkit-0.2.0a16-py3-none-any.whl",
-      "approval": null,
-      "integrated": null,
+      "approval": "docs/handoff/release-lifecycle/scope.md",
+      "integrated": "f997f6075bc7a6791d46c1f07c373e22b3898d5f",
       "publication": "unpublished",
       "scope": "WK-RELEASE-LIFECYCLE-01-Q1",
       "observed": "2026-11-29",
       "archive": "docs/handoff/release-lifecycle/scope-release.zip",
       "evidence": "docs/handoff/release-lifecycle/scope.md",
-      "status": "pending",
+      "status": "accepted",
       "commit": "3b2aa22e1960f786500c169321e7918cc53558d4",
       "tree": "62fd9e0cdee17dc1cf7bba049ea6f0eb07000ecb",
       "artifact_commit": "a2e2247c0dfcc198469e49efff1846c4f5889edc",
@@ -145,11 +145,12 @@
         "077aedd23593fefaf8b0b48ddcd210ec886ac83c545c491f5840fa0050ab77b3"
       ],
       "limitations": [
-        "独立审核分支固定制品，测试范围见差额验收。"
+        "Linux 固定产品已验；平台矩阵及正式发布另按发布流程处理。"
       ],
       "blockers": [
-        "等待网页主审签收、获准接回及远端发布门禁。"
-      ]
+        "正式发布需有效的私库发布与附件权限、通过的固定产品远端 CI 和 a16 专项发布授权。"
+      ],
+      "approval_commit": "f997f6075bc7a6791d46c1f07c373e22b3898d5f"
     }
   ],
   "published_observations": [

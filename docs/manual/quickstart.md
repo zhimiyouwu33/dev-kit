@@ -1,9 +1,9 @@
 # 快速开始
 
-WK-UPSTREAM-01 已通过网页主审并接回 main。a15 的精确安装包、现有项目升级和 NT 独立接入见[签收制品与发布进度](../handoff/upstream-assets/publication.md)。
+当前已签收候选及固定安装包见[版本登记](../handoff/versions.json)。a16 的下载、SHA-256 和独立槽安装命令见[已签收制品](../handoff/release-lifecycle/scope.md#已签收制品)。
 
 - 状态：有效
-- 更新：2026-11-28
+- 更新：2026-11-29
 - 负责：devkit
 
 本教程带你装好 devkit，新建或接入项目，并检查本机环境。

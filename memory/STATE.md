@@ -1,6 +1,6 @@
 # 当前接手状态
 
-WK-RELEASE-LIFECYCLE-01-Q1 的 a16 后继已提交网页主审复核。修正项目启动器与共享 CLI 的策略归属，并让旧项目在升级预览中逐段采用查询导航。产品为 `3b2aa22e1960f786500c169321e7918cc53558d4`，已签收候选仍为 a15。a15 正式发布受本机 gh 401 和固定产品 CI 缺失阻断。[差额验收、固定制品与回退](../docs/handoff/release-lifecycle/scope.md)。
+WK-RELEASE-LIFECYCLE-01 已整体签收并接回 main，Q1、Q2 关闭。最新已签收候选为 0.2.0a16，产品 `3b2aa22e1960f786500c169321e7918cc53558d4`，接回点 `f997f6075bc7a6791d46c1f07c373e22b3898d5f`。沿用固定产品全量 679 项通过及 3 项可选插件另测通过的证据。a15、a16 正式发布余项独立保留。[签收回执、安装与升级](../docs/handoff/release-lifecycle/scope.md)。
 
 - 更新：2026-11-29
 - WK-UPSTREAM-01-Q1 的修补产品本机受测 SHA 为 4bb5bae1ccc40a9a4c722408484497b80e0d2f94，GitHub 同树产品为 f983de6a878170c3567a948bd0716c7cca058242。旧产品与 a14 标签留在既有父链。

@@ -1,14 +1,16 @@
-# a16 候选交付
+# a16 签收交付
 
 - 状态：有效
 - 更新：2026-11-29
 - 负责：toolkit
 
-本轮待签收的修订产品为 `3b2aa22e1960f786500c169321e7918cc53558d4`。请从[主审差额回执与安装方法](scope.md)读取现行候选；[修订制品](scope-release.zip)和[实证包](scope-evidence.zip)与下文原验收分开保存。
+WK-RELEASE-LIFECYCLE-01 已整体签收并接回 main，Q1、Q2 已关闭。签收产品为 `3b2aa22e1960f786500c169321e7918cc53558d4`。请从[主审差额回执与安装方法](scope.md)取得签收制品；[修订制品](scope-release.zip)和[实证包](scope-evidence.zip)与下文原验收分开保存。
+
+以下为原产品 8a49d945 提审时的历史记录，供追溯当时的安装命令、版本发现和逐项验收。
 
 ## 原产品 8a49d945 的验收记录
 
-WK-RELEASE-LIFECYCLE-01 的 a16 已固定待审。[安装归档](kit-release.zip) 包含 wheel、源码包、单文件程序和 SHA256SUMS，归档 SHA-256 为 `24248c1baa412a48f20ba3fbdb07b706968e29a1e3245dbe60cb4633ff6c52ea`。产品提交为 `8a49d945cc61e9991c1210adae26ba82246892af`，Git 树为 `f7b96d11768ffe81d1174f614f03888e814056fe`。最新已签收候选及实际发布须查[版本登记](../versions.json)。
+WK-RELEASE-LIFECYCLE-01 的 a16 曾固定待审。[当时的安装归档](kit-release.zip) 包含 wheel、源码包、单文件程序和 SHA256SUMS，归档 SHA-256 为 `24248c1baa412a48f20ba3fbdb07b706968e29a1e3245dbe60cb4633ff6c52ea`。产品提交为 `8a49d945cc61e9991c1210adae26ba82246892af`，Git 树为 `f7b96d11768ffe81d1174f614f03888e814056fe`。最新已签收候选及实际发布须查[版本登记](../versions.json)。
 
 下载归档并核对以上摘要，解压到新的本地目录，在该目录运行 `sha256sum -c SHA256SUMS`。按[更新与回退手册](../../manual/update.md)创建独立槽，在项目目录运行 `devkit update --discover --root . --repository /绝对路径/可信Kit检出`。
 
@@ -89,10 +91,10 @@ Linux x86_64、Python 3.13.13 的无筛选全量共 681 项，678 通过，3 项
 
 上一轮制品的独立全量为 675 通过、3 失败、3 跳过，退出 1。两个 Python 文件超过 250 行，两种语言的 AGENTS 模板少了基模板的版本查询段。该轮 [GitHub 固定归档](https://github.com/zhimiyouwu33/workflow-kit/blob/cdb6b72e0af23d45bce3b9a25e86b35108679874/docs/handoff/release-lifecycle/kit-release.zip) 保留原 wheel `e66324166bf911970e1930736fd947d095424cc7c7327c008546fe4b0051cb57`。后继按职责拆分模块并同步语言模板。独审核对 21 个生产定义、25 个测试与夹具定义的 AST 完整，原三项失败及历史制品的 8 项独审复验通过。见 `rejected/contracts/`、`review/`。
 
-## 网页主审入口
+## 原提审记录
 
-当前宿主未提供可用的网页浏览器，尚未收到网页 ChatGPT 的独立签收。给有权访问此私库的网页主审以下任务即可。
+原候选提交网页主审时使用以下任务。
 
 > 请独立审核 WK-RELEASE-LIFECYCLE-01。先从本页所在的固定交付提交核对源码树、版本登记、四件制品和证据包。用 A01–A18 逐项判断，特别核对真实发布和隔离演练、冷会话首答、旧项目写者与同版本不同制品。请指出阻断或给出对固定源码及 wheel SHA-256 的签收意见。a15 的既有签收与发布授权见原回执和本轮施工单。
 
-网页签收后，总包将批准记录绑定该产品提交和 wheel 摘要，再核对 main 与写者、申请接回。a16 正式发布还需取得本版本授权和绿色远端矩阵。
+最终签收与接回以[版本登记](../versions.json)为准，a16 的正式发布仍需专项授权和通过的远端矩阵。

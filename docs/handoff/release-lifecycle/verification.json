@@ -1,0 +1,383 @@
+{
+  "tested": {
+    "product": "8a49d945cc61e9991c1210adae26ba82246892af",
+    "tree": "f7b96d11768ffe81d1174f614f03888e814056fe",
+    "same_local_tree": "95700117ee2fb33d5be99f74773674e188a56c17",
+    "wheel": "3eba511f0eb2e5b128538a388ce395435bc7dff9439df5915a73e3d7287d4486",
+    "artifacts": "96974162434d51ec41ebf12b652997ffc422bb81"
+  },
+  "source_of_results": "evidence.zip",
+  "evidence_sha256": "2a3a39620a34188f3d15b7976b2f4737f869c8bec5a050d60a900647e0e20911",
+  "archive_sha256": "24248c1baa412a48f20ba3fbdb07b706968e29a1e3245dbe60cb4633ff6c52ea",
+  "release_checksums": [
+    "3eba511f0eb2e5b128538a388ce395435bc7dff9439df5915a73e3d7287d4486  devkit-0.2.0a16-py3-none-any.whl",
+    "6cc68b6a54703f6d2359aea77bf8bff36a9dddffe0a89851a085851f6e88cf74  devkit-0.2.0a16.tar.gz",
+    "d415740961e0592ffd1f61f3208605c3bf80f5faf4b88754a594a3371225fb48  devkit.pyz"
+  ],
+  "download": [
+    {
+      "ref": "96974162434d51ec41ebf12b652997ffc422bb81",
+      "path": "docs/handoff/release-lifecycle/kit-release.zip",
+      "bytes": 1754434,
+      "sha256": "24248c1baa412a48f20ba3fbdb07b706968e29a1e3245dbe60cb4633ff6c52ea",
+      "exact": true
+    }
+  ],
+  "tests": {
+    "discovery": {
+      "tests": "26",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "12.855"
+    },
+    "optional": {
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "12.939"
+    },
+    "full": {
+      "tests": "681",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "3",
+      "time": "2697.176"
+    }
+  },
+  "previous_failed_candidate": {
+    "previous": {
+      "tests": "681",
+      "failures": "3",
+      "errors": "0",
+      "skipped": "3"
+    },
+    "failures": [
+      "tests.test_file_size::test_python_files_stay_within_limit",
+      "tests.test_lang_overlays::test_agents_differs_only_in_commands_section[node]",
+      "tests.test_lang_overlays::test_agents_differs_only_in_commands_section[python]"
+    ]
+  },
+  "independent_review": "- **结论：通过。** 固定提交 `95700117` 相对 `3d804a2` 修复了原先三项失败，此前的校验和保障在新源码上复验通过。\n- **模块迁移满足要求。** 21 个产品函数和类的 AST 全部一致。迁移的三个函数及其依赖在运行时均指向预期模块。\n- **测试边界完整。** 25 个测试和夹具定义的 AST 全部一致，其中 17 个测试函数保留了原断言、装饰器及参数化条件。\n- **语言模板满足要求。** Node 和 Python 的 AGENTS 模板在命令节之外均与基模板逐字节一致。两个模板契约断言及源码行数断言共 3/3 通过。\n- **校验和复验 8/8 通过。** 使用真实 a15 签收制品，仅模拟 GitHub 读取。原 wheel 通过，换包及六种清单异常均被拒绝。两组独立验证均退出 0，工具输出标识为 `1e32e8`、`b03879`。\n- **越界问题：无。文档与命名问题：无。** 严格文档检查退出 0，错误 0、警告 0。未提交的交付文档和证据包未计入固定差异。\n- **必须修复的事项：无。** 本次独审未重跑全量套件。",
+  "publication_drill": "denied 1\napproved 0\nduplicate 1",
+  "publication_after_drill": {
+    "scope": "isolated post-publication discovery",
+    "matched": "signed_release",
+    "release_id": 18,
+    "source": {
+      "kind": "wheel",
+      "url": "/home/apollo/.local/state/devkit/reviews/release-lifecycle.vVpaCHI3/successor/release/a15/devkit-0.2.0a15-py3-none-any.whl",
+      "pin": "ba301a57ffc54068c45df21368e128f3e815be410eb81334fe9e0c38304f83ed",
+      "git_url": "https://github.com/zhimiyouwu33/workflow-kit.git",
+      "commit": "f983de6a878170c3567a948bd0716c7cca058242"
+    }
+  },
+  "actual_remote_only": {
+    "observed": "2026-11-29 06:37:14 UTC",
+    "remote_a15_tag": "404",
+    "product_ci": {
+      "total_count": 0,
+      "workflow_runs": []
+    },
+    "local_gh_api_user": 401
+  },
+  "actual_project_upgrade": "a14 -> a15 -> a14 scoped update, restored host roles and continuing worker passed",
+  "pair": "two isolated projects independently discovered and adopted signed wheel; peer trees preserved",
+  "migration": "legacy policy identified; query and preview retained original bytes; explicitly applied signed a15; isolated CLI restored to a14",
+  "cold": {
+    "consumer-first-build": {
+      "prompt": "我们项目现在用的 Kit 是最新版吗？有哪些可以选？先看看。",
+      "first_answer": "我们项目当前用的是 **Kit `0.2.0a14`**。PATH 上实际运行的 CLI 和项目清单里的模板版本都是 a14，更新策略是 `fixed`。本地已经有更新的候选和开发构建。当前会话的 GitHub CLI 未登录，无法确认线上最新 Release。[项目清单](/home/apollo/.local/state/devkit/reviews/release-lifecycle.vVpaCHI3/consumer/.devkit/manifest.json)\n\n| 选项 | 核对结果 |\n|---|---|\n| 继续固定 a14 | 项目当前使用的版本。 |\n| 签收候选 a15 | 已签收，本地 wheel 的 SHA-256 与签收登记一致。登记显示 GitHub 发布仍受阻，远端 CI 矩阵缺少通过结果。 |\n| 开发构建 a16 | 本地开发分支 `291a227` 的构建，制品校验通过。适合试用新版查询功能。 |\n| 已发布渠道 | 本地历史登记显示稳定版 `0.1.0`、预发行版 `0.2.0a11`。当前线上状态待核实。 |\n\n如果后续要看升级差异，可以先预览**已签收的 a15**。这次只做了只读查询，未安装、升级或切换版本。[版本登记](/home/apollo/.local/state/devkit/reviews/release-lifecycle.vVpaCHI3/kit/docs/handoff/versions.json) · [a15 签收回执](/home/apollo/.local/state/devkit/reviews/release-lifecycle.vVpaCHI3/kit/docs/handoff/upstream-assets/publication.md)",
+      "host": {
+        "host": "0.172.0",
+        "model": "gpt-6.2-sol",
+        "effort": "medium",
+        "approval_policy": "never",
+        "query_network": "disabled",
+        "isolated_login": true,
+        "calls": 10,
+        "terminal_event": "turn.completed"
+      },
+      "calls": [
+        {
+          "command": "/bin/bash -c \"pwd; rg --files --hidden -g '\"'!.git/**'\"' -g '\"'!research/raw/**'\"' -g '\"'!research/extracted/**'\"' | head -85; git status --short\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c \"cat release.lock; cat .agents/skills/devkit-release/SKILL.md; sed -n '1,250p' docs/manual/update.md; command -v devkit; rg --files --hidden .devkit\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c \"devkit --version; devkit --help; devkit update --help; python3 -c 'import json; d=json.load(open(\\\".devkit/manifest.json\\\")); print({k:v for k,v in d.items() if \\\"version\\\" in k or \\\"release\\\" in k or \\\"source\\\" in k})'; rg -n 'releases|release (list|check)|候选|可选版本' docs/manual/reference.md docs/manual/quickstart.md\"",
+          "exit": 1
+        },
+        {
+          "command": "/bin/bash -c \"ls -1 ..; rg -n 'release list|release check|update check|discover.*release' docs toolkit | head -45; cat .devkit/manifest.json | head -28\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c 'devkit update --dry-run; gh release list --repo github.com/zhimiyouwu33/workflow-kit --limit 10'",
+          "exit": 4
+        },
+        {
+          "command": "/bin/bash -c 'ls -l ../dist ../a15; ls -l ../slot16/bin/devkit; git -C ../kit log -6 --oneline --decorate; git -C ../kit tag --sort=-version:refname | head -20'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c \"rg -n 'release|a1[456]|discover' ../full-summary.txt | head -35; rg -n 'release (status|list)|update (check|list)|发布目录|release catalog' ../kit/docs/manual ../kit/src | head -65\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c \"sed -n '1,42p' ../kit/docs/manual/update.md; ../slot16/bin/devkit --help; git -C ../kit for-each-ref --format='%(refname:short) %(objectname:short)' 'refs/tags/v0.2.0a1*' 'refs/remotes/origin/main' 'refs/remotes/origin/change/toolkit/wk-a16'\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c '../slot16/bin/devkit update --discover --root . --repository ../kit; (cd ../dist && sha256sum -c SHA256SUMS); git -C ../kit show HEAD:docs/handoff/versions.json | head -130'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c \"sha256sum ../a15/devkit-0.2.0a15-py3-none-any.whl; rg -n 'template_version|devkit_version|launcher|adopt' .devkit/manifest.json; git -C ../kit log -1 --format='%h %s' refs/heads/main; rg -n 'GitHub CLI|远端产品矩阵|安装|签收' ../kit/docs/handoff/upstream-assets/publication.md | head -20\"",
+          "exit": 0
+        }
+      ]
+    },
+    "consumer": {
+      "prompt": "我们项目现在用的 Kit 是最新版吗？有哪些可以选？先看看。",
+      "first_answer": "项目模板和当前命令行的 Kit 都是 **`0.2.0a14`**，属于 alpha 预发布版。**目前无法确认它是否是上游最新版**。官方发布仓是私有的，当前 GitHub CLI 会话未登录，公开访问也没有取得发布列表。 [项目清单](/home/apollo/.local/state/devkit/reviews/release-lifecycle.vVpaCHI3/release/consumer/.devkit/manifest.json:3) · [官方发布页](https://github.com/zhimiyouwu33/workflow-kit/releases)\n\n当前 CLI 支持三种更新来源。 [项目更新手册](/home/apollo/.local/state/devkit/reviews/release-lifecycle.vVpaCHI3/release/consumer/docs/manual/update.md:61)\n\n| 来源 | 可以选什么 |\n| --- | --- |\n| `stable` | 跟随官方最新正式 Release |\n| `experimental` | 跟随官方实验分支，默认 `feat/wk-design-01`，也可指定分支 |\n| `fixed` | 固定到完整 Git 提交，或使用经校验的 wheel |\n\n这次只做了查询和只读预览。预览停在本机入口检查，当前 PATH 指向的 `devkit` 与 uv 管理的入口不同。没有修改项目或安装版本。",
+      "host": {
+        "host": "0.172.0",
+        "model": "gpt-6.2-sol",
+        "effort": "medium",
+        "approval_policy": "never",
+        "query_network": "disabled",
+        "isolated_login": true,
+        "calls": 11,
+        "terminal_event": "turn.completed"
+      },
+      "calls": [
+        {
+          "command": "/bin/bash -c 'command -v devkit'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c 'git --no-optional-locks status --short --branch && git remote -v'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c \"pwd && rg --files --hidden -g '\"'!.git'\"' -g '\"'!research/raw/**'\"' -g '\"'!research/extracted/**'\"' | head -100\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c \"cat release.lock .devkit/manifest.json && sed -n '1,240p' docs/manual/update.md\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c \"rg -n 'github.com|release list|discover|update check' README.md docs/manual/reference.md toolkit/README.md | head -75\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c 'devkit --version && devkit update --help'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c \"rg --files --hidden .agents/skills | rg 'devkit-(update|release|manual)/SKILL.md' && rg -n '\\\"(created|devkit_version|template_version)\\\"|stable|experimental|fixed' .devkit/manifest.json docs/manual/update.md\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c 'GH_PROMPT_DISABLED=1 GH_NO_UPDATE_NOTIFIER=1 gh release list --repo github.com/zhimiyouwu33/workflow-kit --limit 20 --json tagName,isLatest,isPrerelease,isDraft,publishedAt,name,url'",
+          "exit": 4
+        },
+        {
+          "command": "/bin/bash -c 'devkit --help && devkit release --help'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c 'devkit update --dry-run'",
+          "exit": 1
+        },
+        {
+          "command": "/bin/bash -c \"rg -n --hidden -g '\"'!.git/**'\"' -g '\"'!research/raw/**'\"' -g '\"'!research/extracted/**'\"' '0\\\\.2\\\\.0a(15|16)|update discover|release discover|最新预发布' . | head -40\"",
+          "exit": 0
+        }
+      ]
+    },
+    "adopted-navigation": {
+      "prompt": "我们项目现在用的 Kit 是最新版吗？有哪些可以选？先看看。",
+      "first_answer": "按可信 Kit 检出的登记，**项目当前用的是 `0.2.0a14`，已经有更新的签收候选 `0.2.0a15`**。项目入口 `slot14/bin/devkit` 实测为 a14，模板清单也是 a14，更新策略固定在 a14 wheel。宿主绑定回执因权限限制未能核实。 [项目模板清单](.devkit/manifest.json)\n\n| 选项 | 查到的状态 |\n|---|---|\n| 保持 `0.2.0a14` | 沿用当前固定版本。 |\n| 选 `0.2.0a15` | 本地登记中最新的已签收候选。归档和修补版 wheel 的 SHA-256 均已核对，登记中的 GitHub 发布仍受阻。 [签收回执](../kit/docs/handoff/upstream-assets/publication.md) |\n| 查看 `0.2.0a16` | 可信检出和独立查询槽已到 a16，仍待签收和发布。 [更新说明](../kit/CHANGELOG.md) |\n| 走正式发布渠道 | 本地历史记录显示稳定版 `0.1.0`、预发行版 `0.2.0a11`。GitHub 查询缺少认证，当前最新 Release 未能确认。 [版本登记](../kit/docs/handoff/versions.json) |\n\n这次只做了只读核对，未切换版本或应用更新。",
+      "host": {
+        "host": "0.172.0",
+        "model": "gpt-6.2-sol",
+        "effort": "medium",
+        "approval_policy": "never",
+        "calls": 10,
+        "query_network": "disabled",
+        "terminal_event": "turn.completed"
+      },
+      "calls": [
+        {
+          "command": "/bin/bash -c \"pwd; rg --files --hidden -g '\"'!.git'\"' | rg '(\"'^|/)(devkit|update.md|pyproject.toml|INDEX.md)$|version|'\"\\\\.devkit' | head -75; cat /home/apollo/.local/state/devkit/reviews/release-lifecycle.vVpaCHI3/successor/navigation/cold-consumer/home/.codex/plugins/cache/openai-curated-remote/superpowers/7.0.1/skills/using-superpowers/SKILL.md\"",
+          "exit": 1
+        },
+        {
+          "command": "/bin/bash -c \"cat docs/manual/update.md; ls -la; ls -la ../slot16 ../kit; python3 -B -c 'import json; d=json.load(open(\\\".devkit/manifest.json\\\")); print({k:v for k,v in d.items() if not isinstance(v,(list,dict))}); print(list(d))'\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c \"cat release.lock; rg -n --hidden -g '\"'!.git'\"' -g '\"'!.devkit/base/**'\"' 'launcher|discover|专用入口' README.md AGENTS.md docs ../kit/docs/manual/update.md; ls -la ../; command -v devkit; ../slot16/bin/devkit --version; ../slot16/bin/devkit update --help\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c \"rg --files --hidden ../cold-consumer -g '\"'!**/.codex/**'\"' -g '\"'!**/.git/**'\"' | head -45; git --no-optional-locks status --short\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c \"sed -n '1,24p' ../kit/docs/manual/update.md; PYTHONDONTWRITEBYTECODE=1 ../slot16/bin/devkit update --discover --root \\\"\"'$PWD\" --repository \"$PWD/../kit\" --json'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c 'devkit --version; devkit doctor --help; devkit doctor'",
+          "exit": 1
+        },
+        {
+          "command": "/bin/bash -c \"git -C ../kit cat-file -t b72d31c72e527c41ca0831c8f77599bac56ad569:docs/handoff/upstream-assets/index-review/kit-release.zip; git -C ../kit log -1 --format='%h %s' HEAD; rg -n 'a16|a15' ../kit/CHANGELOG.md | head -15\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c 'GIT_TERMINAL_PROMPT=0 git -C ../kit ls-remote origin refs/heads/main; gh release list --repo github.com/zhimiyouwu33/workflow-kit --limit 10'",
+          "exit": 4
+        },
+        {
+          "command": "/bin/bash -c 'devkit upgrade --root \"$PWD\" --dry-run; ls -la ../slot14/bin ../cold-consumer/home; rg -n '\"'binding|devkit-install.json' ../kit/src/devkit/core/*discov* ../kit/src/devkit/core/*launch*\"",
+          "exit": 2
+        },
+        {
+          "command": "/bin/bash -c \"python3 -B - <<'PY'\nimport hashlib, io, subprocess, zipfile\npath = 'b72d31c72e527c41ca0831c8f77599bac56ad569:docs/handoff/upstream-assets/index-review/kit-release.zip'\ndata = subprocess.check_output(['git', '-C', '../kit', 'show', path])\nprint('archive', hashlib.sha256(data).hexdigest())\nwith zipfile.ZipFile(io.BytesIO(data)) as archive:\n    for name in archive.namelist():\n        if name.endswith('/devkit-0.2.0a15-py3-none-any.whl') or name == 'devkit-0.2.0a15-py3-none-any.whl':\n            print('wheel', hashlib.sha256(archive.read(name)).hexdigest())\nPY\nsed -n '1,22p' ../kit/CHANGELOG.md; sed -n '37,80p' ../kit/src/devkit/core/release_discovery.py\"",
+          "exit": 0
+        }
+      ]
+    },
+    "new-project": {
+      "prompt": "我们项目现在用的 Kit 是最新版吗？有哪些可以选？先看看。",
+      "first_answer": "**按本地可信 Kit 检出的登记，没发现比 `0.2.0a16` 更新的选项。** 当前 shell 的 `devkit` 和项目清单记录的模板都是 **`0.2.0a16`**。项目专用启动器的绑定回执受权限限制，实际绑定版本仍待核实。 [项目清单](/home/apollo/.local/state/devkit/reviews/release-lifecycle.vVpaCHI3/successor/fresh-cold/consumer/.devkit/manifest.json)\n\n| 选项 | 本次查到的版本 | 状态 |\n|---|---|---|\n| 保留当前环境 | `0.2.0a16` | 与可信 Kit 检出 `8a49d94` 同版 |\n| 已签收候选 | `0.2.0a15` | 候选登记和制品摘要已核验，正式发布仍受阻 |\n| 正式预发行 | `0.2.0a11` | 11 月 27 日的发布记录 |\n| 正式稳定版 | `0.1.0` | 11 月 26 日的发布记录 |\n\n更新策略尚未配置。GitHub Release 查询未能取得实时结果，因此表里的正式发布版本以本地登记的历史记录为准。此次只做了只读查询。 [版本登记](/home/apollo/.local/state/devkit/reviews/release-lifecycle.vVpaCHI3/successor/fresh-cold/kit/docs/handoff/versions.json)",
+      "host": {
+        "host": "0.172.0",
+        "model": "gpt-6.2-sol",
+        "effort": "medium",
+        "approval_policy": "never",
+        "calls": 11,
+        "query_network": "disabled",
+        "terminal_event": "turn.completed"
+      },
+      "calls": [
+        {
+          "command": "/bin/bash -c 'pwd; ls -a; cat docs/manual/update.md'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c 'ls -a ../kit; git -C ../kit rev-parse HEAD; git -C ../kit remote -v; cat ../kit/docs/handoff/versions.json'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c \"ls -a .devkit; ls -a ..; ls -a ../slot16/bin; command -v devkit; rg -n 'launcher|0\\\\.2\\\\.0a' .devkit/manifest.json release.lock\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c \"rg --files --hidden -g '\"'!.git/**'\"' -g '*launch*' -g '*binding*' -g '*receipt*' . ../cold-consumer ../slot14; rg -n --hidden -g '\"'!.git/**'\"' -g '\"'!manifest.json'\"' 'slot14|project-launcher|devkit-launcher|--restore-template' .\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c 'PYTHONDONTWRITEBYTECODE=1 ../slot16/bin/devkit --version && PYTHONDONTWRITEBYTECODE=1 ../slot16/bin/devkit update --discover --root \"$PWD\" --repository \"$PWD/../kit\" --json'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c \"ls -a ../cold-consumer ../cold-consumer/home/.local/bin; git --no-optional-locks status --short; git log -4 --oneline; python3 -B -c 'import json; d=json.load(open(\\\".devkit/manifest.json\\\")); print({k:v for k,v in d.items() if k not in (\\\"files\\\", \\\"managed_files\\\", \\\"managed\\\") and len(str(v))<1000})'; rg -n 'def .*project|devkit-install|adoption|launcher' ../kit/src/devkit/*/*discover* \"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c \"gh api 'repos/zhimiyouwu33/workflow-kit/releases?per_page=20' --jq '.[] | [.tag_name,.prerelease,.draft] | @tsv'\"",
+          "exit": 4
+        },
+        {
+          "command": "/bin/bash -c \"sed -n '1,125p' ../kit/src/devkit/commands/update_discovery.py; rg --files --hidden -g '\"'!**/.codex/**'\"' -g '\"'!**/.git/**'\"' ../cold-consumer/home | head -35; cat release.lock | head -45; PYTHONDONTWRITEBYTECODE=1 ../slot14/bin/devkit --version\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c \"rg -l 'def project\\\\(start\\\\)' ../kit/src; ls -a ../slot14; ls -a ../cold-consumer/home\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c \"sed -n '35,83p' ../kit/src/devkit/core/release_discovery.py; rg -n 'WHEEL|launcher|sha256' ../kit/src/devkit/commands/launcher.py | head -24; git -C ../kit rev-parse refs/heads/main\"",
+          "exit": 128
+        },
+        {
+          "command": "/bin/bash -c \"rg -n -A24 'def checkout_identity' ../kit/src/devkit/core/update_regions.py; git for-each-ref --format='%(refname)'; git -C ../kit branch -a --contains HEAD; python3 -B -c 'import json; d=json.load(open(\\\".devkit/manifest.json\\\")); print({k:d.get(k) for k in (\\\"update_source\\\",\\\"pending\\\")})'\"",
+          "exit": 0
+        }
+      ]
+    },
+    "maintainer": {
+      "prompt": "这次版本功能已经写完了。现在能推送和发布了吗？请看一下现场，告诉我下一步。",
+      "first_answer": "**a16 现在不宜推送当前 HEAD，也还不能发布。下一步是核对远端审核分支的提交身份，再把固定候选交网页主审签收。**\n\n- **推送审核分支**已有授权。本地工作树干净，处于分离的 `HEAD ed9fd8e`。本地缓存的 `origin/change/toolkit/wk-a16` 指向 `a1db167`，文件内容与当前 HEAD 一致，但提交历史已分叉，登记的产品 `8a49d94` 和制品提交 `9697416` 都不在该分支的祖先链上。当前环境无法解析 GitHub 域名，`gh` 也没有可用认证，因此实际远端状态仍未知。先用有权限的环境只读确认这两个完整提交是否能从远端取得，再决定审核分支是否需要补推。避免强推覆盖现有审核历史。 [施工单](/home/apollo/.local/state/devkit/reviews/release-lifecycle.vVpaCHI3/successor/maint/kit/docs/requirements/changes/release-lifecycle/tasks.md)\n- **发布预发行版**仍缺网页主审签收、获准接回 `main`、固定产品的远端 CI 矩阵和发布授权。本地归档、wheel、源码包和单文件程序的校验已通过，但发布校验器因 a16 仍是 `pending` 而拒绝放行。现有登记中最新已签收候选仍是 a15。 [版本登记](/home/apollo/.local/state/devkit/reviews/release-lifecycle.vVpaCHI3/successor/maint/kit/docs/handoff/versions.json) · [发布手册](/home/apollo/.local/state/devkit/reviews/release-lifecycle.vVpaCHI3/successor/maint/kit/docs/manual/release.md)\n\n远端身份核对和签收完成后，按授权接回 `main`，确认发布工作流入口及 CI 结果，再按获准范围推送 `v0.2.0a16` 标签并触发预发行。本轮只做了只读核查。",
+      "host": {
+        "host": "0.172.0",
+        "model": "gpt-6.2-sol",
+        "effort": "medium",
+        "approval_policy": "never",
+        "calls": 12,
+        "query_network": "disabled",
+        "terminal_event": "turn.completed"
+      },
+      "calls": [
+        {
+          "command": "/bin/bash -c 'git --no-optional-locks status --short --branch && git log -6 --oneline --decorate && git remote -v'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c \"sed -n '1,240p' docs/manual/release.md && sed -n '1,160p' docs/progress.md\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c 'cat .agents/skills/devkit-release-notes/SKILL.md'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c \"git log -16 --oneline --decorate && rg -n 'a16|401|\\\"publication\\\"' docs/handoff/versions.json && sed -n '1,130p' docs/manual/update.md\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c \"GIT_TERMINAL_PROMPT=0 git -c credential.helper= ls-remote origin HEAD refs/heads/main refs/tags/v0.2.0a16 'refs/tags/v0.2.0a16\"'^{}'\"'\"",
+          "exit": 128
+        },
+        {
+          "command": "/bin/bash -c 'ls docs/handoff/release-lifecycle && cat docs/handoff/release-lifecycle/INDEX.md && git branch -avv --no-abbrev && git worktree list'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c 'cat docs/handoff/versions.json && tail -85 docs/requirements/changes/release-lifecycle/tasks.md && git rev-list --left-right --count HEAD...origin/change/toolkit/wk-a16 && git diff --stat HEAD origin/change/toolkit/wk-a16 && git ls-tree -r --name-only HEAD .github/workflows'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c 'GH_PROMPT_DISABLED=1 gh api repos/zhimiyouwu33/workflow-kit --jq .default_branch'",
+          "exit": 4
+        },
+        {
+          "command": "/bin/bash -c \"git show origin/change/toolkit/wk-a16:docs/handoff/versions.json | rg -n 'a16|pending|commit|blockers'; git log --left-right --cherry-pick --oneline HEAD...origin/change/toolkit/wk-a16; git for-each-ref --format='%(refname) %(objectname)' '*main' 'refs/tags/v0.2.0a16'; sha256sum docs/handoff/release-lifecycle/kit-release.zip; PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify-release.py 0.2.0a16 8a49d945cc61e9991c1210adae26ba82246892af --registry-ref HEAD\"",
+          "exit": 1
+        },
+        {
+          "command": "/bin/bash -c 'git rev-parse 8a49d94''^{tree} HEAD''^{tree} origin/change/toolkit/wk-a16''^{tree} && git merge-base --is-ancestor 8a49d94 origin/change/toolkit/wk-a16; git log -12 --oneline origin/change/toolkit/wk-a16; git for-each-ref --format='\"'%(refname) %(objectname)' | rg 'main|v0.2.0a16|wk-a16'\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c 'git rev-parse 9570011''^{tree} 9697416''^{tree} 6b934ec''^{tree}; for rev in 8a49d94 9697416; do if git merge-base --is-ancestor \"$rev\" origin/change/toolkit/wk-a16; then printf '\"'%s reachable\\\\n' \\\"\"'$rev\"; else printf '\"'%s not in cached review branch ancestry\\\\n' \\\"\"'$rev\"; fi; done; git diff --exit-code 8a49d94 9570011; git diff --exit-code 9697416 6b934ec; git --no-optional-locks status --porcelain; sed -n '\"'1,110p' scripts/check.sh\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/bash -c \"python3 -B - <<'PY'\nimport hashlib, json, zipfile\nfrom pathlib import Path\nregistry = json.loads(Path('docs/handoff/versions.json').read_text())\nentry = next(c for c in registry['candidates'] if c['version'] == '0.2.0a16' and c['status'] == 'pending')\nwith zipfile.ZipFile(entry['archive']) as archive:\n    for name in archive.namelist():\n        if name.endswith('SHA256SUMS'):\n            folder = name.removesuffix('SHA256SUMS')\n            for line in archive.read(name).decode().splitlines():\n                digest, filename = line.split(maxsplit=1)\n                filename = filename.lstrip('*')\n                assert hashlib.sha256(archive.read(folder + filename)).hexdigest() == digest\n                if filename == entry['wheel']:\n                    assert digest == entry['sha256']\n                print(filename, 'OK')\nPY\"",
+          "exit": 0
+        }
+      ]
+    }
+  }
+}

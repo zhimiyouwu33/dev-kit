@@ -1,10 +1,10 @@
 # 进度
 
-WK-RELEASE-LIFECYCLE-01 的 a16 产品固定于 `c6f2f0b`。独审通过，四件制品已从远端下载核验。网页主审待签收，当前已签收候选仍为 a15；a15 原发布身份受 HTTP 401 和缺少产品 CI 阻断。见[安装包与逐项验收](handoff/release-lifecycle/INDEX.md)。
+WK-RELEASE-LIFECYCLE-01 的 a16 产品固定于 `8a49d945cc61e9991c1210adae26ba82246892af`。前一制品因三项契约失败被替代。Linux 全量 678 过、3 个可选插件用例另测通过，独审通过，四件制品已从远端下载核验。网页主审待签收，当前已签收候选仍为 a15；a15 原发布身份受 HTTP 401 和缺少产品 CI 阻断。见[安装包与逐项验收](handoff/release-lifecycle/INDEX.md)。
 WK-UPSTREAM-01-Q1 已形成整体签收候选。0.2.0a15 修补产品本机受测于 `4bb5bae`，GitHub 同树产品为 `f983de6`。定向 57 项通过，无参全量655 项通过、3 项可选插件跳过、0 失败、0 错误，可选插件另测 3 项通过。六个坏包被拒，双版 NT 资产及后继沿用，普通业务设计冷接手已复验。网页主审已签收并通过 PR #4 接回 main。[发布回执](handoff/upstream-assets/publication.md)。[纠偏交付及逐例证据](handoff/upstream-assets/index-review/INDEX.md)。
 a14 产品 `8de779cd1d24b754a54c325a9055aa5b02e96047` 从已接回 a13 的 main 开始。真实跨进程借还、增量纠偏、在途保护、升级恢复与普通入口冷接手均已运行。追加全量 619 过、0 败、3 跳，三个可选用例另测通过，首次失败保留。注释标签 `v0.2.0a14` 与预发布草稿已建，四件附件回下载核对一致。[网页逐例证据](handoff/architecture-review/INDEX.md)。[逐项验收、安装与余项](requirements/changes/add-architecture-evolution/acceptance.md)
 - 状态：有效
-- 更新：2026-11-28
+- 更新：2026-11-29
 - 维护：接手 Agent 每次会话结束前覆盖更新，保持在 60 行以内；历史细节写进 git 提交信息
 
 a12 网页独审已核验原制品与完整 JUnit。差额后继固定 `e0abd70`（0.2.0a13），普通 Codex 绑定启动和 a11 项目逐段采用已实测，定向 79 项通过。复杂市集末轮得分 5/6，方案前的全局发现仍部分。[五项差额与接手](requirements/changes/add-solution-discovery/followup.md)。

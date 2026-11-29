@@ -17,6 +17,7 @@ from devkit.core.release_origin import REGISTRY, Github, Local
 PACKAGE = "src/devkit/__init__.py"
 V = "0.2.0a15"
 WHEEL = f"devkit-{V}-py3-none-any.whl"
+EXTRAS = {"devkit.pyz": b"zipapp", f"devkit-{V}.tar.gz": b"sdist", "SHA256SUMS": b"original"}
 
 
 def zipped(entries):
@@ -48,7 +49,7 @@ def accepted(tmp_path):
     product = commit(repo, "Kit product")
     tree = git(repo, "rev-parse", f"{product}^{{tree}}")
     data = kit_wheel(V, source)
-    archive = zipped({WHEEL: data})
+    archive = zipped({WHEEL: data, **EXTRAS})
     sha = hashlib.sha256(data).hexdigest()
     put(repo, "docs/approval.md", f"Signed {product} {sha}\n")
     (repo / "docs/kit.zip").write_bytes(archive)
@@ -189,6 +190,13 @@ def published(version, asset_id, *, pre=False, draft=False):
     }
 
 
+def attach_extras(row, assets):
+    row.setdefault("id", 21)
+    for asset_id, (name, data) in enumerate(EXTRAS.items(), start=20):
+        row["assets"].append({"name": name, "id": asset_id})
+        assets[asset_id] = data
+
+
 def test_independent_main_draft_tag_assets_and_immutable_registry(accepted, monkeypatch):
     repo, datum, wheel = accepted
     git(repo, "tag", "-am", "accepted", f"v{V}", datum["commit"])
@@ -196,6 +204,8 @@ def test_independent_main_draft_tag_assets_and_immutable_registry(accepted, monk
     source = f"__version__ = '{stable}'\n"
     put(repo, PACKAGE, source)
     stable_pin = commit(repo, "Stable")
+    stable_wheel = wheel.with_name(f"devkit-{stable}-py3-none-any.whl")
+    stable_wheel.write_bytes(kit_wheel(stable, source))
     git(repo, "tag", f"v{stable}", stable_pin)
     put(repo, PACKAGE, "__version__ = '0.4.0'\n")
     main_pin = commit(repo, "Future main")
@@ -205,22 +215,23 @@ def test_independent_main_draft_tag_assets_and_immutable_registry(accepted, monk
         published(V, 2, pre=True),
         published("1.0.0", 3, draft=True),
     ]
-    assets = {1: kit_wheel(stable, source), 2: wheel.read_bytes()}
+    assets = {1: stable_wheel.read_bytes(), 2: wheel.read_bytes()}
+    attach_extras(rows[1], assets)
     monkeypatch.setattr(release_policy, "Github", lambda: Online(repo, rows, assets))
     state = release_policy.evidence()
     assert state["remote_main"]["value"] == main_pin
     assert state["remote_main"]["version"]["value"] == "0.4.0"
     assert state["releases"]["items"][-1]["status"] == "ineligible"
     assert state["remote_tags"]["value"]["v8.0.0"]["sha"] == main_pin
-    assert release_policy.published_source("stable").pin == stable_pin
-    assert release_policy.published_source("prerelease").pin == datum["commit"]
+    assert release_policy.published_source("stable", stable_wheel)[1].commit == stable_pin
+    assert release_policy.published_source("prerelease", wheel)[1].commit == datum["commit"]
 
     assets[2] = kit_wheel(V, f"__version__ = '{V}'\n", "Summary: substituted same source files\n")
     state = release_policy.evidence()
     assert release_policy.recommended("candidate", state)["status"] == "unknown"
-    with pytest.raises(ValueError, match="登记冲突"):
+    with pytest.raises(ValueError, match="登记冲突|登记.*冲突"):
         release_policy.published_source("prerelease")
-    assert release_policy.published_source("stable").pin == stable_pin
+    assert release_policy.published_source("stable", stable_wheel)[1].commit == stable_pin
 
     rows[1]["assets"] = []
     with pytest.raises(ValueError, match="wheel"):
@@ -273,13 +284,15 @@ def test_historical_observations_stay_stale_and_detect_changed_assets(accepted, 
     offline = release_policy.evidence(repo)
     assert offline["published_observations"]["value"][0]["status"] == "stale"
     assert release_policy.recommended("prerelease", offline)["status"] == "stale"
-    row["assets"].append({"name": "SHA256SUMS", "id": 3})
-    assets = {1: wheel.read_bytes(), 3: b"changed"}
+    assets = {1: wheel.read_bytes()}
+    attach_extras(row, assets)
+    checksums = next(asset["id"] for asset in row["assets"] if asset["name"] == "SHA256SUMS")
+    assets[checksums] = b"changed"
     monkeypatch.setattr(release_policy, "Github", lambda: Online(repo, [row], assets))
     with pytest.raises(ValueError, match="资产摘要已变化"):
         release_policy.published_source("prerelease")
-    assets[3] = b"original"
-    assert release_policy.published_source("prerelease").pin == datum["commit"]
+    assets[checksums] = b"original"
+    assert release_policy.published_source("prerelease", wheel)[1].commit == datum["commit"]
 
 
 def test_plain_discovery_lists_independent_targets_with_fixed_policy(accepted, tmp_path, monkeypatch, capsys):
@@ -310,3 +323,153 @@ def test_plain_discovery_lists_independent_targets_with_fixed_policy(accepted, t
         datum["sha256"],
     ):
         assert part in output
+
+
+def replace_registry(repo, records, history=()):
+    put(repo, REGISTRY, json.dumps({"schema": 1, "candidates": records, "published_observations": list(history)}))
+    return commit(repo, "Record package evidence")
+
+
+def test_fixed_acceptance_can_precede_main_integration(accepted):
+    repo, item, wheel = accepted
+    git(repo, "checkout", "--orphan", "registry-main")
+    git(repo, "rm", "-rf", ".")
+    replace_registry(repo, [item])
+    target = release_policy.recommended("candidate", release_policy.evidence(repo))
+    assert target["status"] == "verified"
+    assert release_policy.candidate_source(wheel, repo, {})[1].commit == item["commit"]
+    item["integrated"] = item["artifact_commit"]
+    replace_registry(repo, [item])
+    assert release_policy.recommended("candidate", release_policy.evidence(repo))["status"] == "unknown"
+
+
+def test_missing_release_extras_preserve_independent_candidate(accepted, monkeypatch):
+    repo, item, wheel = accepted
+    git(repo, "tag", f"v{V}", item["commit"])
+    row = published(V, 1, pre=True)
+    assets = {1: wheel.read_bytes()}
+    monkeypatch.setattr(release_policy, "Github", lambda: Online(repo, [row], assets))
+    state = release_policy.evidence()
+    assert release_policy.recommended("candidate", state)["status"] == "verified"
+    assert release_policy.recommended("prerelease", state)["status"] == "unknown"
+    with pytest.raises(ValueError, match="资产缺失"):
+        release_policy.published_source("prerelease", wheel)
+    attach_extras(row, assets)
+    state = release_policy.evidence()
+    assert release_policy.recommended("prerelease", state)["verified_scope"] == "signed_release"
+    assets[20] = b"substituted pyz"
+    state = release_policy.evidence()
+    assert release_policy.recommended("prerelease", state)["status"] == "unknown"
+    assert release_policy.recommended("candidate", state)["status"] == "unknown"
+
+
+def test_conflicting_accepted_records_disable_matching_release_and_candidate(accepted, monkeypatch):
+    repo, item, wheel = accepted
+    source = f"__version__ = '{V}'\n"
+    alternative = kit_wheel(V, source, "Summary: different wheel\n")
+    alternate_sha = hashlib.sha256(alternative).hexdigest()
+    put(repo, "docs/approval.md", f"Signed {item['commit']} {alternate_sha}")
+    (repo / "docs/kit.zip").write_bytes(zipped({WHEEL: alternative, **EXTRAS}))
+    artifact = commit(repo, "Different signed wheel")
+    other = {**item, "sha256": alternate_sha, "artifact_commit": artifact}
+    replace_registry(repo, [item, other])
+    git(repo, "tag", f"v{V}", item["commit"])
+    row = published(V, 1, pre=True)
+    assets = {1: wheel.read_bytes()}
+    attach_extras(row, assets)
+    monkeypatch.setattr(release_policy, "Github", lambda: Online(repo, [row], assets))
+    for channel in ("candidate", "prerelease"):
+        assert release_policy.recommended(channel, release_policy.evidence())["status"] == "unknown"
+    with pytest.raises(ValueError, match="登记冲突|登记.*冲突"):
+        release_policy.published_source("prerelease", wheel)
+
+
+@pytest.mark.parametrize("inaccessible", [REGISTRY, "docs/approval.md"])
+def test_unreadable_registry_or_approval_blocks_publication(accepted, monkeypatch, inaccessible):
+    from devkit.core.release_origin import EvidenceUnavailable
+
+    repo, item, wheel = accepted
+    git(repo, "tag", f"v{V}", item["commit"])
+    row = published(V, 1, pre=True)
+    assets = {1: wheel.read_bytes()}
+    attach_extras(row, assets)
+
+    class Denied(Online):
+        def blob(self, pin, path):
+            if path == inaccessible:
+                raise EvidenceUnavailable("HTTP 404")
+            return super().blob(pin, path)
+
+    monkeypatch.setattr(release_policy, "Github", lambda: Denied(repo, [row], assets))
+    with pytest.raises(ValueError, match="登记不可核对.*404"):
+        release_policy.published_source("prerelease", wheel)
+
+
+def test_historical_draft_or_withdrawn_target_cannot_fall_back(accepted, monkeypatch):
+    repo, item, _ = accepted
+    old = "0.1.0a2"
+    source = f"__version__ = '{old}'\n"
+    put(repo, PACKAGE, source)
+    git(repo, "tag", f"v{old}", commit(repo, "Older prerelease"))
+    row = {"version": V, "tag": f"v{V}", "commit": item["commit"], "observed": "2026-11-28", "prerelease": True}
+    replace_registry(repo, [item], [row])
+    rows = [published(old, 1, pre=True), published(V, 2, pre=True, draft=True)]
+    monkeypatch.setattr(release_policy, "Github", lambda: Online(repo, rows, {1: kit_wheel(old, source)}))
+    target = release_policy.recommended("prerelease", release_policy.evidence())
+    assert target["version"] == V and target["status"] == "stale"
+    with pytest.raises(ValueError, match="历史发布观察"):
+        release_policy.published_source("prerelease")
+    row["status"] = "withdrawn"
+    replace_registry(repo, [{**item, "status": "withdrawn"}], [row])
+    assert release_policy.recommended("candidate", release_policy.evidence())["status"] == "unknown"
+    with pytest.raises(ValueError, match="撤回"):
+        release_policy.published_source("prerelease")
+
+
+def test_legacy_stable_is_disclosed_and_explicit_wheel_preserves_downloaded_bytes(accepted, monkeypatch, capsys):
+    repo, item, wheel = accepted
+    stable = "0.1.0"
+    source_text = f"__version__ = '{stable}'\n"
+    put(repo, PACKAGE, source_text)
+    pin = commit(repo, "Stable")
+    git(repo, "tag", f"v{stable}", pin)
+    data = kit_wheel(stable, source_text)
+    stable_wheel = wheel.with_name(f"devkit-{stable}-py3-none-any.whl")
+    stable_wheel.write_bytes(data)
+    row = published(stable, 1)
+    row["id"] = 17
+    monkeypatch.setattr(release_policy, "Github", lambda: Online(repo, [row], {1: data}))
+    old = {"channel": "stable", "url": update_source.OFFICIAL}
+    args = SimpleNamespace(channel=None, git_url=None, commit=None, wheel=None, sha256=None, experimental_ref=None)
+    choice, target = update_source.preference(args, old, None)
+    assert choice == old and target.kind == "git" and target.pin == pin
+    assert "历史 stable Git" in capsys.readouterr().out
+    args.channel = "stable"
+    with pytest.raises(ValueError, match="持久本地 --wheel"):
+        update_source.preference(args, old, None)
+    args.wheel = stable_wheel
+    choice, target = update_source.preference(args, old, None)
+    assert target.kind == "wheel" and target.pin == hashlib.sha256(data).hexdigest() and target.commit == pin
+    args.channel, args.wheel = None, None
+    assert update_source.preference(args, choice, None) == (choice, target)
+    row["id"] = 19
+    with pytest.raises(ValueError, match="Release 身份"):
+        update_source.preference(args, choice, None)
+
+
+@pytest.mark.parametrize(
+    "manifest,version,status",
+    [
+        ({"devkit_version": V}, V, "verified"),
+        ({"devkit_version": V, "template_version": "invalid"}, None, "unknown"),
+    ],
+)
+def test_discovery_uses_effective_template_contract(accepted, tmp_path, capsys, manifest, version, status):
+    repo, _, _ = accepted
+    project = tmp_path / "project"
+    put(project, ".devkit/manifest.json", json.dumps(manifest))
+    assert main(["update", "--discover", "--json", "--root", str(project), "--repository", str(repo)]) == 0
+    report = json.loads(capsys.readouterr().out)
+    data = report["project"]["value"]
+    assert data["template_version"] == version and data["template_version_evidence"]["status"] == status
+    assert report["upstream"]["publication_cache"]["status"] == "not_used"

@@ -826,7 +826,7 @@
 | `--experimental-ref` | 指定官方实验分支，例如 refs/heads/feat/wk-design-01 | 无 |
 | `--git-url` | 固定 Git 来源，默认官方仓；本地仓使用 file:///绝对路径 | 无 |
 | `--commit` | 固定 Git 完整提交号 | 无 |
-| `--wheel` | fixed 或 candidate 使用的持久本地 wheel | 无 |
+| `--wheel` | 已核对的持久本地 wheel（stable、prerelease、candidate 或 fixed） | 无 |
 | `--sha256` | wheel 的预期 SHA-256 | 无 |
 | `--root` | 从该目录定位项目，默认当前目录 | 无 |
 | `--repository` | 从本地 Kit Git 检出读取候选固定证据 | 无 |

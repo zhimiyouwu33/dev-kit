@@ -1,8 +1,14 @@
 # 更新说明
 
-0.2.0a15 已通过网页主审并合入 main。固定制品、对应摘要、安装验证和独立 NT 移交见[签收回执](docs/handoff/upstream-assets/publication.md)。
+## [0.2.0a16]
+
+候选发行说明，正式发布仍待签收、接回和授权。已有项目可在独立控制槽运行 `devkit update --discover`，同时查看当前项目、正式发布、已验收候选和 main；本地快照和失去认证的远端查询会注明依据和限制。已保存的 fixed 与 experimental 来源继续生效。
+
+个人项目可显式选择已签收候选；采用前核对固定 wheel、写者和在途任务，再分别更新专用 CLI 和项目模板。从旧版更新时请保留旧槽及恢复回执。查询、切换与回退步骤见[更新手册](docs/manual/update.md)。
 
 ## [0.2.0a15]
+
+0.2.0a15 已通过网页主审并合入 main。固定制品、对应摘要、安装验证和独立 NT 移交见[签收回执](docs/handoff/upstream-assets/publication.md)。
 
 WK-UPSTREAM-01 的修补候选已通过主审。可在独立项目接收、查询和维护固定版本官方原件及索引；原件或索引不完整时查询会报告缺口。当前发布状态以版本登记及 GitHub Release 回读为准。
 

@@ -135,7 +135,11 @@ def select(channel, git_url=None, commit=None, wheel=None, sha256=None, experime
             raise ValueError("固定来源需要 --commit [--git-url] 或 --wheel 与 --sha256")
         target.spec()
         return target
-    if any((git_url, commit, wheel, sha256)) or channel not in {"stable", "prerelease", "experimental"}:
+    if channel in {"stable", "prerelease"} and not any((git_url, commit, sha256)):
+        from devkit.core.release_policy import published_source
+
+        return published_source(channel, wheel)[1]
+    if any((git_url, commit, wheel, sha256)) or channel != "experimental":
         raise ValueError("该线路不接受手动指定的提交或制品")
     if channel == "experimental":
         ref = experimental_ref
@@ -147,9 +151,6 @@ def select(channel, git_url=None, commit=None, wheel=None, sha256=None, experime
         if len(matches) != 1:
             raise ValueError("无法确定官方实验提交")
         return Source("git", OFFICIAL, matches[0])
-    from devkit.core.release_policy import published_source
-
-    return published_source(channel)
 
 
 def preference(args, saved, retry):
@@ -178,6 +179,17 @@ def preference(args, saved, retry):
 
         previous = saved if saved.get("channel") == channel else {}
         return candidate_source(args.wheel, local, previous)
+    if channel in {"stable", "prerelease"}:
+        if any((args.git_url, args.commit, args.sha256)):
+            raise ValueError("发布线路的提交和摘要由 Release 与登记核对，仅允许提供 --wheel")
+        from devkit.core.release_policy import published_source
+
+        previous = saved if saved.get("channel") == channel else {}
+        legacy = channel == "stable" and not args.channel and not args.wheel and not saved.get("source")
+        choice, target = published_source(channel, args.wheel, previous, legacy=legacy)
+        if legacy:
+            print("沿用历史 stable Git 安装策略；选精确制品请提供 --channel stable --wheel")
+        return choice, target
     ref = None
     if channel == "experimental":
         if requested_ref:

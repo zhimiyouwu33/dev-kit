@@ -72,12 +72,10 @@ jobs:
           inventory="$RUNNER_TEMP/releases.json"
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$inventory"
           jq -e --arg tag "$tag" 'all(.[][]; .tag_name != $tag)' "$inventory" >/dev/null
-          remote=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)
-          test "$remote" = "$PRODUCT"
+          python3 scripts/verify-release.py "$VERSION" "$PRODUCT" --check-remote-tag
           gh release create "$tag" "$dist"/* --verify-tag --draft "${options[@]}" --title "devkit $VERSION" --notes-file "$notes"
-          draft="$RUNNER_TEMP/draft-readback"
-          gh release download "$tag" --dir "$draft"
-          diff -qr "$dist" "$draft"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" = "$PRODUCT"
-          gh release edit "$tag" --draft=false
-          python3 scripts/verify-release.py "$VERSION" "$PRODUCT" --readback-notes "$notes"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$inventory"
+          id=$(jq -er --arg tag "$tag" '[.[][] | select(.tag_name == $tag and .draft == true)] | if length == 1 then .[0].id else error("unexpected draft count") end' "$inventory")
+          python3 scripts/verify-release.py "$VERSION" "$PRODUCT" --release-id "$id" --draft --readback-notes "$notes"
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F draft=false --silent
+          python3 scripts/verify-release.py "$VERSION" "$PRODUCT" --release-id "$id" --readback-notes "$notes"

@@ -14,9 +14,10 @@ from devkit.core.manifest import MANIFEST, project_path
 from devkit.core.project_program import wheel_program
 from devkit.core.release_candidates import observation
 from devkit.core.release_origin import Local
-from devkit.core.release_policy import evidence, observed_targets
+from devkit.core.release_policy import evidence, observed_targets, saved_publication_problem
 from devkit.core.update_journal import configuration
 from devkit.core.update_source import EXPERIMENTAL, Source
+from devkit.core.upgrade_plan import effective_version
 
 
 def read_preference():
@@ -25,7 +26,7 @@ def read_preference():
         return {"status": "unconfigured", "path": str(path)}
     data = json.loads(path.read_text())
     channel = data["channel"]
-    if channel == "fixed" or (channel == "candidate" and "source" in data):
+    if channel == "fixed" or "source" in data:
         source = Source(**data["source"])
         data["source"] = source.record()
         if source.kind == "wheel":
@@ -35,6 +36,8 @@ def read_preference():
             data["availability"] = observation(lambda: Local(folder).tree(source.pin))
         else:
             data["availability"] = {"status": "unknown", "reason": "本次未查询该固定 Git 来源的安装可达性"}
+    if channel == "stable" and "source" not in data:
+        return {"status": "legacy", "path": str(path), **data, "install_mode": "legacy_git"}
     if channel == "experimental" and "ref" not in data:
         return {"status": "legacy", "path": str(path), **data, "effective_ref": EXPERIMENTAL}
     return {"status": "configured", "path": str(path), **data}
@@ -54,10 +57,12 @@ def project(start):
     codex_dir = Path(os.environ.get("CODEX_HOME", str(Path.home() / ".codex")))
     receipt = codex_dir / "devkit-install.json"
     claims = json.loads(receipt.read_text()) if receipt.is_file() else {}
+    version = observation(lambda: effective_version(item))
     return {
         "status": "managed",
         "root": str(root),
-        "template_version": item.get("template_version", item.get("devkit_version")),
+        "template_version": version.get("value"),
+        "template_version_evidence": version,
         "template_source": item.get("update_source"),
         "pending_adoption": item.get("pending", []),
         "binding": binding,
@@ -75,6 +80,12 @@ def advice(preference, targets):
     channel = value.get("channel")
     if channel == "fixed":
         return {"status": "fixed", "reason": "保留已固定目标；切换线路由用户另行确认"}
+    if value.get("install_mode") == "legacy_git":
+        return {
+            "status": "legacy",
+            "channel": channel,
+            "reason": "保留历史 stable Git 安装。采用精确 wheel 请显式选择 --channel stable --wheel",
+        }
     if channel == "experimental":
         ref = value.get("ref", EXPERIMENTAL)
         return {"status": "experimental", "ref": ref, "reason": "保留已选实验分支；预览时再单独核对该分支"}
@@ -83,6 +94,10 @@ def advice(preference, targets):
     if channel not in targets:
         return {"status": "unknown", "reason": "保存的线路无法识别"}
     selected = targets[channel]
+    if channel in {"stable", "prerelease"} and selected["status"] == "verified":
+        blocked = observation(lambda: saved_publication_problem(channel, selected, value))
+        if reason := blocked.get("reason") or blocked.get("value"):
+            return {"status": "unknown", "channel": channel, "reason": reason}
     return {"status": selected["status"], "channel": channel, "reason": selected.get("reason")}
 
 
@@ -183,7 +198,7 @@ def show(report):
     labels = {"stable": "正式稳定版", "prerelease": "已发布预发行", "candidate": "签收候选"}
     availability = {"verified": "已核对可获取", "stale": "历史观察", "missing": "制品缺失", "unknown": "待核对"}
     compared = {
-        "newer": "有更高版本",
+        "newer": "目标版本更高",
         "older": "目标版本更低",
         "same_source": "同一制品或提交",
         "same_version_source_unknown": "版本相同，来源未知",
@@ -193,10 +208,15 @@ def show(report):
         print(f"{labels[name]} · {item.get('version', '未知')} · {availability.get(item['status'], item['status'])}")
         if item.get("reason"):
             print(f"  {item['reason']}")
+        if item["status"] == "verified" and item.get("verified_scope"):
+            scope = {"signed_release": "签收发布四件制品", "recorded_release": "历史登记的四件制品"}.get(
+                item["verified_scope"], "发布 wheel"
+            )
+            print(f"  已核验范围 {scope}")
         if item.get("cli_comparison"):
             cli = compared.get(item["cli_comparison"], "未知")
             template = compared.get(item.get("template_comparison"), "未知")
-            print(f"  当前运行程序 {cli} · 项目模板 {template}")
+            print(f"  相对当前运行程序 {cli} · 相对项目模板 {template}")
         if acquire := item.get("acquire"):
             sha = item.get("sha256") or item["value"]["sha256"]
             if acquire.get("local_object"):

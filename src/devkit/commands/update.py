@@ -18,7 +18,7 @@ def register(subparsers):
     p.add_argument("--experimental-ref", help="指定官方实验分支，例如 refs/heads/feat/wk-design-01")
     p.add_argument("--git-url", help="固定 Git 来源，默认官方仓；本地仓使用 file:///绝对路径")
     p.add_argument("--commit", help="固定 Git 完整提交号")
-    p.add_argument("--wheel", type=Path, help="fixed 或 candidate 使用的持久本地 wheel")
+    p.add_argument("--wheel", type=Path, help="已核对的持久本地 wheel（stable、prerelease、candidate 或 fixed）")
     p.add_argument("--sha256", help="wheel 的预期 SHA-256")
     p.add_argument("--root", type=Path, help="从该目录定位项目，默认当前目录")
     p.add_argument("--repository", type=Path, help="从本地 Kit Git 检出读取候选固定证据")

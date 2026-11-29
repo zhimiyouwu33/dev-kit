@@ -5,8 +5,14 @@ import shlex
 from datetime import UTC, datetime
 from pathlib import Path
 
-from devkit.core.release_candidates import candidates, cross_check, observation, release_targets
-from devkit.core.release_history import apply_history, historical_publications
+from devkit.core.release_candidates import candidates, observation, release_targets
+from devkit.core.release_history import (
+    active_candidates,
+    apply_history,
+    apply_registry,
+    conflicting_versions,
+    historical_publications,
+)
 from devkit.core.release_origin import REGISTRY, Github, Local, version_at
 from devkit.core.update_source import OFFICIAL, Source
 from devkit.migrations import version_key
@@ -36,14 +42,15 @@ def evidence(repository=None):
     if "value" in registry:
         directory = registry["value"]
         history = observation(lambda: historical_publications(directory))
-        if "value" in history:
-            apply_history(origin, releases.get("value", []), release_items, history["value"])
         accepted = observation(lambda: candidates(origin, pin, directory, tags.get("value"), release_items))
-    cross_check(release_items, accepted)
+    apply_registry(origin, releases.get("value", []), release_items, accepted, history)
+    if "value" in history:
+        apply_history(origin, releases.get("value", []), release_items, history["value"])
     return {
         "origin": "local" if repository else "github",
         "repository": str(origin.root) if repository else OFFICIAL,
         "observed_at": datetime.now(UTC).isoformat(),
+        "publication_cache": {"status": "not_used"},
         "local_head": head if repository else {"status": "not_requested"},
         "remote_main": head if not repository else {"status": "unknown", "reason": "未联网"},
         "local_tags": tags if repository else {"status": "not_requested"},
@@ -59,17 +66,8 @@ def evidence(repository=None):
 
 def recommended(channel, upstream):
     if channel == "candidate":
-        entries = [
-            {**entry["record"], **{k: v for k, v in entry.items() if k != "record"}}
-            for entry in upstream["candidates"].get("value", [])
-            if isinstance(entry["record"].get("version"), str)
-        ]
-        superseded = {old for item in entries if item["status"] == "verified" for old in item["supersedes"]}
-        entries = [
-            item
-            for item in entries
-            if not superseded.intersection((item["version"], item.get("commit"), item.get("sha256")))
-        ]
+        active = active_candidates(upstream["candidates"].get("value", []))
+        entries = [{**entry["record"], **{k: v for k, v in entry.items() if k != "record"}} for entry in active]
     else:
         entries = [
             item
@@ -86,23 +84,63 @@ def recommended(channel, upstream):
         return None
     try:
         target = max(entries, key=lambda item: version_key(item["version"]))
-        if (
-            channel == "candidate"
-            and sum(version_key(item["version"]) == version_key(target["version"]) for item in entries) > 1
-        ):
+        if channel == "candidate" and conflicting_versions(active):
             return {**target, "status": "unknown", "reason": "存在同版本的多个签收登记，请按提交和摘要核对"}
         return target
     except ValueError:
         return None
 
 
-def published_source(channel):
+def published_source(channel, wheel=None, saved=None, *, legacy=False):
+    saved = saved or {}
     upstream = evidence()
     target = recommended(channel, upstream)
     if not target or target["status"] != "verified":
-        detail = target.get("reason") if target else "没有符合条件的已发布版本"
+        detail = target.get("reason") if target else upstream["releases"].get("reason", "没有符合条件的已发布版本")
         raise ValueError(f"{channel} 来源未核实：{detail}")
-    return Source("git", OFFICIAL, target["commit"])
+    if reason := saved_publication_problem(channel, target, saved):
+        raise ValueError(reason)
+    artifact = target["value"]
+    if legacy:
+        return saved, Source("git", OFFICIAL, target["commit"])
+    source = local_wheel(wheel, saved, artifact["name"], artifact["sha256"], OFFICIAL, target["commit"])
+    choice = {
+        "channel": channel,
+        "url": OFFICIAL,
+        "source": source.record(),
+        "evidence": {key: target[key] for key in ("version", "commit", "tag", "release_id")},
+    }
+    return choice, source
+
+
+def saved_publication_problem(channel, target, saved):
+    previous = saved.get("evidence", {})
+    version = previous.get("version")
+    if not version:
+        return None
+    if version_key(target["version"]) < version_key(version):
+        return f"{channel} 最新已保存发布 {version} 无法核对，暂停采用更旧版本"
+    if version == target["version"] and (
+        previous.get("commit") != target["commit"]
+        or saved["source"]["pin"] != target["value"]["sha256"]
+        or previous.get("release_id") != target["release_id"]
+    ):
+        return f"{channel} 同版本的 Release 身份、提交或 wheel 摘要已变化"
+    return None
+
+
+def local_wheel(path, saved, name, sha, git_url, commit):
+    previous = saved.get("source", {})
+    if not path and previous.get("pin") == sha:
+        path = previous.get("url")
+    if not path:
+        raise ValueError(f"请获取 {name}，核对 SHA-256 {sha} 后提供持久本地 --wheel")
+    path = Path(path).expanduser().resolve(strict=True)
+    if path.name != name:
+        raise ValueError(f"请提供已核对的 wheel {name}")
+    source = Source("wheel", str(path), sha, git_url, commit)
+    source.spec()
+    return source
 
 
 def candidate_source(wheel, repository, saved):
@@ -118,20 +156,8 @@ def candidate_source(wheel, repository, saved):
     if not target or target["status"] != "verified":
         detail = target.get("reason") if target else upstream["candidates"].get("reason", "没有已签收候选")
         raise ValueError(f"candidate 来源未核实：{detail}")
-    previous = saved.get("source", {})
-    if not wheel and previous.get("pin") == target["sha256"]:
-        wheel = previous.get("url")
-    if not wheel:
-        raise ValueError(
-            f"候选 {target['version']} 的 wheel SHA-256 {target['sha256']}；"
-            f"请先从 {target['artifact_commit']}:{target['archive']} 获取并提供持久本地 --wheel"
-        )
-    path = Path(wheel).expanduser().resolve(strict=True)
-    if path.name != target["wheel"]:
-        raise ValueError(f"请提供登记的 wheel {target['wheel']}")
     git_url = Path(upstream["repository"]).as_uri() if repository else OFFICIAL
-    source = Source("wheel", str(path), target["sha256"], git_url, target["commit"])
-    source.spec()
+    source = local_wheel(wheel, saved, target["wheel"], target["sha256"], git_url, target["commit"])
     choice = {
         "channel": "candidate",
         "url": OFFICIAL,
@@ -169,16 +195,9 @@ def comparison(target, running, installed, project_state, upstream):
         if installed:
             result["path_cli_comparison"] = compare_program(installed, target)
     have = (project_state.get("value") or {}).get("template_version")
-    if have:
-        source = project_state["value"].get("template_source") or {}
-        pin = (
-            (target.get("sha256") or (target.get("value") or {}).get("sha256"))
-            if source.get("kind") == "wheel"
-            else target.get("commit")
-        )
-        known = bool(pin and source.get("pin") and (source.get("kind") == "wheel" or source.get("url") == OFFICIAL))
-        result["template_comparison"] = version_comparison(
-            have, target["version"], pin == source.get("pin") if known else None
+    if have and target["status"] == "verified":
+        result["template_comparison"] = compare_program(
+            {"version": have, "source": project_state["value"].get("template_source")}, target
         )
     if target["status"] == "verified" and target.get("archive"):
         repo = upstream["repository"]
@@ -193,20 +212,26 @@ def comparison(target, running, installed, project_state, upstream):
             "local_object": f"git -C {shlex.quote(repo)} show {shlex.quote(archive)}" if local else None,
             "select": f"devkit update --channel candidate{repository} --wheel /绝对路径/{target['wheel']}",
         }
-    elif target["status"] == "verified" and target.get("url"):
-        result["acquire"] = {"url": target["url"], "wheel": target["value"]["name"]}
+    elif target["status"] == "verified":
+        name = target["value"]["name"]
+        channel = "prerelease" if target["prerelease"] else "stable"
+        result["acquire"] = {
+            "url": target.get("url") or f"https://github.com/zhimiyouwu33/workflow-kit/releases/tag/{target['tag']}",
+            "wheel": name,
+            "select": f"devkit update --channel {channel} --wheel /绝对路径/{name}",
+        }
     return result
 
 
 def compare_program(program, target):
     source = program.get("source")
     same = None
-    if source:
+    if source and source.get("pin") and source.get("kind") in {"wheel", "git"}:
         sha = target.get("sha256") or (target.get("value") or {}).get("sha256")
         if source["kind"] == "wheel":
             same = bool(sha and sha == source["pin"])
         else:
-            same = not target.get("archive") and source["pin"] == target.get("commit") and source["url"] == OFFICIAL
+            same = not sha and source["pin"] == target.get("commit") and source.get("url") == OFFICIAL
     return version_comparison(program["version"], target["version"], same)
 
 

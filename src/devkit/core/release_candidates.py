@@ -95,8 +95,7 @@ def checked_record(record, origin, head):
     artifact = object_id(record["artifact_commit"])
     if origin.tree(product) != object_id(record["tree"]) or version_at(origin, product) != version:
         raise ValueError("候选产品树或版本与登记不同")
-    origin.ancestor(product, head)
-    origin.ancestor(artifact, head)
+    origin.ancestor(product, artifact)
     integrated = record.get("integrated")
     if integrated:
         integrated = object_id(integrated)
@@ -106,15 +105,17 @@ def checked_record(record, origin, head):
         if origin.files(product) != origin.files(integrated):
             raise ValueError("集成提交的 Kit 包源码与签收产品不同")
     approval = object_id(record.get("approval_commit", artifact))
-    origin.ancestor(approval, head)
-    if not origin.blob(approval, record["approval"]).strip():
-        raise ValueError("候选签收回执为空")
+    origin.ancestor(artifact, approval)
+    signed = origin.blob(approval, record["approval"])
+    if product.encode() not in signed or record["sha256"].encode() not in signed:
+        raise ValueError("签收回执未绑定产品提交和 wheel 摘要")
     raw = origin.blob(artifact, record["archive"])
     if len(raw) > MAX_ARTIFACT:
         raise ValueError("候选归档超出核验大小限制")
     archive_sha = digest(raw)
     if "archive_sha256" in record and record["archive_sha256"] != archive_sha:
         raise ValueError("候选归档摘要与登记不同")
+    assets = {record["wheel"]: record["sha256"]}
     if "receipt" in record:
         receipt = json.loads(origin.blob(artifact, record["receipt"]))
         if (
@@ -125,60 +126,79 @@ def checked_record(record, origin, head):
             or receipt["artifacts"][record["wheel"]] != record["sha256"]
         ):
             raise ValueError("固定制品回执与候选登记不同")
+        assets = receipt["artifacts"]
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        if "receipt" not in record:
+            extras = {f"devkit-{version}.tar.gz", "devkit.pyz", "SHA256SUMS"}
+            assets.update(
+                {name: digest(archive_member(archive, name)) for name in extras.intersection(archive.namelist())}
+            )
+        for name, expected in assets.items():
+            if digest(archive_member(archive, name)) != expected:
+                raise ValueError(f"候选归档成员摘要与登记不同：{name}")
         data = archive_member(archive, record["wheel"])
-    if digest(data) != record["sha256"]:
-        raise ValueError("候选归档中的 wheel 摘要与登记不同")
     verify_wheel(origin, product, data, version)
-    return record
+    return assets
 
 
 def candidates(origin, head, data, tags, releases):
     if type(data.get("schema")) is not int or data["schema"] != 1 or not isinstance(data.get("candidates"), list):
         raise ValueError("候选登记格式无效")
-    accepts = [item for item in data["candidates"] if isinstance(item, dict) and item.get("status") == "accepted"]
-    return [candidate_state(record, origin, head, tags, releases) for record in accepts]
+    rows = data["candidates"]
+    for item in rows:
+        if not isinstance(item, dict) or item.get("status") not in {
+            "accepted",
+            "withdrawn",
+            "revoked",
+            "superseded",
+            "rejected",
+            "pending",
+        }:
+            raise ValueError("候选登记包含无效记录")
+        version = item["version"]
+        if not re.fullmatch(rf"{RELEASE_VERSION}|{PRE_VERSION}", version) or item.get("tag") != "v" + version:
+            raise ValueError("候选登记的版本或标签无效")
+    return [
+        candidate_state(record, origin, head, tags, releases)
+        for record in rows
+        if record["status"] in {"accepted", "withdrawn", "revoked"}
+    ]
 
 
 def candidate_state(record, origin, head, tags, releases):
-    def read():
-        item = checked_record(record, origin, head)
-        tag = item["tag"]
-        if tags is not None and tag in tags and origin.peel(tag, tags[tag]) != item["commit"]:
+    if record["status"] != "accepted":
+        return {"record": record, "status": "unknown", "reason": "签收登记已撤回", "registration": "withdrawn"}
+    state = observation(lambda: checked_record(record, origin, head), record=record)
+    assets = state.pop("value", None)
+    state["registration"] = state["status"]
+    if assets is None:
+        return state
+    state["assets"] = assets
+    tag = record["tag"]
+    try:
+        if tags is not None and tag in tags and origin.peel(tag, tags[tag]) != record["commit"]:
             raise ValueError("现有标签与签收提交冲突")
-        matched = [release for release in releases if release["tag"] == tag and release["published"]]
-        if matched:
-            if len(matched) != 1 or matched[0]["status"] != "verified":
-                raise ValueError("同名已发布 Release 无法核对，请核对标签和附件")
-            release = matched[0]
-            if release.get("commit") != item["commit"] or release["value"]["sha256"] != item["sha256"]:
-                raise ValueError("同名 Release 提交或 wheel 摘要与签收制品冲突")
-        return item
-
-    state = observation(read, record=record)
-    state.pop("value", None)
+        published_wheels = [
+            release["wheel_sha256"] for release in releases if release["tag"] == tag and "wheel_sha256" in release
+        ]
+        if set(published_wheels) - {record["sha256"]}:
+            raise ValueError("同名 Release wheel 摘要与签收制品冲突")
+    except EVIDENCE_ERRORS as exc:
+        state.update(status="unknown", reason=str(exc))
     return state
-
-
-def cross_check(releases, registry):
-    for release in releases:
-        matching = [item for item in registry.get("value", []) if item["record"].get("tag") == release["tag"]]
-        if not matching or release["status"] != "verified":
-            continue
-        if not any(item["status"] == "verified" for item in matching):
-            release.update(status="unknown", reason="Release 与候选登记冲突或签收关系无法核对")
 
 
 def published(release):
     return release.get("draft") is False and bool(release.get("published_at"))
 
 
-def release_wheel(origin, release, pin, version):
+def release_wheel(origin, release, pin, version, entry):
     assets = [item for item in release.get("assets", []) if item.get("name") == WHEEL.format(version)]
     if len(assets) != 1:
         raise EvidenceMissing("已发布 Release 缺少唯一的 Kit wheel")
     data = origin.asset(assets[0])
     sha = digest(data)
+    entry["wheel_sha256"] = sha
     if assets[0].get("digest") and assets[0]["digest"] != "sha256:" + sha:
         raise ValueError("Release wheel 实际摘要与资产登记不同")
     verify_wheel(origin, pin, data, version)
@@ -221,7 +241,9 @@ def release_targets(origin, releases, tags):
             if version_at(origin, pin) != version:
                 raise ValueError("Git 标签指向的 Kit 版本与 Release 不符")
             entry["commit"] = pin
-            return release_wheel(origin, release, pin, version)
+            return release_wheel(origin, release, pin, version, entry)
 
         entry.update(observation(read))
+        if entry["status"] == "verified":
+            entry["verified_scope"] = "wheel"
     return targets

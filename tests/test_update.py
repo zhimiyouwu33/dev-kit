@@ -20,7 +20,7 @@ def test_official_targets_pin_once_and_reject_substitution(monkeypatch):
     a, b = "a" * 40, "b" * 40
     from devkit.core import release_policy
 
-    monkeypatch.setattr(release_policy, "published_source", lambda _: uv.Source("git", uv.OFFICIAL, b))
+    monkeypatch.setattr(release_policy, "published_source", lambda *_: ({}, uv.Source("git", uv.OFFICIAL, b)))
     assert uv.select("stable").pin == b
     monkeypatch.setattr(uv, "run", lambda *_: f"{a} {uv.EXPERIMENTAL}")
     with pytest.raises(ValueError, match="指定"):

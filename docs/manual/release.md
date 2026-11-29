@@ -22,9 +22,9 @@
 1. 从 main 的固定登记选一个已签收且已接回的产品。产品版本使用规范化 Python 包版本，标签为 v 加版本号。复核签收记录、Git 树、同名旧候选、四件制品与 SHA，核实 CI 矩阵、独审和适用平台。核对 README、快速开始、操作与回退、Agent 指南、CHANGELOG、技能和命令参考、下载入口。准备版本专用说明，经负责人核准。
 准备时在 Kit 根执行 `python3 scripts/verify-release.py 版本 受测提交 --registry-ref 已签收登记提交`。加 `--export 全新目录` 取得原附件。在独立环境加 `--readback-notes 已批准说明文件` 核对已发布记录与附件。
 
-2. 取得对应版本、固定源码、tag、稳定或预发行类型、附件和推送范围的明确授权。既有远端标签只能解引用到获准产品。先读现有 Release 及草稿；身份冲突、缺权限或 CI 未执行时停止并记录。保留签收候选与已验证的独立安装入口。
+2. 取得对应版本、固定源码、tag、稳定或预发行类型、附件和推送范围的明确授权。既有远端标签只能解引用到获准产品。先读现有 Release 及草稿；身份冲突、缺权限或 CI 未执行时停止并记录。保留签收候选与已验证的独立安装入口。工作流须已接回默认分支；引入它的审核分支或产品标签单独存在时，发布者还需核对可用的执行入口。
 3. 仅在授权后推送不可变标签，再从 main 手动触发 release 工作流，输入版本和完整产品提交。流水线使用已登记制品，通过固定产品矩阵和安装检查后发布。草稿续作须人工核对其身份、现有附件与授权；任何同名附件均不可覆盖。
 4. 审核者从有私库访问权限的另一环境读回标签和发布状态、实际下载四件附件，逐字节比对签收制品，复核发布说明及可见范围。用发布 wheel 建独立槽，演练项目发现、选择、旧固定与恢复。完成后更新同一登记中的 publication、观察时间、阻断和证据链接；用户入口引用该登记。
 5. 收尾汇报当前各维度状态、证据、实际限制和下一动作。缺少认证时由具有发布权限的账号恢复访问，缺 CI 结果时获取成功的固定产品矩阵；保留原失败记录。一般咨询、普通小修按其直接影响处理。
 
-登记的 commit/tree 固定产品，artifact_commit/archive 定位 ZIP，wheel/sha256 锁定安装件，receipt 或 archive_sha256 固定其余制品。approval_commit/approval 固定签收依据，integrated 为接回提交。tag 与 release_url 是目标位置；publication 表示有日期的观测。首次冻结可登记 pending，主审通过后更新状态。已发布制品如需修补，使用后继版本和新标签。PR 检查将变更和基点的已登身份逐项对照；本地可运行 `python3 scripts/verify-release.py --compare-base 原基点完整提交`。
+登记的 commit/tree 固定产品，artifact_commit/archive 定位 ZIP，wheel/sha256 锁定安装件，receipt 或 archive_sha256 固定其余制品。approval_commit/approval 固定签收依据，签收原文须含完整产品提交及 wheel SHA-256，integrated 为接回提交。tag 与 release_url 是目标位置；publication 表示有日期的观测。首次冻结可登记 pending，主审通过后更新状态。已发布制品如需修补，使用后继版本和新标签。PR 检查将变更和基点的已登身份逐项对照；本地可运行 `python3 scripts/verify-release.py --compare-base 原基点完整提交`。

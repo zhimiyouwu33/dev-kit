@@ -3,7 +3,6 @@
 import hashlib
 import importlib.util
 import json
-import shutil
 import subprocess
 import zipfile
 from pathlib import Path
@@ -47,7 +46,7 @@ def approved(tmp_path, monkeypatch):
         for name, data in artifacts.items():
             z.writestr(name, data)
     approval = docs / "acceptance.md"
-    approval.write_text("fixture reviewer accepted fixed artifact")
+    approval.write_text(f"fixture reviewer accepted {product} wheel {sums[wheel]}")
     receipt = commit("acceptance")
     git("switch", "-q", "main")
     git("merge", "--no-ff", "-qm", "integrate", "review")
@@ -88,6 +87,16 @@ def test_registered_plan_and_immutable_identity(approved):
         publication.check_history(base, commit("erase publication"))
 
 
+def test_published_version_cannot_be_reissued_as_another_candidate(approved):
+    row, _, base, commit = approved
+    p = Path(publication.REGISTRY)
+    data = json.loads(p.read_bytes())
+    data["published_observations"] = [{"version": row["version"], "tag": row["tag"], "commit": "a" * 40}]
+    p.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="已发布"):
+        publication.check_history(base, commit("conflicting historical release"))
+
+
 def test_independent_release_readback(approved, tmp_path, monkeypatch):
     row, files, _, _ = approved
     notes = tmp_path / "notes.md"
@@ -106,24 +115,26 @@ def test_independent_release_readback(approved, tmp_path, monkeypatch):
     for name, raw in files.items():
         (mock / name).write_bytes(raw)
 
-    def api(argv, **kwargs):
-        assert argv[:2] == ["gh", "api"]
-        if "/commits/" in argv[2]:
-            return row["commit"]
-        assert "/releases/tags/" in argv[2]
-        return json.dumps(remote).encode()
+    remote["id"] = 12
+    remote["assets"] = [dict(name=n, id=i, state="uploaded") for i, n in enumerate(files, 1)]
 
-    def download(argv, *, check):
-        assert argv[:3] == ["gh", "release", "download"] and check
-        for path in mock.iterdir():
-            shutil.copy(path, Path(argv[-1]) / path.name)
+    def api(path, *, raw=False):
+        if path.startswith("git/ref/tags/"):
+            return {"ref": "refs/tags/" + row["tag"], "object": {"type": "tag", "sha": "a" * 40}}
+        if path.startswith("git/tags/"):
+            return {"object": {"type": "commit", "sha": row["commit"]}}
+        if path.startswith("releases/assets/"):
+            assert raw
+            return (mock / list(files)[int(path.split("/")[-1]) - 1]).read_bytes()
+        assert path == "releases/tags/" + row["tag"] or path == "releases/12"
+        return remote
 
-    monkeypatch.setattr(subprocess, "check_output", api)
-    monkeypatch.setattr(subprocess, "run", download)
+    monkeypatch.setattr(publication, "api", api)
     assert publication.readback(row, files, notes) == "fixture-release"
     remote["draft"] = True
     with pytest.raises(ValueError, match="可见状态"):
         publication.readback(row, files, notes)
+    assert publication.readback(row, files, notes, 12, draft=True) == "fixture-release"
     remote["draft"] = False
     (mock / row["wheel"]).write_bytes(b"replaced")
     with pytest.raises(ValueError, match="回下载"):

@@ -7,7 +7,6 @@ import json
 import re
 import subprocess
 import sys
-import tempfile
 import zipfile
 from pathlib import Path
 
@@ -33,15 +32,21 @@ def registry(revision):
 def check_history(base, current):
     # Only the introduction of this registry may have no predecessor file.
     git("merge-base", "--is-ancestor", oid(base), oid(current))
-    if not git("ls-tree", base, "--", REGISTRY):
-        return
-    before, after = registry(base), registry(current)
+    before = registry(base) if git("ls-tree", base, "--", REGISTRY) else {"candidates": []}
+    after = registry(current)
     for old in before.get("published_observations", []):
         matches = [r for r in after.get("published_observations", []) if r.get("tag") == old["tag"]]
         if len(matches) != 1 or any(
             matches[0].get(k) != old[k] for k in ("commit", "assets", "release_id") if k in old
         ):
             raise ValueError(f"历史发布身份被移动或移除：{old['tag']}")
+    for observed in after.get("published_observations", []):
+        for candidate in after["candidates"]:
+            if candidate["status"] != "accepted" or candidate["version"] != observed["version"]:
+                continue
+            wheel_sha = observed.get("assets", {}).get(candidate["wheel"])
+            if candidate["commit"] != observed["commit"] or not wheel_sha or candidate["sha256"] != wheel_sha:
+                raise ValueError("已发布的版本号不能登记给另一候选")
     for old in before["candidates"]:
         matches = [r for r in after["candidates"] if r.get("sha256") == old["sha256"]]
         identity = ("version", "commit", "tree", "artifact_commit", "archive", "archive_sha256", "wheel", "tag")
@@ -70,8 +75,9 @@ def version_record(version, product, revision):
         git("merge-base", "--is-ancestor", oid(row[key]), parent)
     git("merge-base", "--is-ancestor", product, row["integrated"])
     git("diff", "--exit-code", product, row["integrated"], "--", "src", "pyproject.toml", "uv.lock")
-    if not git("show", row["approval_commit"] + ":" + row["approval"]).strip():
-        raise ValueError("签收依据为空")
+    signed = git("show", row["approval_commit"] + ":" + row["approval"])
+    if product.encode() not in signed or row["sha256"].encode() not in signed:
+        raise ValueError("签收依据未绑定固定提交和 wheel 摘要")
     version_file = git("show", product + ":src/devkit/__init__.py").decode()
     if re.findall(r'^__version__ = "([^"]+)"$', version_file, re.MULTILINE) != [version]:
         raise ValueError("源码版本与批准版本不同")
@@ -95,25 +101,53 @@ def approved_files(row):
     return files
 
 
-def readback(row, files, notes):
+def api(path, *, raw=False):
+    headers = ["-H", "Accept: application/octet-stream"] if raw else []
+    result = subprocess.check_output(["gh", "api", "--hostname", "github.com", *headers, f"repos/{REPO}/{path}"])
+    return result if raw else json.loads(result)
+
+
+def remote_tag(tag):
+    ref = api(f"git/ref/tags/{tag}")
+    if ref["ref"] != f"refs/tags/{tag}":
+        raise ValueError("远端引用不是指定标签")
+    obj = ref["object"]
+    for _ in range(8):
+        pin = oid(obj["sha"])
+        if obj["type"] == "commit":
+            return pin
+        if obj["type"] != "tag":
+            break
+        obj = api(f"git/tags/{pin}")["object"]
+    raise ValueError("远端标签无法解引用到一个提交")
+
+
+def readback(row, files, notes, release_id=None, *, draft=False):
     tag = row["tag"]
-    remote = json.loads(subprocess.check_output(["gh", "api", f"repos/{REPO}/releases/tags/{tag}"]))
-    target = subprocess.check_output(["gh", "api", f"repos/{REPO}/commits/{tag}", "--jq", ".sha"], text=True).strip()
+    if remote_tag(tag) != row["commit"]:
+        raise ValueError("远端标签与固定源码不同")
+    remote = api(f"releases/{release_id}" if release_id else f"releases/tags/{tag}")
     prerelease = not row["version"].split(".")[-1].isdigit()
     if (
-        target != row["commit"]
-        or remote["draft"] is not False
+        (release_id is not None and remote["id"] != release_id)
+        or remote["draft"] is not draft
         or remote["prerelease"] is not prerelease
-        or not remote["published_at"]
+        or (not draft and not remote["published_at"])
         or remote["tag_name"] != tag
         or remote["body"].strip() != notes.read_text().strip()
         or sorted(a["name"] for a in remote["assets"]) != sorted(files)
     ):
         raise ValueError("远端标签、可见状态、发布说明或附件与批准计划不同")
-    with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run(["gh", "release", "download", tag, "--repo", REPO, "--dir", tmp], check=True)
-        if any((Path(tmp) / name).read_bytes() != body for name, body in files.items()):
+    for asset in remote["assets"]:
+        if (
+            type(asset["id"]) is not int
+            or asset["id"] <= 0
+            or asset["state"] != "uploaded"
+            or api(f"releases/assets/{asset['id']}", raw=True) != files[asset["name"]]
+        ):
             raise ValueError("回下载与签收制品不同")
+    if remote_tag(tag) != row["commit"]:
+        raise ValueError("读取期间标签发生变化")
     return remote["html_url"]
 
 
@@ -125,7 +159,12 @@ def main():
     parser.add_argument("--registry-ref", default="HEAD")
     parser.add_argument("--export", type=Path, help="将已签收制品写到全新目录")
     parser.add_argument("--readback-notes", type=Path, help="按批准说明回读已发布 Release")
+    parser.add_argument("--release-id", type=int, help="本次不可变的 GitHub Release ID")
+    parser.add_argument("--draft", action="store_true", help="只核对指定 ID 的草稿")
+    parser.add_argument("--check-remote-tag", action="store_true")
     args = parser.parse_args()
+    if args.draft and not (args.readback_notes and args.release_id):
+        parser.error("草稿回读需要 ID 及批准说明")
     if args.compare_base:
         current = git("rev-parse", "--verify", "--end-of-options", args.registry_ref + "^{commit}").decode().strip()
         check_history(args.compare_base, current)
@@ -140,8 +179,10 @@ def main():
         args.export.mkdir()
         for name, body in files.items():
             (args.export / name).write_bytes(body)
+    if args.check_remote_tag and remote_tag(row["tag"]) != row["commit"]:
+        raise ValueError("远端标签与签收产品不同")
     if args.readback_notes:
-        print(readback(row, files, args.readback_notes))
+        print(readback(row, files, args.readback_notes, args.release_id, draft=args.draft))
     print(f"{row['tag']} {row['commit']} wheel sha256 {row['sha256']}")
 
 

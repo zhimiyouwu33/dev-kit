@@ -6,7 +6,7 @@
 
 参数全集见 [reference.md](reference.md)。有在途任务或多个项目共用安装时，先核对[共享 CLI 使用边界](update.md#多个项目共用-cli)，再从独立控制环境预览。区域移交见[协作指南](continuity.md)。
 
-资料投递与历史恢复见[收件手册](curation.md)。
+资料投递与历史恢复见[收件手册](curation.md)。从早期 a15 切换到主审签收制品时，先核对 wheel 摘要，再按[同版本升级](update.md#从修补前的-a15-更新)预览目标项目。
 
 ## 升级 CLI 与项目模板
 

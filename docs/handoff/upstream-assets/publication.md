@@ -27,6 +27,10 @@ uv pip install --no-index --python ./kit-a15/bin/python ./devkit-0.2.0a15-py3-no
 
 此次从签收提交重新下载 Kit ZIP 并逐件核验，wheel、固定 Git、单文件与 sdist 的隔离安装或运行、项目初始化与自检均通过。复用同树 Linux 的 655 通过、3 跳过和补测 3 通过的 JUnit。GitHub PR 的五个检查作业均以 0 个步骤结束，未产生远端矩阵结果。[主审证据](index-review/INDEX.md) · [GitHub 检查](https://github.com/zhimiyouwu33/workflow-kit/actions/runs/46225177805)
 
+同版本隔离升级已实测，旧 wheel 创建的项目在新槽首次预览列出 4 个托管文件，应用后文档及适配器检查通过，再次预览为 0 项。项目自有指南保留原文，具体操作见[升级手册](../../manual/update.md#从修补前的-a15-更新)。
+
+远端 a15 注释标签、GitHub 预发布及 Release 附件回下载仍待完成。本机 GitHub CLI 返回 HTTP 401，当前连接的 GitHub 应用支持合并和提交，尚无发布附件入口。
+
 ## 单独移交 NautilusTrader
 
 以下是独立资产。按[移交手册](https://github.com/zhimiyouwu33/workflow-kit/blob/b72d31c72e527c41ca0831c8f77599bac56ad569/docs/handoff/upstream-assets/read-first.md)核准摘要，先接入根，再接后继；按[持续维护手册](../../manual/upstream.md)查询或同步后继。此次已从固定提交重新下载两包并核对 SHA-256。

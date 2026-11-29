@@ -5,6 +5,7 @@
 
 | 路径 | 一句话 | 何时读 | 状态 | 更新 |
 |---|---|---|---|---|
+| docs/handoff/release-lifecycle/ | a16 固定产品、安装归档与验收 | 主审及试装时 | 有效 | 2026-11-28 |
 | docs/handoff/versions.json | Kit 候选及发布身份登记 | 发现版本与核验制品时 | 有效 | 2026-11-28 |
 | docs/manual/release.md | Kit 自身版本发现、候选签收、发布与回读 | 维护 Python 工具包时 | 有效 | 2026-11-28 |
 | docs/requirements/changes/release-lifecycle/ | WK-RELEASE-LIFECYCLE-01 写域与验收 | 恢复施工和独立审核时 | 有效 | 2026-11-28 |

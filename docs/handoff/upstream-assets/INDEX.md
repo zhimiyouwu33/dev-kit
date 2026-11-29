@@ -1,5 +1,7 @@
 # WK-UPSTREAM-01 交付入口
 
+网页主审已签收 Q1–Q3。安装、移交及 GitHub Release 进度见[发布回执](publication.md)。
+
 本轮移交请使用[主审纠偏候选与安装包](index-review/INDEX.md)。下表保留首次交付的证据和两个沿用的 NT 资产。NT 首版和后继都是完整的 ZIP 资产包。后继首次使用前先接入其父修订。
 
 | 文件 | 用途 |

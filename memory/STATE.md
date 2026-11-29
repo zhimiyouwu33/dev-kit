@@ -4,7 +4,7 @@
 - WK-UPSTREAM-01-Q1 的修补产品本机受测 SHA 为 4bb5bae1ccc40a9a4c722408484497b80e0d2f94，GitHub 同树产品为 f983de6a878170c3567a948bd0716c7cca058242。旧产品与 a14 标签留在既有父链。
 - NT 两个原包沿用。修补后的接收和续维护均拒绝残缺索引，查询隔离缺失或被改的原件。普通业务冷接手的首答与实际工具已归档。
 - 定向 57 过，固定产品无参全量655 项通过、3 项可选插件跳过、0 失败、0 错误，可选插件另测 3 过。断网往返、增量同步、实装及 a14 在途恢复均通过。
-- 由网页主审裁定整体签收。收件与复核见[本轮交付](../docs/handoff/upstream-assets/index-review/INDEX.md)。
+- 网页主审已通过整体签收，PR #4 已接回 main。[正式发布进度](../docs/handoff/upstream-assets/publication.md)。收件与复核见[本轮交付](../docs/handoff/upstream-assets/index-review/INDEX.md)。
 
 ## a14 交付及历史接手
 

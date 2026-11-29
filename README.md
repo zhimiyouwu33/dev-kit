@@ -1,5 +1,7 @@
 # devkit
 
+WK-UPSTREAM-01 已通过网页主审并接回 main。a15 的精确安装包、现有项目升级和 NT 独立接入见[签收制品与发布进度](docs/handoff/upstream-assets/publication.md)。
+
 已发布的实验版是 [`v0.2.0a11`](https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a11)，稳定版是 `v0.1.0`。a14 为已接回 main 的本地验收候选，预发布草稿、固定制品和实际验证见[候选接手](docs/requirements/changes/add-architecture-evolution/acceptance.md)。历史施工线为 `feat/wk-design-01`，`v0.2.0a3+design.1` 和 `v0.2.0a3+design.2` 是中间 Git 标签，没有对应的 GitHub 发布包。历史更新按版本保留在[更新说明](CHANGELOG.md)。
 
 第一次使用从[快速开始](docs/manual/quickstart.md)安装并建项目。遇到具体任务可查[操作指南](docs/manual/how-to.md)，选择技能或委派助手可查[中文调用示例](docs/manual/reference.md#技能怎么选)。两种宿主的确切调用名见[生成的完整清单](docs/agents/skills.md)。Agent 从[接手指南](docs/agents/guide.md)核对任务、写权和宿主入口。

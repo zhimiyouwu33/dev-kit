@@ -1,5 +1,7 @@
 # Agent 使用指南
 
+WK-UPSTREAM-01 已通过网页主审并接回 main。a15 的精确安装包、现有项目升级和 NT 独立接入见[签收制品与发布进度](../handoff/upstream-assets/publication.md)。
+
 - 状态：有效
 - 更新：2026-11-28
 - 负责：devkit

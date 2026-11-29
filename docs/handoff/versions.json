@@ -151,6 +151,56 @@
         "正式发布需有效的私库发布与附件权限、通过的固定产品远端 CI 和 a16 专项发布授权。"
       ],
       "approval_commit": "f997f6075bc7a6791d46c1f07c373e22b3898d5f"
+    },
+    {
+      "version": "0.2.0a17",
+      "tag": "v0.2.0a17",
+      "wheel": "devkit-0.2.0a17-py3-none-any.whl",
+      "observed": "2026-11-29",
+      "publication": "unpublished",
+      "status": "superseded",
+      "scope": "WK-PROJECT-ENTRY-01",
+      "commit": "af5f7aa66631390bc73a1208875ef36bb9827c63",
+      "tree": "8211a4815bfa248cee98a5067ad1bc8d8dc2c3a1",
+      "artifact_commit": "19cf5379f0cebfe82d28b6338fe9618979ce8b6f",
+      "archive": "docs/handoff/project-entry.zip",
+      "archive_sha256": "1e05f1ea7714c9eaca31b5a797332cac8f4cdfc075c758fe6f771a4f5d2ca590",
+      "sha256": "1fe090d467b7ad05d8253bb32bdb87ae16481c5713c9f756a3ac25c68632e992",
+      "superseded_by": "edfec8709774c21da9b0198c2d67f482b0b5d355583388ef4d794865ee7db519",
+      "approval": null,
+      "integrated": null,
+      "evidence": "docs/handoff/project-entry-evidence.zip",
+      "limitations": [
+        "首份 a17 日常入口可用调用方程序向显式指定的其他项目写入，修补版已签收替代。"
+      ]
+    },
+    {
+      "version": "0.2.0a17",
+      "tag": "v0.2.0a17",
+      "wheel": "devkit-0.2.0a17-py3-none-any.whl",
+      "observed": "2026-11-29",
+      "publication": "unpublished",
+      "status": "accepted",
+      "scope": "WK-PROJECT-ENTRY-01-Q1",
+      "commit": "fc3b5bbef7b1ded087ec23073a5a3deac914bc15",
+      "tree": "c6352a86324299701a99611b3e730f35a9dd999b",
+      "artifact_commit": "b26a8843d0668ea99ca29c148eae6aa9c87d8add",
+      "archive": "docs/handoff/entry-root.zip",
+      "archive_sha256": "0a4eb089d75e1862c1d22b47c1481ddb19641f8bd04e5641cea5f2ca75885d1a",
+      "sha256": "edfec8709774c21da9b0198c2d67f482b0b5d355583388ef4d794865ee7db519",
+      "supersedes": [
+        "1fe090d467b7ad05d8253bb32bdb87ae16481c5713c9f756a3ac25c68632e992"
+      ],
+      "approval": "docs/requirements/changes/fix-project-entry/tasks.md",
+      "approval_commit": "d0a16dab783bd45f2083f369269c2e58b3767275",
+      "integrated": "d0a16dab783bd45f2083f369269c2e58b3767275",
+      "evidence": "docs/handoff/entry-root-evidence.zip",
+      "limitations": [
+        "沿用固定产品的 Linux 回归与实装证据。"
+      ],
+      "blockers": [
+        "正式发布另需固定产品远端 CI 矩阵通过、私库发布与附件权限及专项发布授权。"
+      ]
     }
   ],
   "published_observations": [

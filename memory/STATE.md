@@ -1,10 +1,8 @@
 # 当前接手状态
 
-WK-PROJECT-ENTRY-01-Q1 修补冻结于 fc3b5bb，沿用未发布 a17。在原双项目复验跨树写入拒绝、目标只读查询和显式控制槽；独审及 Linux 回归通过（680 通过、3 项可选跳过）。待网页主审签收。[Q1 固定制品与回执](../docs/requirements/changes/fix-project-entry/tasks.md#q1-显式目标)。
+WK-PROJECT-ENTRY-01 整体通过，Q1 关闭。main 最新已签收候选为修补版 0.2.0a17，产品 `fc3b5bb`，接回点 `d0a16da`。首份 a17 已登记替代。沿用固定产品 Linux 回归（680 通过，3 项可选跳过）。正式远端发布另行处理。[最终签收](../docs/requirements/changes/fix-project-entry/tasks.md#最终签收) · [安装入口](../docs/manual/quickstart.md)。
 
-WK-PROJECT-ENTRY-01 的前一份 a17 候选 af5f7aa 已完成独审与 Linux 回归。全量 680 通过，3 个可选用例另测通过。网页主审已认可其总体设计；main 最新已签收候选仍为 a16。[日常入口验收](../docs/requirements/changes/fix-project-entry/tasks.md)。
-
-WK-RELEASE-LIFECYCLE-01 已整体签收并接回 main，Q1、Q2 关闭。最新已签收候选为 0.2.0a16，产品 `3b2aa22e1960f786500c169321e7918cc53558d4`，接回点 `f997f6075bc7a6791d46c1f07c373e22b3898d5f`。沿用固定产品全量 679 项通过及 3 项可选插件另测通过的证据。a15、a16 正式发布余项独立保留。[签收回执、安装与升级](../docs/handoff/release-lifecycle/scope.md)。
+WK-RELEASE-LIFECYCLE-01 已整体签收并接回 main，Q1、Q2 关闭。该包签收版本为 0.2.0a16，产品 `3b2aa22e1960f786500c169321e7918cc53558d4`，接回点 `f997f6075bc7a6791d46c1f07c373e22b3898d5f`。沿用固定产品全量 679 项通过及 3 项可选插件另测通过的证据。a15、a16 正式发布余项独立保留。[签收回执、安装与升级](../docs/handoff/release-lifecycle/scope.md)。
 
 - 更新：2026-11-29
 - WK-UPSTREAM-01-Q1 的修补产品本机受测 SHA 为 4bb5bae1ccc40a9a4c722408484497b80e0d2f94，GitHub 同树产品为 f983de6a878170c3567a948bd0716c7cca058242。旧产品与 a14 标签留在既有父链。

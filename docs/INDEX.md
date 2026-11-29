@@ -7,11 +7,11 @@
 |---|---|---|---|---|
 | docs/requirements/changes/fix-project-entry/ | 日常入口选择、切换与验收 | 维护工作树绑定时 | 有效 | 2026-11-29 |
 | docs/handoff/entry-root-evidence.zip | Q1 原反例、冻结复验及 JUnit | 复核跨工作树读写边界时 | 有效 | 2026-11-29 |
-| docs/handoff/entry-root.zip | a17 显式项目目标修补的四件制品 | 核对 Q1 固定 wheel 时 | 有效 | 2026-11-29 |
+| docs/handoff/entry-root.zip | a17 最终签收的四件制品 | 采用或核对修补版 wheel 时 | 有效 | 2026-11-29 |
 | docs/handoff/project-entry-evidence.zip | a17 两个固定产品的回归与实装证据 | 核对入口验收和首轮失败时 | 有效 | 2026-11-29 |
-| docs/handoff/project-entry.zip | a17 本地冻结产品的四件制品 | 独立试装日常入口时 | 有效 | 2026-11-29 |
+| docs/handoff/project-entry.zip | 已由修补版替代的首份 a17 四件制品 | 核对历史槽与旧摘要时 | 有效 | 2026-11-29 |
 | docs/handoff/release-lifecycle/ | a16 固定产品、安装归档与验收 | 主审及试装时 | 有效 | 2026-11-29 |
-| docs/handoff/versions.json | Kit 候选及发布身份登记 | 发现版本与核验制品时 | 有效 | 2026-11-28 |
+| docs/handoff/versions.json | Kit 候选及发布身份登记 | 发现版本与核验制品时 | 有效 | 2026-11-29 |
 | docs/manual/release.md | Kit 自身版本发现、候选签收、发布与回读 | 维护 Python 工具包时 | 有效 | 2026-11-28 |
 | docs/requirements/changes/release-lifecycle/ | WK-RELEASE-LIFECYCLE-01 写域与验收 | 恢复施工和独立审核时 | 有效 | 2026-11-28 |
 | docs/requirements/changes/add-architecture-evolution/acceptance.md | a14 固定产品与连续开发验收 | 安装、回退及独立审核时 | 有效 | 2026-11-28 |

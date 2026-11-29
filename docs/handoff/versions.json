@@ -29,6 +29,74 @@
       "blockers": [
         "GitHub CLI 身份查询 401；缺少通过的远端产品矩阵。"
       ]
+    },
+    {
+      "version": "0.2.0a16",
+      "tag": "v0.2.0a16",
+      "status": "rejected",
+      "commit": "4da1a9ebfb6a2e40b2a3bde8e78b3d7375cb31c3",
+      "tree": "b835eeef2f2acc48aee8bd6607bd2e785ea426e0",
+      "wheel": "devkit-0.2.0a16-py3-none-any.whl",
+      "sha256": "3525b602e525432f47c6481bf573ebd803541aa24740dbfc33c9eb11352ed012",
+      "superseded_by": "e66324166bf911970e1930736fd947d095424cc7c7327c008546fe4b0051cb57",
+      "observed": "2026-11-28",
+      "evidence": "docs/handoff/release-lifecycle/evidence.zip",
+      "limitations": "首轮独审退回，完整 wheel 在证据包的 rejected/ 中。"
+    },
+    {
+      "version": "0.2.0a16",
+      "tag": "v0.2.0a16",
+      "status": "rejected",
+      "commit": "c6f2f0bb1c0fa814f3e1c156ce6e346ea9588a0e",
+      "tree": "c2b1dd300f82f948c144f489b12b468d269c9d61",
+      "artifact_commit": "cdb6b72e0af23d45bce3b9a25e86b35108679874",
+      "archive": "docs/handoff/release-lifecycle/kit-release.zip",
+      "archive_sha256": "dc6c1210eecd5e176c30f559c5fb3c2e43c7905edc350d3a3c1d7dd6b485d9b1",
+      "wheel": "devkit-0.2.0a16-py3-none-any.whl",
+      "sha256": "e66324166bf911970e1930736fd947d095424cc7c7327c008546fe4b0051cb57",
+      "approval": null,
+      "integrated": null,
+      "publication": "unpublished",
+      "observed": "2026-11-28",
+      "scope": "WK-RELEASE-LIFECYCLE-01",
+      "supersedes": [
+        "3525b602e525432f47c6481bf573ebd803541aa24740dbfc33c9eb11352ed012"
+      ],
+      "evidence": "docs/handoff/release-lifecycle/INDEX.md",
+      "limitations": [
+        "固定产品无参全量有三项失败，涉及文件上限和两份语言模板；原制品可按原提交独立校验。"
+      ],
+      "blockers": [
+        "已被本登记中的后继制品替代。"
+      ],
+      "superseded_by": "3eba511f0eb2e5b128538a388ce395435bc7dff9439df5915a73e3d7287d4486"
+    },
+    {
+      "version": "0.2.0a16",
+      "tag": "v0.2.0a16",
+      "status": "pending",
+      "commit": "8a49d945cc61e9991c1210adae26ba82246892af",
+      "tree": "f7b96d11768ffe81d1174f614f03888e814056fe",
+      "artifact_commit": "96974162434d51ec41ebf12b652997ffc422bb81",
+      "archive": "docs/handoff/release-lifecycle/kit-release.zip",
+      "archive_sha256": "24248c1baa412a48f20ba3fbdb07b706968e29a1e3245dbe60cb4633ff6c52ea",
+      "wheel": "devkit-0.2.0a16-py3-none-any.whl",
+      "sha256": "3eba511f0eb2e5b128538a388ce395435bc7dff9439df5915a73e3d7287d4486",
+      "approval": null,
+      "integrated": null,
+      "publication": "unpublished",
+      "observed": "2026-11-28",
+      "scope": "WK-RELEASE-LIFECYCLE-01",
+      "supersedes": [
+        "e66324166bf911970e1930736fd947d095424cc7c7327c008546fe4b0051cb57"
+      ],
+      "evidence": "docs/handoff/release-lifecycle/INDEX.md",
+      "limitations": [
+        "独立审核分支的可安装受测产品。"
+      ],
+      "blockers": [
+        "等待网页主审签收、获准接回和远端发布门禁。"
+      ]
     }
   ],
   "published_observations": [
@@ -37,23 +105,33 @@
       "commit": "d5c1f533d9baefb997bccd508db3239d5d4bb9dc",
       "tag": "v0.1.0",
       "prerelease": false,
-      "observed": "2026-11-26",
-      "evidence": "docs/design/phase5-plan.md"
+      "observed": "2026-11-28",
+      "evidence": "docs/design/phase5-plan.md",
+      "release_id": 459118367,
+      "assets": {
+        "devkit-0.1.0-py3-none-any.whl": "6da80643cec21b4888074d54a0906d3a6f751577ff3eab40379b0b34b3d227d4",
+        "devkit-0.1.0.tar.gz": "800f9c841b447f9db3094fe38dee3f3691e151f62bc8a71d95bd1461e21f3fad",
+        "devkit.pyz": "a52754126a9e23e9b781aa0691e033b40dd90322e62e9453c2cad366e930ad9c",
+        "SHA256SUMS": "cba933c3523ad65ed19ba930cdbfda0c2aad5c52d52f8de90c328998bbdaf55f"
+      },
+      "published_at": "2026-11-26T08:13:04Z",
+      "url": "https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.1.0"
     },
     {
       "version": "0.2.0a11",
       "commit": "1708816f22c3d42669d6edb132b17fa798081eb8",
       "tag": "v0.2.0a11",
       "prerelease": true,
-      "observed": "2026-11-27",
+      "observed": "2026-11-28",
       "release_id": 461305157,
       "assets": {
-        "devkit.pyz": "6b5624dd3e0264f0a86a9ebc2dc0edcdfc0fc9a53e9ceff491964a851e10312b",
-        "SHA256SUMS": "ceaf166c4e514884b4e801ef948d0d062dd49a7f1064596ce508189d8a3a1b8e",
         "devkit-0.2.0a11-py3-none-any.whl": "dd675378414552b3b4f480f11cd4333ead7c8531dcccf7c47e099170625da244",
-        "devkit-0.2.0a11.tar.gz": "cd4a9bf05db9abd863935bd47715439193f511246a2b8ec512aba2d9f5c11d3e"
+        "devkit-0.2.0a11.tar.gz": "cd4a9bf05db9abd863935bd47715439193f511246a2b8ec512aba2d9f5c11d3e",
+        "devkit.pyz": "6b5624dd3e0264f0a86a9ebc2dc0edcdfc0fc9a53e9ceff491964a851e10312b",
+        "SHA256SUMS": "ceaf166c4e514884b4e801ef948d0d062dd49a7f1064596ce508189d8a3a1b8e"
       },
-      "url": "https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a11"
+      "url": "https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a11",
+      "published_at": "2026-11-28T07:04:35Z"
     }
   ]
 }

@@ -13,6 +13,8 @@ a14 或 a15 的旧启动器可继续使用。运行旧项目入口的 `doctor` �
 
 `upgrade --dry-run` 比较所用 CLI 自带模板和当前项目。输出零项说明此次模板内容没有待应用差额。要判断有无新版，请单独查询版本登记与实际远端 Release。首次采用由项目明确选择；个人开发可优先查看已签收适用候选。已有策略、共享槽、在途票和派发启动器的切换均需核准。
 
+保留 a14 或 a15 的既有项目可以只采用版本查询导航。项目写者对照可信 Kit 检出中 `src/devkit/templates/project/AGENTS.md` 的“是不是最新”段落，把该段合入自己的 AGENTS.md，并记下本机可信检出或独立控制槽的位置。用供应方检出的 `docs/manual/update.md` 核对旧 CLI 不支持的入口。这个改动需要项目写权；CLI、模板清单及正在运行的工单仍按各自绑定工作。新初始化的 a16 项目已带该导航。
+
 选择 `--channel candidate --wheel /持久目录/签收.whl` 以登记摘要核对已取得的签收 wheel；本地登记可加 `--repository /绝对路径/Kit`。采用已发布预发行或稳定版本时，先从对应 Release 下载 wheel，再用 `--channel prerelease --wheel /持久目录/发布.whl` 或 `--channel stable --wheel /持久目录/发布.whl` 核对并预览。已保存的旧 stable 策略仍按原约定使用固定标签提交安装。恢复旧版本用原项目入口和此前保存的模板回执。固定版本需从该版本验收回执取完整提交或可信 wheel 与 SHA，使用 `--channel fixed`。开发分支通过 `--channel experimental --experimental-ref refs/heads/分支名` 明确选取。历史 experimental 的原有来源按原配置解释，先发现、预览目标，核准后才切换到新策略。
 
 ## 从修补前的 a15 更新

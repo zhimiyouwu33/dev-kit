@@ -1,6 +1,6 @@
 # 当前接手状态
 
-WK-RELEASE-LIFECYCLE-01 在独立 a16 分支施工。a15 的原产品已经签收；本机 GitHub CLI 认证失败，a15 发布及远端矩阵仍有余项。a16 本地实现进入固定候选验证阶段。收尾前按[施工与验收范围](../docs/requirements/changes/release-lifecycle/tasks.md)核对独审、联合验证、接回和发布授权。
+WK-RELEASE-LIFECYCLE-01 的 a16 产品固定于 `c6f2f0b`。独审通过，四件制品已从远端下载核验。网页主审待签收，当前已签收候选仍为 a15；a15 原发布身份受 HTTP 401 和缺少产品 CI 阻断。见[安装包与逐项验收](../docs/handoff/release-lifecycle/INDEX.md)。
 
 - 更新：2026-11-28
 - WK-UPSTREAM-01-Q1 的修补产品本机受测 SHA 为 4bb5bae1ccc40a9a4c722408484497b80e0d2f94，GitHub 同树产品为 f983de6a878170c3567a948bd0716c7cca058242。旧产品与 a14 标签留在既有父链。

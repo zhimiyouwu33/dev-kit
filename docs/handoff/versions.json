@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "candidates": [
+    {
+      "version": "0.2.0a15",
+      "status": "accepted",
+      "commit": "f983de6a878170c3567a948bd0716c7cca058242",
+      "tree": "431eb8e22d1d2fa5dfcfaaa0744d28c6d7f6eff5",
+      "artifact_commit": "b72d31c72e527c41ca0831c8f77599bac56ad569",
+      "archive": "docs/handoff/upstream-assets/index-review/kit-release.zip",
+      "archive_sha256": "184ba2c9f4d5130556be9bf34622e66fcc19b488f90c434628cd1e3842ab179d",
+      "wheel": "devkit-0.2.0a15-py3-none-any.whl",
+      "sha256": "ba301a57ffc54068c45df21368e128f3e815be410eb81334fe9e0c38304f83ed",
+      "receipt": "docs/handoff/upstream-assets/index-review/receipt.json",
+      "approval": "docs/handoff/upstream-assets/publication.md",
+      "approval_commit": "36a7da46c46e095aabf1eff69b342fdb2bfb6093",
+      "integrated": "1df163aabbe8ff0c7c4ff35d080e49c915946b8c",
+      "observed": "2026-11-28",
+      "supersedes": [
+        "1941d62d7ff1ba94edb9973eff2dc10200ef3e56d27d3d8ae905c1a71c653d54"
+      ],
+      "limitations": [
+        "Linux 代表工程；远端 CI 先前五项均为零步骤。"
+      ],
+      "tag": "v0.2.0a15",
+      "release_url": "https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a15",
+      "publication": "blocked",
+      "scope": "WK-UPSTREAM-01-Q1",
+      "blockers": [
+        "GitHub CLI 身份查询 401；缺少通过的远端产品矩阵。"
+      ]
+    }
+  ],
+  "published_observations": [
+    {
+      "version": "0.1.0",
+      "commit": "d5c1f533d9baefb997bccd508db3239d5d4bb9dc",
+      "tag": "v0.1.0",
+      "prerelease": false,
+      "observed": "2026-11-26",
+      "evidence": "docs/design/phase5-plan.md"
+    },
+    {
+      "version": "0.2.0a11",
+      "commit": "1708816f22c3d42669d6edb132b17fa798081eb8",
+      "tag": "v0.2.0a11",
+      "prerelease": true,
+      "observed": "2026-11-27",
+      "release_id": 461305157,
+      "assets": {
+        "devkit.pyz": "6b5624dd3e0264f0a86a9ebc2dc0edcdfc0fc9a53e9ceff491964a851e10312b",
+        "SHA256SUMS": "ceaf166c4e514884b4e801ef948d0d062dd49a7f1064596ce508189d8a3a1b8e",
+        "devkit-0.2.0a11-py3-none-any.whl": "dd675378414552b3b4f480f11cd4333ead7c8531dcccf7c47e099170625da244",
+        "devkit-0.2.0a11.tar.gz": "cd4a9bf05db9abd863935bd47715439193f511246a2b8ec512aba2d9f5c11d3e"
+      },
+      "url": "https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a11"
+    }
+  ]
+}

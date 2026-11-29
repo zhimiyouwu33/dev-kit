@@ -5,6 +5,9 @@
 
 | 路径 | 一句话 | 何时读 | 状态 | 更新 |
 |---|---|---|---|---|
+| docs/handoff/versions.json | Kit 候选及发布身份登记 | 发现版本与核验制品时 | 有效 | 2026-11-28 |
+| docs/manual/release.md | Kit 自身版本发现、候选签收、发布与回读 | 维护 Python 工具包时 | 有效 | 2026-11-28 |
+| docs/requirements/changes/release-lifecycle/ | WK-RELEASE-LIFECYCLE-01 写域与验收 | 恢复施工和独立审核时 | 有效 | 2026-11-28 |
 | docs/requirements/changes/add-architecture-evolution/acceptance.md | a14 固定产品与连续开发验收 | 安装、回退及独立审核时 | 有效 | 2026-11-28 |
 | docs/requirements/changes/add-architecture-evolution/ | 持续架构参谋、骨架和纠偏 | 核对 a14 依据和验收时 | 有效 | 2026-11-28 |
 | docs/requirements/changes/add-solution-discovery/ | 通用领域发现与导航 | 审核方案及原始验收时 | 有效 | 2026-11-28 |

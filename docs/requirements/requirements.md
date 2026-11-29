@@ -212,3 +212,7 @@ R2 固定基点上的四项修复见[区域交付验收](changes/fix-delivery/de
 ## 上游技术资产
 
 项目按[WK-UPSTREAM-01](../research/upstream-task.md)维护可离线移交的共享资产，采用版本、消费者与真实运行按项目留存。格式和权限见 [ADR 0031](../decisions/0031-select-upstream-assets.md)。
+
+## Kit 自身统一版本生命周期
+
+WK-RELEASE-LIFECYCLE-01 确立 main 单主线、候选与发布分别取证、签收制品不可变、只读发现独立于采用策略、既有绑定兼容和明确授权发布。范围与验收见[施工单](changes/release-lifecycle/tasks.md)及[发布手册](../manual/release.md)。

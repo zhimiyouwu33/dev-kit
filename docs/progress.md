@@ -1,8 +1,8 @@
 # 进度
 
-Q1 已在 af5f7aa 隔离双项目复现从 A 用 a17 将 B 模板误升的反例，原回执已恢复 B。修订沿用 a17，按原票核验显式目标。
+WK-PROJECT-ENTRY-01-Q1 修补冻结于 fc3b5bb，沿用未发布 a17。在原双项目复验跨树写入拒绝、目标只读查询和显式控制槽；独审及 Linux 回归通过（680 通过、3 项可选跳过）。待网页主审签收。[Q1 固定制品与回执](requirements/changes/fix-project-entry/tasks.md#q1-显式目标)。
 
-WK-PROJECT-ENTRY-01 的本地 a17 候选 af5f7aa 已完成独审与 Linux 回归。全量 680 通过，3 个可选用例另测通过。制品可供试装，待所有者签收；main 最新已签收候选仍为 a16。[日常入口验收](requirements/changes/fix-project-entry/tasks.md)。
+WK-PROJECT-ENTRY-01 的前一份 a17 候选 af5f7aa 已完成独审与 Linux 回归。全量 680 通过，3 个可选用例另测通过。网页主审已认可其总体设计；main 最新已签收候选仍为 a16。[日常入口验收](requirements/changes/fix-project-entry/tasks.md)。
 
 WK-RELEASE-LIFECYCLE-01 已整体签收并接回 main，Q1、Q2 关闭。最新已签收候选为 0.2.0a16，产品 `3b2aa22e1960f786500c169321e7918cc53558d4`，接回点 `f997f6075bc7a6791d46c1f07c373e22b3898d5f`。沿用固定产品全量 679 项通过及 3 项可选插件另测通过的证据。a15、a16 正式发布余项独立保留。[签收回执、安装与升级](handoff/release-lifecycle/scope.md)。
 WK-UPSTREAM-01-Q1 已形成整体签收候选。0.2.0a15 修补产品本机受测于 `4bb5bae`，GitHub 同树产品为 `f983de6`。定向 57 项通过，无参全量655 项通过、3 项可选插件跳过、0 失败、0 错误，可选插件另测 3 项通过。六个坏包被拒，双版 NT 资产及后继沿用，普通业务设计冷接手已复验。网页主审已签收并通过 PR #4 接回 main。[发布回执](handoff/upstream-assets/publication.md)。[纠偏交付及逐例证据](handoff/upstream-assets/index-review/INDEX.md)。

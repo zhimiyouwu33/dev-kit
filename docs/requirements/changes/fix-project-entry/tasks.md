@@ -41,3 +41,11 @@ Codex 主会话及只读 reviewer 的当前回合记录为 gpt-6.2-astra / high�
 在上述原始双项目环境中，A 使用 af5f7aa 的 a17，B 使用 a15。从 A 经 rtk 确认执行 `devkit upgrade --root B --apply` 退出 0，覆盖 13 项，B 的清单记录了 A 的 wheel。用原回执恢复 18 项后，B 清单的 SHA-256 回到 `a9fdd6c98cbd70576f68a9892ccb99100baf2a7be511125940814f51fdc629cc`。
 
 修补集中在日常入口选择程序的步骤。对写入采用跨工作树拒绝，对 doctor 和资产查询采用目标绑定，版本发现保留观察方身份。绝对路径控制槽照常管理指定项目。独审补查了旧版帮助、带上级目录的资产路径、版本发现缩写和统一更新对嵌套仓库的项目识别。
+
+冻结产品为 `fc3b5bbef7b1ded087ec23073a5a3deac914bc15`，树为 `c6352a86324299701a99611b3e730f35a9dd999b`。沿用未发布的 `0.2.0a17`。[Q1 四件制品](../../../handoff/entry-root.zip) 的 ZIP SHA-256 为 `0a4eb089d75e1862c1d22b47c1481ddb19641f8bd04e5641cea5f2ca75885d1a`。wheel SHA-256 为 `edfec8709774c21da9b0198c2d67f482b0b5d355583388ef4d794865ee7db519`，与最终定向旅程实装的 wheel 一致。上一份 a17 制品及回执保留作对照。
+
+在原双项目环境只替换隔离日常控制入口，沿用原登记和原 A、B 槽。从 A 及项目外通过 rtk 指定 B 的相对路径执行 upgrade --apply，均于确认前退出 1。B 的 346 个项目文件、绑定、共享 uv 收据和入口摘要一致，新增更新回执为 0。两处 asset show 均退出 0；跨项目版本发现报告运行 a17、B 模板 a15。绝对路径控制槽仍可为 B 预览 a15 到 a17 的模板差异。跨项目共享 update --yes 退出 1，原有本区共享预览继续指向共享 uv。
+
+两处 doctor 均报告 B 的 a15 程序及 wheel。原隔离宿主缺少用户 hooks，原样报告失败。用 B 的固定槽在独立临时 home 完成正常 hooks 配置后，从 A 跨项目 doctor 与直接运行 B 的 CLI 标准输出逐字相同，均退出 0，12 项通过。两项警告为未登记 hooks 信任及缺少可选 mmdc。冻结检出的脚本检查与 wheel、固定 Git、pyz 三种安装检查均通过。
+
+冻结检出在 Linux 单次运行无参 `python3 toolkit/scripts/run_tests.py`，退出 0，耗时 45 分 25 秒。680 通过、0 失败、0 错误、0 警告；锁定环境缺少可选 pytest-testmon，3 项跳过。本轮独审与定向复验通过，等待网页主审签收 Q1。原反例、恢复、定向首轮失败、最终 JUnit 和安装回读见 [Q1 验证证据](../../../handoff/entry-root-evidence.zip)，ZIP SHA-256 为 `162d9143d01629a115666f6190e224b7fe77a299962844bbfdeb6c6725cb3c83`。

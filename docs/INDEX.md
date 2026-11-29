@@ -6,6 +6,8 @@
 | 路径 | 一句话 | 何时读 | 状态 | 更新 |
 |---|---|---|---|---|
 | docs/requirements/changes/fix-project-entry/ | 日常入口选择、切换与验收 | 维护工作树绑定时 | 有效 | 2026-11-29 |
+| docs/handoff/entry-root-evidence.zip | Q1 原反例、冻结复验及 JUnit | 复核跨工作树读写边界时 | 有效 | 2026-11-29 |
+| docs/handoff/entry-root.zip | a17 显式项目目标修补的四件制品 | 核对 Q1 固定 wheel 时 | 有效 | 2026-11-29 |
 | docs/handoff/project-entry-evidence.zip | a17 两个固定产品的回归与实装证据 | 核对入口验收和首轮失败时 | 有效 | 2026-11-29 |
 | docs/handoff/project-entry.zip | a17 本地冻结产品的四件制品 | 独立试装日常入口时 | 有效 | 2026-11-29 |
 | docs/handoff/release-lifecycle/ | a16 固定产品、安装归档与验收 | 主审及试装时 | 有效 | 2026-11-29 |

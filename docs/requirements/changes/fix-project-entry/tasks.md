@@ -48,4 +48,13 @@ Codex 主会话及只读 reviewer 的当前回合记录为 gpt-6.2-astra / high�
 
 两处 doctor 均报告 B 的 a15 程序及 wheel。原隔离宿主缺少用户 hooks，原样报告失败。用 B 的固定槽在独立临时 home 完成正常 hooks 配置后，从 A 跨项目 doctor 与直接运行 B 的 CLI 标准输出逐字相同，均退出 0，12 项通过。两项警告为未登记 hooks 信任及缺少可选 mmdc。冻结检出的脚本检查与 wheel、固定 Git、pyz 三种安装检查均通过。
 
-冻结检出在 Linux 单次运行无参 `python3 toolkit/scripts/run_tests.py`，退出 0，耗时 45 分 25 秒。680 通过、0 失败、0 错误、0 警告；锁定环境缺少可选 pytest-testmon，3 项跳过。本轮独审与定向复验通过，等待网页主审签收 Q1。原反例、恢复、定向首轮失败、最终 JUnit 和安装回读见 [Q1 验证证据](../../../handoff/entry-root-evidence.zip)，ZIP SHA-256 为 `162d9143d01629a115666f6190e224b7fe77a299962844bbfdeb6c6725cb3c83`。
+冻结检出在 Linux 单次运行无参 `python3 toolkit/scripts/run_tests.py`，退出 0，耗时 45 分 25 秒。680 通过、0 失败、0 错误、0 警告；锁定环境缺少可选 pytest-testmon，3 项跳过。本轮独审与定向复验通过，最终裁决见下节。原反例、恢复、定向首轮失败、最终 JUnit 和安装回读见 [Q1 验证证据](../../../handoff/entry-root-evidence.zip)，ZIP SHA-256 为 `162d9143d01629a115666f6190e224b7fe77a299962844bbfdeb6c6725cb3c83`。
+
+
+## 最终签收
+
+2026-11-29，网页主审核对固定产品、交付提交、实际证据 ZIP、原始错误升级及恢复日志、修补后的双项目查询和全量 JUnit，裁决 WK-PROJECT-ENTRY-01 整体通过，Q1 关闭。所有者批准将最终修补版 a17 接回 main，登记为最新已签收候选。
+
+签收的 `0.2.0a17` 产品为 `fc3b5bbef7b1ded087ec23073a5a3deac914bc15`，树为 `c6352a86324299701a99611b3e730f35a9dd999b`，交付提交为 `b26a8843d0668ea99ca29c148eae6aa9c87d8add`。签收 wheel SHA-256 为 `edfec8709774c21da9b0198c2d67f482b0b5d355583388ef4d794865ee7db519`，替代首份 a17 wheel `1fe090d467b7ad05d8253bb32bdb87ae16481c5713c9f756a3ac25c68632e992`。两份制品按各自固定交付提交保留。
+
+接回沿用上述固定产品测试证据。新采用与同版本控制槽切换见[快速开始](../../../manual/quickstart.md)和[工作树日常入口](../../../manual/update.md#工作树日常入口a17)。正式远端发布仍按[发布流程](../../../manual/release.md)单独处理。

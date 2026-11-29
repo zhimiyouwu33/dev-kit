@@ -4,6 +4,10 @@
 - 更新：2026-11-29
 - 负责：toolkit
 
+本轮待签收的修订产品为 `3b2aa22e1960f786500c169321e7918cc53558d4`。请从[主审差额回执与安装方法](scope.md)读取现行候选；[修订制品](scope-release.zip)和[实证包](scope-evidence.zip)与下文原验收分开保存。
+
+## 原产品 8a49d945 的验收记录
+
 WK-RELEASE-LIFECYCLE-01 的 a16 已固定待审。[安装归档](kit-release.zip) 包含 wheel、源码包、单文件程序和 SHA256SUMS，归档 SHA-256 为 `24248c1baa412a48f20ba3fbdb07b706968e29a1e3245dbe60cb4633ff6c52ea`。产品提交为 `8a49d945cc61e9991c1210adae26ba82246892af`，Git 树为 `f7b96d11768ffe81d1174f614f03888e814056fe`。最新已签收候选及实际发布须查[版本登记](../versions.json)。
 
 下载归档并核对以上摘要，解压到新的本地目录，在该目录运行 `sha256sum -c SHA256SUMS`。按[更新与回退手册](../../manual/update.md)创建独立槽，在项目目录运行 `devkit update --discover --root . --repository /绝对路径/可信Kit检出`。

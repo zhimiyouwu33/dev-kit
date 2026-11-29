@@ -1,6 +1,6 @@
 # 进度
 
-WK-PROJECT-ENTRY-01 在 wk-a17 独立施工，a16 仍是最新已签收候选。[日常入口验收](requirements/changes/fix-project-entry/tasks.md)。
+WK-PROJECT-ENTRY-01 的本地 a17 候选 af5f7aa 已完成独审与 Linux 回归。全量 680 通过，3 个可选用例另测通过。制品可供试装，待所有者签收；main 最新已签收候选仍为 a16。[日常入口验收](requirements/changes/fix-project-entry/tasks.md)。
 
 WK-RELEASE-LIFECYCLE-01 已整体签收并接回 main，Q1、Q2 关闭。最新已签收候选为 0.2.0a16，产品 `3b2aa22e1960f786500c169321e7918cc53558d4`，接回点 `f997f6075bc7a6791d46c1f07c373e22b3898d5f`。沿用固定产品全量 679 项通过及 3 项可选插件另测通过的证据。a15、a16 正式发布余项独立保留。[签收回执、安装与升级](handoff/release-lifecycle/scope.md)。
 WK-UPSTREAM-01-Q1 已形成整体签收候选。0.2.0a15 修补产品本机受测于 `4bb5bae`，GitHub 同树产品为 `f983de6`。定向 57 项通过，无参全量655 项通过、3 项可选插件跳过、0 失败、0 错误，可选插件另测 3 项通过。六个坏包被拒，双版 NT 资产及后继沿用，普通业务设计冷接手已复验。网页主审已签收并通过 PR #4 接回 main。[发布回执](handoff/upstream-assets/publication.md)。[纠偏交付及逐例证据](handoff/upstream-assets/index-review/INDEX.md)。

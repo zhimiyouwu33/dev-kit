@@ -6,7 +6,13 @@ from pathlib import Path
 
 from devkit.core.brownfield import pin
 from devkit.core.project import find_root
-from devkit.runtime import design_readiness, readiness_inputs, requirements_ledger
+from devkit.runtime import (
+    design_readiness,
+    readiness_inputs,
+    requirement_assessment,
+    requirement_review,
+    requirements_ledger,
+)
 from devkit.runtime.design_inputs import git, inventory
 
 
@@ -17,6 +23,11 @@ def register(subparsers):
     select = parser.add_mutually_exclusive_group()
     select.add_argument("--id", help="查看一项说明和一页原文定位")
     select.add_argument("--since", help="与此祖先提交对比，列出新增、修改和移除项")
+    parser.add_argument(
+        "--section",
+        choices=("anchors", "evidence", "relations"),
+        help="单项分页的内容，默认原文定位；启用研判后可查证据和关系",
+    )
     parser.add_argument("--offset", type=int, default=0, help="同一固定版本上一页的 next_offset")
     parser.add_argument("--limit", type=int, default=10, help="每页 1 至 50 条")
     parser.set_defaults(func=run)
@@ -24,9 +35,8 @@ def register(subparsers):
 
 def one_item(root, files, s0, s1, ident):
     oid = readiness_inputs.regular(files, s1["ledger"])
-    entries = [
-        entry for entry in requirements_ledger.load(root, oid) if isinstance(entry, dict) and entry.get("id") == ident
-    ]
+    ledger = requirements_ledger.load(root, oid)
+    entries = [entry for entry in ledger if isinstance(entry, dict) and entry.get("id") == ident]
     if len(entries) != 1:
         raise ValueError("当前版本没有唯一匹配的条目标识")
     # Validate the exact item's sources and coverage on their own. This view
@@ -47,6 +57,18 @@ def one_item(root, files, s0, s1, ident):
     local = {**s1, "coverage": coverage, "requirements": selected}
     readiness_inputs.coverage(local, ctx)
     items = requirements_ledger.validate(root, entries, local, ctx)
+    if "assessment" in s1:
+        by_id = {entry["id"]: entry for entry in ledger}
+        if len(by_id) != len(ledger):
+            raise ValueError("研判引用的需求 ID 须唯一")
+        row, links, dependencies = requirement_assessment.item_detail(root, s1, files, by_id, ident)
+        extra = dependencies - targets
+        if extra:
+            supporting = [s for s in s0["sources"] if s["id"] in extra]
+            if {s["id"] for s in supporting} != extra:
+                raise ValueError("研判引用了未登记的 S0 来源")
+            readiness_inputs.sources(root, {"sources": supporting}, files, {}, {})
+        items[ident] = {**items[ident], "assessment": row, "relations": links}
     return items, sources
 
 
@@ -54,6 +76,7 @@ def snapshot(root, revision, *, ident=None, optional=False):
     files = inventory(root, revision)
     s1 = design_readiness.BASE + "/s1.toml"
     data = design_readiness.read(root, revision, s1, files) if s1 in files else {}
+    requirement_review.adoption(root, revision, data)
     if "ledger" not in data:
         if optional:
             return {}, {}
@@ -102,6 +125,8 @@ def page(values, offset, limit):
 
 
 def report(root, args):
+    if args.section and args.id is None:
+        raise ValueError("--section 配合 --id 使用")
     revision = pin(root, args.at)
     items, sources = snapshot(root, revision, ident=args.id)
     result = {
@@ -112,11 +137,26 @@ def report(root, args):
     if args.id is not None:
         item = items[args.id]
         anchors = [{**a, **sources[a["source"]]} for a in item["anchors"]]
+        section = args.section or "anchors"
+        detail = {}
+        values = anchors
+        if "assessment" in item:
+            study = item["assessment"]
+            detail["assessment"] = {k: study[k] for k in (*requirement_assessment.TEXT, "reuse")}
+            detail["assessment"].update(evidence_count=len(study["evidence"]), relation_count=len(item["relations"]))
+            if section == "relations":
+                values = item["relations"]
+            elif section == "evidence":
+                files = inventory(root, revision)
+                values = [{"path": p, "object": files[p][1]} for p in study["evidence"]]
+        elif section != "anchors":
+            raise ValueError("此固定提交尚未启用需求研判")
         return {
             **result,
+            **detail,
             "scope_note": "只核本项引用的来源与覆盖；其他项、未引用的私有原件及整轮放行均未核。",
             "item": {**index_entry(item), "reason": item["reason"]},
-            "anchors": page(anchors, args.offset, args.limit),
+            section: page(values, args.offset, args.limit),
         }
     if args.since is None:
         values = [index_entry(items[key]) for key in sorted(items)]

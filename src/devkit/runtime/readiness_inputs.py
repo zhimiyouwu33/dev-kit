@@ -3,30 +3,11 @@
 import re
 
 try:
-    from .design_inputs import git, path_name, strings
+    from .design_inputs import git, path_name
+    from .readiness_structure import capability_tree, component_links, domain_links, field, labels, rows
 except ImportError:
-    from design_inputs import git, path_name, strings
-
-
-def field(data, key):
-    value = data.get(key)
-    if not isinstance(value, str) or not value.strip():
-        raise ValueError(f"缺少有效的 {key}")
-    return value.strip()
-
-
-def rows(data, key, *, optional=False):
-    value = data.get(key, []) if optional else data.get(key)
-    if not isinstance(value, list) or (not value and not optional) or not all(isinstance(x, dict) for x in value):
-        raise ValueError(f"{key} 须为记录列表")
-    return value
-
-
-def labels(data, key, *, empty=False):
-    values = strings(data.get(key), key, empty=empty)
-    if len(set(values)) != len(values) or any(v != v.strip() for v in values):
-        raise ValueError(f"{key} 有重复或空白标识")
-    return values
+    from design_inputs import git, path_name
+    from readiness_structure import capability_tree, component_links, domain_links, field, labels, rows
 
 
 def regular(files, path):
@@ -171,8 +152,11 @@ def validate(root, stage, data, files, ctx, area):
     pins = {p: regular(files, p) for p in labels(data, "inputs")}
     if stage == 0:
         sources(root, data, files, ctx, pins)
+        if "missing" in data:
+            labels(data, "missing", empty=True)
     elif stage == 1:
         coverage(data, ctx)
+        capability_tree(data, ctx)
         if "ledger" in data:
             try:
                 from . import requirements_ledger
@@ -181,12 +165,20 @@ def validate(root, stage, data, files, ctx, area):
             path = path_name(data["ledger"])
             pins[path] = regular(files, path)
             ctx["ledger_items"] = requirements_ledger.read(root, pins[path], data, ctx)
+        if "assessment" in data:
+            try:
+                from . import requirement_assessment
+            except ImportError:
+                import requirement_assessment
+            requirement_assessment.attach(root, data, files, ctx)
     elif stage == 2:
         for name in ("goal", "boundaries", "journey", "failure"):
             field(data, name)
         questions(data, ctx)
+        component_links(data)
     elif stage == 3:
         areas(data, ctx)
+        domain_links(data, ctx)
     else:
         if data.get("area") != area:
             raise ValueError("区域记录与正在审核的区域身份不同")
@@ -198,4 +190,10 @@ def validate(root, stage, data, files, ctx, area):
             raise ValueError("须登记本区每个阻断问题的实际裁决")
         for item in resolutions:
             field(item, "decision")
+    if "assessment" in ctx:
+        try:
+            from . import design_chain
+        except ImportError:
+            import design_chain
+        design_chain.validate(stage, data, files, ctx, area)
     return pins

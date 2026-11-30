@@ -1,8 +1,16 @@
 # 更新说明
 
+## 0.2.0a21.dev2 开发候选
+
+完整流程可按需求回查研判、复用依据和替代关系，分别审核归集、取舍和功能体系。从同一固定设计导出有效功能树、失败时序与获准区域小包。旧项目按需启用。[使用与更新](docs/manual/requirements-handoff.md)
+
 ## 0.2.0a21.dev1 开发候选
 
 S1 可选用带原件定位和处置的[结构化台账](docs/manual/requirements-handoff.md)，按 ID 或前版提交交给下一位 Agent。已有阶段记录沿原流程读取。网页验证使用[五份项目说明](docs/manual/stage-projects.md)。安装开发版使用独立槽，项目模板按更新预览采用。
+
+## [0.2.0a20] 开发候选
+
+项目可从固定 Git 版本导出离线全局蓝图，供人查看、供 Agent 定向读取。需求、领域边界、工程目录和交付证据沿原材料维护。已有项目可先在独立槽试用，再由项目负责人决定是否采用模板或切换绑定。[持续蓝图需求](docs/requirements/changes/add-living-blueprint/proposal.md) · [项目更新与恢复](docs/manual/update.md)
 
 ## [0.2.0a19]
 

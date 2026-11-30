@@ -71,3 +71,28 @@ devkit design readiness --root .
 每页最多 50 条，行数据 JSON 合计最多 16 KiB；页头、缩进和单项说明另计。索引页返回 `total`、`next_offset` 和短记录。仅在 `next_offset` 有值时继续，翻页固定首次返回的 `revision`。单项页返回该主张的理由和一页原文位置，`validation_scope=item` 表明核实范围仅为该条目。历史提交的批准须回到该提交核对独审与决定。增量列出新增、变更和移除，移除项可按上一提交回读。比较覆盖同一条祖先链；初次启用时可以与启用前的基点比较。
 
 需要核原文时，Git 文件可用固定版本和成员名取回字节；私有来源沿 `devkit intake --root . read 来源号 --member 成员名 --offset 起点 --limit 字节数` 分段回读。锚点必须能作为 UTF-8 文本从起点读到终点。二进制原件先保全，再登记可核对的文本转换件。程序核对对象、实读范围及索引关系。独立审核判断摘录含义是否准确、是否漏掉需求、原决定是否仍适用。负责人作出决定后，再按阶段状态交给下一位助手。
+
+## 完整研判与区域接手（a21.dev2）
+
+需要审需求取舍、功能树和区域边界时，在 S1 的固定输入增加一份研判文件，并在顶层填写 `assessment="docs/requirements/assessment.toml"`。同时保留原 `ledger`。已采用项目删掉研判引用会阻断接手。沿用旧格式的项目仍可查询原有台账。
+
+研判文件以 `[[assessments]]` 按 `requirements=["R1"]` 关联条目。每项或一组同类项填写 goal、value、constraints、feasibility、cost、risk、verification、recommendation、reconsider_if、reuse_reason 及 reuse。reuse 取 existing/direct/adapt/combine/custom/unknown/none。evidence 列出 S1 inputs 中可共享的论据文件；需要私件时在 sources 列出 S0 来源 ID。允许保留“证据不足”，写明实际缺什么和何种证据会改判。候选处置仍归原台账。
+
+可选的 `[[relations]]` 记录 source、target、kind。duplicates/conflicts 表示两项重复或有分歧；supersedes/withdraws 指向被替代或撤回的旧项；split-from/merged-from 指向拆分或归并的原项。被替代项的原文仍可在其原提交查询。补充论据和业务风险用固定原文支持，审核人须复查否定、例外、版本和适配条件。
+
+现有独审记录在 S1 添 Q1 与 Q2、在 S2 添 Q3。每个 `[[topics]]` 给 id、result、counterexample、evidence。例：Q2 抽查“过期自动关单”能否违反“过期后仍可返还”的书面决定；核真实来源，再在证据正文记录改判或退修理由。每项 evidence 指向本次顶层 evidence 所列的独立正文，负责人按原阶段决定。
+
+在项目根定向查询，用同一固定提交回查原文和研判。
+
+```sh
+devkit requirements --at <提交> --id R1
+devkit requirements --at <提交> --id R1 --section relations
+devkit requirements --at <提交> --id R1 --section evidence
+devkit design blueprint --revision <提交> --area <获准区域>
+```
+
+S1 的 capabilities 是冻结草案；在 S2 写 `capability_base`，其值由 `git rev-parse HEAD:docs/architecture/readiness/s1.toml` 取得。在 S2 的 `[[capability_changes]]` 中用 id/op/reason 指明单个 add、replace 或 remove。前两种写完整节点。每个最终节点含 id、title、kind（capability/feature）、可选 parent、requirements、depends_on、tier（basic/common/advanced/niche/unknown）、basis、necessity、priority、maturity。只调整父级可在本层复审；改变需求含义应回 S1。横向要求用 `[[constraints]]` 的 id、requirements、acceptance 覆盖。
+
+S2 在 components 中登记组件，relationships 逐项填 id、source、target、contract、writer、requirements。按实际先后写 failure_sequence，逐跳填写 interface、event、recovery。单机单组件也能描述其内部状态接口。S3 的 areas 和 shared 分别列 interfaces，每个接口由一条记录负责。shared 另列参与方，domains 用 capabilities 明确逻辑主责，写清并入替代与改判条件。多个逻辑域可共用一个区域。S4 用 requirements、interfaces、target_paths 对齐获准范围，并沿原规则填写 SPEC、失败恢复和验收。
+
+区域命令在 S3 获准后提供本区需求、功能、共享契约、组件写者、失败时序与未决项。S4 批准后附固定规格定位。查询结果与离线图描述设计目标；派发、实际运行和发布分别按既有门禁取证。

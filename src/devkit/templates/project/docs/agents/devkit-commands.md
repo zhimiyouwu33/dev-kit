@@ -255,7 +255,7 @@
 
 用途：检查设计、登记批准、验证施工基线和对账。
 
-用法：`devkit design [-h] {readiness,inspect,approve,verify,reconcile,advance} ...`
+用法：`devkit design [-h] {readiness,blueprint,inspect,approve,verify,reconcile,advance} ...`
 
 ### devkit design readiness
 
@@ -267,6 +267,22 @@
 |---|---|---|
 | `--root` |  | 无 |
 | `--area` | 查看 S4 单个区域 | 无 |
+
+### devkit design blueprint
+
+用途：从固定提交生成持续架构蓝图。
+
+用法：`devkit design blueprint [-h] [--root ROOT] [--revision REVISION] [--area AREA] [--since SINCE] [--out OUT] [--include-doc PATH] [--check]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` |  | 无 |
+| `--revision` | 要查看的 Git 提交 | `HEAD` |
+| `--area` | 从获准的完整设计取单个区域 JSON 交接包 | 无 |
+| `--since` | 比较先前提交，指出变化与涉及区域 | 无 |
+| `--out` | 导出离线 HTML 与 JSON 到新目录或空目录 | 无 |
+| `--include-doc` | 嵌入已确认可共享的设计正文 | `[]` |
+| `--check` | 只读核对已有导出与固定依据 | 关 |
 
 ### devkit design inspect
 
@@ -700,7 +716,7 @@
 
 用途：分页查看 S1 台账、逐项原文定位及增量。
 
-用法：`devkit requirements [-h] [--root ROOT] [--at AT] [--id ID | --since SINCE] [--offset OFFSET] [--limit LIMIT]`
+用法：`devkit requirements [-h] [--root ROOT] [--at AT] [--id ID | --since SINCE] [--section {anchors,evidence,relations}] [--offset OFFSET] [--limit LIMIT]`
 
 | 参数 | 说明 | 默认值 |
 |---|---|---|
@@ -708,6 +724,7 @@
 | `--at` | 读取指定 Git 提交，默认 HEAD | `HEAD` |
 | `--id` | 查看一项说明和一页原文定位 | 无 |
 | `--since` | 与此祖先提交对比，列出新增、修改和移除项 | 无 |
+| `--section` | 单项分页的内容，默认原文定位；启用研判后可查证据和关系（可选：anchors, evidence, relations） | 无 |
 | `--offset` | 同一固定版本上一页的 next_offset | `0` |
 | `--limit` | 每页 1 至 50 条 | `10` |
 

@@ -1,0 +1,4 @@
+$ /workspace/scratch/b98db6ed81d0/verify/.venv/bin/python /workspace/scratch/b98db6ed81d0/verify/toolkit/scripts/pytest_policy.py --junitxml=/tmp/devkit-tests/verify/20261130-094928-_x3qky3u/junit.xml tests/test_requirement_clarification.py tests/test_requirement_assessment.py tests/test_requirements_ledger.py tests/test_requirement_sources.py tests/test_design_readiness.py tests/test_readiness_members.py tests/test_readiness_dispatch.py tests/test_design_chain.py tests/test_living_blueprint.py tests/test_blueprint_export.py
+........................................................................ [ 81%]
+................                                                         [100%]
+88 passed in 187.60s (0:03:07)

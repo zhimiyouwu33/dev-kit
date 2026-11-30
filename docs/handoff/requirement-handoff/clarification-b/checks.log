@@ -1,0 +1,21 @@
+== 1. 本项目文档检查
+
+错误 0，警告 0
+== 2. 本项目适配文件是否最新
+生成物是最新的（141 个文件）
+== 2b. 本项目依赖是否都已登记台账
+依赖检查：问题 0
+== 2c. 本项目运行时副本是否最新
+运行时副本是最新的
+== 2d. 命令参考是否最新
+/workspace/scratch/b98db6ed81d0/verify/docs/agents/devkit-commands.md 已是最新
+/workspace/scratch/b98db6ed81d0/verify/src/devkit/templates/project/docs/agents/devkit-commands.md 已是最新
+== 2d. 代码风格（与 CI 的 lint 任务一致）
+All checks passed!
+279 files already formatted
+== 3. 种子文档检查
+
+错误 0，警告 0
+== 4. 种子适配文件是否最新
+生成物是最新的（23 个文件）
+全部通过

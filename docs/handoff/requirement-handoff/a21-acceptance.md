@@ -15,7 +15,7 @@
 | a21-packages.zip | `8cd37bcfa417b56629c7bcfbd5825c1a4915b10787c4f5ce4b5a5dcceca9bfda` |
 | devkit-0.2.0a21-py3-none-any.whl | `0e479588298737e316ac97f50d015bf122a275c5450aebf6dc109532db6894c5` |
 | a21-independent.zip | `26f54d8536cc13b084e25e2b0bc93081e6d83cfea035c5ff4b20922f263d3dc0` |
-| a21-validation.zip | `2703cd7a2a65acf417adb182e8f21375ed4cb1065b5f44dbd9ef0b8ca794482a` |
+| a21-validation.zip | `b89dd4478dd7a7af9f238a55764e604e3ef7a8e7cb9a50688b8730f77f5a251c` |
 
 解压制品后，执行 `sha256sum -c SHA256SUMS` 核验四件包。可在项目专用虚拟环境运行 `python -m pip install --no-deps ./devkit-0.2.0a21-py3-none-any.whl`。已有项目先从自己的入口运行 `devkit update --discover`。使用可信本地 Kit 克隆时可指定 `--repository <Kit目录>`。采用、在途旧绑定和回退见[统一更新手册](../../manual/update.md)。
 

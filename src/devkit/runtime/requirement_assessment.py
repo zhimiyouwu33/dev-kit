@@ -3,10 +3,12 @@
 import tomllib
 
 try:
+    from . import requirement_clarification
     from .design_inputs import git, path_name
     from .readiness_structure import labels, rows
     from .requirements_ledger import short_text
 except ImportError:
+    import requirement_clarification
     from design_inputs import git, path_name
     from readiness_structure import labels, rows
     from requirements_ledger import short_text
@@ -34,8 +36,8 @@ def load(root, stage, files):
     if files.get(path, (None,))[0] not in ("100644", "100755"):
         raise ValueError(f"固定提交缺少研判文件 {path}")
     data = tomllib.loads(git(root, "cat-file", "blob", files[path][1]).decode())
-    if "assessments" not in data or set(data) - {"assessments", "relations"}:
-        raise ValueError("研判文件须提供 assessments 并可选填 relations")
+    if "assessments" not in data or set(data) - {"assessments", "relations", "clarifications"}:
+        raise ValueError("研判文件须提供 assessments 并可选填 relations、clarifications")
     return data
 
 
@@ -106,6 +108,7 @@ def attach(root, stage, files, ctx):
     data = load(root, stage, files)
     items = ctx["ledger_items"]
     index = assessments(data, stage, items, files)
+    ctx["clarifications"] = requirement_clarification.clarifications(data, stage, items)
     links = relations(data, items)
     if any(set(row["sources"]) - ctx["members"].keys() for row in index.values()):
         raise ValueError("研判引用了未知 S0 来源")
@@ -116,10 +119,11 @@ def item_detail(root, stage, files, entries, ident):
     data = load(root, stage, files)
     row = assessments(data, stage, entries, files, ident=ident)[ident]
     links = relations(data, entries, ident=ident)
+    disposition = requirement_clarification.clarifications(data, stage, entries, ident=ident).get(ident)
     dependencies = set(row["sources"])
     related = set(row["requirements"])
     for link in links:
         related.update((link["source"], link["target"]))
     for key in related:
         dependencies.update(anchor["source"] for anchor in entries[key]["anchors"])
-    return row, links, dependencies
+    return row, links, dependencies, disposition

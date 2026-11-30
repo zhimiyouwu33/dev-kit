@@ -10,6 +10,7 @@ from devkit.runtime import (
     design_readiness,
     readiness_inputs,
     requirement_assessment,
+    requirement_clarification,
     requirement_review,
     requirements_ledger,
 )
@@ -61,7 +62,7 @@ def one_item(root, files, s0, s1, ident):
         by_id = {entry["id"]: entry for entry in ledger}
         if len(by_id) != len(ledger):
             raise ValueError("研判引用的需求 ID 须唯一")
-        row, links, dependencies = requirement_assessment.item_detail(root, s1, files, by_id, ident)
+        row, links, dependencies, disposition = requirement_assessment.item_detail(root, s1, files, by_id, ident)
         extra = dependencies - targets
         if extra:
             supporting = [s for s in s0["sources"] if s["id"] in extra]
@@ -69,6 +70,8 @@ def one_item(root, files, s0, s1, ident):
                 raise ValueError("研判引用了未登记的 S0 来源")
             readiness_inputs.sources(root, {"sources": supporting}, files, {}, {})
         items[ident] = {**items[ident], "assessment": row, "relations": links}
+        if disposition:
+            items[ident]["clarification"] = disposition
     return items, sources
 
 
@@ -87,6 +90,16 @@ def snapshot(root, revision, *, ident=None, optional=False):
         readiness_inputs.validate(root, 0, s0, files, ctx, None)
         readiness_inputs.validate(root, 1, data, files, ctx, None)
         items, used = ctx["ledger_items"], s0["sources"]
+        if "clarification_policy" in data:
+            requirement_review.retained_ids(root, revision, ctx["clarifications"])
+        for key, clarification in ctx.get("clarifications", {}).items():
+            study = ctx["assessment"][key]
+            items[key]["clarification"] = clarification
+            items[key]["clarification_inputs"] = (
+                study,
+                {p: files[p][1] for p in study["evidence"]},
+                {s: ctx["source_objects"][s] for s in study["sources"]},
+            )
     else:
         items, used = one_item(root, files, s0, data, ident)
     sources = {
@@ -101,7 +114,10 @@ def snapshot(root, revision, *, ident=None, optional=False):
 
 
 def index_entry(item):
-    return {key: item[key] for key in ("id", "origin", "status", "summary")}
+    row = {key: item[key] for key in ("id", "origin", "status", "summary")}
+    disposition = item.get("clarification")
+    row["clarification_status"] = disposition["status"] if disposition else "legacy-unverified"
+    return row
 
 
 def page(values, offset, limit):
@@ -139,6 +155,8 @@ def report(root, args):
         anchors = [{**a, **sources[a["source"]]} for a in item["anchors"]]
         section = args.section or "anchors"
         detail = {}
+        if disposition := item.get("clarification"):
+            detail["clarification"] = {**disposition, "next": requirement_clarification.NEXT[disposition["status"]]}
         values = anchors
         if "assessment" in item:
             study = item["assessment"]
@@ -180,6 +198,10 @@ def report(root, args):
                 {
                     **index_entry(after or before),
                     "change": change,
+                    "next": "按上一固定版本回查移除项。"
+                    if after is None
+                    else f"用 --at {revision} --id {key} 回查本项。",
+                    "previous_clarification": index_entry(before)["clarification_status"] if before else None,
                     "previous_status": before["status"] if before else None,
                     "current_status": after["status"] if after else None,
                 }

@@ -82,7 +82,7 @@ def run(args):
                         ),
                     )
             print(json.dumps(state, ensure_ascii=False, indent=2))
-            return int(state["status"] in {"revise", "insufficient", "blocked"})
+            return int(state["status"] in {"revise", "insufficient", "blocked", "awaiting-user"})
         brownfield.require_clean(root, revision)
         if args.action == "advance":
             from devkit.core.brownfield_candidate import advance

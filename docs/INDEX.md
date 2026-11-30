@@ -5,6 +5,7 @@
 
 | 路径 | 一句话 | 何时读 | 状态 | 更新 |
 |---|---|---|---|---|
+| docs/handoff/design-readiness/ | a19 固定制品与独审收件 | 获取候选或复验时 | 有效 | 2026-11-30 |
 | docs/manual/design-readiness.md | 资料分段读取与五阶段设计审核 | 整理全局方案或按区续接时 | 有效 | 2026-11-30 |
 | docs/requirements/changes/add-design-readiness/proposal.md | 专项范围、复用与放行条件 | 复核设计准备升级时 | 有效 | 2026-11-30 |
 | docs/requirements/changes/fix-project-entry/ | 日常入口选择、切换与验收 | 维护工作树绑定时 | 有效 | 2026-11-29 |

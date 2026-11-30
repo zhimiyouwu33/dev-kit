@@ -1,5 +1,7 @@
 # 进度
 
+PR #7 已补 S0–S4 [后继版本设计](requirements/changes/add-requirement-handoff/delta.md)和[可派发施工单](requirements/changes/add-requirement-handoff/tasks.md)。当前成果为规划；开发候选仍为 a21.dev1。下一步由总包核定实施基点，a20 继续由原负责人交付。
+
 需求接手专项在 a19 主线上形成 0.2.0a21.dev1 开发分支，处理多版与存量线索、有限读取及 S0–S4 网页验证。a20 架构蓝图仍有独立交付线。接回与正式发布待各自门禁。[专项范围](requirements/changes/add-requirement-handoff/proposal.md)
 
 WK-DESIGN-READINESS-01 已签收 a19 固定候选 b3e52b0。五题首稿三份直接通过，另两份退修通过；两份长材料各经两轮退修。Linux 全量 694 过，3 项可选另测通过。固定 CI 两次五项零步骤，正式发布待恢复。a18 留给升级简化专项。[完整验收与证据](handoff/design-readiness/acceptance.md)。

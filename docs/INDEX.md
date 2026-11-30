@@ -5,7 +5,8 @@
 
 | 路径 | 一句话 | 何时读 | 状态 | 更新 |
 |---|---|---|---|---|
-| docs/handoff/requirement-handoff/dev2-acceptance.md | 联合候选、程序下载、回归和独审结果 | 试用 S0–S4 或复核更新时 | 有效 | 2026-11-30 |
+| docs/handoff/requirement-handoff/a21-acceptance.md | a21 签收、程序下载、安装与独审结果 | 查询可采用的联合候选及发布状态时 | 有效 | 2026-11-30 |
+| docs/handoff/requirement-handoff/dev2-acceptance.md | 开发版网页原答及独审修订 | 复核 S0–S4 早期试验时 | 有效 | 2026-11-30 |
 | docs/handoff/requirement-handoff/ | 需求台账开发候选、程序制品和独立复核凭据 | 试用或验收需求接手时 | 有效 | 2026-11-30 |
 | docs/handoff/living-blueprint/ | 持续蓝图候选、程序制品和独审原件 | 获取或复验蓝图功能时 | 有效 | 2026-11-30 |
 | docs/requirements/changes/add-living-blueprint/proposal.md | 蓝图使用目标、复用范围与验收 | 复核架构资产专项时 | 有效 | 2026-11-30 |

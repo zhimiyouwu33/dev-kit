@@ -316,6 +316,32 @@
       "blockers": [
         "固定产品 GitHub Actions 46387811425 两次五项各运行零步骤；正式发布及附件回下载尚未完成。"
       ]
+    },
+    {
+      "version": "0.2.0a21",
+      "tag": "v0.2.0a21",
+      "status": "accepted",
+      "scope": "WK-REQUIREMENT-HANDOFF",
+      "publication": "blocked",
+      "observed": "2026-11-30",
+      "commit": "963edabad7f5b8aea9eae7edf54b8cd8c97bc525",
+      "tree": "711fde0b3aa064237ca242b5c647d5990d9973ca",
+      "wheel": "devkit-0.2.0a21-py3-none-any.whl",
+      "sha256": "0e479588298737e316ac97f50d015bf122a275c5450aebf6dc109532db6894c5",
+      "artifact_commit": "ed2e91e637a75330db9aa873f1fd2ac1926b47c1",
+      "archive": "docs/handoff/requirement-handoff/a21-packages.zip",
+      "archive_sha256": "8cd37bcfa417b56629c7bcfbd5825c1a4915b10787c4f5ce4b5a5dcceca9bfda",
+      "approval_commit": "ddf8c28f72b556865dbe543d197e3096f991d2ab",
+      "approval": "docs/handoff/requirement-handoff/a21-review.md",
+      "evidence": "docs/handoff/requirement-handoff/a21-independent.zip",
+      "integrated": null,
+      "supersedes": [],
+      "limitations": [
+        "两份固定设计资料在隔离副本中验证。业务现场安装与运行须由各项目另行验收。"
+      ],
+      "blockers": [
+        "固定产品的 GitHub Actions 两次均五项零步骤。正式发布须等待固定产品托管矩阵通过，并按既有发布规程执行。"
+      ]
     }
   ],
   "published_observations": [

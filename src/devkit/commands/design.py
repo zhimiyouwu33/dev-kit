@@ -37,6 +37,19 @@ def run(args):
             state["basis_note"] = "按上述固定 Git 提交核对。"
             if changed:
                 state["basis_note"] += "阶段记录目录另有未提交变更，本次判定未采用；请先核对差异。"
+            if changed and state["stage"] == "S0" and state["status"] in {"not-enabled", "needs-material"}:
+                path = root / design_readiness.START
+                if path.is_file() and not path.is_symlink():
+                    state.update(
+                        status="uncommitted",
+                        actor="获准登记本次资料的项目写者",
+                        record=design_readiness.START,
+                        next=(
+                            "S0 草案尚未提交。若本轮已授权登记，核对真实来源及本次 inputs、摘要和索引，"
+                            "仅提交本次相关路径，保留其他在途改动。再运行 devkit design readiness："
+                            "修正实际缺项并回读到 S0 needs-review，交独立审核人。仅咨询时保留草案。"
+                        ),
+                    )
             print(json.dumps(state, ensure_ascii=False, indent=2))
             return int(state["status"] in {"revise", "insufficient", "blocked"})
         brownfield.require_clean(root, revision)

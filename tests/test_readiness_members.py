@@ -48,3 +48,41 @@ def test_coverage_matches_exact_member_in_the_selected_source(repo, tmp_path, mo
         assert (observed["stage"], observed["status"]) == ("S1", "blocked"), selector
     pass_stage(repo, 1, coverage("member=" + json.dumps(member)))
     assert state(repo)["stage"] == "S2"
+
+
+def test_authorized_s0_from_private_receipt_recovers_uncommitted_inputs(repo, tmp_path, monkeypatch):
+    from brownfield_fixture import git, put
+
+    authorized(repo, tmp_path, monkeypatch)
+    raw = tmp_path / "unpublished.md"
+    raw.write_text("An appendix is missing; two sources disagree about cancellation.")
+    received = cli(repo, "receive", raw)
+    assert "登记这一步" in received.stdout and "若只问看看资料" in received.stdout
+    receipt = output(received)
+    assert receipt["status"] == "received"
+    assert "S0" in receipt["design_intake_hint"] and "classify" in receipt["design_intake_hint"]
+    bad_plan = tmp_path / "bad-plan.json"
+    bad_plan.write_text("{}")
+    assert cli(repo, "classify", receipt["id"], "--file", bad_plan).returncode
+    assert state(repo)["status"] == "not-enabled"
+    record = "docs/architecture/readiness/s0.toml"
+    note = "docs/architecture/intake-note.md"
+    index = "docs/INDEX.md"
+    put(repo, note, "Missing appendix; cancellation claims conflict. The reviewer will check the private source.")
+    put(repo, record, f'author="owner"\ninputs=["{note}"]\n[[sources]]\nid="design"\nintake="{receipt["id"]}"\n')
+    with (repo / index).open("a") as f:
+        f.write(f"\n| {record} | 送审依据 | 核收 | 有效 | 2026-11-30 |\n")
+    dirty = repo / "unrelated.tmp"
+    dirty.write_text("keep")
+    for staged in (False, True):
+        if staged:
+            git(repo, "add", record, note, index, dirty.name)
+        before = git(repo, "status", "--porcelain")
+        draft = state(repo)
+        assert draft["status"] == "uncommitted" and draft["stage"] == "S0"
+        assert draft["actor"] == "获准登记本次资料的项目写者" and "needs-review" in draft["next"]
+        assert not draft.get("fingerprint") and git(repo, "status", "--porcelain") == before
+    git(repo, "commit", "-qm", "docs: submit scoped S0", "--", record, note, index)
+    submitted = state(repo)
+    assert submitted["status"] == "needs-review" and submitted["actor"] == "独立审核人"
+    assert git(repo, "status", "--porcelain") == "A  unrelated.tmp"

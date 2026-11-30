@@ -696,6 +696,21 @@
 | `--yes` | 人工已确认计划，才真正执行 | 关 |
 | `--root` | 项目根目录，默认自动查找 | 无 |
 
+## devkit requirements
+
+用途：分页查看 S1 台账、逐项原文定位及增量。
+
+用法：`devkit requirements [-h] [--root ROOT] [--at AT] [--id ID | --since SINCE] [--offset OFFSET] [--limit LIMIT]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` | 项目根目录 | 无 |
+| `--at` | 读取指定 Git 提交，默认 HEAD | `HEAD` |
+| `--id` | 查看一项说明和一页原文定位 | 无 |
+| `--since` | 与此祖先提交对比，列出新增、修改和移除项 | 无 |
+| `--offset` | 同一固定版本上一页的 next_offset | `0` |
+| `--limit` | 每页 1 至 50 条 | `10` |
+
 ## devkit role
 
 用途：查询固定基点上当前宿主的角色、模型替代和预算。

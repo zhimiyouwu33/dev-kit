@@ -43,7 +43,7 @@ def area_name(value):
 
 
 def sources(root, data, files, ctx, pins):
-    members = {}
+    members, objects = {}, {}
     for item in rows(data, "sources"):
         ident = field(item, "id")
         if ident in members or ("intake" in item) == ("path" in item):
@@ -52,6 +52,7 @@ def sources(root, data, files, ctx, pins):
             path = path_name(item["path"])
             oid = regular(files, path)
             pins[path] = oid
+            objects[ident] = {path: oid}
             members[ident] = {path: int(git(root, "cat-file", "-s", oid))}
         else:
             try:
@@ -64,14 +65,18 @@ def sources(root, data, files, ctx, pins):
             row = intake_records.source_record(context, item["intake"])
             intake_store.verify(context, item["intake"])
             pins["intake:" + ident] = intake_records.fingerprint(row["members"])
+            objects[ident] = {m["path"]: m["sha256"] for m in row["members"] if m["kind"] == "file"}
             members[ident] = {m["path"]: m["size"] for m in row["members"] if m["kind"] == "file"}
         if not members[ident]:
             raise ValueError(f"来源没有可核对文件 {ident}")
     ctx["members"] = members
+    ctx["source_objects"] = objects
+    ctx["receipts"] = {s["id"]: s["intake"] for s in data["sources"] if "intake" in s}
+    ctx["source_authorities"] = {s["id"]: s.get("authority") for s in data["sources"]}
 
 
 def coverage(data, ctx):
-    requirements = set(labels(data, "requirements"))
+    requirements = set(labels(data, "requirements", empty="ledger" in data))
     expected = {(s, p): n for s, parts in ctx["members"].items() for p, n in parts.items()}
     mapped, seen = set(), set()
     for item in rows(data, "coverage"):
@@ -125,7 +130,7 @@ def questions(data, ctx):
 
 
 def areas(data, ctx):
-    names, owned = set(), set()
+    names, owned, supported = set(), set(), set()
     if "areas" not in data:
         raise ValueError("列出选定责任区；只有公共事项时明确填写 areas=[]")
     for item in rows(data, "areas", optional=True):
@@ -138,6 +143,8 @@ def areas(data, ctx):
         if item.get("maturity") not in {"detailed", "outline"}:
             raise ValueError("maturity 须区分 detailed / outline")
         names.add(area)
+        if refs:
+            supported.add(area)
         owned |= refs
     for shared in rows(data, "shared", optional=True):
         field(shared, "owner")
@@ -146,12 +153,16 @@ def areas(data, ctx):
         if owned & refs:
             raise ValueError("区域或公共主责重复认领需求")
         if "participants" in shared:
-            labels(shared, "participants", empty=True)
+            supported.update(labels(shared, "participants", empty=True))
         owned |= refs
     if owned != ctx["requirements"]:
         raise ValueError("每个需求须由一个选定区域或一项公共责任认领")
     if any(q["scope"] != "global" and q["scope"] not in names for q in ctx["questions"]):
         raise ValueError("未决问题引用了未列入领域图的区域")
+    if "ledger_items" in ctx and names - supported:
+        raise ValueError(
+            "台账项目的每个区域须主责入选需求或参与有入选需求的共享契约：" + "、".join(sorted(names - supported))
+        )
     ctx["areas"] = sorted(names)
 
 
@@ -162,6 +173,14 @@ def validate(root, stage, data, files, ctx, area):
         sources(root, data, files, ctx, pins)
     elif stage == 1:
         coverage(data, ctx)
+        if "ledger" in data:
+            try:
+                from . import requirements_ledger
+            except ImportError:
+                import requirements_ledger
+            path = path_name(data["ledger"])
+            pins[path] = regular(files, path)
+            ctx["ledger_items"] = requirements_ledger.read(root, pins[path], data, ctx)
     elif stage == 2:
         for name in ("goal", "boundaries", "journey", "failure"):
             field(data, name)

@@ -12,6 +12,8 @@ UPGRADE_DOCS = (
     "docs/manual/update.md",
     "docs/manual/continuity.md",
     "docs/manual/design-readiness.md",
+    "docs/manual/requirements-handoff.md",
+    "docs/manual/stage-projects.md",
     "docs/manual/upstream.md",
     "docs/research/README.md",
 )

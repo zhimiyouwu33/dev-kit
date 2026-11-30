@@ -136,6 +136,12 @@ def walk(root, revision, area):
             result.update(owner=choice["owner"], decision=action, basis=choice["basis"], review_revision=reviewed)
             if action != "approve-next":
                 return {**result, "status": action, "next": "按已记录的负责人决定停在当前阶段"}
+            if stage == 1 and "ledger_items" in ctx and not ctx["requirements"]:
+                return {
+                    **result,
+                    "status": "no-selected",
+                    "next": "本轮 S1 整理已审定，没有入选需求。可按 ID 回查；有新依据时修订 S1 再送审。",
+                }
             previous = {**pins, **checked, decision: files[decision][1]}
         except (ValueError, TypeError, KeyError, OSError) as exc:
             return {**result, "status": "blocked", "next": str(exc)}

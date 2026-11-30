@@ -8,6 +8,7 @@ try:
     from . import brownfield_gate, local_reviews, local_specs, ownership, recovery_requirements, treelib
     from .design_checks import check_journeys, local_checks, run_scopes
     from .design_inputs import content, git, inventory, linked_inputs, meaningful, path_name, strings
+    from .design_readiness import require as require_readiness
 except ImportError:
     import brownfield_gate
     import local_reviews
@@ -17,6 +18,7 @@ except ImportError:
     import treelib
     from design_checks import check_journeys, local_checks, run_scopes
     from design_inputs import content, git, inventory, linked_inputs, meaningful, path_name, strings
+    from design_readiness import require as require_readiness
 
 LAYOUT = "docs/architecture/layout.toml"
 OVERVIEW = "docs/architecture/00-overview.md"
@@ -26,6 +28,7 @@ REQUIRED = ("architecture", "flow", "policy", "scope")
 
 
 def snapshot(root, revision):
+    readiness = require_readiness(root, revision)
     files = inventory(root, revision)
     plan = tomllib.loads(content(root, revision, LAYOUT))
     if (
@@ -98,7 +101,6 @@ def snapshot(root, revision):
     paths.update(path_name(p) for p in strings(plan.get("inputs", []), "inputs", empty=True))
     areas, pins = local_specs.policy(plan, mapping, files)
     paths.update(pins)
-    # Direct references by any public input (including a SPEC, reviewer or test) are public.
     paths.update(recovery_requirements.checked_paths(root, revision, plan, files))
     explicit = paths.copy()
     paths.update(f"modules/{n.id}/spec/SPEC.md" for n in nodes if not n.all_deps and n.type != "集成")
@@ -137,7 +139,7 @@ def snapshot(root, revision):
         ):
             meaningful(content(root, revision, p), p)
     local_specs.pin_implementations(root, revision, files, areas, REVIEW, fixed)
-    identity = [fixed, plan.get("source_revision")]
+    identity = [fixed, plan.get("source_revision")] + ([readiness] if readiness else [])
     if fitness:
         # Earlier controllers ignored this key, even if scope already pinned all its files.
         identity.append("fitness_tests/v1")

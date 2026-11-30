@@ -1,5 +1,7 @@
 # 进度
 
+WK-DESIGN-READINESS-01 在 a17 主线之上提供五阶段方案准备候选 a19，a18 留给升级简化专项。独立验收与发布状态按[专项放行标准](requirements/changes/add-design-readiness/proposal.md)核对。
+
 WK-PROJECT-ENTRY-01 整体通过，Q1 关闭。main 最新已签收候选为修补版 0.2.0a17，产品 `fc3b5bb`，接回点 `d0a16da`。首份 a17 已登记替代。沿用固定产品 Linux 回归（680 通过，3 项可选跳过）。正式远端发布另行处理。[最终签收](requirements/changes/fix-project-entry/tasks.md#最终签收) · [安装入口](manual/quickstart.md)。
 
 WK-RELEASE-LIFECYCLE-01 已整体签收并接回 main，Q1、Q2 关闭。该包签收版本为 0.2.0a16，产品 `3b2aa22e1960f786500c169321e7918cc53558d4`，接回点 `f997f6075bc7a6791d46c1f07c373e22b3898d5f`。沿用固定产品全量 679 项通过及 3 项可选插件另测通过的证据。a15、a16 正式发布余项独立保留。[签收回执、安装与升级](handoff/release-lifecycle/scope.md)。

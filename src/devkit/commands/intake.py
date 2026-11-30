@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 
 from devkit.core import intake_publication
-from devkit.runtime import intake_context, intake_queue, intake_records, intake_store, receive_zip
+from devkit.runtime import intake_context, intake_queue, intake_read, intake_records, intake_store, receive_zip
 
 
 def register(subparsers):
@@ -17,6 +17,11 @@ def register(subparsers):
     actions = parser.add_subparsers(dest="action", required=True)
     scan = actions.add_parser("scan", help="只读盘点当前区域投递与待修索引")
     scan.add_argument("path", type=Path, nargs="?")
+    page = actions.add_parser("read", help="分页查看固定来源成员或 UTF-8 原文")
+    page.add_argument("source")
+    page.add_argument("--member", help="精确成员名；省略时列出一页清单")
+    page.add_argument("--offset", type=int, default=0, help="上一页的 next_offset")
+    page.add_argument("--limit", type=int, help="成员数（至多 64）或字节数（至多 16384）")
     receive = actions.add_parser("receive", help="按当前写权私有归档一个来源")
     receive.add_argument("path", type=Path)
     for name, description in (
@@ -54,6 +59,8 @@ def dispatch(args):
     context = intake_context.worktree_context(args.root)
     if args.action == "scan":
         return intake_queue.scan(context, args.path)
+    if args.action == "read":
+        return intake_read.page(context, args.source, args.member, args.offset, args.limit)
     if args.action == "receive":
         return intake_store.receive(context, args.path, args.owner)
     if args.action == "show":

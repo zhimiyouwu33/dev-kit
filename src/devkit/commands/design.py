@@ -6,12 +6,15 @@ from pathlib import Path
 
 from devkit.core import brownfield, skeleton
 from devkit.core.project import find_root
-from devkit.runtime import brownfield_gate, contracts_check, design_gate, tree_to_mermaid
+from devkit.runtime import brownfield_gate, contracts_check, design_gate, design_readiness, tree_to_mermaid
 
 
 def register(subparsers):
     parser = subparsers.add_parser("design", help="检查设计、登记批准、验证施工基线和对账")
     actions = parser.add_subparsers(dest="action", required=True)
+    status = actions.add_parser("readiness", help="查看当前方案阶段、独审、授权与紧接一步")
+    status.add_argument("--root", type=Path)
+    status.add_argument("--area", help="查看 S4 单个区域")
     for name in ("inspect", "approve", "verify", "reconcile", "advance"):
         sub = actions.add_parser(name)
         sub.add_argument("--root", type=Path)
@@ -26,10 +29,15 @@ def run(args):
     root = (args.root or find_root()).resolve()
     try:
         revision = brownfield.pin(root, "HEAD")
+        if args.action == "readiness":
+            state = design_readiness.assess(root, revision, args.area)
+            print(json.dumps(state, ensure_ascii=False, indent=2))
+            return int(state["status"] in {"revise", "insufficient", "blocked"})
         brownfield.require_clean(root, revision)
         if args.action == "advance":
             from devkit.core.brownfield_candidate import advance
 
+            design_readiness.require(root, revision, args.node)
             advance(root, args.node)
         elif args.action == "reconcile":
             design_gate.reconcile(root, revision)

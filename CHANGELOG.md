@@ -1,5 +1,9 @@
 # 更新说明
 
+## [0.2.0a19] 施工候选
+
+大方案支持分页核读、五步设计审核、单步批准和按区恢复。目标项目按[方案准备手册](docs/manual/design-readiness.md)采用；现有部署与已派发工作沿原绑定。
+
 ## [0.2.0a17]
 
 WK-PROJECT-ENTRY-01 整体签收并接回 main。普通终端和新会话按工作树选择 devkit 入口；显式指定其他项目时，doctor 和资产查询使用目标绑定，跨工作树写入会在确认前停止。项目各自采用、升级与恢复，已派发任务沿原程序执行。签收产品为 `fc3b5bbef7b1ded087ec23073a5a3deac914bc15`，交付制品和安装步骤见[最终签收回执](docs/requirements/changes/fix-project-entry/tasks.md#最终签收)。签收 wheel SHA-256 为 `edfec8709774c21da9b0198c2d67f482b0b5d355583388ef4d794865ee7db519`，替代首份 a17 制品的 `1fe090d467b7ad05d8253bb32bdb87ae16481c5713c9f756a3ac25c68632e992`。正式远端发布仍按发布门禁单独处理。[安装与切换指南](docs/manual/update.md)

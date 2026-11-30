@@ -13,8 +13,8 @@
 | docs/manual/requirements-handoff.md | S1 台账与按需取件 | 查询、增量接力或独审候选需求时 | 有效 | 2026-11-30 |
 | docs/manual/stage-projects.md | 五个独立项目的可复制说明、盲测和分档 | 配置网页试验或检查角色分工时 | 有效 | 2026-11-30 |
 | docs/manual/design-readiness.md | 资料分段读取与五阶段设计审核 | 整理全局方案或按区续接时 | 有效 | 2026-11-30 |
-| docs/requirements/changes/add-requirement-handoff/delta.md | S0–S4 后继版本设计、审核与蓝图接口 | 核对本版差额时 | 草稿 | 2026-11-30 |
-| docs/requirements/changes/add-requirement-handoff/tasks.md | 施工写域、依赖、七组验收与交付条件 | 派发或复验后继候选时 | 草稿 | 2026-11-30 |
+| docs/requirements/changes/add-requirement-handoff/delta.md | S0–S4 后继版本设计、审核与蓝图接口 | 核对本版差额时 | 有效 | 2026-11-30 |
+| docs/requirements/changes/add-requirement-handoff/tasks.md | 施工写域、依赖、七组验收与交付条件 | 派发或复验后继候选时 | 有效 | 2026-11-30 |
 | docs/requirements/changes/add-requirement-handoff/ | 结构化需求接手的范围、演练与独审判据 | 验证分阶段接力时 | 有效 | 2026-11-30 |
 | docs/requirements/changes/add-design-readiness/proposal.md | 专项范围、复用与放行条件 | 复核设计准备升级时 | 有效 | 2026-11-30 |
 | docs/requirements/changes/fix-project-entry/ | 日常入口选择、切换与验收 | 维护工作树绑定时 | 有效 | 2026-11-29 |

@@ -1,0 +1,59 @@
+{
+  "task": "WK-S1-CLARIFICATION-01-B",
+  "status": "awaiting-independent-review",
+  "base": "2e6a3cd0ae1796a37ed60512e4729047ef33bfdc",
+  "product": "bb11030cd704d921ddb060d172abbca41d991b7c",
+  "tree": "b86fc05659a4fa1cda4693ad92ea772ad821380d",
+  "branch": "change/toolkit/wk-s1-clarification-b",
+  "assessed_against_a": "fde41d78f37c2c09a3faddd50dc0a0c9a9a8e85b",
+  "scope": [
+    "src/devkit/commands/design.py",
+    "src/devkit/commands/requirements.py",
+    "src/devkit/core/blueprint_requirements.py",
+    "src/devkit/runtime/design_readiness.py",
+    "src/devkit/runtime/requirement_assessment.py",
+    "src/devkit/runtime/requirement_clarification.py",
+    "src/devkit/runtime/requirement_review.py",
+    "tests/test_requirement_clarification.py"
+  ],
+  "environment": "Linux, CPython 3.12.14, pytest 9.2.0, ruff 0.17.6, editable install from fixed source using uv sync --frozen",
+  "commands": [
+    "uv sync --frozen",
+    "uv run --frozen devkit vendor",
+    "bash scripts/check.sh",
+    ".venv/bin/python toolkit/scripts/run_tests.py -- tests/test_requirement_clarification.py tests/test_requirement_assessment.py tests/test_requirements_ledger.py tests/test_requirement_sources.py tests/test_design_readiness.py tests/test_readiness_members.py tests/test_readiness_dispatch.py tests/test_design_chain.py tests/test_living_blueprint.py tests/test_blueprint_export.py"
+  ],
+  "test_counts": {
+    "tests": 88,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "by_module": {
+    "test_requirement_clarification": 24,
+    "test_requirement_assessment": 10,
+    "test_requirements_ledger": 13,
+    "test_requirement_sources": 8,
+    "test_design_readiness": 4,
+    "test_readiness_members": 5,
+    "test_readiness_dispatch": 3,
+    "test_design_chain": 11,
+    "test_living_blueprint": 5,
+    "test_blueprint_export": 5
+  },
+  "files": {
+    "checks.log": "41aad79f0eebb50e1bbcdaa191e3967f269588331039f868969ef777de24806f",
+    "fixture-failure.log": "e9ff628fdb9ef24ed01e38ab47ceee100e66392845ccad7c937e3cbe1751cc6c",
+    "hosted.json": "15455480d319dca899d4357f466bcf634569e96aa3bf173ad63f24c8820b403a",
+    "junit.xml": "35d8971dd3b2ef0dfab6eb51801973cd0c7b2baffb422b5f99bbde236945a15d",
+    "output.log": "475d1dea654a592b83c361c95dcf5cf1e411263a4c6f60376b19c070251e39e2"
+  },
+  "prior_findings": [
+    "初版测试有 1 项夹具失败：旧 S0 已提前拒绝了内部阶段批准，修正为分别验证 S0 放行和独立单项查询均拒绝。原始输出见 fixture-failure.log。",
+    "额外构造 Git 合并发现，单纯合入从较老基点分出的无关维护分支，会误作澄清变动。已修复，并同时回归丢弃已采用条目、回放旧批准和无关合并。"
+  ],
+  "checks": "仓库自检在本机生成 runtime 镜像后通过。公共生成文件不在支线内。",
+  "acceptance_boundary": "本票作者定向验证。Q2 的裁决含义、公正性和权限由独立审核人回读；本回执不构成该独审。总包负责与 A 联合回归、平台验证及版本登记。",
+  "compatibility": "新 S1 材料入口给出 v1 默认，旧格式 legacy-unverified；不从旧记录推断新版审结。当前分支保留基点版本号。历史采用检查要求完整可达历史，单项查询按固定版本及既有权限域读取。",
+  "incremental": "沿用未改原件和既有读取区间；新增、修订的 S0 决定按影响重审。不持久缓存真实性或绕开固定对象/私件权限检查。"
+}

@@ -1,5 +1,7 @@
 # 进度
 
+WK-S1-CLARIFICATION-01 的 a22 候选已签收。固定产品 `5629fe6` 在 Linux 的 Python 3.12/3.14 各通过 775 个用例；独立验收、升级回退与网页演练见[a22 总包回执](handoff/requirement-handoff/a22-acceptance.md)。固定产品、签收与接回点以[版本登记](handoff/versions.json)为准。[网页五阶段指令](manual/stage-projects.md) · [字段及恢复](manual/requirements-handoff.md)
+
 0.2.0a21 联合候选已签收。固定产品 `963edab`；a19 和 a21 的读取器均验证同一 wheel。Linux 的 Python 3.12/3.14 已完成全量复验，两个业务资料样本经隔离试点和独审。实际接回点见[版本登记](handoff/versions.json)，下载与发布状态见[a21 验收](handoff/requirement-handoff/a21-acceptance.md)。
 
 PR #7 的 a21.dev2 合并 a20 固定蓝图与 a21.dev1 固定台账，实现完整研判、S2 功能树、接口写者及区域接手。固定产品 b8ab356、制品及独审结果见[联合候选交付回执](handoff/requirement-handoff/dev2-acceptance.md)。[版本设计](requirements/changes/add-requirement-handoff/delta.md) · [施工验收](requirements/changes/add-requirement-handoff/tasks.md)。

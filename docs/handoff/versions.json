@@ -342,6 +342,32 @@
       "blockers": [
         "固定产品的 GitHub Actions 两次均五项零步骤。正式发布须等待固定产品托管矩阵通过，并按既有发布规程执行。"
       ]
+    },
+    {
+      "version": "0.2.0a22",
+      "tag": "v0.2.0a22",
+      "status": "accepted",
+      "scope": "WK-S1-CLARIFICATION-01",
+      "publication": "blocked",
+      "observed": "2026-12-01",
+      "commit": "5629fe6c2022e2acda454b196c1cdaefe2f3055c",
+      "tree": "431926e580b64bba0c78b06563ae88754edb4d36",
+      "wheel": "devkit-0.2.0a22-py3-none-any.whl",
+      "sha256": "49d4b84515253e793a4ee9cf2bf74e402388218176c5bce294397f0528d182a1",
+      "artifact_commit": "50b9434cec6207e7901583320af48c6feea4cf53",
+      "archive": "docs/handoff/requirement-handoff/a22-packages.zip",
+      "archive_sha256": "33fd3b3809a17495775cf34c85efca65e3e5148bdf477a4f3626ad692e71ed72",
+      "approval_commit": "8229c391f0aea40b4cc266b496568b512ffb9190",
+      "approval": "docs/handoff/requirement-handoff/a22-review.md",
+      "evidence": "docs/handoff/requirement-handoff/a22-independent.zip",
+      "integrated": null,
+      "supersedes": [],
+      "limitations": [
+        "独审和跨版本采用使用隔离的合成业务项目。各真实项目的采用、业务裁决及阶段批准须由该项目负责。"
+      ],
+      "blockers": [
+        "受测提交的 GitHub Actions 第一次和重试均为五项零步骤；正式发布待受测产品的托管矩阵通过及发布授权。"
+      ]
     }
   ],
   "published_observations": [

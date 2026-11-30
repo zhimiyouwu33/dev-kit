@@ -5,6 +5,7 @@
 
 | 路径 | 一句话 | 何时读 | 状态 | 更新 |
 |---|---|---|---|---|
+| docs/handoff/requirement-handoff/a22-acceptance.md | a22 需求澄清签收、安装、回退及访谈证据 | 核对 S1 门禁和网页阶段交接时 | 有效 | 2026-12-01 |
 | docs/handoff/requirement-handoff/a21-acceptance.md | a21 签收、程序下载、安装与独审结果 | 查询可采用的联合候选及发布状态时 | 有效 | 2026-11-30 |
 | docs/handoff/requirement-handoff/dev2-acceptance.md | 开发版网页原答及独审修订 | 复核 S0–S4 早期试验时 | 有效 | 2026-11-30 |
 | docs/handoff/requirement-handoff/ | 需求台账开发候选、程序制品和独立复核凭据 | 试用或验收需求接手时 | 有效 | 2026-11-30 |

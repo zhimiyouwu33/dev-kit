@@ -5,6 +5,7 @@
 
 | 路径 | 一句话 | 何时读 | 状态 | 更新 |
 |---|---|---|---|---|
+| docs/handoff/requirement-handoff/ | 需求台账开发候选、程序制品和独立复核凭据 | 试用或验收需求接手时 | 有效 | 2026-11-30 |
 | docs/handoff/design-readiness/ | a19 固定制品与独审收件 | 获取候选或复验时 | 有效 | 2026-11-30 |
 | docs/manual/requirements-handoff.md | S1 台账与按需取件 | 查询、增量接力或独审候选需求时 | 有效 | 2026-11-30 |
 | docs/manual/stage-projects.md | 五个独立项目的可复制说明、盲测和分档 | 配置网页试验或检查角色分工时 | 有效 | 2026-11-30 |

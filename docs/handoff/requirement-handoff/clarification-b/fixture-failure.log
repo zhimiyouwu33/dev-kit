@@ -1,0 +1,36 @@
+$ /workspace/scratch/b98db6ed81d0/kit/.venv/bin/python /workspace/scratch/b98db6ed81d0/kit/toolkit/scripts/pytest_policy.py --junitxml=/tmp/devkit-tests/kit/20261130-094033-_lo6f0jg/junit.xml tests/test_requirement_clarification.py
+................F.                                                       [100%]
+=================================== FAILURES ===================================
+__________ test_stage_authorization_cannot_be_the_underlying_decision __________
+
+repo = PosixPath('/tmp/pytest-of-agent/pytest-5/test_stage_authorization_canno0/proj')
+
+    def test_stage_authorization_cannot_be_the_underlying_decision(repo):
+>       decision_batch(repo, BASE + "/s3-decision.toml")
+
+tests/test_requirement_clarification.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_requirement_clarification.py:142: in decision_batch
+    pass_stage(repo, 0, source + f'[[sources]]\nid="D"\npath="{decision_path}"\nauthority="owner-decision"\n')
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_stage_authorization_canno0/proj')
+stage = 0
+body = '[[sources]]\nid="input"\npath="source.txt"\nauthority="user-expression"\n[[sources]]\nid="D"\npath="docs/architecture/readiness/s3-decision.toml"\nauthority="owner-decision"\n'
+area = None, inputs = ('facts.md',)
+
+    def pass_stage(root, stage, body, area=None, *, inputs=("facts.md",)):
+        args = ["--area", area] if area else []
+        path, rev = send(root, stage, body, area, inputs=inputs)
+        s = state(root, *args)
+>       assert (s["stage"], s["status"]) == (f"S{stage}", "needs-review"), s
+E       AssertionError: {'revision': 'd0cb93f6fd63cdf55594dbde8e26cbc5ba9ec7fa', 'area': None, 'stage': 'S0', 'record': 'docs/architecture/readiness/s0.toml', ...}
+E       assert ('S0', 'blocked') == ('S0', 'needs-review')
+E         
+E         At index 1 diff: 'blocked' != 'needs-review'
+E         Use -v to get more diff
+
+tests/test_design_readiness.py:60: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_requirement_clarification.py::test_stage_authorization_cannot_be_the_underlying_decision
+1 failed, 17 passed in 17.75s

@@ -334,7 +334,7 @@
       "approval_commit": "ddf8c28f72b556865dbe543d197e3096f991d2ab",
       "approval": "docs/handoff/requirement-handoff/a21-review.md",
       "evidence": "docs/handoff/requirement-handoff/a21-independent.zip",
-      "integrated": null,
+      "integrated": "d54cc3ff377afcdb9ec0c7585b56654c173fcc62",
       "supersedes": [],
       "limitations": [
         "两份固定设计资料在隔离副本中验证。业务现场安装与运行须由各项目另行验收。"

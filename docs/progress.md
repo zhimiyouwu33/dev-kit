@@ -1,6 +1,6 @@
 # 进度
 
-PR #7 的 a21.dev2 合并 a20 固定蓝图与 a21.dev1 固定台账，实现完整研判、S2 功能树、接口写者及区域接手。固定产品与试验证据见本票交付回执。[版本设计](requirements/changes/add-requirement-handoff/delta.md) · [施工验收](requirements/changes/add-requirement-handoff/tasks.md)。
+PR #7 的 a21.dev2 合并 a20 固定蓝图与 a21.dev1 固定台账，实现完整研判、S2 功能树、接口写者及区域接手。固定产品 b8ab356、制品及独审结果见[联合候选交付回执](handoff/requirement-handoff/dev2-acceptance.md)。[版本设计](requirements/changes/add-requirement-handoff/delta.md) · [施工验收](requirements/changes/add-requirement-handoff/tasks.md)。
 
 需求接手专项在 a19 主线上形成 0.2.0a21.dev1 开发分支，处理多版与存量线索、有限读取及 S0–S4 网页验证。a20 架构蓝图仍有独立交付线。接回与正式发布待各自门禁。[专项范围](requirements/changes/add-requirement-handoff/proposal.md)
 

@@ -201,6 +201,121 @@
       "blockers": [
         "正式发布另需固定产品远端 CI 矩阵通过、私库发布与附件权限及专项发布授权。"
       ]
+    },
+    {
+      "version": "0.2.0a19",
+      "tag": "v0.2.0a19",
+      "wheel": "devkit-0.2.0a19-py3-none-any.whl",
+      "observed": "2026-11-30",
+      "scope": "WK-DESIGN-READINESS-01",
+      "evidence": "docs/handoff/design-readiness/evidence.zip",
+      "status": "rejected",
+      "commit": "56b04f570e70104067046d1660113747d71e1c39",
+      "tree": "20635b30f89702bbc86804dc844bf17bafcc3740",
+      "sha256": "5bb317d06010cc8768f5e88e70607041894b0d2f6766c61eb24c6205ddfb0fc7",
+      "superseded_by": "09f25513fc12736403fb6ec742b654d39c77c64dcbdb854bfb03e3e28dcaba5d",
+      "approval": null,
+      "integrated": null,
+      "publication": "unpublished",
+      "limitations": [
+        "初版阶段与派工核验有后继修复。"
+      ]
+    },
+    {
+      "version": "0.2.0a19",
+      "tag": "v0.2.0a19",
+      "wheel": "devkit-0.2.0a19-py3-none-any.whl",
+      "observed": "2026-11-30",
+      "scope": "WK-DESIGN-READINESS-01",
+      "evidence": "docs/handoff/design-readiness/evidence.zip",
+      "status": "rejected",
+      "commit": "a70c51374dab0f5402dd02c7d2432d6c74c4d216",
+      "tree": "fc00018fa5a76839e2f7dfcf64cf722768067407",
+      "sha256": "56f55f9b673c132480fa80433d3bdc6851c00e9462afce4e7da6a00b87d2679a",
+      "superseded_by": "09f25513fc12736403fb6ec742b654d39c77c64dcbdb854bfb03e3e28dcaba5d",
+      "approval": null,
+      "integrated": null,
+      "publication": "unpublished",
+      "limitations": [
+        "语义复核退回并由后继补交。"
+      ]
+    },
+    {
+      "version": "0.2.0a19",
+      "tag": "v0.2.0a19",
+      "wheel": "devkit-0.2.0a19-py3-none-any.whl",
+      "observed": "2026-11-30",
+      "scope": "WK-DESIGN-READINESS-01",
+      "archive": "docs/handoff/design-readiness/kit-release.zip",
+      "evidence": "docs/handoff/design-readiness/evidence.zip",
+      "status": "rejected",
+      "commit": "54a02bcc6166422acf41dae639b6e59b5cd175f8",
+      "tree": "9b895162da3f0f2670692580272b2bfa6906f481",
+      "artifact_commit": "758fa33dcb44bd004386937d5fc2906d8b8f6cf2",
+      "archive_sha256": "5eacb6084ce63476657212815b130ff794278168dbb26efb38cee66378930c01",
+      "sha256": "0f3e26999424a43683ac2830f8fa077b785d84c8505bdee47fbcd82b48e103b9",
+      "superseded_by": "09f25513fc12736403fb6ec742b654d39c77c64dcbdb854bfb03e3e28dcaba5d",
+      "approval": null,
+      "integrated": null,
+      "publication": "unpublished",
+      "limitations": [
+        "私有单文件登记和语言模板回归失败。"
+      ]
+    },
+    {
+      "version": "0.2.0a19",
+      "tag": "v0.2.0a19",
+      "wheel": "devkit-0.2.0a19-py3-none-any.whl",
+      "observed": "2026-11-30",
+      "scope": "WK-DESIGN-READINESS-01",
+      "archive": "docs/handoff/design-readiness/kit-release.zip",
+      "evidence": "docs/handoff/design-readiness/evidence.zip",
+      "status": "rejected",
+      "commit": "99652161cf9745b11362d0e43c46d0435d48520d",
+      "tree": "f2e77a15f14f20bf0f5974003080b0c1e97b5204",
+      "artifact_commit": "d95639869536ec22c928504885aa8406b45dd20d",
+      "archive_sha256": "1a7c4813c2a6f83bff89dd619eeafa756baefc6040f66ec3a2aa3bfc1557370c",
+      "sha256": "5a8a99dbef96719790f2d485c6e0e15091d7f9a14d8d5118cd2c20e0e87e2740",
+      "superseded_by": "09f25513fc12736403fb6ec742b654d39c77c64dcbdb854bfb03e3e28dcaba5d",
+      "approval": null,
+      "integrated": null,
+      "publication": "unpublished",
+      "limitations": [
+        "两次自然语言首轮收件均未提交有效 S0。"
+      ]
+    },
+    {
+      "version": "0.2.0a19",
+      "tag": "v0.2.0a19",
+      "wheel": "devkit-0.2.0a19-py3-none-any.whl",
+      "observed": "2026-11-30",
+      "scope": "WK-DESIGN-READINESS-01",
+      "archive": "docs/handoff/design-readiness/kit-release.zip",
+      "evidence": "docs/handoff/design-readiness/evidence.zip",
+      "status": "accepted",
+      "commit": "b3e52b0ba5e9c8380fb5fefae137ebfe96b22b7b",
+      "tree": "06c79d440c661f91effa6244b9517de7d38a80d8",
+      "artifact_commit": "8dff93aefcfc216c61c807a680d024ec7f4f8358",
+      "archive_sha256": "6c4f8a9ebe5d7083d1d9fee37dea62d6a18e518e95941587d96c090c686628b4",
+      "sha256": "09f25513fc12736403fb6ec742b654d39c77c64dcbdb854bfb03e3e28dcaba5d",
+      "supersedes": [
+        "5bb317d06010cc8768f5e88e70607041894b0d2f6766c61eb24c6205ddfb0fc7",
+        "56f55f9b673c132480fa80433d3bdc6851c00e9462afce4e7da6a00b87d2679a",
+        "0f3e26999424a43683ac2830f8fa077b785d84c8505bdee47fbcd82b48e103b9",
+        "5a8a99dbef96719790f2d485c6e0e15091d7f9a14d8d5118cd2c20e0e87e2740"
+      ],
+      "approval": "docs/handoff/design-readiness/acceptance.md",
+      "approval_commit": "bfc65d82aa16e22100c01da75dbb58e2d92de69a",
+      "integrated": "5a5aac5ae5895656ced81f324b311e5a70b08cb2",
+      "publication": "blocked",
+      "release_url": "https://github.com/zhimiyouwu33/workflow-kit/releases/tag/v0.2.0a19",
+      "limitations": [
+        "独立审核和退修是本次签收条件；低档首稿和长资料首读保留实际失败。",
+        "试验使用 Work Mode 和 Linux；未复现当次 NLY 本地错误树。"
+      ],
+      "blockers": [
+        "固定产品 GitHub Actions 46387811425 两次五项各运行零步骤；正式发布及附件回下载尚未完成。"
+      ]
     }
   ],
   "published_observations": [

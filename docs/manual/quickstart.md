@@ -1,6 +1,6 @@
 # 快速开始
 
-当前已签收候选及固定安装包见[版本登记](../handoff/versions.json)。a17 最终签收产品、制品摘要和验收范围见[WK-PROJECT-ENTRY-01 最终签收](../requirements/changes/fix-project-entry/tasks.md#最终签收)。正式远端发布仍受发布门禁约束。
+当前已签收候选及固定安装包见[版本登记](../handoff/versions.json)。a19 的固定制品与受审设计流程见[签收与采用入口](../handoff/design-readiness/INDEX.md)。上一版 a17 的制品摘要和验收范围见[WK-PROJECT-ENTRY-01 最终签收](../requirements/changes/fix-project-entry/tasks.md#最终签收)。正式远端发布仍受发布门禁约束。
 
 - 状态：有效
 - 更新：2026-11-30

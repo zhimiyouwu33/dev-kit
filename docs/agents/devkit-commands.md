@@ -255,7 +255,18 @@
 
 用途：检查设计、登记批准、验证施工基线和对账。
 
-用法：`devkit design [-h] {inspect,approve,verify,reconcile,advance} ...`
+用法：`devkit design [-h] {readiness,inspect,approve,verify,reconcile,advance} ...`
+
+### devkit design readiness
+
+用途：查看当前方案阶段、独审、授权与紧接一步。
+
+用法：`devkit design readiness [-h] [--root ROOT] [--area AREA]`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--root` |  | 无 |
+| `--area` | 查看 S4 单个区域 | 无 |
 
 ### devkit design inspect
 
@@ -526,7 +537,7 @@
 
 用途：盘点投递、保全原件、分类和发布摘要。
 
-用法：`devkit intake [-h] [--root ROOT] {scan,receive,show,verify,classify,publish,resume} ...`
+用法：`devkit intake [-h] [--root ROOT] {scan,read,receive,show,verify,classify,publish,resume} ...`
 
 | 参数 | 说明 | 默认值 |
 |---|---|---|
@@ -541,6 +552,19 @@
 | 参数 | 说明 | 默认值 |
 |---|---|---|
 | `path` |  | 无 |
+
+### devkit intake read
+
+用途：分页查看固定来源成员或 UTF-8 原文。
+
+用法：`devkit intake read [-h] [--member MEMBER] [--offset OFFSET] [--limit LIMIT] source`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `source` |  | 必填 |
+| `--member` | 精确成员名；省略时列出一页清单 | 无 |
+| `--offset` | 上一页的 next_offset | `0` |
+| `--limit` | 成员数（至多 64）或字节数（至多 16384） | 无 |
 
 ### devkit intake receive
 

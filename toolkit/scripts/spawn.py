@@ -12,6 +12,7 @@ try:
     from . import (
         contracts_check,
         design_gate,
+        design_readiness,
         dispatch_context,
         ownership,
         role_policy,
@@ -27,6 +28,7 @@ try:
 except ImportError:
     import contracts_check
     import design_gate
+    import design_readiness
     import dispatch_context
     import ownership
     import role_policy
@@ -183,7 +185,8 @@ def dispatch(a, top):
             raise ValueError("由登记接回人执行具名派发")
     if not a.dry_run or a.ticket or a.reuse:
         try:
-            plan_info = design_gate.require_ready(top, revision)
+            design_readiness.dispatch(top, revision, node, continuing=target.same_legacy_ticket)
+            plan_info = design_gate.require_ready(top, revision, area=node)
             assignment = ticket_gate.start(top, revision, plan_info, node, a.ticket)
             if target.unconfirmed_reuse:
                 raise ValueError("旧票换派需要原写者显式停工，并由接回人确认")

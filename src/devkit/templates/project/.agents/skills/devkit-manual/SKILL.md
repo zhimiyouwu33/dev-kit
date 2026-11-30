@@ -5,6 +5,8 @@ description: "维护说明书。操作步骤、命令参数、技能入口变化
 <!-- 由 toolkit/scripts/gen_adapters.py 生成，请修改 toolkit/ 下的源文件，不要直接改这里 -->
 # 维护说明书
 
+业务项目发布按本项目节点与 release.lock 执行。维护 Workflow Kit 自身 Python 包时，从 Kit 仓库 docs/manual/release.md 核对固定源码、签收制品、主线接回、发布授权与回读，安装入口按版本登记维护。
+
 说明书分两部分：给人读的 `docs/manual/`，给 Agent 读的 `docs/agents/`。能从代码生成的参考由脚本生成，只有叙述部分手写。
 
 ## 步骤

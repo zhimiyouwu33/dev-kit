@@ -8,7 +8,8 @@ import time
 from pathlib import Path
 
 try:
-    from . import intake_context, intake_export, receive_zip
+    from . import intake_context, intake_export
+    from .intake_read import verified_stamp
     from .intake_records import (
         current_receipts,
         directory,
@@ -26,7 +27,7 @@ try:
 except ImportError:
     import intake_context
     import intake_export
-    import receive_zip
+    from intake_read import verified_stamp
     from intake_records import (
         current_receipts,
         directory,
@@ -56,13 +57,10 @@ def blob_entries(manifest):
 
 
 def check_blob(path, entry):
-    if (
-        path.is_symlink()
-        or not path.is_file()
-        or path.stat().st_size != entry["size"]
-        or (receive_zip.digest(path) != entry["sha256"])
-    ):
-        raise ValueError("归档对象摘要不符，需要人工核实")
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("归档对象不存在或类型无效")
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as stream:
+        return verified_stamp(stream, entry)
 
 
 def manifest_path(ctx, manifest):
@@ -75,14 +73,14 @@ def manifest_path(ctx, manifest):
 def commit_objects(ctx, stage, manifest):
     blobs = scope_path(ctx, "blobs")
     directory(blobs)
+    stamps = {}
     for entry in {item["sha256"]: item for item in blob_entries(manifest)}.values():
         digest = entry["sha256"]
         candidate, existing = stage / digest, blobs / digest
         check_blob(candidate, entry)
-        if existing.exists() or existing.is_symlink():
-            check_blob(existing, entry)
-        else:
+        if not (existing.exists() or existing.is_symlink()):
             os.replace(candidate, existing)
+        stamps[digest] = check_blob(existing, entry)
     path = manifest_path(ctx, manifest)
     directory(path.parent.parent)
     directory(path.parent)
@@ -91,6 +89,7 @@ def commit_objects(ctx, stage, manifest):
             raise ValueError("已存在的原件清单不同，请核实")
     else:
         write(path, manifest)
+    return stamps
 
 
 def analyze(ctx, members):
@@ -159,10 +158,10 @@ def receive(ctx, raw_source, owner):
             existing = current_receipts(history).get(origin)
             object_id = [manifest["kind"], manifest["object"]]
             snapshot = fingerprint(states)
-            commit_objects(active, stage, manifest)
+            stamps = commit_objects(active, stage, manifest)
             if existing and [existing["kind"], existing["object"]] == object_id:
-                if existing["snapshot"] != snapshot:
-                    existing["snapshot"] = snapshot
+                if existing["snapshot"] != snapshot or existing.get("verified_members") != stamps:
+                    existing.update(snapshot=snapshot, verified_members=stamps)
                     write(scope_path(active, "sources", existing["id"] + ".json"), existing)
                 return {
                     **existing,
@@ -187,6 +186,7 @@ def receive(ctx, raw_source, owner):
                 "source": str(source),
                 "previous": previous,
                 "snapshot": snapshot,
+                "verified_members": stamps,
                 "received_at": time.time_ns(),
                 "status": "received",
                 "analysis": analyze(active, manifest["members"]),

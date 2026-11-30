@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 
 ENTRY = re.compile(r"^- (.+) <!-- ([a-z0-9-]+)@([0-9a-f]{40,64}) -->$", re.MULTILINE)
-VERSION = re.compile(r"\d+\.\d+\.\d+(?:a\d+)?")
+VERSION = re.compile(r"\d+\.\d+\.\d+(?:(?:a|b|rc)\d+)?")
 
 
 def git(*args):
@@ -67,7 +67,7 @@ def draft(args):
     body = git("show", sha + ":CHANGELOG.md")
     if args.version:
         if not VERSION.fullmatch(args.version):
-            raise ValueError("版本必须为 X.Y.Z 或 X.Y.ZaN")
+            raise ValueError("版本必须为 X.Y.Z 或 a、b、rc 预发行版本")
         notes = section(body, "[" + args.version + "]")
         if not notes:
             raise ValueError("该版本说明为空")

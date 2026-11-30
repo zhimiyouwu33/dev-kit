@@ -1,6 +1,8 @@
 # 进度
 
-WK-PROJECT-ENTRY-01 整体通过，Q1 关闭。main 最新已签收候选为修补版 0.2.0a17，产品 `fc3b5bb`，接回点 `d0a16da`。首份 a17 已登记替代。沿用固定产品 Linux 回归（680 通过，3 项可选跳过）。正式远端发布另行处理。[最终签收](requirements/changes/fix-project-entry/tasks.md#最终签收) · [安装入口](manual/quickstart.md)。
+WK-DESIGN-READINESS-01 已签收 a19 固定候选 b3e52b0。五题首稿三份直接通过，另两份退修通过；两份长材料各经两轮退修。Linux 全量 694 过，3 项可选另测通过。固定 CI 两次五项零步骤，正式发布待恢复。a18 留给升级简化专项。[完整验收与证据](handoff/design-readiness/acceptance.md)。
+
+WK-PROJECT-ENTRY-01 整体通过，Q1 关闭。该专项签收候选为修补版 0.2.0a17，产品 `fc3b5bb`，接回点 `d0a16da`。首份 a17 已登记替代。沿用固定产品 Linux 回归（680 通过，3 项可选跳过）。正式远端发布另行处理。[最终签收](requirements/changes/fix-project-entry/tasks.md#最终签收) · [安装入口](manual/quickstart.md)。
 
 WK-RELEASE-LIFECYCLE-01 已整体签收并接回 main，Q1、Q2 关闭。该包签收版本为 0.2.0a16，产品 `3b2aa22e1960f786500c169321e7918cc53558d4`，接回点 `f997f6075bc7a6791d46c1f07c373e22b3898d5f`。沿用固定产品全量 679 项通过及 3 项可选插件另测通过的证据。a15、a16 正式发布余项独立保留。[签收回执、安装与升级](handoff/release-lifecycle/scope.md)。
 WK-UPSTREAM-01-Q1 已形成整体签收候选。0.2.0a15 修补产品本机受测于 `4bb5bae`，GitHub 同树产品为 `f983de6`。定向 57 项通过，无参全量655 项通过、3 项可选插件跳过、0 失败、0 错误，可选插件另测 3 项通过。六个坏包被拒，双版 NT 资产及后继沿用，普通业务设计冷接手已复验。网页主审已签收并通过 PR #4 接回 main。[发布回执](handoff/upstream-assets/publication.md)。[纠偏交付及逐例证据](handoff/upstream-assets/index-review/INDEX.md)。

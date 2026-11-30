@@ -3,7 +3,7 @@
 当前已签收候选及固定安装包见[版本登记](../handoff/versions.json)。a17 最终签收产品、制品摘要和验收范围见[WK-PROJECT-ENTRY-01 最终签收](../requirements/changes/fix-project-entry/tasks.md#最终签收)。正式远端发布仍受发布门禁约束。
 
 - 状态：有效
-- 更新：2026-11-29
+- 更新：2026-11-30
 - 负责：devkit
 
 本教程带你装好 devkit，新建或接入项目，并检查本机环境。
@@ -11,6 +11,8 @@
 ## 安装
 
 需要 Python 3.12 或更高版本。a17 可从签收登记取得，正式发布待单独处理。选择已发布的稳定版或预发行版时，从对应发布页下载四件附件，逐项对照批准回执。[GitHub Releases](https://github.com/zhimiyouwu33/workflow-kit/releases)
+
+需要使用大方案收件、领域归属和独立审核时，请使用 [a19 固定制品的独立槽入口](../handoff/design-readiness/INDEX.md)。该入口标明候选签收与正式发布的实际状态，以及怎样恢复原绑定。
 
 下面从 Kit 检出目录运行签收核验，把 a17 附件导出到持久目录，再核对内部清单及 wheel 并安装到独立槽。示例使用尚未存在的制品目录和控制槽目录。
 

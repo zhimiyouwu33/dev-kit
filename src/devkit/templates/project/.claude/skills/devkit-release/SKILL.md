@@ -8,6 +8,8 @@ disable-model-invocation: true
 <!-- 由 toolkit/scripts/gen_adapters.py 生成，请修改 toolkit/ 下的源文件，不要直接改这里 -->
 # 发布
 
+业务项目发布按本项目节点与 release.lock 执行。维护 Workflow Kit 自身 Python 包时，从 Kit 仓库 docs/manual/release.md 核对固定源码、签收制品、主线接回、发布授权与回读，安装入口按版本登记维护。
+
 发布会更新 `release.lock`、给节点打 tag。这是第二个人工确认点，没有用户明确同意不得执行。
 
 ## 前置检查

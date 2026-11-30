@@ -16,8 +16,9 @@ import tomllib
 from pathlib import Path
 
 try:
-    from . import dispatch_context, envcheck, gen_adapters_doc, intake_queue
+    from . import design_readiness, dispatch_context, envcheck, gen_adapters_doc, intake_queue
 except ImportError:
+    import design_readiness
     import dispatch_context
     import envcheck  # type: ignore[no-redef]
     import gen_adapters_doc
@@ -135,6 +136,22 @@ def main(argv: list[str] | None = None) -> int:
     assigned_node, brief = dispatch_context.recover(root)
     if assigned_node:
         node = root / "modules" / assigned_node
+    if inspect and not assigned_node and (root / ".git").exists():
+        try:
+            current = observed("rev-parse", "HEAD")
+            area = (
+                node.relative_to(root / "modules").as_posix()
+                if node and node.is_relative_to(root / "modules")
+                else None
+            )
+            state = design_readiness.assess(root, current, area)
+            if state["status"] != "not-enabled":
+                parts.insert(
+                    1,
+                    f"方案准备 {state['stage']} {state['status']}。{state['actor']}：{state['next']}。",
+                )
+        except (OSError, ValueError):
+            parts.append("方案阶段未能核实；先执行 devkit design readiness。")
     if inspect:
         parts.extend(inspect_inputs(root, node))
     if node:

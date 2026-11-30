@@ -38,6 +38,8 @@ devkit test
 
 `devkit` 命令位于 uv 的工具目录，Shell 找不到时用 `uv tool update-shell` 并重新打开终端。新项目会有 `.devkit/manifest.json`，文档检查应通过，首次测试可以显示零项。随后和 Agent 讨论目标，确认后写入 `docs/architecture/00-overview.md`，再决定是否拆分。已有项目从[接入指南](docs/manual/quickstart.md#接入已有项目)开始。
 
+手里已有整包全局方案时，可让助手先盘点来源，再逐步确认需求归属与区域设计。[方案准备与审核](docs/manual/design-readiness.md)
+
 ## 历史接手包的启动方式
 
 1. 解压到本地一个空目录，进入该目录，运行 `git init`，再运行 `git add -A && git commit -m "chore: import handoff package"`

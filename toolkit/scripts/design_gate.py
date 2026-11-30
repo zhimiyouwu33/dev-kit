@@ -8,6 +8,7 @@ try:
     from . import brownfield_gate, local_reviews, local_specs, ownership, recovery_requirements, treelib
     from .design_checks import check_journeys, local_checks, run_scopes
     from .design_inputs import content, git, inventory, linked_inputs, meaningful, path_name, strings
+    from .design_readiness import approved_fingerprint, design_fingerprint, ready_scopes
 except ImportError:
     import brownfield_gate
     import local_reviews
@@ -17,6 +18,7 @@ except ImportError:
     import treelib
     from design_checks import check_journeys, local_checks, run_scopes
     from design_inputs import content, git, inventory, linked_inputs, meaningful, path_name, strings
+    from design_readiness import approved_fingerprint, design_fingerprint, ready_scopes
 
 LAYOUT = "docs/architecture/layout.toml"
 OVERVIEW = "docs/architecture/00-overview.md"
@@ -26,6 +28,7 @@ REQUIRED = ("architecture", "flow", "policy", "scope")
 
 
 def snapshot(root, revision):
+    readiness, scopes = ready_scopes(root, revision)
     files = inventory(root, revision)
     plan = tomllib.loads(content(root, revision, LAYOUT))
     if (
@@ -98,7 +101,6 @@ def snapshot(root, revision):
     paths.update(path_name(p) for p in strings(plan.get("inputs", []), "inputs", empty=True))
     areas, pins = local_specs.policy(plan, mapping, files)
     paths.update(pins)
-    # Direct references by any public input (including a SPEC, reviewer or test) are public.
     paths.update(recovery_requirements.checked_paths(root, revision, plan, files))
     explicit = paths.copy()
     paths.update(f"modules/{n.id}/spec/SPEC.md" for n in nodes if not n.all_deps and n.type != "集成")
@@ -137,12 +139,11 @@ def snapshot(root, revision):
         ):
             meaningful(content(root, revision, p), p)
     local_specs.pin_implementations(root, revision, files, areas, REVIEW, fixed)
-    identity = [fixed, plan.get("source_revision")]
+    identity = [fixed, plan.get("source_revision")] + ([readiness] if readiness else [])
     if fitness:
         # Earlier controllers ignored this key, even if scope already pinned all its files.
         identity.append("fitness_tests/v1")
-    fingerprint = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
-    return plan, fixed, fingerprint
+    return plan, fixed, design_fingerprint(plan, identity, scopes)
 
 
 def applies(root, revision):
@@ -179,12 +180,13 @@ def review(root, revision, plan, fingerprint, approved_at=None):
     return hashlib.sha256(json.dumps([(p, objects[p][1]) for p in sources]).encode()).hexdigest()
 
 
-def require(root, revision, *, transition_from=None):
+def require(root, revision, *, transition_from=None, area=None):
     plan, _, fp = snapshot(root, revision)
     try:
         approval = json.loads(storage(root).read_text())
     except FileNotFoundError as exc:
         raise ValueError("缺少设计批准，请先执行 devkit design approve") from exc
+    fp = approved_fingerprint(plan, approval, fp, area)
     evidence = review(root, revision, plan, fp, approval["revision"])
     if (approval.get("fingerprint"), approval.get("review")) != (fp, evidence):
         raise ValueError("批准的设计输入或独立审核已变化")
@@ -224,8 +226,8 @@ def ready_path(root, revision):
     return storage(root).parent / "baselines" / (ownership.commit(root, revision) + ".json")
 
 
-def require_ready(root, revision):
-    plan, approval = require(root, revision)
+def require_ready(root, revision, *, area=None):
+    plan, approval = require(root, revision, area=area)
     try:
         receipt = json.loads(ready_path(root, revision).read_text())
     except FileNotFoundError as exc:

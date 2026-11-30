@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 
 from devkit.core import intake_publication
-from devkit.runtime import intake_context, intake_queue, intake_records, intake_store, receive_zip
+from devkit.runtime import intake_context, intake_queue, intake_read, intake_records, intake_store, receive_zip
 
 
 def register(subparsers):
@@ -17,6 +17,11 @@ def register(subparsers):
     actions = parser.add_subparsers(dest="action", required=True)
     scan = actions.add_parser("scan", help="只读盘点当前区域投递与待修索引")
     scan.add_argument("path", type=Path, nargs="?")
+    page = actions.add_parser("read", help="分页查看固定来源成员或 UTF-8 原文")
+    page.add_argument("source")
+    page.add_argument("--member", help="精确成员名；省略时列出一页清单")
+    page.add_argument("--offset", type=int, default=0, help="上一页的 next_offset")
+    page.add_argument("--limit", type=int, help="成员数（至多 64）或字节数（至多 16384）")
     receive = actions.add_parser("receive", help="按当前写权私有归档一个来源")
     receive.add_argument("path", type=Path)
     for name, description in (
@@ -54,8 +59,18 @@ def dispatch(args):
     context = intake_context.worktree_context(args.root)
     if args.action == "scan":
         return intake_queue.scan(context, args.path)
+    if args.action == "read":
+        return intake_read.page(context, args.source, args.member, args.offset, args.limit)
     if args.action == "receive":
-        return intake_store.receive(context, args.path, args.owner)
+        receipt = intake_store.receive(context, args.path, args.owner)
+        return {
+            "design_intake_hint": (
+                "用户已要求“登记这一步”或登记整包设计时，当前步为资料接收 S0；直接用本回执 id 填 s0.toml 的 "
+                "[[sources]].intake。classify、publish 均非前置。inputs 引用本次收件说明，标出缺件、冲突及审核人。"
+                "仅提交本次材料，用 devkit design readiness 读回 S0 needs-review。若只问看看资料，止于盘点。"
+            ),
+            **receipt,
+        }
     if args.action == "show":
         return intake_publication.describe(context, intake_records.source_record(context, args.source))
     if args.action == "verify":
@@ -87,5 +102,8 @@ def run(args):
     ) as exc:
         print(f"收件操作未完成：{exc}", file=sys.stderr)
         return 1
-    print(json.dumps(result, ensure_ascii=True, indent=2))
+    # Keep the natural-language guidance readable at the terminal. Surrogates in OS paths
+    # remain legitimate JSON escapes; scripts parsing a receipt see the same field values.
+    output = json.dumps(result, ensure_ascii=args.action != "receive", indent=2)
+    print(output.encode("utf-8", errors="backslashreplace").decode("utf-8"))
     return 0

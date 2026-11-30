@@ -11,6 +11,7 @@ A3_ENGINEERING = "414f31f5075b522b7c91fb56ad46338c0e462971060822ca47295b61877f97
 UPGRADE_DOCS = (
     "docs/manual/update.md",
     "docs/manual/continuity.md",
+    "docs/manual/design-readiness.md",
     "docs/manual/upstream.md",
     "docs/research/README.md",
 )

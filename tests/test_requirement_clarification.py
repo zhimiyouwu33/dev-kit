@@ -233,12 +233,40 @@ def test_reverting_the_entire_assessment_cannot_replay_an_older_approval(repo):
     adopt(repo)
     approve(repo)
     accepted = git(repo, "rev-parse", "HEAD")
-    put(repo, ASSESS, STUDY + WAIT)
-    commit(repo, "Reopen a material question")
+    put(repo, ASSESS, STUDY + CLEAR.replace("Written brief", "Revised terms"))
+    commit(repo, "Revise the claimed basis for not interviewing")
     git(repo, "checkout", accepted, "--", ASSESS)
     commit(repo, "Restore previously approved bytes")
     assert state(repo)["status"] == "blocked"
     assert "重新独审" in state(repo)["next"]
+
+
+def test_pending_issue_on_another_parent_cannot_be_relabelled_without_a_decision(repo):
+    _, base = adopt(repo)
+    git(repo, "switch", "-qc", "ask")
+    put(repo, ASSESS, STUDY + WAIT)
+    commit(repo, "Ask the global question")
+    put(repo, ASSESS, STUDY + WAIT.replace('scope="global"', 'scope="local"'))
+    question = commit(repo, "Call it local with the same unanswered question")
+    git(repo, "switch", "-qc", "omit", base)
+    git(repo, "merge", "--no-ff", "-s", "ours", "-m", "Keep pre-question dispositions", question)
+    edit(repo, LEDGER, 'status="superseded"', 'status="rejected"')
+    commit(repo, "Drop the old option from the proposed scope")
+    assert (state(repo)["stage"], state(repo)["status"]) == ("S1", "blocked")
+    for args in ((), ("--id", "OLD"), ("--id", "R1"), ("--since", base)):
+        report = run(repo, "requirements", *args)
+        assert report.returncode and "待答问题" in report.stderr
+    assert result(repo, "--at", base, "--id", "R1")["item"]["clarification_status"] == "not-needed"
+
+
+def test_relation_only_changes_find_both_endpoints_without_unrelated_ids(repo):
+    decision_batch(repo)
+    base = git(repo, "rev-parse", "HEAD")
+    edit(repo, ASSESS, 'kind="supersedes"', 'kind="withdraws"')
+    commit(repo, "Record withdrawal instead of replacement")
+    delta = result(repo, "--since", base)
+    assert [(r["id"], r["change"]) for r in delta["rows"]] == [("OLD", "changed"), ("R1", "changed")]
+    assert result(repo, "--id", "OLD", "--section", "relations")["relations"]["rows"][0]["kind"] == "withdraws"
 
 
 def test_incremental_s0_decision_invalidates_upstream_and_downstream_signatures(repo):
@@ -246,6 +274,10 @@ def test_incremental_s0_decision_invalidates_upstream_and_downstream_signatures(
     approve(repo)
     earlier = git(repo, "rev-parse", "HEAD")
     assert state(repo)["stage"] == "S2"
+    wait_r1 = WAIT.replace('["R1","OLD"]', '["R1"]')
+    put(repo, ASSESS, STUDY + CLEAR.replace('["R1","OLD"]', '["OLD"]') + wait_r1)
+    commit(repo, "Reopen one material question")
+    assert state(repo)["status"] == "awaiting-user"
     prior_basis = git(repo, "rev-parse", earlier + ":source.txt")
     s0 = BASE + "/s0"
     new_source = '[[sources]]\nid="answer"\npath="answer.txt"\nauthority="owner-decision"\n'

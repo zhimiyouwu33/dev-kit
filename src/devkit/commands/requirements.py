@@ -92,6 +92,13 @@ def snapshot(root, revision, *, ident=None, optional=False):
         items, used = ctx["ledger_items"], s0["sources"]
         if "clarification_policy" in data:
             requirement_review.retained_ids(root, revision, ctx["clarifications"])
+        # Relations are shared by their endpoints. Reordering the same links
+        # does not change either requirement's handoff.
+        related = {}
+        for link in ctx.get("requirement_relations", []):
+            edge = (link["source"], link["target"], link["kind"])
+            for key in edge[:2]:
+                related.setdefault(key, []).append(edge)
         for key, clarification in ctx.get("clarifications", {}).items():
             study = ctx["assessment"][key]
             items[key]["clarification"] = clarification
@@ -99,9 +106,12 @@ def snapshot(root, revision, *, ident=None, optional=False):
                 study,
                 {p: files[p][1] for p in study["evidence"]},
                 {s: ctx["source_objects"][s] for s in study["sources"]},
+                sorted(related.get(key, ())),
             )
     else:
         items, used = one_item(root, files, s0, data, ident)
+        if disposition := items[ident].get("clarification"):
+            requirement_review.retained_ids(root, revision, {ident: disposition}, scoped=True)
     sources = {
         s["id"]: {
             "source_kind": "intake" if "intake" in s else "git",

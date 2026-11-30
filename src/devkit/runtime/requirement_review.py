@@ -62,8 +62,11 @@ def adoption(root, revision, stage):
             raise ValueError("历史已采用完整研判流程，本版缺少 S1 assessment；恢复依据后重新送审")
 
 
-def retained_ids(root, revision, current):
-    """Protect adopted stable IDs on both merge parents without reopening any S0 source."""
+def retained_ids(root, revision, current, *, scoped=False):
+    """Keep registered IDs and explicit questions on both parents without reopening S0."""
+    no_question = {key for key, row in current.items() if row["status"] == "not-needed"}
+    if scoped and not no_question:
+        return
     paths = {S1}
     for stage in stage_history(root, revision):
         if stage.get("clarification_policy") == "v1":
@@ -104,16 +107,22 @@ def retained_ids(root, revision, current):
         items = record(ledger).get("items", [])
         if not isinstance(items, list):
             continue
-        missing = {i["id"] for i in items if isinstance(i, dict) and isinstance(i.get("id"), str)} - current.keys()
-        if not missing:
+        registered = {i["id"] for i in items if isinstance(i, dict) and isinstance(i.get("id"), str)}
+        missing = set() if scoped else registered - current.keys()
+        reclassified = registered & no_question
+        if not missing and not reclassified:
             continue
         prior_rows = record(study).get("clarifications", [])
         if not isinstance(prior_rows, list):
             continue
         for row in prior_rows:
             if isinstance(row, dict) and isinstance(row.get("requirements"), list):
-                if any(isinstance(key, str) and key in missing for key in row["requirements"]):
+                ids = {key for key in row["requirements"] if isinstance(key, str)}
+                if ids & missing:
                     raise ValueError("历史已登记的澄清 ID 已丢失；恢复条目并以台账处置记录修订或撤回")
+                if row.get("status") == "awaiting-user" and (affected := ids & reclassified):
+                    key = min(affected)
+                    raise ValueError(f"{key} 曾有待答问题；恢复 awaiting-user 或以裁决记录 resolved / deferred")
 
 
 def topics(stage, record, result, ctx):

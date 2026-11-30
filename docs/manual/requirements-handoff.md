@@ -76,7 +76,7 @@ devkit design readiness --root .
 
 ## S1 需求澄清与共识（v1）
 
-新版完整流程在现有 S1 顶层增加 `clarification_policy = "v1"`，同时绑定 ledger 和 assessment。没有采用新版的旧项目沿原合同读取；首次采用经负责人选择，已采用者不得通过移除标记、改台账处置或删除条目绕过待决门禁。此节是流程合同；具体 TOML 字段、查询输出和程序拒绝行为由接回后的固定实现验证。a21 不执行新版门禁，不把草稿交给旧程序冒充已放行。
+新版完整流程在现有 S1 顶层增加 `clarification_policy = "v1"`，同时绑定 ledger 和 assessment。新 S1 的 readiness 提示采用 v1。未采用的旧格式可按原合同读取，查询显示 `legacy-unverified`。首次采用经负责人选择，且须重新取得本版独审与批准。已采用者移除标记或丢失历史登记的 ID 会被阻断。可达的 v1 历史中曾标为 awaiting-user 的 ID 须保留待答，或凭真实决定转为 resolved / 经批准的局部 deferred。改为 not-needed 会被阻断。仍有效的决定可继续引用，无须重新询问。使用支持 v1 的项目专用 CLI 核验本版放行。
 
 ### 归集、研判与访谈
 
@@ -87,14 +87,42 @@ devkit design readiness --root .
 
 ### 记录与状态
 
-在 `assessment.toml` 的 clarifications 按台账需求 ID 记录本版澄清状态（不另建台账）。每条交代具体问题或无需提问的理由、与其他 ID/决定的依赖、结论或待答项、证据入口。下面是语义判据；具体字段拼写及数组结构以接回版本为准。同一 ID 的多项实质问题尚有未决时，不能把该 ID 标成已解决。
+在 `assessment.toml` 的 `[[clarifications]]` 中填写 `requirements`（稳定 ID 数组）、`status` 和 `reason`（1–500 字）。每个台账 ID 恰好出现一次，若多项的处置、理由及所需决定锚点均相同，可合写一条。前置决定、具体问题及复查条件写进理由或原研判引用的 `evidence` / `sources`。同一 ID 有多项实质问题时，按仍未解决的事项判断状态。
 
 | 澄清状态 | 判据与下游 |
 |---|---|
-| `not-needed` | 原表达或仍有效的既有决定足够明确，专业研判未发现实质歧义。引用确切依据，不为填表而访谈。 |
-| `awaiting-user` | 有影响目标、范围、规则、风险、验收或处置的实质决定尚待回答/确认；保留问题、前置、建议与待证项，阻断 S1 放行。即使台账为 pending、conflict 或拟 rejected，也不能隐藏该阻断。 |
-| `resolved` | 有权限的负责人真实裁决了适用的决定，或明确拒绝/修订建议；回读原话确认含义，以台账 decision 锚点支撑。resolved 不自动等于 selected。 |
-| `deferred` | 负责人真实批准可后置的具体事项，说明后置阶段、负责范围、影响与复查触发；须证明不妨碍已选全局范围和下阶段工作。无批准、影响不明或全局阻断仍为 awaiting-user。 |
+| `not-needed` | 仅填三项公共字段。原表达或仍有效的既有决定足够明确，Q2 回读现有 basis 和研判依据，核实无需询问的理由。 |
+| `awaiting-user` | 可选 `scope="local"` 或 `"global"`。在理由中说明未获回答的问题。此状态一律阻断 S1 放行，台账处置或已有阶段批准均不能越过此停点。 |
+| `resolved` | 增填 `decision={source, member, object, range}`，四项值须与本条台账的 `role="decision"` 锚点完全相同。回读有权限的负责人实际接受、拒绝或修订的原话，台账另记真实处置。 |
+| `deferred` | 增填同样的 `decision`、`scope="local"`、`stage="S2"` 至 `"S9"`、`owner`（1–100 字）和 `impact`（1–500 字）。台账可为 selected（仅后置局部细节）或 deferred（整项延期）。Q2 查后置确有依据且不影响下阶段。 |
+
+例如，`docs/architecture/readiness/s1.toml` 在首个表之前绑定三项，原有 `author`、`inputs`、`requirements`、`coverage` 及其他必需内容照常保留。
+
+```toml
+clarification_policy = "v1"
+ledger = "docs/requirements/ledger.toml"
+assessment = "docs/requirements/assessment.toml"
+```
+
+以下是在已有研判文件中追加的两条处置记录。演练中，S0 的 `D` 是负责人决定原件 `answer.txt`，仅含 ASCII 字节 `Defer list sorting to S4.`（无换行）；R2 台账有相同定位的 decision 锚点。实际项目须从自己的 S0 原件取值。S1 应停在 R1 的待答问题，即使 R2 的局部后置已获准。
+
+```toml
+[[clarifications]]
+requirements = ["R1"]
+status = "awaiting-user"
+reason = "退款超时后是否仍可重试？该决定影响全局结算规则。"
+scope = "global"
+
+[[clarifications]]
+requirements = ["R2"]
+status = "deferred"
+reason = "负责人同意在列表区域确定排序，S4 评审时复查。"
+decision = {source="D", member="answer.txt", object="511a4a2611297a3cb89954148c5b8aa8a04231c9", range=[0,25]}
+scope = "local"
+stage = "S4"
+owner = "列表区域负责人"
+impact = "列表排序不改变结算状态、接口或其他区域承诺。"
+```
 
 来源性质（origin）、需求处置（status）、澄清状态和阶段批准分别判断。明确用户要求不等于合适的实现，技术可行也不等于值得做，功能少见不能单独支持拒绝。技术证据不能代替负责人裁决。未回答、沉默、助手代答、旧代码、模拟签名或范围不符的旧决定都不能充作 resolved/deferred。
 
@@ -106,7 +134,7 @@ devkit design readiness --root .
 
 新来源、改动或撤回可能改变 S0/S1 指纹及下游批准。只补读变化 ID、依赖关系与相关原段，查最早失效门禁；必要时重新固定 S0、请独立复核增量和受影响旧依据，再由负责人明确批准，不能沿用失效签字。原有效历史及无关条目无需重新摘录。最后 S1 独审记录仍用 Q1/Q2 topics 指向当前固定证据；历史 Q1 不直接转签新版。
 
-交接卡固定本次 revision、ledger/assessment 路径、变化 ID、待决 ID、每项当前问题、依赖、推荐、可取得的决定原文、Q1/Q2 及负责人批准状态和下一允许动作。新会话先用 readiness 定位停点，以 requirements --at 与 --id/--since 取本版或增量；需要澄清详情时从实际已启用入口或固定 assessment 中按 ID 取相应记录，不假定旧 CLI 已有新增 section。仅当依据失效、发生修订或仍未回答时再问。交接卡是导航，不是新的权威决定账。
+交接卡固定本次 revision、ledger/assessment 路径、变化 ID、待决 ID、每项当前问题、依赖、推荐、可取得的决定原文、Q1/Q2 及负责人批准状态和下一允许动作。新会话先用 readiness 定位停点，以 requirements --at 与 --id/--since 取本版或增量；支持 v1 的单项输出直接附 `clarification` 与其中的 `next`。增量页用 `previous_clarification` 和 `clarification_status` 对照前后；Q2 须回查上一版待决项为何改变，尤其核实全局未决是否被误称为局部后置。仅当依据失效、发生修订或仍未回答时再问。交接卡是导航，不是新的权威决定账。
 
 网页可用[完整 S1 项目说明](stage-projects.md#s1-需求提取与研判)；按实际可读资料做同样的研判和访谈，以待回填材料或可导出文件交接。网页不得假装调用本地技能、运行校验、核实散列或得到独立审核和负责人批准。
 

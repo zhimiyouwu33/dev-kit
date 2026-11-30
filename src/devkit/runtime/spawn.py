@@ -186,7 +186,7 @@ def dispatch(a, top):
     if not a.dry_run or a.ticket or a.reuse:
         try:
             design_readiness.dispatch(top, revision, node, continuing=target.same_legacy_ticket)
-            plan_info = design_gate.require_ready(top, revision)
+            plan_info = design_gate.require_ready(top, revision, area=node)
             assignment = ticket_gate.start(top, revision, plan_info, node, a.ticket)
             if target.unconfirmed_reuse:
                 raise ValueError("旧票换派需要原写者显式停工，并由接回人确认")

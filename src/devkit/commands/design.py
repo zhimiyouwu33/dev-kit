@@ -43,7 +43,8 @@ def run(args):
         if args.action == "advance":
             from devkit.core.brownfield_candidate import advance
 
-            design_readiness.require(root, revision, args.node)
+            if design_readiness.require(root, revision, args.node):
+                design_gate.require(root, revision, area=args.node)
             advance(root, args.node)
         elif args.action == "reconcile":
             design_gate.reconcile(root, revision)
@@ -62,6 +63,8 @@ def run(args):
             if design_gate.require(root, revision)[1] != approval:
                 raise ValueError("测试期间审批已变化")
             brownfield_gate.save(path, design_gate.proof(root, revision, approval, plan))
+            if approved := plan["_readiness_areas"]:
+                print("本次验证适用的 S4 区域：" + "、".join(sorted(approved)))
         else:
             plan, inputs, fingerprint = design_gate.snapshot(root, revision)
             if tree_to_mermaid.main(["--root", str(root), "--check"]) or contracts_check.main(["--root", str(root)]):
@@ -69,7 +72,12 @@ def run(args):
             if args.action == "inspect":
                 print(
                     json.dumps(
-                        {"revision": revision, "fingerprint": fingerprint, "inputs": inputs},
+                        {
+                            "revision": revision,
+                            "fingerprint": fingerprint,
+                            "inputs": inputs,
+                            **({"readiness_areas": plan["_readiness_areas"]} if plan["_readiness_areas"] else {}),
+                        },
                         ensure_ascii=False,
                         sort_keys=True,
                     )
@@ -91,6 +99,7 @@ def run(args):
                         review=review,
                         decision=args.decision,
                         baseline=baseline,
+                        **({"readiness_areas": plan["_readiness_areas"]} if plan["_readiness_areas"] else {}),
                     ),
                 )
         print(f"设计 {args.action} 通过 {revision}")

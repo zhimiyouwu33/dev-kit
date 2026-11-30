@@ -24,9 +24,9 @@ def state(root, *args):
     return json.loads(r.stdout)
 
 
-def send(root, stage, body, area=None):
+def send(root, stage, body, area=None, *, inputs=("facts.md",)):
     stem = f"{BASE}/" + (f"areas/{area}/" if area else "") + f"s{stage}"
-    put(root, f"{stem}.toml", 'author = "Planner"\ninputs=["facts.md"]\n' + body)
+    put(root, f"{stem}.toml", f'author = "Planner"\ninputs={json.dumps(inputs)}\n' + body)
     return stem, commit(root, f"docs: submit stage {stage}")
 
 
@@ -35,7 +35,7 @@ def review(root, path, revision, fp, *, result="pass", who="QA"):
     put(root, evidence, "Checked refund triggers against source and its timeout exception.\n")
     put(
         root,
-        path + ".review.toml",
+        path + "-review.toml",
         f'revision="{revision}"\nfingerprint="{fp}"\nreviewer="{who}"\nresult="{result}"\nevidence=["{evidence}"]\n',
     )
     return commit(root, f"docs: {who} reviewed {path}")
@@ -46,16 +46,16 @@ def decision(root, path, reviewed, action):
     review_fp = state(root, *args)["review_fingerprint"]
     put(
         root,
-        path + ".decision.toml",
+        path + "-decision.toml",
         f'owner="F"\nbasis="Fixture decision after reading independent findings"\n'
         f'review_revision="{reviewed}"\nreview_fingerprint="{review_fp}"\ndecision="{action}"\n',
     )
     return commit(root, f"docs: record {action}")
 
 
-def pass_stage(root, stage, body, area=None):
+def pass_stage(root, stage, body, area=None, *, inputs=("facts.md",)):
     args = ["--area", area] if area else []
-    path, rev = send(root, stage, body, area)
+    path, rev = send(root, stage, body, area, inputs=inputs)
     s = state(root, *args)
     assert (s["stage"], s["status"]) == (f"S{stage}", "needs-review"), s
     audited = review(root, path, rev, s["fingerprint"])
@@ -134,7 +134,7 @@ def test_each_area_opens_separately_and_cold_brief_uses_same_gate(repo):
     both = review(repo, notify, rev, state(repo, "--area", "notify")["fingerprint"])
     refund = f"{BASE}/areas/refund/s4"
     decision(repo, refund, both, "approve-next")
-    put(repo, notify + ".decision.toml", (repo / (refund + ".decision.toml")).read_text())
+    put(repo, notify + "-decision.toml", (repo / (refund + "-decision.toml")).read_text())
     commit(repo, "docs: copy a different area's decision")
     assert state(repo, "--area", "refund")["status"] == "ready"
     assert "独审指纹" in state(repo, "--area", "notify")["next"]
@@ -142,7 +142,7 @@ def test_each_area_opens_separately_and_cold_brief_uses_same_gate(repo):
     (repo / "unrelated.tmp").write_text("local scratch")
     accepted = state(repo, "--area", "notify")
     assert accepted["status"] == "ready" and not accepted["working_records_changed"]
-    pending = repo / (notify + ".decision.toml")
+    pending = repo / (notify + "-decision.toml")
     pending.write_text(pending.read_text().replace("approve-next", "defer"))
     fixed = state(repo, "--area", "notify")
     assert fixed["status"] == "ready" and fixed["working_records_changed"] and "未提交" in fixed["basis_note"]
@@ -171,6 +171,16 @@ def test_new_dispatch_cannot_bypass_enabled_gate_with_old_fixed_base(tmp_path):
         refused = pilot.run("spawn", CORE, "--base", base, "--root", stale, expected=1)
         assert "S0 needs-review" in refused.stderr
         assert not git(pilot.root, "branch", "--list", "feat/domains-receipts")
+    # The actual default is trunk; main can be a historical branch with no gate.
+    git(pilot.root, "branch", "main", base)
+    git(pilot.root, "update-ref", "refs/remotes/origin/trunk", git(pilot.root, "rev-parse", "trunk"))
+    git(pilot.root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/trunk")
+    for remove_local in (False, True):
+        if remove_local:
+            git(pilot.root, "switch", "--detach", base)
+            git(pilot.root, "branch", "-D", "trunk")
+        refused = pilot.run("spawn", CORE, "--base", base, "--root", stale, expected=1)
+        assert "S0 needs-review" in refused.stderr
     assert git(stale, "rev-parse", "HEAD") == base
 
 

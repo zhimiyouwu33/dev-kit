@@ -83,10 +83,18 @@ def walk(root, revision, area):
     for stage in range(5):
         branch = f"/areas/{area}" if stage == 4 else ""
         base = f"{BASE}{branch}/s{stage}"
-        product, review, decision = (base + suffix for suffix in (".toml", ".review.toml", ".decision.toml"))
+        product, review, decision = (base + suffix for suffix in (".toml", "-review.toml", "-decision.toml"))
         result = {"revision": revision, "area": area, "stage": f"S{stage}", "record": product}
         if stage == 4:
             result.update(areas=ctx["areas"], authorization=fingerprint(previous))
+            if not ctx["areas"]:
+                return {
+                    **result,
+                    "record": None,
+                    "stage": "S3",
+                    "status": "no-areas",
+                    "next": "S3 已确认本轮全部为公共责任，没有待派发区域；需要新区域时先复核 S3",
+                }
             if area is None:
                 return {**result, "record": None, "status": "choose-area", "next": "选定单个区域后以 --area 继续"}
             if area not in ctx["areas"]:
@@ -155,17 +163,48 @@ def assess(root, revision, area=None):
     return state
 
 
-def require(root, revision, area=None):
+def require(root, revision, area):
     state = assess(root, revision, area)
     if state["status"] == "not-enabled":
-        return
-    if area is None and state["status"] == "choose-area":
-        # Global design actions can proceed with a qualified area; other areas keep their own state.
-        if any(assess(root, revision, candidate)["status"] == "ready" for candidate in state["areas"]):
-            return state["authorization"]
+        return None
     if state["status"] != "ready":
         raise ValueError(f"方案准备 {state['stage']} {state['status']}：{state['next']}")
     return state["authorization"]
+
+
+def ready_scopes(root, revision):
+    state = assess(root, revision)
+    if state["status"] == "not-enabled":
+        return None, {}
+    if state["status"] == "choose-area":
+        ready = {}
+        for area in state["areas"]:
+            local = assess(root, revision, area)
+            if local["status"] == "ready":
+                ready[area] = local["authorization"]
+        if ready:
+            return state["authorization"], ready
+    raise ValueError(f"方案准备 {state['stage']} {state['status']}：{state['next']}")
+
+
+def design_fingerprint(plan, identity, scopes):
+    public = fingerprint(identity)
+    plan["_readiness_areas"] = scopes
+    plan["_readiness_public"] = public
+    return fingerprint([public, scopes]) if scopes else public
+
+
+def approved_fingerprint(plan, approval, submitted, area):
+    current = plan["_readiness_areas"]
+    if not current:
+        return submitted
+    original = approval.get("readiness_areas", {})
+    eligible = {node: value for node, value in current.items() if original.get(node) == value}
+    if not eligible or (area is not None and area not in eligible):
+        raise ValueError("本区 S4 与 S5 送审依据不同，须核对施工规格并重新独审、批准和验证")
+    plan["_readiness_areas"] = eligible
+    # Unchanged areas retain their S5 review. Changed public inputs still change this fingerprint.
+    return fingerprint([plan["_readiness_public"], original])
 
 
 def dispatch(root, revision, area, *, continuing=False):
@@ -173,20 +212,21 @@ def dispatch(root, revision, area, *, continuing=False):
     if continuing:
         return
     current = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
-    # main is Kit's normal project integration branch. A repository using a different
-    # default can select its local counterpart of origin/HEAD or its main worktree.
+    # Prefer the declared default branch. Its tracking ref still identifies the project
+    # when the local counterpart has not been created; a historical main is not authoritative.
     refs = git(
         root, "for-each-ref", "--format=%(refname) %(objectname) %(symref)", "refs/heads", "refs/remotes/origin/HEAD"
     )
     branches = {}
-    remote_default = None
+    remote_default = remote_tip = None
     for line in refs.decode().splitlines():
         name, oid, *symref = line.split()
         if name.startswith("refs/heads/"):
             branches[name.removeprefix("refs/heads/")] = oid
         elif name == "refs/remotes/origin/HEAD" and symref:
             remote_default = symref[0].removeprefix("refs/remotes/origin/")
-    authority = branches.get("main") or branches.get(remote_default)
+            remote_tip = oid
+    authority = branches.get(remote_default) or remote_tip or branches.get("main")
     if authority is None:
         primary = git(root, "worktree", "list", "--porcelain", "-z").split(b"\0\0", 1)[0]
         authority = next((line[5:].decode() for line in primary.split(b"\0") if line.startswith(b"HEAD ")), current)

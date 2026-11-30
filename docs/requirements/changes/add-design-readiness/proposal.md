@@ -28,3 +28,14 @@ WK-DESIGN-READINESS-01 解决一次真实反馈中相连的三个问题。大方
 5. 从固定产品运行回归、构建、独立安装和适用宿主验收。正式发布按现有[发行手册](../../../manual/release.md)执行，记录跑过的矩阵和实际制品。
 
 具体操作见[方案准备手册](../../../manual/design-readiness.md)。验收时将程序行为、真实会话、已签收和已发布分别记账。
+
+
+## 领域颗粒度与独立语义验收
+
+用户现场提出的疑点是：写得很细的某个功能可能被提到与其上级领域并列。现有结构检查只能要求填写主责与合同。候选需从业务活动、能力、规则或用语有效边界判断是否拆开；具体功能、实现任务、模块目录、部署与施工工作区分别说明，可合并、可多对多映射。区域内部遇到公共语义冲突，提交上级及相关方裁决。
+
+方法对照包括 [Evans 的限界上下文和上下文图](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf)、[BIZBOK v15 能力与分解](https://cdn.ymaws.com/www.businessarchitectureguild.org/resource/resmgr/bizbok15/BIZBOKv15_glossary.pdf)、[NASA 对功能分解和接口的定义](https://www.nasa.gov/wp-content/uploads/2018/09/nasa_systems_engineering_handbook_0.pdf)、[PMI 渐进式细化](https://www.pmi.org/-/media/pmi/documents/registered/pdf/pmbok-standards/pmi-lexicon-pm-terms.pdf) 和 [Matt 的 wayfinder](https://github.com/mattpocock/skills/blob/255351f0a1d3a3a1b6fcf87200c1110f5e8c5777/skills/engineering/wayfinder/SKILL.md)。仅按需采用支持当前决定的方法。wayfinder 用于澄清决定和依赖，工单图不能充当业务领域图。
+
+验收采用匿名真实答卷及共同原题。用粒度不均的多域资料、只交换顺序、只扩写局部细节、单区域案例、公共责任冲突与局部越权、低档模型新会话和普通自然语言入口分别核对。严重遗漏、重复决定公共规则、无据升格或越级施工要分别退修，禁止用平均分抵消。程序回归、语义判断和尚待复验的业务现场各自给出结论。
+
+现有 select-tech 支持固定成熟方案对照和隔离原型，design verify 与 skeleton check 能执行项目的真实测试、文档及树检查。骨架是否穿过特定业务接口和失败恢复仍取决于该项目所选用例。真实项目参考架构推荐及最小业务骨架的质量评测登记为独立后续，不占用本专项。

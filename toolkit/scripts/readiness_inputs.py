@@ -121,7 +121,9 @@ def questions(data, ctx):
 
 def areas(data, ctx):
     names, owned = set(), set()
-    for item in rows(data, "areas"):
+    if "areas" not in data:
+        raise ValueError("列出选定责任区；只有公共事项时明确填写 areas=[]")
+    for item in rows(data, "areas", optional=True):
         area = area_name(item.get("id"))
         refs = set(labels(item, "requirements", empty=True))
         if area in names or owned & refs:
@@ -132,8 +134,17 @@ def areas(data, ctx):
             raise ValueError("maturity 须区分 detailed / outline")
         names.add(area)
         owned |= refs
+    for shared in rows(data, "shared", optional=True):
+        field(shared, "owner")
+        field(shared, "contract")
+        refs = set(labels(shared, "requirements"))
+        if owned & refs:
+            raise ValueError("区域或公共主责重复认领需求")
+        if "participants" in shared:
+            labels(shared, "participants", empty=True)
+        owned |= refs
     if owned != ctx["requirements"]:
-        raise ValueError("每个需求必须有一个主责区域")
+        raise ValueError("每个需求须由一个选定区域或一项公共责任认领")
     if any(q["scope"] != "global" and q["scope"] not in names for q in ctx["questions"]):
         raise ValueError("未决问题引用了未列入领域图的区域")
     ctx["areas"] = sorted(names)

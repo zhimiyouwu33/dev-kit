@@ -22,6 +22,8 @@
 
 项目日常 devkit 选择当前工作树已核验的程序，项目外沿用共享 CLI，升级与回退须保全原派发入口。详见[入口契约](changes/fix-project-entry/delta.md)。
 
+用户和接手 Agent 可从同一份固定蓝图查看能力与领域层级、分工依据、目标目录、实际阶段及变更影响。原阶段记录和项目材料保持各自的写入责任。详见[持续蓝图需求与验收](changes/add-living-blueprint/proposal.md)。
+
 ## Codex 实验线的验收增量
 
 以 P5 标签 `v0.1.0` 为对照，实验线单独推送。A2/K3 增验重复接入保留项目身份和升级基线，B2/C1 增验实际工作树含节点，C3/F4 增验当前提交的共同测试确实运行并通过。F9/K9 用一次跨区工作包和 README 首次安装建项目验收。详见[工作流变更单](changes/archive/fix-workflow/proposal.md)。
@@ -90,6 +92,7 @@ Codex 文档维护员需要比对版本、索引和验收记录。该角色使�
 | D3 | 外部资料分三层：原包、解压（每包独立子目录加 SOURCE.md）、摘要。只有摘要进索引 | 必须 | 已有 | T002、T003 检查 |
 | D4 | 工作记忆：STATE.md 覆盖更新，journal 按日追加 | 必须 | 已有 | S005 检查 STATE.md |
 | D5 | 交接与变更记录模板 | 必须 | 已有 | 模板存在 |
+| D6 | 跨来源需求保留原件、证据性质与处置，按 ID 和固定版本增量接手；网页可分阶段独立验证 | 必须 | 开发候选 | [范围与验收](changes/add-requirement-handoff/proposal.md) |
 
 ### E. 跨 Agent 兼容与按需加载
 
@@ -218,3 +221,5 @@ R2 固定基点上的四项修复见[区域交付验收](changes/fix-delivery/de
 ## Kit 自身统一版本生命周期
 
 WK-RELEASE-LIFECYCLE-01 确立 main 单主线、候选与发布分别取证、签收制品不可变、只读发现独立于采用策略、既有绑定兼容和明确授权发布。范围与验收见[施工单](changes/release-lifecycle/tasks.md)及[发布手册](../manual/release.md)。
+
+完整方案支持从多源需求到逐项研判、获审功能树、权威写者和区域验收的固定版本接手，沿原阶段批准。[要求及判据](changes/add-requirement-handoff/delta.md)

@@ -5,11 +5,12 @@ import json
 import tomllib
 
 try:
-    from . import readiness_inputs
+    from . import readiness_inputs, requirement_review
     from .design_inputs import content, git, inventory, meaningful
     from .recovery_requirements import earlier
 except ImportError:
     import readiness_inputs
+    import requirement_review
     from design_inputs import content, git, inventory, meaningful
     from recovery_requirements import earlier
 
@@ -72,7 +73,7 @@ def check_review(root, revision, files, pins, record, path, fp, author):
     return {path: files[path][1], **report}, outcome
 
 
-def walk(root, revision, area):
+def walk(root, revision, area, *, approved=None):
     files = inventory(root, revision)
     result = {"revision": revision, "area": area, "stage": "S0", "status": "not-enabled", "next": "按需启用方案准备"}
     if not enabled(root, revision, files):
@@ -103,6 +104,8 @@ def walk(root, revision, area):
             return {**result, "status": "needs-material", "next": f"准备并提交 {product}"}
         try:
             data = read(root, revision, product, files)
+            if stage == 1:
+                requirement_review.adoption(root, revision, data)
             pins = {**readiness_inputs.validate(root, stage, data, files, ctx, area), product: files[product][1]}
             if any(p.startswith(BASE + "/") and p != product for p in pins):
                 raise ValueError("阶段 inputs 请引用实际依据正文，审核及决定文件由程序绑定")
@@ -113,6 +116,7 @@ def walk(root, revision, area):
                 return {**result, "status": "needs-review", "next": f"从固定提交独立审核并提交 {review}"}
             record = read(root, revision, review, files)
             checked, outcome = check_review(root, revision, files, pins, record, review, fp, data["author"])
+            requirement_review.topics(stage, record, outcome, ctx)
             result.update(
                 review=outcome, reviewer=record["reviewer"], submitted=record["revision"], evidence=record["evidence"]
             )
@@ -136,7 +140,15 @@ def walk(root, revision, area):
             result.update(owner=choice["owner"], decision=action, basis=choice["basis"], review_revision=reviewed)
             if action != "approve-next":
                 return {**result, "status": action, "next": "按已记录的负责人决定停在当前阶段"}
+            if stage == 1 and "ledger_items" in ctx and not ctx["requirements"]:
+                return {
+                    **result,
+                    "status": "no-selected",
+                    "next": "本轮 S1 整理已审定，没有入选需求。可按 ID 回查；有新依据时修订 S1 再送审。",
+                }
             previous = {**pins, **checked, decision: files[decision][1]}
+            if approved is not None:
+                approved.append(dict(result))
         except (ValueError, TypeError, KeyError, OSError) as exc:
             return {**result, "status": "blocked", "next": str(exc)}
     return {
@@ -212,8 +224,7 @@ def dispatch(root, revision, area, *, continuing=False):
     if continuing:
         return
     current = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
-    # Prefer the declared default branch. Its tracking ref still identifies the project
-    # when the local counterpart has not been created; a historical main is not authoritative.
+    # The remote default distinguishes the active branch from a historical main.
     refs = git(
         root, "for-each-ref", "--format=%(refname) %(objectname) %(symref)", "refs/heads", "refs/remotes/origin/HEAD"
     )

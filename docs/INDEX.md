@@ -5,8 +5,18 @@
 
 | 路径 | 一句话 | 何时读 | 状态 | 更新 |
 |---|---|---|---|---|
+| docs/handoff/requirement-handoff/a21-acceptance.md | a21 签收、程序下载、安装与独审结果 | 查询可采用的联合候选及发布状态时 | 有效 | 2026-11-30 |
+| docs/handoff/requirement-handoff/dev2-acceptance.md | 开发版网页原答及独审修订 | 复核 S0–S4 早期试验时 | 有效 | 2026-11-30 |
+| docs/handoff/requirement-handoff/ | 需求台账开发候选、程序制品和独立复核凭据 | 试用或验收需求接手时 | 有效 | 2026-11-30 |
+| docs/handoff/living-blueprint/ | 持续蓝图候选、程序制品和独审原件 | 获取或复验蓝图功能时 | 有效 | 2026-11-30 |
+| docs/requirements/changes/add-living-blueprint/proposal.md | 蓝图使用目标、复用范围与验收 | 复核架构资产专项时 | 有效 | 2026-11-30 |
 | docs/handoff/design-readiness/ | a19 固定制品与独审收件 | 获取候选或复验时 | 有效 | 2026-11-30 |
+| docs/manual/requirements-handoff.md | S1 台账与按需取件 | 查询、增量接力或独审候选需求时 | 有效 | 2026-11-30 |
+| docs/manual/stage-projects.md | 五个独立项目的可复制说明、盲测和分档 | 配置网页试验或检查角色分工时 | 有效 | 2026-11-30 |
 | docs/manual/design-readiness.md | 资料分段读取与五阶段设计审核 | 整理全局方案或按区续接时 | 有效 | 2026-11-30 |
+| docs/requirements/changes/add-requirement-handoff/delta.md | S0–S4 后继版本设计、审核与蓝图接口 | 核对本版差额时 | 有效 | 2026-11-30 |
+| docs/requirements/changes/add-requirement-handoff/tasks.md | 施工写域、依赖、七组验收与交付条件 | 派发或复验后继候选时 | 有效 | 2026-11-30 |
+| docs/requirements/changes/add-requirement-handoff/ | 结构化需求接手的范围、演练与独审判据 | 验证分阶段接力时 | 有效 | 2026-11-30 |
 | docs/requirements/changes/add-design-readiness/proposal.md | 专项范围、复用与放行条件 | 复核设计准备升级时 | 有效 | 2026-11-30 |
 | docs/requirements/changes/fix-project-entry/ | 日常入口选择、切换与验收 | 维护工作树绑定时 | 有效 | 2026-11-29 |
 | docs/handoff/entry-root-evidence.zip | Q1 原反例、冻结复验及 JUnit | 复核跨工作树读写边界时 | 有效 | 2026-11-29 |

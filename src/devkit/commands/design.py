@@ -16,6 +16,16 @@ def register(subparsers):
     status = actions.add_parser("readiness", help="查看当前方案阶段、独审、授权与紧接一步")
     status.add_argument("--root", type=Path)
     status.add_argument("--area", help="查看 S4 单个区域")
+    blueprint = actions.add_parser("blueprint", help="从固定提交生成持续架构蓝图")
+    blueprint.add_argument("--root", type=Path)
+    blueprint.add_argument("--revision", default="HEAD", help="要查看的 Git 提交")
+    blueprint.add_argument("--area", help="从获准的完整设计取单个区域 JSON 交接包")
+    blueprint.add_argument("--since", help="比较先前提交，指出变化与涉及区域")
+    blueprint.add_argument("--out", type=Path, help="导出离线 HTML 与 JSON 到新目录或空目录")
+    blueprint.add_argument(
+        "--include-doc", action="append", default=[], metavar="PATH", help="嵌入已确认可共享的设计正文"
+    )
+    blueprint.add_argument("--check", action="store_true", help="只读核对已有导出与固定依据")
     for name in ("inspect", "approve", "verify", "reconcile", "advance"):
         sub = actions.add_parser(name)
         sub.add_argument("--root", type=Path)
@@ -29,6 +39,27 @@ def register(subparsers):
 def run(args):
     root = (args.root or find_root()).resolve()
     try:
+        if args.action == "blueprint":
+            from devkit.core import blueprint, blueprint_html
+
+            revision = brownfield.pin(root, args.revision)
+            if args.area:
+                from devkit.core.design_handoff import area_packet
+
+                if args.since or args.out or args.check or args.include_doc:
+                    raise ValueError("--area 单独输出一个固定版本的小包；全局对比和离线导出使用原命令")
+                print(blueprint_html.serialize(area_packet(root, revision, args.area)), end="")
+                return 0
+            since = brownfield.pin(root, args.since) if args.since else None
+            view = blueprint.build(root, revision, since, args.include_doc)
+            if args.out:
+                blueprint_html.export(view, args.out.absolute(), args.check)
+                print(f"持续架构蓝图 {revision}：{args.out / 'index.html'}")
+            elif args.check:
+                raise ValueError("核对离线蓝图需要指定 --out")
+            else:
+                print(blueprint_html.serialize(view), end="")
+            return 0
         revision = brownfield.pin(root, "HEAD")
         if args.action == "readiness":
             state = design_readiness.assess(root, revision, args.area)

@@ -5,6 +5,8 @@
 
 | 路径 | 一句话 | 何时读 | 状态 | 更新 |
 |---|---|---|---|---|
+| docs/manual/requirements-handoff.md | S1 台账与按需取件 | 查询、增量接力或独审候选需求时 | 有效 | 2026-11-30 |
+| docs/manual/stage-projects.md | 五个独立项目的可复制说明、盲测和分档 | 配置网页试验或检查角色分工时 | 有效 | 2026-11-30 |
 | docs/manual/design-readiness.md | 资料分段读取与五阶段设计审核 | 整理全局方案或按区续接时 | 有效 | 2026-11-30 |
 | docs/research/README.md | 投递原件、展开整理与专题索引 | 收到外部资料时 | 有效 | {{日期}} |
 | docs/engineering.md | 生效工程规范和设计参考 | 开始开发或评审改动时 | 有效 | 2026-11-26 |

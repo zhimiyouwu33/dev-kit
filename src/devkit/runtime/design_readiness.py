@@ -143,9 +143,10 @@ def walk(root, revision, area, *, approved=None):
                 changed = git(
                     root,
                     "log",
-                    "-1",
                     "--full-history",
-                    "--format=%H",
+                    "-c",  # Pure joins can differ from an old parent without changing any reviewed input.
+                    "--format=",
+                    "--name-only",
                     f"{record['revision']}..{revision}",
                     "--",
                     *(p for p in pins if not p.startswith("intake:")),

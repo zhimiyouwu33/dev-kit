@@ -321,3 +321,16 @@ def test_local_followup_can_be_deferred_for_an_otherwise_selected_requirement(re
     assert state(repo)["status"] == "needs-review"
     view = result(repo, "--id", "R1")
     assert (view["item"]["status"], view["clarification"]["status"]) == ("selected", "deferred")
+
+
+def test_unrelated_merge_preserves_approved_v1_stage(repo):
+    original = git(repo, "rev-parse", "HEAD")
+    adopt(repo)
+    approve(repo)
+    git(repo, "switch", "-qc", "maintenance", original)
+    put(repo, "unrelated.txt", "Small maintenance ticket")
+    change = commit(repo, "Unrelated maintenance")
+    git(repo, "switch", "-q", "main")
+    git(repo, "merge", "--no-ff", "-m", "Integrate maintenance", change)
+    assert state(repo)["clarification_gate"] == "v1-passed"
+    assert state(repo)["stage"] == "S2"

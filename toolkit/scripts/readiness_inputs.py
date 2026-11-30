@@ -75,7 +75,12 @@ def coverage(data, ctx):
     expected = {(s, p): n for s, parts in ctx["members"].items() for p, n in parts.items()}
     mapped, seen = set(), set()
     for item in rows(data, "coverage"):
-        key = (field(item, "source"), field(item, "member"))
+        member = item.get("member")
+        if not isinstance(member, str):
+            raise ValueError("coverage.member 须原样填写来源清单中的成员名")
+        # A private standalone file has the empty member name. Match against the
+        # verified source inventory, so this does not alias a Git path or archive entry.
+        key = (field(item, "source"), member)
         if key not in expected or key in seen:
             raise ValueError(f"未知或重复的成员覆盖 {key}")
         seen.add(key)

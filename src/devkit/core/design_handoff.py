@@ -34,8 +34,6 @@ def area_packet(root, revision, area):
     capabilities = design_chain.effective_capabilities(s1.get("capabilities", []), s2.get("capability_changes", []))
     by_id = {c["id"]: c for c in capabilities}
     selected = {c["id"] for c in capabilities if reqs.intersection(c["requirements"])}
-    for domain in domains:
-        selected.update(domain["capabilities"])
     for ident in tuple(selected):
         while parent := by_id[ident].get("parent"):
             if parent in selected:
@@ -55,7 +53,10 @@ def area_packet(root, revision, area):
         "owner": fields(owner, "ownership", "contract", "depends_on"),
         "requirements": sorted(reqs),
         "capabilities": [
-            fields(c, "id", "title", "requirements", "parent", "tier", "priority")
+            {
+                **fields(c, "id", "title", "parent", "tier", "priority"),
+                "requirements": [ident for ident in c["requirements"] if ident in reqs],
+            }
             for c in capabilities
             if c["id"] in selected
         ],

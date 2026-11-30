@@ -360,7 +360,7 @@
       "approval_commit": "8229c391f0aea40b4cc266b496568b512ffb9190",
       "approval": "docs/handoff/requirement-handoff/a22-review.md",
       "evidence": "docs/handoff/requirement-handoff/a22-independent.zip",
-      "integrated": null,
+      "integrated": "a195ab646afe7d6baefe031c0c2ea64e6ba20506",
       "supersedes": [],
       "limitations": [
         "独审和跨版本采用使用隔离的合成业务项目。各真实项目的采用、业务裁决及阶段批准须由该项目负责。"

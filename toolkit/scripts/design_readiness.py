@@ -108,6 +108,7 @@ def walk(root, revision, area):
             result.update(
                 review=outcome, reviewer=record["reviewer"], submitted=record["revision"], evidence=record["evidence"]
             )
+            result["review_fingerprint"] = fingerprint({**pins, **checked})
             if outcome != "pass":
                 return {**result, "status": outcome, "next": "按独审原文处理当前阶段，再送定向复核"}
             if decision not in files:
@@ -117,6 +118,8 @@ def walk(root, revision, area):
             earlier(root, reviewed, revision)
             earlier(root, record["revision"], reviewed)
             fixed_at(root, reviewed, {**pins, **checked})
+            if choice.get("review_fingerprint") != result["review_fingerprint"]:
+                raise ValueError("负责人决定未绑定本阶段、本区域的实际独审指纹")
             readiness_inputs.field(choice, "owner")
             readiness_inputs.field(choice, "basis")
             action = choice.get("decision")
@@ -167,8 +170,29 @@ def require(root, revision, area=None):
 
 def dispatch(root, revision, area, *, continuing=False):
     target = require(root, revision, area)
+    if continuing:
+        return
     current = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
-    if current != revision and not continuing:
-        active = require(root, current, area)
+    # main is Kit's normal project integration branch. A repository using a different
+    # default can select its local counterpart of origin/HEAD or its main worktree.
+    refs = git(
+        root, "for-each-ref", "--format=%(refname) %(objectname) %(symref)", "refs/heads", "refs/remotes/origin/HEAD"
+    )
+    branches = {}
+    remote_default = None
+    for line in refs.decode().splitlines():
+        name, oid, *symref = line.split()
+        if name.startswith("refs/heads/"):
+            branches[name.removeprefix("refs/heads/")] = oid
+        elif name == "refs/remotes/origin/HEAD" and symref:
+            remote_default = symref[0].removeprefix("refs/remotes/origin/")
+    authority = branches.get("main") or branches.get(remote_default)
+    if authority is None:
+        primary = git(root, "worktree", "list", "--porcelain", "-z").split(b"\0\0", 1)[0]
+        authority = next((line[5:].decode() for line in primary.split(b"\0") if line.startswith(b"HEAD ")), current)
+    for candidate in dict.fromkeys((current, authority)):
+        if candidate == revision:
+            continue
+        active = require(root, candidate, area)
         if active and active != target:
             raise ValueError("新派发的基点与当前区域批准不同；请按最新决定确认派发基点")

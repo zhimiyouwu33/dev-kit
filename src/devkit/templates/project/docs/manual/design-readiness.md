@@ -121,6 +121,7 @@ evidence = ["docs/architecture/reviews/intake.md"]
 ```toml
 # s0.decision.toml
 review_revision = "包含独审回执及证据的提交完整 SHA"
+review_fingerprint = "readiness 在通过独审后给出的本阶段、本区域的审核指纹"
 owner = "项目负责人"
 decision = "approve-next"
 basis = "填写实际会话或裁决记录定位，以及获准进入的下一步"

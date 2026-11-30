@@ -42,11 +42,13 @@ def review(root, path, revision, fp, *, result="pass", who="QA"):
 
 
 def decision(root, path, reviewed, action):
+    args = ["--area", path.split("/areas/")[1].removesuffix("/s4")] if "/areas/" in path else []
+    review_fp = state(root, *args)["review_fingerprint"]
     put(
         root,
         path + ".decision.toml",
         f'owner="F"\nbasis="Fixture decision after reading independent findings"\n'
-        f'review_revision="{reviewed}"\ndecision="{action}"\n',
+        f'review_revision="{reviewed}"\nreview_fingerprint="{review_fp}"\ndecision="{action}"\n',
     )
     return commit(root, f"docs: record {action}")
 
@@ -125,6 +127,25 @@ def test_each_area_opens_separately_and_cold_brief_uses_same_gate(repo):
     brief = run(repo, "brief", "--inspect")
     assert "S4 choose-area" in brief.stdout
     assert run(repo, "design", "advance", "notify").returncode
+    # Both independent reviews exist at this commit. An owner decision can select
+    # exactly one of them; copying that same signed-off document to its sibling fails.
+    fix = '[[resolutions]]\nquestion="Retention?"\ndecision="Retain 30 days"\n'
+    notify, rev = send(repo, 4, 'area="notify"\n' + scoped + fix, "notify")
+    both = review(repo, notify, rev, state(repo, "--area", "notify")["fingerprint"])
+    refund = f"{BASE}/areas/refund/s4"
+    decision(repo, refund, both, "approve-next")
+    put(repo, notify + ".decision.toml", (repo / (refund + ".decision.toml")).read_text())
+    commit(repo, "docs: copy a different area's decision")
+    assert state(repo, "--area", "refund")["status"] == "ready"
+    assert "独审指纹" in state(repo, "--area", "notify")["next"]
+    decision(repo, notify, both, "approve-next")
+    (repo / "unrelated.tmp").write_text("local scratch")
+    accepted = state(repo, "--area", "notify")
+    assert accepted["status"] == "ready" and not accepted["working_records_changed"]
+    pending = repo / (notify + ".decision.toml")
+    pending.write_text(pending.read_text().replace("approve-next", "defer"))
+    fixed = state(repo, "--area", "notify")
+    assert fixed["status"] == "ready" and fixed["working_records_changed"] and "未提交" in fixed["basis_note"]
 
 
 def test_new_dispatch_cannot_bypass_enabled_gate_with_old_fixed_base(tmp_path):
@@ -142,3 +163,28 @@ def test_new_dispatch_cannot_bypass_enabled_gate_with_old_fixed_base(tmp_path):
     refused = pilot.run("spawn", CORE, "--base", base, "--root", pilot.root, expected=1)
     assert "S0 needs-review" in refused.stderr
     assert not pilot.worktree(CORE).exists()
+    stale = tmp_path / "old-checkout"
+    git(pilot.root, "worktree", "add", "--detach", str(stale), base)
+    for use_main in (True, False):
+        if not use_main:
+            git(pilot.root, "branch", "-m", "main", "trunk")
+        refused = pilot.run("spawn", CORE, "--base", base, "--root", stale, expected=1)
+        assert "S0 needs-review" in refused.stderr
+        assert not git(pilot.root, "branch", "--list", "feat/domains-receipts")
+    assert git(stale, "rev-parse", "HEAD") == base
+
+
+def test_existing_fixed_ticket_continues_after_new_project_gate(tmp_path):
+    from design_pilot import PORT
+    from test_r2_tickets import prepare
+
+    pilot = prepare(tmp_path)
+    root = pilot.root
+    pilot.approve("synthetic existing dispatch")
+    base = git(root, "rev-parse", "HEAD")
+    pilot.run("spawn", PORT, "--root", root, "--ticket", "T2")
+    index = root / "docs/INDEX.md"
+    index.write_text(index.read_text() + f"\n| {BASE}/ | 阶段固定记录 | 审核时 | 有效 | 2026-11-30 |\n")
+    send(root, 0, start(root))
+    pilot.run("spawn", PORT, "--root", root, "--ticket", "T2", "--reuse", "--base", base)
+    assert git(pilot.worktree(PORT), "rev-parse", "HEAD") == base

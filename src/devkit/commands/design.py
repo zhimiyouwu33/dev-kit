@@ -7,6 +7,7 @@ from pathlib import Path
 from devkit.core import brownfield, skeleton
 from devkit.core.project import find_root
 from devkit.runtime import brownfield_gate, contracts_check, design_gate, design_readiness, tree_to_mermaid
+from devkit.runtime.design_inputs import git
 
 
 def register(subparsers):
@@ -31,6 +32,11 @@ def run(args):
         revision = brownfield.pin(root, "HEAD")
         if args.action == "readiness":
             state = design_readiness.assess(root, revision, args.area)
+            changed = git(root, "--no-optional-locks", "status", "--porcelain", "--", design_readiness.BASE)
+            state["working_records_changed"] = bool(changed)
+            state["basis_note"] = "按上述固定 Git 提交核对。"
+            if changed:
+                state["basis_note"] += "阶段记录目录另有未提交变更，本次判定未采用；请先核对差异。"
             print(json.dumps(state, ensure_ascii=False, indent=2))
             return int(state["status"] in {"revise", "insufficient", "blocked"})
         brownfield.require_clean(root, revision)

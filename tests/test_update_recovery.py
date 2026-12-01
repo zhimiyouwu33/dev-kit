@@ -178,3 +178,30 @@ def test_joint_retry_and_cli_restore_require_original_branch(tmp_path, monkeypat
     assert main(["update", operation, str(receipt.path), "--root", str(root), "--yes"]) == 1
     assert "分支" in capsys.readouterr().err
     assert receipt.path.read_bytes() == before
+
+
+def test_restore_prunes_only_new_empty_directories(tmp_path):
+    root, work = tmp_path / "project", tmp_path / "receipt"
+    work.mkdir()
+    existing = root / "existing"
+    existing.mkdir(parents=True)
+    receipt = Receipt(work / "update.json", {"stages": []})
+    files = ["existing/file", "a/b/skill/body", "a/local/also-created", "replacement/file"]
+    records = receipt.backup(root, files)
+    for rel in files:
+        target = root / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("installed")
+    receipt.after(root, records)
+    (root / "a/local/user-note").write_text("keep")
+    # Replace a new directory with a different inode carrying identical file content.
+    (root / "replacement").rename(root / "moved")
+    (root / "replacement").mkdir()
+    (root / "replacement/file").write_text("installed")
+    receipt.restore(root, False)
+    assert all((root / rel).is_file() for rel in files)
+    receipt.restore(root, True)
+    assert existing.is_dir() and not list(existing.iterdir())
+    assert not (root / "a/b").exists()
+    assert (root / "a/local/user-note").read_text() == "keep"
+    assert (root / "replacement").is_dir()

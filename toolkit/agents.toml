@@ -88,6 +88,11 @@ source = "devkit"
 tier = "standard"
 invoke = "manual"
 
+[skills.requirements-triage]
+source = "devkit"
+tier = "standard"
+invoke = "auto"
+
 [skills.kickoff]
 source = "devkit"
 tier = "standard"

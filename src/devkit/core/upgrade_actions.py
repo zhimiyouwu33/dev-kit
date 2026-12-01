@@ -5,11 +5,14 @@ from dataclasses import dataclass
 
 from devkit.core.engineering_index import A3_ENGINEERING
 from devkit.core.merge import merge3
+from devkit.core.skills import matches_generated_index
+from devkit.runtime.gen_adapters_doc import DOC_PATH
 
 NAVIGATION_SECTIONS = {
     "AGENTS.md": "工作入口与收尾",
     "docs/agents/guide.md": "自然语言接手与方法选择",
     "docs/manual/continuity.md": "用日常语言开始",
+    "docs/manual/stage-projects.md": "五个项目共用的项目说明",
 }
 
 
@@ -50,15 +53,18 @@ def navigation_hint(rel: str, template: bytes, current: bytes | None) -> str | N
             if "自然语言接手".encode() in line or "按 docs/STYLE.md 收尾".encode() in line
         ]
     else:
-        heading = f"## {title}\n".encode()
+        level = "###" if rel == "docs/manual/stage-projects.md" else "##"
+        heading = f"{level} {title}\n".encode()
         _, marker, body = target.partition(heading)
-        passages = [marker + body.partition(b"\n## ")[0].rstrip()] if marker else []
+        passages = [marker + body.partition(f"\n{level} ".encode())[0].rstrip()] if marker else []
     if any(passage not in local for passage in passages):
         return f"{rel}（{title}）"
     return None
 
 
-def decide(rel: str, cls: str, new: bytes | None, cur: bytes | None, rec: str | None, base: bytes | None) -> Action:
+def decide(
+    rel: str, cls: str, new: bytes | None, cur: bytes | None, rec: str | None, base: bytes | None, *, root=None
+) -> Action:
     """单个文件的动作：new 新版内容，cur 当前内容，rec 清单哈希，base 三方合并基线（仅 merge 类）。"""
     is_merge = cls == "merge"
     if new is None:
@@ -85,7 +91,11 @@ def decide(rel: str, cls: str, new: bytes | None, cur: bytes | None, rec: str | 
     if (is_merge and base == cur) or (not is_merge and rec is not None and sha(cur) == rec):
         return Action(rel, "overwrite", new, sha(new), new if is_merge else None)
     if not is_merge:
-        return Action(rel, "same") if sha(new) == rec else Action(rel, "new", new)
+        if sha(new) == rec:
+            return Action(rel, "same")
+        if root is not None and rec is not None and rel == DOC_PATH.as_posix() and matches_generated_index(root, cur):
+            return Action(rel, "overwrite", new, sha(new))
+        return Action(rel, "new", new)
     if base is None:
         return Action(rel, "new", new)
     if new == base:

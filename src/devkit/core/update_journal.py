@@ -7,6 +7,7 @@ import tempfile
 from importlib.resources import as_file, files
 from pathlib import Path
 
+from devkit.core import update_directories
 from devkit.core.brownfield import git
 from devkit.core.manifest import project_path
 from devkit.core.update_source import digest
@@ -146,9 +147,11 @@ class Receipt:
     def backup(self, root, paths):
         folder = Path(tempfile.mkdtemp(prefix="template-", dir=self.path.parent))
         files = {}
+        seen_parents = {root}
         for rel in sorted(set(paths)):
             path = project_path(root, rel)
             files[rel] = {"before": digest(path) if path.is_file() else None}
+            update_directories.remember_missing(root, path, seen_parents, files[rel])
             if path.is_file():
                 dest = folder / rel
                 dest.parent.mkdir(parents=True, exist_ok=True)
@@ -160,6 +163,7 @@ class Receipt:
         for rel, item in files.items():
             path = project_path(root, rel)
             item["after"] = digest(path) if path.is_file() else None
+            update_directories.record_created(root, item)
         save(self.path, self.data)
 
     def require_checkout(self, root, identity, *, template=False):
@@ -212,10 +216,12 @@ class Receipt:
             for rel, item in stage["files"].items():
                 histories.setdefault(rel, []).append((stage["directory"], item))
         actions = []
+        created = {}
         for rel, history in histories.items():
             folder, item = history[0]
             latest = history[-1][1]
             path = project_path(root, rel)
+            update_directories.collect_created(root, path, history, created)
             current = digest(path) if path.is_file() else None
             if current == item["before"]:
                 continue
@@ -231,11 +237,14 @@ class Receipt:
             actions.append((path, src))
         protect_inbox_restore(root, actions)
         print(f"恢复模板 {len(actions)} 项，首次备份 {backups[0]['directory']}")
-        if yes and actions:
+        if created:
+            print(f"核对 {len(created)} 个本次新增目录，只移除恢复后仍为空的目录")
+        if yes and (actions or created):
             for path, src in actions:
                 if src:
                     path.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(src, path)
                 else:
                     path.unlink()
+            update_directories.prune_empty(root, created)
             self.stage("已恢复模板")

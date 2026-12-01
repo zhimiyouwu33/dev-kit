@@ -1,5 +1,7 @@
 # 进度
 
+WK-REQUIREMENTS-TREE-01 在 a24 的按需整理入口上形成 a25 开发候选，增加可独立调用的[需求分层与候选领域](../toolkit/skills/requirements-tree/SKILL.md)。签收与接回见[候选登记](handoff/versions.json)。
+
 WK-REQUIREMENTS-ON-DEMAND-01 在 a23 主线开展 a24 候选验证。范围包括无台账的一次性整理、项目中途纠偏、真实变更的局部回送、网页共用说明和安装升级。签收身份见[候选登记](handoff/versions.json)。
 
 WK-S1-INTENT-01 a23 已签收并接回主线。JBL 反馈 #13 对应的访谈和 Q2 入口已更新，实际网页 S1 项目完成设置回读与首答复验。Linux 两个 Python 版本各通过 775 个用例。固定受测产品 `88823dd`，产品接回 `f8a62b4`。详见[a23 验收、升级与回退](handoff/requirement-handoff/a23-acceptance.md)和[版本登记](handoff/versions.json)。

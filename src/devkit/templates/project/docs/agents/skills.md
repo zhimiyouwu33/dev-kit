@@ -20,6 +20,7 @@
 | devkit-research-digest | devkit | 自动 | light | /devkit-research-digest | $devkit-research-digest | 查询已采用技术的版本与接口、检查更新影响、移交或续维护上游资产，以及整理投递件时使用。 |
 | devkit-brownfield | devkit | 只许手动 | standard | /devkit-brownfield | $devkit-brownfield | 从指定存量项目恢复可信施工蓝图。 |
 | devkit-requirements-triage | devkit | 自动 | standard | /devkit-requirements-triage | $devkit-requirements-triage | 在任意阶段按需整理一条或一批需求，包括“先把这些话理清楚”“这项要求合理吗”“设计做到一半，我的意思是……”和审核时回查原意。 |
+| devkit-requirements-tree | devkit | 自动 | standard | /devkit-requirements-tree | $devkit-requirements-tree | 把一份方案、多版材料或现有需求台账按业务抽象层级整理成完整可回查的树，核对覆盖、横切约束和候选领域。 |
 | devkit-kickoff | devkit | 自动 | standard | /devkit-kickoff | $devkit-kickoff | 评估架构方向、骨架是否够用、存量系统重大设计或启动新项目时先发现领域活动、调查实际依据并核对未知决定。 |
 | devkit-add-node | devkit | 自动 | standard | /devkit-add-node | $devkit-add-node | 项目已有拆分树后新增一个节点（领域、外壳、横切等）：运行 devkit node add，补 SPEC 与契约草案，把拆分树状态改回待确认并请用户确认。 |
 | devkit-handoff | devkit | 自动 | light | /devkit-handoff | $devkit-handoff | 节点施工结束时补齐 HANDOFF.md 与 CHANGELOG.md，并运行 devkit handoff 检查到「可评审」为止。 |

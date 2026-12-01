@@ -1,5 +1,9 @@
 # 更新说明
 
+## [0.2.0a23] 开发候选
+
+S1 现在会先还原要配置的业务、规则作用的对象和始终有效的约束，按同一事件比较实际结果。Q2 从原话复核，能退回将局部选择扩大为全局承诺的需求。模板按项目预览采用，网页项目单独更新 S1 说明；已派任务沿其固定版本。见[需求研判与访谈](docs/manual/requirements-handoff.md)、[网页项目说明](docs/manual/stage-projects.md)及[采用与回退](docs/manual/update.md)。
+
 ## [0.2.0a22]
 
 S1 归集独审后可按需求 ID 研判、访谈、恢复上次决定。采用 v1 时，未答的关键问题阻止进入 S2；解决与局部后置须能回读负责人的决定。老项目可按需采用，新会话可从固定需求与变动关系接手。[澄清字段与查询](docs/manual/requirements-handoff.md) · [网页 S0–S4 项目说明](docs/manual/stage-projects.md) · [升级及回退](docs/manual/update.md)

@@ -5,6 +5,8 @@
 
 | 路径 | 一句话 | 何时读 | 状态 | 更新 |
 |---|---|---|---|---|
+| docs/handoff/requirement-handoff/a24-acceptance.md | 需求按需整理、项目采用与恢复 | 核对 standalone、区域与审核入口时 | 有效 | 2026-12-01 |
+| docs/handoff/requirement-handoff/a24-review.md | a24 独立逐例裁决及固定产品 | 复核运行证据和适用范围时 | 有效 | 2026-12-01 |
 | docs/handoff/requirement-handoff/a23-acceptance.md | 配置意图访谈、独审、网页复验和旧项目采用 | 核对 #13 及本版安装件时 | 有效 | 2026-12-01 |
 | docs/handoff/requirement-handoff/a23-review.md | a23 独立逐题裁决与边界 | 追查受测产品、原始答卷及采用证据时 | 有效 | 2026-12-01 |
 | docs/handoff/requirement-handoff/a22-acceptance.md | a22 需求澄清签收、安装、回退及访谈证据 | 核对 S1 门禁和网页阶段交接时 | 有效 | 2026-12-01 |

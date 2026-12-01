@@ -394,6 +394,32 @@
       "blockers": [
         "正式发布须另获负责人授权，并满足固定产品托管平台矩阵。"
       ]
+    },
+    {
+      "version": "0.2.0a24",
+      "tag": "v0.2.0a24",
+      "status": "accepted",
+      "scope": "WK-REQUIREMENTS-ON-DEMAND-01",
+      "publication": "unpublished",
+      "observed": "2026-12-01",
+      "commit": "795e742ec7e9b51613d26ad50531835d862c68b6",
+      "tree": "74bf0fd7a324204e2865be10ab1eb6fe022b0dc1",
+      "wheel": "devkit-0.2.0a24-py3-none-any.whl",
+      "sha256": "6c215f18fd3f723e95f7ee7e21127c98ca5635d3626bffa0bd95ce2bf80b9e93",
+      "artifact_commit": "7b7141aa32c899195117b5cfb5af7520bb8f189e",
+      "archive": "docs/handoff/requirement-handoff/a24-packages.zip",
+      "archive_sha256": "4c6962a9030a0d289b969744ebdb4bd0a5ff4cd20d5cfd34bbf5f2bbd7b0b840",
+      "approval_commit": "7b7141aa32c899195117b5cfb5af7520bb8f189e",
+      "approval": "docs/handoff/requirement-handoff/a24-review.md",
+      "evidence": "docs/handoff/requirement-handoff/a24-validation.zip",
+      "integrated": "942d21e2395df21e39de95fdc58d43d3154d486d",
+      "supersedes": [],
+      "limitations": [
+        "行为验收覆盖给定合成题。a23 对照也能通过已有决定的纠偏题；未估计改进率。没有切换 JBL 或 NLY 业务绑定。"
+      ],
+      "blockers": [
+        "正式发布另需负责人授权与成功的固定产品托管矩阵。产品接回提交 942d21e 的 GitHub Actions 运行 46618238918 中，四个测试作业及 lint 均返回 failure，作业接口列出的已执行步骤数均为 0。"
+      ]
     }
   ],
   "published_observations": [

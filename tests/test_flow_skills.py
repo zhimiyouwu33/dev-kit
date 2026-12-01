@@ -12,7 +12,7 @@ import pytest
 from conftest import REPO, git
 
 TEMPLATE = REPO / "src" / "devkit" / "templates" / "project"
-FLOW = ["kickoff", "add-node", "handoff", "accept", "integrate", "release", "rollback"]
+FLOW = ["requirements-triage", "kickoff", "add-node", "handoff", "accept", "integrate", "release", "rollback"]
 MANUAL = ["accept", "integrate", "release", "rollback"]
 
 

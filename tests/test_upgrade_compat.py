@@ -3,7 +3,7 @@
 import json
 
 import pytest
-from upgrade_fixtures import base_proj, manifest, proj, tree_hash  # noqa: F401
+from upgrade_fixtures import base_proj, edit, manifest, proj, tpl, tree_hash, up  # noqa: F401
 
 from devkit.cli import main
 from devkit.commands import upgrade as cmd
@@ -176,3 +176,61 @@ def test_only_missing_version_navigation_is_offered_per_file(proj):
         assert not report["writes"] and before == tree_hash(proj)
         (proj / name).write_text(originals[name] + "\n本项目另有约定。\n")
     assert describe(plan_upgrade(proj))["navigation"] == []
+
+
+def test_upgrade_offers_only_shared_web_instructions_and_preserves_stage_edits(proj):
+    from devkit.core.upgrade import plan_upgrade
+    from devkit.core.upgrade_worker import describe
+
+    rel = "docs/manual/stage-projects.md"
+    manual = proj / rel
+    shared = "### 五个项目共用的项目说明"
+    stage = "### S0 资料接收"
+    before, body = manual.read_text().split(shared)
+    current, stages = body.split(stage, 1)
+    local = before + shared + "\n\n旧共用说明\n\n" + stage + "（项目另有约定）" + stages
+    manual.write_text(local)
+    report = describe(plan_upgrade(proj))
+    assert report["navigation"] == [f"{rel}（五个项目共用的项目说明）"]
+    assert not report["writes"] and manual.read_text() == local
+    manual.write_text(local.replace("\n\n旧共用说明\n\n", current))
+    assert describe(plan_upgrade(proj))["navigation"] == []
+
+
+@pytest.mark.parametrize("modified", [False, True], ids=["generated", "edited"])
+def test_refresh_current_project_skill_index_only_when_reproducible(proj, tpl, modified):
+    rel = "docs/agents/skills.md"
+    index = proj / rel
+    assert main(["skill", "new", "mine", "--root", str(proj)]) == 0
+    assert main(["skill", "disable", "devkit-accept", "--root", str(proj)]) == 0
+    if modified:
+        index.write_bytes(index.read_bytes() + b"\nlocal annotation\n")
+    original = index.read_bytes()
+    edit(tpl, "toolkit/skills/kickoff/SKILL.md", lambda s: s.replace("description: ", "description: 新版启动方法。", 1))
+    plan, result = up(proj, tpl)
+    action = next(a for a in plan.actions if a.rel == rel)
+    if modified:
+        assert result.manual and action.kind == "new"
+        assert index.read_bytes() == original
+        assert (proj / (rel + ".new")).read_bytes() == action.data
+    else:
+        assert not result.manual and action.kind == "overwrite"
+        assert index.read_bytes() != original and index.read_bytes() == action.data
+        text = index.read_text()
+        assert "新版启动方法。" in text and "| mine |" in text and "| devkit-accept |" not in text
+        assert not (proj / (rel + ".new")).exists()
+
+
+def test_generated_index_handles_absent_inactive_source_and_refuses_link(proj):
+    from devkit.core.skills import matches_generated_index
+
+    upstream = "grilling"
+    assert main(["skill", "disable", upstream, "--root", str(proj)]) == 0
+    current = (proj / "docs/agents/skills.md").read_bytes()
+    (proj / "toolkit/upstream/mattpocock" / upstream / "SKILL.md").unlink()
+    assert matches_generated_index(proj, current)
+    source = proj / "toolkit/skills/kickoff/SKILL.md"
+    relocated = proj.parent / "same.md"
+    source.rename(relocated)
+    source.symlink_to(relocated)
+    assert not matches_generated_index(proj, current)

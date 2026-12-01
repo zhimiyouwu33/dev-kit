@@ -7,6 +7,7 @@ import shutil
 import tomllib
 from pathlib import Path
 
+from devkit.core.manifest import project_path
 from devkit.runtime import gen_adapters, gen_adapters_build, gen_adapters_doc, upstream_skills
 
 NAME_RE = re.compile(r"[a-z0-9][a-z0-9-]*")
@@ -73,6 +74,25 @@ def regenerate(root: Path) -> int:
 def list_text(root: Path) -> str:
     cfg = _load(root)
     return gen_adapters_doc.render_text(cfg, gen_adapters_doc.skill_descriptions(cfg, root / "toolkit"))
+
+
+def matches_generated_index(root: Path, current: bytes) -> bool:
+    """Regenerate the current index in memory using only ordinary project inputs and the installed renderer."""
+    try:
+        project_path(root, gen_adapters_doc.DOC_PATH.as_posix())
+        registry = project_path(root, "toolkit/agents.toml")
+        cfg = tomllib.loads(registry.read_text(encoding="utf-8"))
+        cfg["skills"] = {name: entry for name, entry in cfg["skills"].items() if gen_adapters_doc.is_enabled(entry)}
+        for name, entry in cfg["skills"].items():
+            if not NAME_RE.fullmatch(name):
+                return False
+            source = upstream_skills.source_dir(Path("toolkit"), name, entry) / "SKILL.md"
+            if not project_path(root, source.as_posix()).is_file():
+                return False
+        descriptions = gen_adapters_doc.skill_descriptions(cfg, root / "toolkit")
+        return current == gen_adapters_doc.render_md(cfg, descriptions)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return False
 
 
 def new_skill(root: Path, name: str, manual: bool, tier: str, description: str | None) -> list[str]:

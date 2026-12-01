@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import pytest
 from conftest import run_script
 
 from devkit.cli import main
@@ -191,3 +192,19 @@ def test_prefixed_name_is_accepted(tmp_path):
     )
     assert r.returncode == 0, r.stderr
     assert not (root / ".claude/skills/devkit-diagram").exists()
+
+
+def test_read_builtin_without_project_uses_only_packaged_source(tmp_path, monkeypatch, capsys):
+    from devkit.commands import skill
+    from devkit.core.templates import BASE_ROOT
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(skill, "find_root", lambda: pytest.fail("读取包内方法误查项目"))
+    name = "requirements-triage"
+    assert main(["skill", "read-builtin", name]) == 0
+    assert capsys.readouterr().out == (BASE_ROOT / "toolkit" / "skills" / name / "SKILL.md").read_text()
+    for unsupported in ("mine", "../kickoff", "kickoff"):
+        with pytest.raises(SystemExit) as error:
+            main(["skill", "read-builtin", unsupported])
+        assert error.value.code == 2
+    assert list(tmp_path.iterdir()) == []

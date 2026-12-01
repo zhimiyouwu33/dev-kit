@@ -8,14 +8,17 @@ from pathlib import Path
 
 from devkit.core import skills
 from devkit.core.project import find_root
+from devkit.core.templates import BASE_ROOT
 from devkit.core.upgrade_plan import check_writer_version
 
 
 def register(subparsers) -> None:
-    p = subparsers.add_parser("skill", help="管理技能：list / new / enable / disable / remove")
+    p = subparsers.add_parser("skill", help="管理技能：list / new / enable / disable / remove；项目外可读取内置方法")
     p.add_argument("--root", type=Path, default=None, help="项目根目录（默认自动查找）")
     sub = p.add_subparsers(dest="action", metavar="<动作>", required=True)
     actions = [sub.add_parser("list", help="列出技能与子 Agent")]
+    read = sub.add_parser("read-builtin", help="只读输出可在项目外使用的内置技能正文")
+    read.add_argument("name", choices=("requirements-triage",), help="可独立使用的内置技能")
     native = sub.add_parser("codex-config", help="为本次 Codex 会话选择项目内的固定技能")
     native.add_argument("names", nargs="*", metavar="技能名")
     native.add_argument(
@@ -43,8 +46,12 @@ def register(subparsers) -> None:
 
 
 def run(args: argparse.Namespace) -> int:
-    root = (args.root or find_root()).resolve()
     try:
+        if args.action == "read-builtin":
+            source = BASE_ROOT / "toolkit" / "skills" / args.name / "SKILL.md"
+            print(source.read_text(encoding="utf-8"), end="")
+            return 0
+        root = (args.root or find_root()).resolve()
         if args.action == "codex-config":
             from devkit.core.codex_skills import config_for
 

@@ -1,5 +1,7 @@
 # 进度
 
+WK-REQUIREMENTS-ON-DEMAND-01 在 a23 主线开展 a24 候选验证。范围包括无台账的一次性整理、项目中途纠偏、真实变更的局部回送、网页共用说明和安装升级。签收身份见[候选登记](handoff/versions.json)。
+
 WK-S1-INTENT-01 a23 已签收并接回主线。JBL 反馈 #13 对应的访谈和 Q2 入口已更新，实际网页 S1 项目完成设置回读与首答复验。Linux 两个 Python 版本各通过 775 个用例。固定受测产品 `88823dd`，产品接回 `f8a62b4`。详见[a23 验收、升级与回退](handoff/requirement-handoff/a23-acceptance.md)和[版本登记](handoff/versions.json)。
 
 WK-S1-CLARIFICATION-01 的 a22 候选已签收。固定产品 `5629fe6` 在 Linux 的 Python 3.12/3.14 各通过 775 个用例；独立验收、升级回退与网页演练见[a22 总包回执](handoff/requirement-handoff/a22-acceptance.md)。固定产品、签收与接回点以[版本登记](handoff/versions.json)为准。[网页五阶段指令](manual/stage-projects.md) · [字段及恢复](manual/requirements-handoff.md)

@@ -143,7 +143,7 @@ def build_actions(plan: Plan) -> list[Action]:
                 else:
                     actions.append(Action(rel, "same") if updated == cur else Action(rel, "merge", updated))
             else:
-                actions.append(decide(rel, cls, expected.get(rel), cur, rec, None))
+                actions.append(decide(rel, cls, expected.get(rel), cur, rec, None, root=root))
     return sorted(actions, key=lambda a: a.rel)
 
 

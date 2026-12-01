@@ -774,7 +774,7 @@
 
 ## devkit skill
 
-用途：管理技能：list / new / enable / disable / remove。
+用途：管理技能：list / new / enable / disable / remove；项目外可读取内置方法。
 
 用法：`devkit skill [-h] [--root ROOT] <动作> ...`
 
@@ -791,6 +791,16 @@
 | 参数 | 说明 | 默认值 |
 |---|---|---|
 | `--root` | 项目根目录（默认自动查找） | 无 |
+
+### devkit skill read-builtin
+
+用途：只读输出可在项目外使用的内置技能正文。
+
+用法：`devkit skill read-builtin [-h] {requirements-triage}`
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `name` | 可独立使用的内置技能（可选：requirements-triage） | 必填 |
 
 ### devkit skill codex-config
 

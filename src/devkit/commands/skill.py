@@ -18,7 +18,7 @@ def register(subparsers) -> None:
     sub = p.add_subparsers(dest="action", metavar="<动作>", required=True)
     actions = [sub.add_parser("list", help="列出技能与子 Agent")]
     read = sub.add_parser("read-builtin", help="只读输出可在项目外使用的内置技能正文")
-    read.add_argument("name", choices=("requirements-triage",), help="可独立使用的内置技能")
+    read.add_argument("name", choices=("requirements-triage", "requirements-tree"), help="可独立使用的内置技能")
     native = sub.add_parser("codex-config", help="为本次 Codex 会话选择项目内的固定技能")
     native.add_argument("names", nargs="*", metavar="技能名")
     native.add_argument(

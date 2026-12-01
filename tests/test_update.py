@@ -118,6 +118,8 @@ def test_unknown_public_branch_rejected_before_template_stage(tmp_path):
     root = tmp_path / "work"
     root.mkdir()
     git(root, "init", "-b", "discussion/intake")
+    git(root, "config", "user.name", "test")
+    git(root, "config", "user.email", "test@example.invalid")
     put(root, ".devkit/manifest.json", "{}")
     initial = commit(root, "template")
     git(root, "branch", "integ/kernel")

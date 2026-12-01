@@ -194,13 +194,13 @@ def test_prefixed_name_is_accepted(tmp_path):
     assert not (root / ".claude/skills/devkit-diagram").exists()
 
 
-def test_read_builtin_without_project_uses_only_packaged_source(tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("name", ["requirements-triage", "requirements-tree"])
+def test_read_builtin_without_project_uses_only_packaged_source(name, tmp_path, monkeypatch, capsys):
     from devkit.commands import skill
     from devkit.core.templates import BASE_ROOT
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(skill, "find_root", lambda: pytest.fail("读取包内方法误查项目"))
-    name = "requirements-triage"
     assert main(["skill", "read-builtin", name]) == 0
     assert capsys.readouterr().out == (BASE_ROOT / "toolkit" / "skills" / name / "SKILL.md").read_text()
     for unsupported in ("mine", "../kickoff", "kickoff"):

@@ -420,6 +420,32 @@
       "blockers": [
         "正式发布另需负责人授权与成功的固定产品托管矩阵。产品接回提交 942d21e 的 GitHub Actions 运行 46618238918 中，四个测试作业及 lint 均返回 failure，作业接口列出的已执行步骤数均为 0。"
       ]
+    },
+    {
+      "version": "0.2.0a25",
+      "tag": "v0.2.0a25",
+      "status": "accepted",
+      "scope": "WK-REQUIREMENTS-TREE-01",
+      "publication": "unpublished",
+      "observed": "2026-12-01",
+      "commit": "7f5fd5815b7bc09fcc9edead7ad3b3f3a4ba3c00",
+      "tree": "ea3f0a770baec90959d4e2eeefed1080b90eb7ae",
+      "wheel": "devkit-0.2.0a25-py3-none-any.whl",
+      "sha256": "ee400513193f06c7199fceb4a08166fb1bcaced27cbe8323870eff5fd8c0f0a8",
+      "artifact_commit": "3cc5fcb2280674ee0c9a5b571e8b8fad96f8c76e",
+      "archive": "docs/handoff/requirement-handoff/a25-packages.zip",
+      "archive_sha256": "b9740172cbbd3b3f198a7b20895d6dbc39bd947bb0f1f5a842dc2ea37a9fcfbd",
+      "approval_commit": "3cc5fcb2280674ee0c9a5b571e8b8fad96f8c76e",
+      "approval": "docs/handoff/requirement-handoff/a25-review.md",
+      "evidence": "docs/handoff/requirement-handoff/a25-validation.zip",
+      "integrated": "de0d58d8239e3f996a73f01592b587197060415d",
+      "supersedes": [],
+      "limitations": [
+        "合成业务案例和固定 Kit 产品通过验收；Claude 原生会话和业务项目全量数据未试验。"
+      ],
+      "blockers": [
+        "正式发布须另获授权并满足固定产品平台矩阵。"
+      ]
     }
   ],
   "published_observations": [

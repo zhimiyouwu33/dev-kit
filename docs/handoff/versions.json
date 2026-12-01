@@ -368,6 +368,32 @@
       "blockers": [
         "受测提交的 GitHub Actions 第一次和重试均为五项零步骤；正式发布待受测产品的托管矩阵通过及发布授权。"
       ]
+    },
+    {
+      "version": "0.2.0a23",
+      "tag": "v0.2.0a23",
+      "status": "accepted",
+      "scope": "WK-S1-INTENT-01",
+      "publication": "unpublished",
+      "observed": "2026-12-01",
+      "commit": "88823ddce9848fdc2f05748c68876505d301dadc",
+      "tree": "8e8d6f4ef8dea2c477092a4055e8893dec6b60e9",
+      "wheel": "devkit-0.2.0a23-py3-none-any.whl",
+      "sha256": "be640d78e9526368573c8193d91942c7c38457d767d11f930c54d494eaa704f3",
+      "artifact_commit": "1193a42b280046940ab80fc6c45474b0eaf2b9eb",
+      "archive": "docs/handoff/requirement-handoff/a23-packages.zip",
+      "archive_sha256": "81076a7621ff7f19919942539be272e10f6ae2afb7bea2b2009c4f1cac5c435b",
+      "approval_commit": "1193a42b280046940ab80fc6c45474b0eaf2b9eb",
+      "approval": "docs/handoff/requirement-handoff/a23-review.md",
+      "evidence": "docs/handoff/requirement-handoff/a23-validation.zip",
+      "integrated": "f8a62b406469a426f1334581dd9f247c15aad31f",
+      "supersedes": [],
+      "limitations": [
+        "有限合成样本支持本轮行为验收，JBL 旧版对照也通过；未测现场交易、NLY 部署或总体改善率。"
+      ],
+      "blockers": [
+        "正式发布须另获负责人授权，并满足固定产品托管平台矩阵。"
+      ]
     }
   ],
   "published_observations": [

@@ -1,6 +1,6 @@
 # 进度
 
-WK-S1-INTENT-01 的 a23 开发候选针对 [#13](https://github.com/zhimiyouwu33/workflow-kit/issues/13) 修订访谈与独审入口。生产者与审核者分别取[固定资料](requirements/changes/add-requirement-handoff/pilot.md)及[评分依据](requirements/changes/add-requirement-handoff/review-key.md)。已签收版本以[候选登记](handoff/versions.json)为准。
+WK-S1-INTENT-01 a23 已签收并接回主线。JBL 反馈 #13 对应的访谈和 Q2 入口已更新，实际网页 S1 项目完成设置回读与首答复验。Linux 两个 Python 版本各通过 775 个用例。固定受测产品 `88823dd`，产品接回 `f8a62b4`。详见[a23 验收、升级与回退](handoff/requirement-handoff/a23-acceptance.md)和[版本登记](handoff/versions.json)。
 
 WK-S1-CLARIFICATION-01 的 a22 候选已签收。固定产品 `5629fe6` 在 Linux 的 Python 3.12/3.14 各通过 775 个用例；独立验收、升级回退与网页演练见[a22 总包回执](handoff/requirement-handoff/a22-acceptance.md)。固定产品、签收与接回点以[版本登记](handoff/versions.json)为准。[网页五阶段指令](manual/stage-projects.md) · [字段及恢复](manual/requirements-handoff.md)
 

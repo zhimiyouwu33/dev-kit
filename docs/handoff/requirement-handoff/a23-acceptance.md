@@ -29,4 +29,6 @@
 2. 本地项目从[本版产物](a23-packages.zip)取得 wheel，核验 SHA 后按[更新手册](../../manual/update.md)在项目专用槽预览。实测 a22 项目可自动采用六个技能与角色文件。两份 `docs/manual/{requirements-handoff,stage-projects}.md` 和 `docs/agents/guide.md` 属于项目写者；手册内容不会随此次自动覆盖。
 3. 用相同项目名称与选项分别生成干净的 a22、a23 样例，以 a22 为共同基线，比对本项目和 a23 的三个文档，逐段合入并保留项目定制。回退时按回执恢复托管文件，项目文档按自己的提交或有范围的反向差异还原。在途工作树沿用各自固定版本。
 
+用未修改的 a22 项目 CLI 运行 `devkit update --discover` 查询本版登记。首份登记引用了先接回源码的提交，缺少后续制品祖先，a22 返回 unknown。将 `integrated` 校正到源码和制品均已接回的 `b020935230e0fa733b591840892ba758dd9766e6` 后，同一客户端返回候选和登记均为 verified，且 wheel 摘要与上表一致。
+
 正式发布另行裁决。托管检查、正式标签及 Release 的状态与本机验收分别登记。

@@ -29,4 +29,8 @@
 2. 本地项目从[本版产物](a23-packages.zip)取得 wheel，核验 SHA 后按[更新手册](../../manual/update.md)在项目专用槽预览。实测 a22 项目可自动采用六个技能与角色文件。两份 `docs/manual/{requirements-handoff,stage-projects}.md` 和 `docs/agents/guide.md` 属于项目写者；手册内容不会随此次自动覆盖。
 3. 用相同项目名称与选项分别生成干净的 a22、a23 样例，以 a22 为共同基线，比对本项目和 a23 的三个文档，逐段合入并保留项目定制。回退时按回执恢复托管文件，项目文档按自己的提交或有范围的反向差异还原。在途工作树沿用各自固定版本。
 
-正式发布另行裁决。托管检查、正式标签及 Release 的状态与本机验收分别登记。
+用未修改的 a22 项目 CLI 运行 `devkit update --discover` 查询本版登记。首份登记引用了先接回源码的提交，缺少后续制品祖先，a22 返回 unknown。将 `integrated` 校正到源码和制品均已接回的 `b020935230e0fa733b591840892ba758dd9766e6` 后，同一客户端返回候选和登记均为 verified，且 wheel 摘要与上表一致。
+
+正式发布另行裁决。[固定产品托管矩阵](https://github.com/zhimiyouwu33/workflow-kit/actions/runs/46604822852) 已实际执行。Ubuntu 3.12 的既有测试 `test_unknown_public_branch_rejected_before_template_stage` 建立临时 Git 提交时因作者身份缺失而退出。该次 771 项通过、1 项失败、3 项跳过。
+
+在 a22 基点和 a23 固定产品各独立重放两次：隔离 Git 作者身份时，两版都在夹具的 `git commit -qm template` 失败；仅为测试进程提供合成的作者和提交者身份，两版都通过。同一测试及其辅助函数在两版之间逐字相同。正式放行仍须处理此项测试环境依赖、审阅完整矩阵并取得发布授权。

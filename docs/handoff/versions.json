@@ -386,7 +386,7 @@
       "approval_commit": "1193a42b280046940ab80fc6c45474b0eaf2b9eb",
       "approval": "docs/handoff/requirement-handoff/a23-review.md",
       "evidence": "docs/handoff/requirement-handoff/a23-validation.zip",
-      "integrated": "f8a62b406469a426f1334581dd9f247c15aad31f",
+      "integrated": "b020935230e0fa733b591840892ba758dd9766e6",
       "supersedes": [],
       "limitations": [
         "有限合成样本支持本轮行为验收，JBL 旧版对照也通过；未测现场交易、NLY 部署或总体改善率。"

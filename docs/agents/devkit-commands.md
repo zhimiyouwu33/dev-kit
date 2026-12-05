@@ -796,11 +796,11 @@
 
 用途：只读输出可在项目外使用的内置技能正文。
 
-用法：`devkit skill read-builtin [-h] {requirements-triage}`
+用法：`devkit skill read-builtin [-h] {requirements-triage,requirements-tree}`
 
 | 参数 | 说明 | 默认值 |
 |---|---|---|
-| `name` | 可独立使用的内置技能（可选：requirements-triage） | 必填 |
+| `name` | 可独立使用的内置技能（可选：requirements-triage, requirements-tree） | 必填 |
 
 ### devkit skill codex-config
 

@@ -100,7 +100,8 @@ def receive(ctx, archive, expected, *, apply=False, keep_fork=False, transfer=No
     archive = intake_paths.absolute(archive)
     if not package.SHA.fullmatch(expected):
         raise ValueError("需要独立核对的完整包 SHA-256")
-    with tempfile.TemporaryDirectory() as temp:
+    # Create our private stage under the physical system temp root (e.g. macOS /var).
+    with tempfile.TemporaryDirectory(dir=Path(tempfile.gettempdir()).resolve(strict=True)) as temp:
         stage = Path(temp) / "checked"
         snapshot = Path(temp) / "input.zip"
         if not archive.is_file() or archive.stat().st_size > package.MAX_BYTES:

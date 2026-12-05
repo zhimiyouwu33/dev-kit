@@ -10,6 +10,8 @@ S0 保存各版本原件并登记来源。S1 摘录实际读到的主张，保�
 
 只有已安装的 Kit、手上没有项目时，可请助手运行 `devkit skill read-builtin requirements-triage` 读取本版方法，然后提供要整理的原话或材料。单文件包使用 `python3 devkit.pyz skill read-builtin requirements-triage`（从实际路径打开包）。该入口只打印正文，不需初始化或写项目。已在 Kit 项目内时按该项目实际注册和启停情况调用；查看包内原文不会启用项目技能。
 
+需要查看全树时，可直接说“把这些材料按业务目标、能力、功能和规则分层，列出候选领域，指出哪些还没读到”。[需求分层与候选领域](../../toolkit/skills/requirements-tree/SKILL.md)交回一份可展开的树、逐项去向、争议边界依据和未覆盖范围。项目外可请助手运行 `devkit skill read-builtin requirements-tree`，单文件包运行 `python3 devkit.pyz skill read-builtin requirements-tree`。有前版时附变化及影响，并回到调用者原来的步骤。正式 S1 草案、S2 有效功能树与 S3 责任沿本手册的固定版本和批准衔接。
+
 ## 接收与整理
 
 1. 公共输入可放入项目 Git，私有原件用项目或区域对应的 `devkit intake --root . receive 文件` 保存。多版本或多渠道分开登记 S0 来源号。同一路径新投递的版本保留旧回执。不可读或缺失的附件登记原因与影响。

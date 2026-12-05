@@ -93,6 +93,11 @@ source = "devkit"
 tier = "standard"
 invoke = "auto"
 
+[skills.requirements-tree]
+source = "devkit"
+tier = "standard"
+invoke = "auto"
+
 [skills.kickoff]
 source = "devkit"
 tier = "standard"

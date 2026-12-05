@@ -1,5 +1,7 @@
 # 进度
 
+WK-REQUIREMENTS-TREE-01 a25 固定候选已通过独审与本地验收。独立需求树可从项目外、S1/S2 或评审中调用，覆盖原件、横切约束与候选领域。产品 `7f5fd581`；[验收、下载与回退](handoff/requirement-handoff/a25-acceptance.md) · [完整借展示例](handoff/requirement-handoff/a25-example.md) · [版本登记](handoff/versions.json)。
+
 WK-REQUIREMENTS-ON-DEMAND-01 的 a24 已签收并接回主线。需求整理支持单独使用和中途调用，原任务按既有授权接回。五个通用网页项目已采用共用说明。Linux Python 3.12 与 3.14 各通过 785 项。固定产品 `795e742`，产品与交付证据接回 `942d21e`。详见[a24 验收、采用与恢复](handoff/requirement-handoff/a24-acceptance.md)和[版本登记](handoff/versions.json)。
 
 已用保留的 a23 客户端在独立仓库副本查询新登记，候选身份及登记均为 verified，制品与签收摘要一致。[产品接回的托管运行](https://github.com/zhimiyouwu33/workflow-kit/actions/runs/46618238918)返回失败，五个作业的步骤清单均为空，正式发布待另行裁决。

@@ -5,6 +5,9 @@
 
 | 路径 | 一句话 | 何时读 | 状态 | 更新 |
 |---|---|---|---|---|
+| docs/handoff/requirement-handoff/a25-acceptance.md | 按需需求树验收与采用 | 复核 a25 时 | 有效 | 2026-12-01 |
+| docs/handoff/requirement-handoff/a25-review.md | 独审与复演 | 复核 a25 时 | 有效 | 2026-12-01 |
+| docs/handoff/requirement-handoff/a25-example.md | 可读的借展业务分层样例 | 复核 a25 时 | 有效 | 2026-12-01 |
 | docs/handoff/requirement-handoff/a24-acceptance.md | 需求按需整理、项目采用与恢复 | 核对 standalone、区域与审核入口时 | 有效 | 2026-12-01 |
 | docs/handoff/requirement-handoff/a24-review.md | a24 独立逐例裁决及固定产品 | 复核运行证据和适用范围时 | 有效 | 2026-12-01 |
 | docs/handoff/requirement-handoff/a23-acceptance.md | 配置意图访谈、独审、网页复验和旧项目采用 | 核对 #13 及本版安装件时 | 有效 | 2026-12-01 |
